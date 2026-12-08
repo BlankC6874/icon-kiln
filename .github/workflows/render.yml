@@ -27,7 +27,12 @@ jobs:
       - name: Start and check the container
         run: |
           docker run -d --name kiln --memory=512m --cpus=0.5 -p 127.0.0.1:10000:10000 -e RENDER_GIT_COMMIT="$GITHUB_SHA" icon-kiln:test
-          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:10000/api/health | jq -e --arg sha "$GITHUB_SHA" '.revision == $sha'
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 2 http://127.0.0.1:10000/api/health | jq -e --arg sha "$GITHUB_SHA" '.revision == $sha'; then exit 0; fi
+            sleep 1
+          done
+          docker logs kiln
+          exit 1
       - run: npx playwright test
         env:
           ICON_KILN_TEST_URL: http://127.0.0.1:10000
