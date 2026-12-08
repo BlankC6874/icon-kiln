@@ -1,0 +1,85 @@
+name: Render deployment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    name: Test Linux container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: docker build -t icon-kiln:test .
+      - name: Start and check the container
+        run: |
+          docker run -d --name kiln --memory=512m --cpus=0.5 -p 127.0.0.1:10000:10000 -e RENDER_GIT_COMMIT="$GITHUB_SHA" icon-kiln:test
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 2 http://127.0.0.1:10000/api/health | jq -e --arg sha "$GITHUB_SHA" '.revision == $sha'; then exit 0; fi
+            sleep 1
+          done
+          docker logs kiln
+          exit 1
+      - run: npx playwright test
+        env:
+          ICON_KILN_TEST_URL: http://127.0.0.1:10000
+          PLAYWRIGHT_CHANNEL: chrome
+      - name: Measure single and concurrent sample processing
+        run: bash scripts/measure-container.sh
+
+  deploy:
+    name: Deploy and verify the published version
+    needs: container
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RENDER_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.RENDER_URL }}
+    concurrency:
+      group: icon-kiln-production
+      cancel-in-progress: false
+    env:
+      ICON_KILN_TEST_URL: ${{ vars.RENDER_URL }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Deploy the checked commit
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$DEPLOY_HOOK" || { echo 'Set production secret RENDER_DEPLOY_HOOK_URL'; exit 1; }
+          curl --silent --show-error --fail --max-time 60 --output /dev/null \
+            --request POST --url-query "ref=$GITHUB_SHA" "$DEPLOY_HOOK"
+      - name: Wait for the matching revision
+        run: |
+          for attempt in {1..90}; do
+            if curl --silent --fail --max-time 8 "${ICON_KILN_TEST_URL%/}/api/health" | jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .revision == $sha' > /dev/null; then
+              exit 0
+            fi
+            sleep 8
+          done
+          echo 'Timed out waiting for the deployed commit'
+          exit 1
+      - name: Upload, preview, download, decode and delete the public sample
+        run: npx playwright test
+        env:
+          PLAYWRIGHT_CHANNEL: chrome

@@ -34,6 +34,9 @@ app.use('/api', (_req, res, next) => {
   res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' })
   next()
 })
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', revision: process.env.RENDER_GIT_COMMIT ?? null })
+})
 app.get('/api/config', (_req, res) => {
   res.json({ maxBytes, maxPixels, sizes, ttlSeconds })
 })
@@ -71,7 +74,7 @@ app.post('/api/images', (req, res, next) => {
       const expiresAt = Date.now() + ttlSeconds * 1000
       const path = '/api/images/' + id
       results.set(id, { png, owner, size, expiresAt })
-      res.cookie('owner', owner, { path, httpOnly: true, sameSite: 'strict', secure: req.secure, maxAge: ttlSeconds * 1000 })
+      res.cookie('owner', owner, { path, httpOnly: true, sameSite: 'strict', secure: process.env.RENDER === 'true' || req.secure, maxAge: ttlSeconds * 1000 })
       res.status(201).json({ path, size, expiresAt })
     } catch {
       res.status(422).json({ error: 'PNG 解码失败，请重新导出完整的 PNG 图片。' })

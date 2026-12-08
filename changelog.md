@@ -1,5 +1,19 @@
 # Icon Kiln 变更日志
 
+## 2026-12-08 · 为网页预览配置 Render 免费容器部署
+
+### 工作内容
+
+- [Render Blueprint](render.yaml)定义单实例免费 Web Service。[发布工作流](.github/workflows/render.yml)校验容器和已发布版本，成功后在 GitHub Deployments 提供访问入口。[维护说明](README.md#在线访问与部署)包括首次连接、免费预算及回滚。
+
+### 验证
+
+- 在 macOS 上运行 `PLAYWRIGHT_CHANNEL=chrome npm test`，网页上传、下载、透明度、删除、隔离及非法文件检查 2/2 通过。[Linux 容器验收](https://github.com/BlankC6874/icon-kiln/actions/runs/48009167469)通过同一套浏览器测试。512 MiB、0.5 核限制下，满幅 1024 像素样本用 CPU 0.169 秒，期间容器累计峰值 42.2 MiB；两张并发共用 CPU 0.186 秒，累计峰值 53.9 MiB。首次公网验收在托管服务连接后执行。
+
+### 兼容与迁移
+
+- 增加只读 `/api/health`。本地仍可按原命令启动。已配置远程实例的维护者需设置服务地址和环境部署钩子，生产进程重启后重新上传临时文件。
+
 ## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译
 
 ### 工作内容
