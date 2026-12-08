@@ -25,5 +25,5 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/check-changelog.test.mjs
-      - run: node scripts/check-changelog.mjs
+      - run: node --test Scripts/CheckChangelog.test.mjs
+      - run: node Scripts/CheckChangelog.mjs

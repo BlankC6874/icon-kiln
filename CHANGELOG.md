@@ -2,21 +2,35 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · Scripts 目录与文件采用 PascalCase
+
+### 工作内容
+
+[脚本目录](Scripts/)及其文件名主体统一使用 PascalCase，保留扩展名和 `.test.mjs` 测试后缀。[命名规范](AGENTS.md#文件与目录命名)记录了这条规则。npm、GitHub Actions、Apple 图标实验和[构建说明](README.md#从源码构建和检查)均使用新路径。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上从 Git 索引导出干净源码，逐字核对九个脚本的路径。运行 `npm test` 和 `swift test`，分别通过 4 项和 10 项测试。`bash Scripts/PackageMacOS.sh` 成功打包、验签，解压后启动应用。用新路径复核历史留样，透明 PNG、经典格式和批量检查通过，分层图标完成六张 Apple 渲染和 Xcode 编译。实验生成器也在版本目录中生成了三份样本包。
+
+### 兼容与迁移
+
+自行维护的命令、书签或自动化需要更新目录名与文件名，例如将 `bash scripts/package-macos.sh` 改为 `bash Scripts/PackageMacOS.sh`。历史验收记录中的命令保留当时的拼写。
+
 ## 2026-12-08 · 顶栏玻璃按钮显示操作名称
 
 ### 工作内容
 
-[工作台顶栏](Sources/IconKiln/IconKilnApp.swift)的五个按钮各自显示图标和下方文字。[打包脚本](scripts/package-macos.sh)将构建 SDK 版本写入可执行文件，让支持 Liquid Glass 的系统绘制玻璃按钮。最低部署目标为 macOS 14。
+[工作台顶栏](Sources/IconKiln/IconKilnApp.swift)的五个按钮各自显示图标和下方文字。[打包脚本](Scripts/PackageMacOS.sh)将构建 SDK 版本写入可执行文件，让支持 Liquid Glass 的系统绘制玻璃按钮。最低部署目标为 macOS 14。
 
 ### 验证
 
-Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](scripts/check-native-png.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14、26 和 Intel 实机待验。
+Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](Scripts/CheckNativePNG.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14、26 和 Intel 实机待验。
 
 ## 2026-12-08 · 本地验收结果按发布版本归档
 
 ### 工作内容
 
-[验收目录脚本](scripts/new-test-run.mjs)在同一目标版本下为每次运行创建独立目录。[Apple 图标实验](experiments/apple-icon/README.md#复跑)使用相同入口。[归档约定](AGENTS.md#本地验收归档)说明正式发布后何时推进目录版本。
+[验收目录脚本](Scripts/NewTestRun.mjs)在同一目标版本下为每次运行创建独立目录。[Apple 图标实验](experiments/apple-icon/README.md#复跑)使用相同入口。[归档约定](AGENTS.md#本地验收归档)说明正式发布后何时推进目录版本。
 
 ### 验证
 
@@ -30,7 +44,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 ### 工作内容
 
-[打包脚本](scripts/package-macos.sh)生成 1.0.0 的 arm64 ZIP 和 SHA-256 文件。应用随附 [GPL-3.0-only](LICENSE) 与[素材归属](NOTICE.md)。[安装说明](README.md#安装更新与回退)覆盖来源核对、未公证提示、升级和回退。
+[打包脚本](Scripts/PackageMacOS.sh)生成 1.0.0 的 arm64 ZIP 和 SHA-256 文件。应用随附 [GPL-3.0-only](LICENSE) 与[素材归属](NOTICE.md)。[安装说明](README.md#安装更新与回退)覆盖来源核对、未公证提示、升级和回退。
 
 ### 验证
 
@@ -44,7 +58,7 @@ macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测�
 
 ### 验证
 
-Apple Silicon、macOS 27.2.1 的解压应用中，两个同名素材与一个坏文件得到 2/3 成功。原地修复重试后 3/3 完成，[独立解码](scripts/check-batch-exports.mjs)验证三张 256 px PNG 与前两项的像素稳定性。取消 19 项 ICNS 时保留 4 项成功。窄窗口中用快捷键选层、微调并保存，重开项目恢复图层。实际开启旁白走查结果列表并恢复原设置；已核对辅助功能树中的文件、错误和动作，未录制或核对语音内容。10 项原生测试通过。
+Apple Silicon、macOS 27.2.1 的解压应用中，两个同名素材与一个坏文件得到 2/3 成功。原地修复重试后 3/3 完成，[独立解码](Scripts/CheckBatchExports.mjs)验证三张 256 px PNG 与前两项的像素稳定性。取消 19 项 ICNS 时保留 4 项成功。窄窗口中用快捷键选层、微调并保存，重开项目恢复图层。实际开启旁白走查结果列表并恢复原设置；已核对辅助功能树中的文件、错误和动作，未录制或核对语音内容。10 项原生测试通过。
 
 ## 2026-12-08 · 导出可编辑分层应用图标
 
@@ -80,7 +94,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 ### 验证
 
 - Apple Silicon，macOS 27.2.1。从干净源码运行 `swift test`（7 项通过）和 `bash scripts/package-macos.sh`，在签名校验通过的解压应用中导入 JPEG，选择文件夹模板、添加文字、撤销、重做并导出。保存项目、清除后重开，模板与图层均恢复。
-- 运行 [经典格式独立检查](scripts/check-classic-exports.mjs)，编辑前后的 PNG 像素发生变化，重开项目的 256 × 256 PNG 与保存前 RGBA 完全相同；用 iconutil 反解 ICNS、unzip 读取 ZIP、pngjs 解码，两套十张图的文件名、尺寸和像素逐一匹配。通过窗口导入静态 SVG 并导出；透明 PNG 的 128 × 128 基线 Alpha 为 0、0、128、255。`npm test` 通过 4 项。
+- 运行 [经典格式独立检查](Scripts/CheckClassicExports.mjs)，编辑前后的 PNG 像素发生变化，重开项目的 256 × 256 PNG 与保存前 RGBA 完全相同；用 iconutil 反解 ICNS、unzip 读取 ZIP、pngjs 解码，两套十张图的文件名、尺寸和像素逐一匹配。通过窗口导入静态 SVG 并导出；透明 PNG 的 128 × 128 基线 Alpha 为 0、0、128、255。`npm test` 通过 4 项。
 
 ### 兼容与迁移
 
@@ -90,7 +104,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- 在[命名约定](AGENTS.md#文件与目录命名)中固定使用 `CHANGELOG.md` 和 `CHANGELOG_en.md`，更新两版 README、语言切换链接和 [PR 检查脚本](scripts/check-changelog.mjs)。
+- 在[命名约定](AGENTS.md#文件与目录命名)中固定使用 `CHANGELOG.md` 和 `CHANGELOG_en.md`，更新两版 README、语言切换链接和 [PR 检查脚本](Scripts/CheckChangelog.mjs)。
 
 ### 验证
 
@@ -101,7 +115,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 ### 工作内容
 
 - [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](experiments/apple-icon/probe/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
-- [打包脚本](scripts/package-macos.sh)生成小写 ZIP 名；现有本机测试包仅改名，两次原生验收的文件分别归入 `test-results/native-001/` 和 `test-results/native-002/`。
+- [打包脚本](Scripts/PackageMacOS.sh)生成小写 ZIP 名；现有本机测试包仅改名，两次原生验收的文件分别归入 `test-results/native-001/` 和 `test-results/native-002/`。
 
 ### 验证
 
@@ -147,7 +161,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- 新增 [SwiftUI 工作台](Sources/IconKiln/IconKilnApp.swift)、[本地 PNG 处理](Sources/IconKilnCore/PNGIcon.swift)和[打包脚本](scripts/package-macos.sh)。通过系统面板选择 PNG，调整方形尺寸、预览并导出。保留 M1 样本和兼容矩阵。
+- 新增 [SwiftUI 工作台](Sources/IconKiln/IconKilnApp.swift)、[本地 PNG 处理](Sources/IconKilnCore/PNGIcon.swift)和[打包脚本](Scripts/PackageMacOS.sh)。通过系统面板选择 PNG，调整方形尺寸、预览并导出。保留 M1 样本和兼容矩阵。
 - [开发路线](AGENTS.md#实施顺序)改为原生 M0–M5。移除 Web 运行入口和 Render 发布工作流，首个试用包只在本机保存。全部阶段验收后发布正式 GitHub Release。
 
 ### 验证
@@ -188,7 +202,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- [工作流](.github/workflows/changelog.yml)在 PR 更新时运行[格式检查](scripts/check-changelog.mjs)，核对顶部新条目的日期、章节顺序和正文、工作内容中的仓库路径，以及 PR 描述指向该条目的链接。错误定位到 changelog 行号。
+- [工作流](.github/workflows/changelog.yml)在 PR 更新时运行[格式检查](Scripts/CheckChangelog.mjs)，核对顶部新条目的日期、章节顺序和正文、工作内容中的仓库路径，以及 PR 描述指向该条目的链接。错误定位到 changelog 行号。
 
 ### 验证
 

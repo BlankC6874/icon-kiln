@@ -2,21 +2,35 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Use PascalCase for Scripts and its files
+
+### Changes
+
+The [Scripts directory](Scripts/) and its file stems now use PascalCase. Extensions and the `.test.mjs` suffix follow the existing [naming convention](AGENTS.md#文件与目录命名). npm, GitHub Actions, the Apple icon experiment and the [build instructions](README_en.md#build-from-source) use the new paths.
+
+### Verification
+
+On Apple Silicon with macOS 27.2.1, exported a clean source tree from the Git index and checked the exact spelling of all nine script paths. All four npm tests and ten Swift tests passed. Ran `bash Scripts/PackageMacOS.sh`, verified the signature and launched the app from the extracted ZIP. The renamed PNG, classic and batch checks passed against archived outputs. The layered check produced six Apple renders and compiled the sample app with Xcode. The experiment generator also created three sample packages under the versioned results directory.
+
+### Compatibility and migration
+
+Update both the directory and filenames in local commands, bookmarks and automation. For example, replace `bash scripts/package-macos.sh` with `bash Scripts/PackageMacOS.sh`. Commands in historical verification entries retain their original spelling.
+
 ## 2026-12-08 · Show captions below glass toolbar buttons
 
 ### Changes
 
-Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a symbol with its name underneath. The [packaging script](scripts/package-macos.sh) records the build SDK in the executable so supported systems draw the native Liquid Glass controls. The minimum deployment target is macOS 14.
+Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a symbol with its name underneath. The [packaging script](Scripts/PackageMacOS.sh) records the build SDK in the executable so supported systems draw the native Liquid Glass controls. The minimum deployment target is macOS 14.
 
 ### Verification
 
-On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](scripts/check-native-png.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Actual macOS 14, macOS 26 and Intel systems remain untested.
+On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Actual macOS 14, macOS 26 and Intel systems remain untested.
 
 ## 2026-12-08 · Archive local test runs by release version
 
 ### Changes
 
-The [run directory script](scripts/new-test-run.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](experiments/apple-icon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
+The [run directory script](Scripts/NewTestRun.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](experiments/apple-icon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
 
 ### Verification
 
@@ -30,7 +44,7 @@ Historical runs can be found by appending their original directory names to `tes
 
 ### Changes
 
-The [packaging script](scripts/package-macos.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](LICENSE) and [asset credits](NOTICE.md). The [installation guide](README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
+The [packaging script](Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](LICENSE) and [asset credits](NOTICE.md). The [installation guide](README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
 
 ### Verification
 
@@ -44,7 +58,7 @@ The [batch sheet](Sources/IconKiln/BatchView.swift) applies the current canvas t
 
 ### Verification
 
-In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](scripts/check-batch-exports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
+In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](Scripts/CheckBatchExports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
 
 ## 2026-12-08 · Export editable layered app icons
 
@@ -80,7 +94,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 ### Verification
 
 - On Apple Silicon with macOS 27.2.1, all seven Swift tests passed in a clean source tree. Ran `bash scripts/package-macos.sh`, verified the extracted app’s signature, and used it to import a JPEG, select the folder template, add a text layer, undo, redo, save the project, and export. Reopening the project after clearing the canvas restored its template and layers.
-- The [independent format check](scripts/check-classic-exports.mjs) confirmed the edits changed the PNG and the 256 × 256 export after reopening was pixel-identical to the saved composition. Decoding the ICNS with iconutil and reading the ZIP with unzip yielded ten matching names, dimensions, and pixel buffers when decoded with pngjs. Also opened and exported a static SVG through the app. The 128 × 128 PNG baseline returned alpha values of 0, 0, 128, and 255. All four npm tests passed.
+- The [independent format check](Scripts/CheckClassicExports.mjs) confirmed the edits changed the PNG and the 256 × 256 export after reopening was pixel-identical to the saved composition. Decoding the ICNS with iconutil and reading the ZIP with unzip yielded ten matching names, dimensions, and pixel buffers when decoded with pngjs. Also opened and exported a static SVG through the app. The 128 × 128 PNG baseline returned alpha values of 0, 0, 128, and 255. All four npm tests passed.
 
 ### Compatibility and migration
 
@@ -90,7 +104,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- The [naming guide](AGENTS.md#文件与目录命名) specifies `CHANGELOG.md` and `CHANGELOG_en.md`. Both READMEs, the language switchers, and the [PR checker](scripts/check-changelog.mjs) now use the new names.
+- The [naming guide](AGENTS.md#文件与目录命名) specifies `CHANGELOG.md` and `CHANGELOG_en.md`. Both READMEs, the language switchers, and the [PR checker](Scripts/CheckChangelog.mjs) now use the new names.
 
 ### Verification
 
@@ -101,7 +115,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 ### Changes
 
 - Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](experiments/apple-icon/probe/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
-- The [packaging script](scripts/package-macos.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
+- The [packaging script](Scripts/PackageMacOS.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
 
 ### Verification
 
@@ -147,7 +161,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added the [SwiftUI editor](Sources/IconKiln/IconKilnApp.swift), [local PNG processing](Sources/IconKilnCore/PNGIcon.swift), and a [packaging script](scripts/package-macos.sh). Users can open a PNG in the system file picker, choose a square output size, preview the result, and export it. The M1 samples and compatibility matrix remain available.
+- Added the [SwiftUI editor](Sources/IconKiln/IconKilnApp.swift), [local PNG processing](Sources/IconKilnCore/PNGIcon.swift), and a [packaging script](Scripts/PackageMacOS.sh). Users can open a PNG in the system file picker, choose a square output size, preview the result, and export it. The M1 samples and compatibility matrix remain available.
 - Updated the [M0–M5 roadmap](AGENTS.md#实施顺序) for the native app and removed the web entry point and Render release workflow. The first test package stays local. A public GitHub Release is planned after all milestones pass acceptance.
 
 ### Verification
@@ -190,7 +204,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added a [workflow](.github/workflows/changelog.yml) that runs the [changelog checker](scripts/check-changelog.mjs) when a pull request changes. It checks dates and placement of new entries, section order and content, repository paths, and links from the PR description to each new entry. Errors include the changelog line number.
+- Added a [workflow](.github/workflows/changelog.yml) that runs the [changelog checker](Scripts/CheckChangelog.mjs) when a pull request changes. It checks dates and placement of new entries, section order and content, repository paths, and links from the PR description to each new entry. Errors include the changelog line number.
 
 ### Verification
 

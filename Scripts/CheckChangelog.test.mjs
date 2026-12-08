@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { check, prLinkResolver } from './check-changelog.mjs'
+import { check, prLinkResolver } from './CheckChangelog.mjs'
 
 const title = '2026-12-08 · 校验变更'
 const anchor = '2026-12-08--校验变更'
