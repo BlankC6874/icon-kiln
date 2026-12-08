@@ -1,5 +1,15 @@
 # Icon Kiln 变更日志
 
+## 2026-12-08 · 自动检查 PR 的变更日志
+
+### 工作内容
+
+- [工作流](.github/workflows/changelog.yml)在 PR 更新时运行[格式检查](scripts/check-changelog.mjs)，核对顶部新条目的日期、章节顺序和正文、工作内容中的仓库路径，以及 PR 描述指向该条目的链接。错误定位到 changelog 行号。
+
+### 验证
+
+- 在 macOS 上运行 `node --test scripts/check-changelog.test.mjs`，四组样例通过，覆盖正常条目、错误日期、非顶部新增、空章节、无效文件和指向旧版本的 PR 链接。
+
 ## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支
 
 ### 工作内容
