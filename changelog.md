@@ -8,7 +8,7 @@
 
 ### 验证
 
-- 在 macOS 上运行 `PLAYWRIGHT_CHANNEL=chrome npm test`，网页上传、下载、透明度、删除、隔离及非法文件检查 2/2 通过。PR 工作流另用 Linux 容器运行同一套测试；首次公网验收在托管服务连接后执行。
+- 在 macOS 上运行 `PLAYWRIGHT_CHANNEL=chrome npm test`，网页上传、下载、透明度、删除、隔离及非法文件检查 2/2 通过。[Linux 容器验收](https://github.com/BlankC6874/icon-kiln/actions/runs/48009167469)通过同一套浏览器测试。512 MiB、0.5 核限制下，满幅 1024 像素样本用 CPU 0.169 秒，期间容器累计峰值 42.2 MiB；两张并发共用 CPU 0.186 秒，累计峰值 53.9 MiB。首次公网验收在托管服务连接后执行。
 
 ### 兼容与迁移
 
