@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Simplify the AppleIcon sample project layout
+
+### Changes
+
+The [sample source](Experiments/AppleIcon/IconProbe/IconProbe.swift) and [Xcode project](Experiments/AppleIcon/IconProbe.xcodeproj) now sit side by side under AppleIcon. The [generator](Experiments/AppleIcon/Generate.ts) and [layered export check](Scripts/CheckLayeredExports.sh) copy both into each standalone project. The [experiment guide](Experiments/AppleIcon/README.md#复跑) uses the new sample, reference and script paths.
+
+### Verification
+
+On Apple Silicon with macOS 27.2.1 and Xcode 27.2, ran `node Experiments/AppleIcon/Generate.ts` followed by `bash Experiments/AppleIcon/Verify.sh "$run"` on its output. All three sample projects compiled and all 18 renders passed independent decoding. The layered export check validated six more renders and compiled its sample. A clean source build passed ten Swift tests and four npm tests. The packaged app passed signature verification and launched from the extracted ZIP.
+
+### Compatibility and migration
+
+Remove `probe/` from local project paths and use `Reference/`, `Samples/`, `CheckRenders.mjs`, `Generate.ts` and `Verify.sh` in commands and bookmarks. Existing run directories can still be passed to the renamed verification script.
+
 ## 2026-12-08 · Rename the experiment directories to Experiments/AppleIcon
 
 ### Changes
@@ -128,7 +142,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](Experiments/AppleIcon/probe/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
+- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](Experiments/AppleIcon/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
 - The [packaging script](Scripts/PackageMacOS.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
 
 ### Verification

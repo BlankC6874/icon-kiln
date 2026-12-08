@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-run=${1:?Pass the directory printed by generate.ts}
+run=${1:?Pass the directory printed by Generate.ts}
 tool=${ICTOOL:-/Applications/Icon Composer.app/Contents/Executables/ictool}
 "$tool" --version
 for sample in layered logo photo; do
@@ -29,4 +29,4 @@ for sample in layered logo photo; do
   /usr/libexec/PlistBuddy -c 'Print CFBundleIconName' "$app/Contents/Info.plist" | grep -qx AppIcon
   echo "$sample: $app"
 done
-node Experiments/AppleIcon/check-renders.mjs "$run"
+node Experiments/AppleIcon/CheckRenders.mjs "$run"

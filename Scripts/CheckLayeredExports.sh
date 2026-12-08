@@ -4,12 +4,14 @@ set -eu
 input=${1:?Pass the directory containing app-icon.zip and icon-layers.zip}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 run=$(mktemp -d "$input/check-XXXXXX")
-cp -R "$repo/Experiments/AppleIcon/probe" "$run/project"
+experiment="$repo/Experiments/AppleIcon"
+mkdir "$run/project"
+cp -R "$experiment/IconProbe" "$experiment/IconProbe.xcodeproj" "$run/project/"
 unzip -q "$input/app-icon.zip" -d "$run/project/IconProbe"
 unzip -q "$input/icon-layers.zip" -d "$run"
 tool=${ICTOOL:-/Applications/Icon Composer.app/Contents/Executables/ictool}
 icon="$run/project/IconProbe/AppIcon.icon"
-python3 - "$icon" "$run/Icon-Layers" "$repo/Experiments/AppleIcon/samples" <<'PY'
+python3 - "$icon" "$run/Icon-Layers" "$experiment/Samples" <<'PY'
 import json, pathlib, sys
 import xml.etree.ElementTree as xml
 icon, materials, samples = map(pathlib.Path, sys.argv[1:])

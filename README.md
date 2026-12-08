@@ -37,7 +37,7 @@ open "dist/macos/Icon Kiln.app"
 
 脚本为本机架构生成 .app 和 ZIP，并校验签名。独立验收需 Node.js 22.18+。先运行 `npm ci` 和 `npm test`，再从解压的 ZIP 启动应用。
 
-**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.1/`。打开[满幅照片](Experiments/AppleIcon/samples/photo.png)，用原图模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.1/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用原图模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/验收目录"
@@ -47,7 +47,7 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 
 ## 分层应用图标
 
-依次导入[后景](Experiments/AppleIcon/samples/back.svg)与[前景](Experiments/AppleIcon/samples/front.svg)，在底部选择「应用图标 ZIP」。检查器切换到应用图标背景和图层填色。为前景打开「图标图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。经典模板和透明背景用于静态格式。分层画布有独立的系统渐变背景，深色和单色外观由系统派生，窗口展示构图的近似预览。
+依次导入[后景](Experiments/AppleIcon/Samples/back.svg)与[前景](Experiments/AppleIcon/Samples/front.svg)，在底部选择「应用图标 ZIP」。检查器切换到应用图标背景和图层填色。为前景打开「图标图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。经典模板和透明背景用于静态格式。分层画布有独立的系统渐变背景，深色和单色外观由系统派生，窗口展示构图的近似预览。
 
 解压第一份得到可在 Icon Composer 编辑的 `AppIcon.icon`。一组内按前到后排列图层。未变换的 1024 方形 SVG 保留为矢量；位移、缩放、裁切、透明度、文字及其他尺寸的素材分别绘入独立的 1024 像素透明 PNG。图层填色和背景保留为 Composer 参数。第二份 ZIP 含相同顺序的素材、原始输入及记录变换的 `layers.json`。
 
