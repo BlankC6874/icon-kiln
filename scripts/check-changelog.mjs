@@ -61,7 +61,7 @@ export function check({ base, current, files, body, resolveAnchor }) {
   const old = new Set(entries(base).map(e => e.title))
   const all = entries(current)
   const added = all.filter(e => !old.has(e.title))
-  if (!added.length) report(1, '请在 changelog.md 顶部新增本次改动的条目。')
+  if (!added.length) report(1, '请在 CHANGELOG.md 顶部新增本次改动的条目。')
 
   const targets = parse(body).flatMap(b => (b.children ?? [])
     .filter(t => t.type === 'link_open').map(t => t.attrGet('href')))
@@ -85,7 +85,7 @@ export function check({ base, current, files, body, resolveAnchor }) {
       }
     }
     if (!targets.some(href => resolveAnchor(href, entry))) {
-      report(entry.line, '请在 PR 描述中链接 changelog.md#' + entry.anchor + '。')
+      report(entry.line, '请在 PR 描述中链接 CHANGELOG.md#' + entry.anchor + '。')
     }
   }
   return errors
@@ -100,7 +100,7 @@ export function prLinkResolver(pr, readRevision) {
     let url
     try { url = new URL(href) } catch { return false }
     if (url.origin !== 'https://github.com' || decode(url.hash.slice(1)) !== entry.anchor) return false
-    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)\/changelog\.md$/.exec(decode(url.pathname))
+    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)\/CHANGELOG\.md$/.exec(decode(url.pathname))
     if (!match) return false
     const [, repo, ref] = match
     const sameRepo = name => repo.toLowerCase() === name?.toLowerCase()
@@ -119,17 +119,19 @@ export function prLinkResolver(pr, readRevision) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { pull_request: pr } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
+  // A PR that renames the changelog still compares against the previous entries.
+  const basePath = git('ls-tree', '--name-only', pr.base.sha, '--', 'CHANGELOG.md').trim() || 'changelog.md'
   const errors = check({
-    base: git('show', pr.base.sha + ':changelog.md'),
-    current: readFileSync('changelog.md', 'utf8'),
+    base: git('show', pr.base.sha + ':' + basePath),
+    current: readFileSync('CHANGELOG.md', 'utf8'),
     files: new Set(git('ls-files', '-z').split('\0').filter(Boolean)),
     body: pr.body ?? '',
     resolveAnchor: prLinkResolver(pr, revision => {
-      try { return git('show', revision + ':changelog.md') } catch { return '' }
+      try { return git('show', revision + ':CHANGELOG.md') } catch { return '' }
     })
   })
   for (const { line, message } of errors) {
-    console.error('::error file=changelog.md,line=' + line + '::' + message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'))
+    console.error('::error file=CHANGELOG.md,line=' + line + '::' + message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'))
   }
   if (errors.length) process.exitCode = 1
   else console.log('Changelog entries, repository paths and PR links verified.')

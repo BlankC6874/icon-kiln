@@ -1,6 +1,16 @@
 # Icon Kiln 变更日志
 
-简体中文 · [English](changelog_en.md)
+简体中文 · [English](CHANGELOG_en.md)
+
+## 2026-12-08 · 固定中英文变更日志文件名
+
+### 工作内容
+
+- 在[命名约定](AGENTS.md#文件与目录命名)中固定使用 `CHANGELOG.md` 和 `CHANGELOG_en.md`，更新两版 README、语言切换链接和 [PR 检查脚本](scripts/check-changelog.mjs)。
+
+### 验证
+
+- 核对 Git 中的文件名与文档相对链接的大小写。`npm test` 通过，覆盖了 PR 链接误用旧文件名的情况。
 
 ## 2026-12-08 · 统一原生工程路径与本机测试包名称
 
@@ -22,7 +32,7 @@
 
 ### 工作内容
 
-- 增加[英文使用说明](README_en.md)和[英文变更日志](changelog_en.md)，补齐已有八条历史记录，并在仓库 About 的中文简介后追加英文。[贡献规范](AGENTS.md#文档随行为更新)要求同步维护两种文档，提交、PR 和合并消息均使用中英双语。
+- 增加[英文使用说明](README_en.md)和[英文变更日志](CHANGELOG_en.md)，补齐已有八条历史记录，并在仓库 About 的中文简介后追加英文。[贡献规范](AGENTS.md#文档随行为更新)要求同步维护两种文档，提交、PR 和合并消息均使用中英双语。
 
 ### 验证
 

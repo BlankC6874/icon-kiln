@@ -1,6 +1,16 @@
 # Icon Kiln changelog
 
-[简体中文](changelog.md) · English
+[简体中文](CHANGELOG.md) · English
+
+## 2026-12-08 · Standardize the bilingual changelog filenames
+
+### Changes
+
+- The [naming guide](AGENTS.md#文件与目录命名) specifies `CHANGELOG.md` and `CHANGELOG_en.md`. Both READMEs, the language switchers, and the [PR checker](scripts/check-changelog.mjs) now use the new names.
+
+### Verification
+
+- Checked the exact case of the filenames in Git and the relative links in the documentation. All `npm test` cases passed, including a PR link that uses the old spelling and should be rejected.
 
 ## 2026-12-08 · Standardize native project paths and test package names
 
