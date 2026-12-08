@@ -46,6 +46,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public var content: Content
   public var scale = 1.0
   public var x = 0.0, y = 0.0
+  public var composerTint: Ink?
   public var opacity = 1.0
   public var fillFrame = false
   public var removeBackground = false

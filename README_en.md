@@ -35,9 +35,13 @@ node scripts/check-classic-exports.mjs "/path/to/output-directory"
 
 **Verify PNG transparency.** Clear the canvas, open the [256 × 128 transparency fixture](Tests/fixtures/alpha-bands.png), and export it at 128 px. Run `node scripts/check-native-png.mjs "/path/to/output-directory/alpha-128.png"`. Expect a 128 × 128 image with alpha values of 0, 0, 128, and 255.
 
-## M1 layered icon experiments
+## Layered app icons
 
-The [Apple toolchain experiments and compatibility matrix](experiments/apple-icon/README.md) document Icon Composer round trips, Xcode builds, and comparisons between rendering generations 26 and 27. Exporting editable Apple `.icon` packages from the workbench is planned for [M3](AGENTS.md#实施顺序).
+Import the [back](experiments/apple-icon/samples/back.svg) and [front](experiments/apple-icon/samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered preview approximates the composition against the app icon background. The system renders its gradient and derives Dark and Mono appearances.
+
+Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
+
+Run `bash scripts/check-layered-exports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](experiments/apple-icon/README.md#原生编辑与编译). See the [compatibility matrix](experiments/apple-icon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
 ## Moving from the web prototype
 

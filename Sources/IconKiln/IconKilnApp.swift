@@ -76,6 +76,10 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
+          if session.format.layered {
+            Text("近似预览 · 系统生成高光及深色、单色外观").font(.caption).foregroundStyle(.secondary)
+              .padding(.bottom, 6)
+          }
         }.frame(minWidth: 290)
         ScrollView {
           inspector.padding(16)
@@ -87,7 +91,7 @@ private struct EditorView: View {
           .font(.callout).foregroundStyle(.secondary).lineLimit(2)
         Spacer()
         Picker("格式", selection: $session.format) {
-          ForEach(ClassicExport.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+          ForEach(ExportFormat.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }.fixedSize()
         if session.format == .png {
           Picker("尺寸", selection: setting(\.size)) {
@@ -154,14 +158,18 @@ private struct EditorView: View {
   @ViewBuilder private var inspector: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text("画布").font(.headline)
-      Picker("模板", selection: setting(\.template)) {
-        ForEach(IconTemplate.allCases, id: \.self) { Text($0.title).tag($0) }
-      }
-      if session.project.template == .original {
-        Toggle("透明背景", isOn: setting(\.transparent))
-      }
-      if session.project.template != .original || !session.project.transparent {
-        ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
+      if session.format.layered {
+        ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
+      } else {
+        Picker("模板", selection: setting(\.template)) {
+          ForEach(IconTemplate.allCases, id: \.self) { Text($0.title).tag($0) }
+        }
+        if session.project.template == .original {
+          Toggle("透明背景", isOn: setting(\.transparent))
+        }
+        if session.project.template != .original || !session.project.transparent {
+          ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
+        }
       }
       adjustment("留白", setting(\.padding), 0...0.4)
       Divider()
@@ -175,12 +183,18 @@ private struct EditorView: View {
         Button {
           session.selected = layer.id
         } label: {
-          Label(layer.name, systemImage: symbol(layer)).lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-            .background(
-              session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
-              in: RoundedRectangle(cornerRadius: 5))
-        }.buttonStyle(.plain)
+          HStack {
+            Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
+            if session.selected == layer.id {
+              Image(systemName: "checkmark").accessibilityHidden(true)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+          .background(
+            session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
+            in: RoundedRectangle(cornerRadius: 5))
+        }.buttonStyle(.plain).accessibilityAddTraits(
+          session.selected == layer.id ? .isSelected : [])
       }
       if let layer = session.layer,
         let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
@@ -198,6 +212,24 @@ private struct EditorView: View {
         } else {
           Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
           Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
+        }
+        if session.format.layered {
+          Toggle(
+            "图标图层着色",
+            isOn: Binding(
+              get: { layer.composerTint != nil },
+              set: { enabled in
+                session.editLayer { $0.composerTint = enabled ? Ink(0, 136, 255) : nil }
+              }))
+          if let tint = layer.composerTint {
+            ColorPicker(
+              "图层填色",
+              selection: color(
+                Binding(
+                  get: { layer.composerTint ?? tint },
+                  set: { ink in session.editLayer { $0.composerTint = ink } })),
+              supportsOpacity: false)
+          }
         }
         adjustment("缩放", layerSetting(\.scale, layer), 0.1...4)
         adjustment("水平位置", layerSetting(\.x, layer), -1...1)

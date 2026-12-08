@@ -83,18 +83,27 @@ enum Artwork {
 
 extension IconProject {
   // All formats use this canvas. Coordinates are normalized; positive y in the editor is down.
-  public func render(edge: Int) throws -> Data {
+  public func render(edge: Int, layeredPreview: Bool = false) throws -> Data {
     guard (1...1024).contains(edge) else { throw PNGError.invalidSize }
     let ctx = try Artwork.bitmap(edge, edge)
     let unit = CGFloat(edge) / 1024
     ctx.scaleBy(x: unit, y: unit)
-    let frame = drawTemplate(in: ctx)
+    let frame: CGRect
+    if layeredPreview {
+      frame = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+      ctx.setFillColor(background.cg)
+      ctx.fill(frame)
+    } else {
+      frame = drawTemplate(in: ctx)
+    }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
     for layer in layers {
       try Task.checkCancellation()
       ctx.saveGState()
       ctx.clip(to: area)
       ctx.setAlpha(layer.opacity)
+      let tint = layeredPreview ? layer.composerTint : nil
+      if tint != nil { ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
       let center = CGPoint(x: area.midX + layer.x * 1024, y: area.midY - layer.y * 1024)
       switch layer.content {
       case .image(let data):
@@ -118,10 +127,18 @@ extension IconProject {
         let line = CTLineCreateWithAttributedString(string)
         let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         let scale = min(1, area.width / max(1, bounds.width)) * layer.scale
+        ctx.saveGState()
         ctx.translateBy(x: center.x, y: center.y)
         ctx.scaleBy(x: scale, y: scale)
         ctx.textPosition = CGPoint(x: -bounds.midX, y: -bounds.midY)
         CTLineDraw(line, ctx)
+        ctx.restoreGState()
+      }
+      if let tint {
+        ctx.setBlendMode(.sourceIn)
+        ctx.setFillColor(tint.cg)
+        ctx.fill(ctx.boundingBoxOfClipPath)
+        ctx.endTransparencyLayer()
       }
       ctx.restoreGState()
     }
