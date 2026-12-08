@@ -1,0 +1,58 @@
+# M1 · 可编辑 macOS 图标实验
+
+2026-12-08，三份样本均从生成、ZIP 解压走到 Icon Composer 回读、Apple 渲染和 Xcode 示例应用编译。分层样本另做了前景改色、保存、关闭、重开、再编译。网页仍提供 M0 的 PNG 下载。
+
+## 输入和已验证字段
+
+[原生基准](reference/ComposerBaseline.icon/icon.json)由独立版 Icon Composer 新建。通过 New Image 先导入 back.svg，再导入 front.svg，保存。生成器沿用该项目的背景、组和平台设置，并按样本指定图层。每个 ZIP 顶层只有 AppIcon.icon，目录含 icon.json 与 Assets/。以下样本都是 1024 × 1024。
+
+| 样本 | 素材和预期构图 | Composer 回读 |
+| --- | --- | --- |
+| 重叠 SVG | [青色圆角矩形](samples/back.svg)和[橙圆](samples/front.svg)背景透明。圆心 (627,584)，交叠部分显示橙圆 | 一组两层，清单中 front 在 back 之前 |
+| 透明 Logo | [PNG](samples/logo.png) 中央半透明青色圆盘上有不透明米色三角，圆盘以外透明 | 一组一层，背景在透明区可见 |
+| 满幅影像 | [PNG](samples/photo.png) 中右侧为陶碗，左侧为蓝绿色织物，四边填满。使用内置 ImageGen 生成后缩放到 1024 方形并保存为调色板 PNG | 一组一层，照片纹理延伸到系统蒙版边缘 |
+
+满幅样本的生成提示为 “Square full-bleed macro photograph of an unmarked terracotta bowl on a teal linen cloth in soft side light, rim crosses the upper right corner, natural texture across the entire frame, no lettering, no frame, no people. Original anonymous image for testing a macOS icon pipeline.” 复跑使用仓库中的固定 PNG。
+
+本次回读了背景 fill.automatic-gradient、有序 groups[].layers、image-name、name 和原生组的 shadow、translucency。改色副本还验证了图层 fill.solid。坐标来自素材本身。自定义位移、独立 Dark / Mono 外观覆盖、多组组合仍待逐项验证。本次外观矩阵使用系统派生值。
+
+## 复跑
+
+工作目录为仓库根目录。需要 Node.js 22.18+、npm、zip、unzip、完整 Xcode 和独立 Icon Composer。本次使用 arm64 macOS 27.2.1 (26B131)、Xcode 27.2 (27B52)、Icon Composer 和其 ictool 27.0 (129)。
+
+```sh
+npm ci
+run=$(node experiments/apple-icon/generate.ts)
+bash experiments/apple-icon/verify.sh "$run"
+```
+
+[生成器](generate.ts)每次创建新的 test-results/apple-icon-* 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](verify.sh)运行独立应用内的 `/Applications/Icon Composer.app/Contents/Executables/ictool`。可用环境变量 ICTOOL 选择等效版本。用该工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。
+
+脚本检查三个 .app 的可执行文件、Assets.car 和 Info.plist 中的 CFBundleIconName，再用 [pngjs](check-renders.mjs) 独立解码 18 张 PNG，核对尺寸、角点透明、中心不透明、渲染世代间像素有差异和重叠区域颜色。原始 PNG 与构建日志在各样本的 renders/ 和 build.log。普通 npm test 会清理默认 test-results 目录，同时保留实验时运行 `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser`。
+
+## 观察矩阵
+
+每张对照图上排为世代 26，下排为 27。各行从左至右为 Default、Dark、Mono。图中每格由 256 像素原始导出缩至 160 像素，并铺在浅灰底上。
+
+| 样本 | 两个渲染世代的观察 | macOS 27.2.1 的实际应用 |
+| --- | --- | --- |
+| [重叠 SVG 对照图](reference/layered.png) | 两代均保持橙圆在前。26 的左上亮边较宽，27 的圆边较细；Mono 中方块、圆形和交叠边界可辨 | Xcode 编译、Finder 列表图标、启动示例窗口已验。Dock 外观待验 |
+| [透明 Logo 对照图](reference/logo.png) | 两代均保留三角轮廓。26 中三角侧缘亮边更明显 | Xcode 编译通过 |
+| [满幅影像对照图](reference/photo.png) | Default 和 Dark 中可辨陶碗与织物，Mono 中可辨碗缘与纹理 | Xcode 编译通过 |
+
+macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 26 生成的图只覆盖渲染器参数。Mono 的透明及着色底色组合另待验证。
+
+## 原生编辑与编译
+
+在上述命令后，复制解压后的分层示例，在 Icon Composer 打开副本的 AppIcon.icon，选择 front 图层，将 Fill 从 Automatic 改为 Solid / Azure。保存、关闭文档、重新打开，核对 front 在 back 上方且保持 Solid / Azure。然后编译编辑后的副本。
+
+```sh
+cp -R "$run/layered/project" "$run/edited-project"
+open -a "Icon Composer" "$run/edited-project/Probe/AppIcon.icon"
+# 完成上述改色、保存与重开后执行
+xcodebuild -project "$run/edited-project/IconProbe.xcodeproj" -scheme IconProbe \
+  -configuration Release -destination 'platform=macOS' -derivedDataPath "$run/edited-build" \
+  CODE_SIGN_IDENTITY=- build
+```
+
+本次重开显示一组两层，front 的 solid 值为 extended-srgb:0.00000,0.53333,1.00000,1.00000。再次编译得到 BUILD SUCCEEDED。以相同参数渲染 27 Default，交叠处 (146,144) 的 RGB 从 (211,147,108) 变成 (59,135,247)，仅有后层的 (80,100) 保持 (64,121,122)。两处 Alpha 都是 255。Finder 验收使用原始 layered/build/Build/Products/Release/IconProbe.app，打开后窗口显示 “Icon Kiln · Icon compatibility probe”。
