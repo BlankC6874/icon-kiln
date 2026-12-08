@@ -2,6 +2,30 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Append implementation commit IDs to change titles · 1880a18
+
+### Changes
+
+Each change title ends with a middle dot and its implementation commit ID. The 21 historical entries in each language now identify the corresponding changes in Git. The [contributor instructions](AGENTS.md#changelog-条目验收) explain how to record the ID after committing the change. The [PR check](Scripts/CheckChangelog.mjs) compares dates and IDs across languages and verifies that each commit is reachable from the branch.
+
+### Verification
+
+Traced all 21 earlier headings to their changes in Git. All six `npm test` cases passed, including migration of old headings, mismatched dates or IDs, missing IDs and unreachable commits.
+
+### Compatibility and migration
+
+Use the new heading anchors, including the commit ID, in PR descriptions and bookmarks to the current changelog. Permalinks to older revisions retain the headings from those revisions.
+
+## 2026-12-08 · Describe every repository resource in the README trees · 90c942b
+
+### Changes
+
+The [Chinese](README.md#仓库结构) and [English](README_en.md#repository-structure) trees show where to find each source file, tool, sample, test, project manifest and document, with its purpose beside the name. The [contributor instructions](AGENTS.md#文档随行为更新) require updating both trees when a path or responsibility changes.
+
+### Verification
+
+Reconstructed the full paths from each README tree and compared them with `git ls-files` and its parent directories. Both trees cover 57 files, 18 subdirectories and the repository root, with a description on every line.
+
 ## 2026-12-08 · Simplify the AppleIcon sample project layout · 98b6061
 
 ### Changes
