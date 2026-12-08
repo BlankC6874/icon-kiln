@@ -65,6 +65,89 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 
 在本机应用中选择原 PNG 文件即可继续制作。旧网页的临时预览、下载链接和会话凭据已失效。
 
+## 仓库结构
+
+下列路径随源码分发。本机打包结果位于 `dist/macos/`，验收记录位于 `test-results/`。
+
+```text
+icon-kiln/  # Icon Kiln 仓库根目录
+├── .github/           # GitHub 自动化配置
+│   └── workflows/  # PR 和主分支的持续集成任务
+│       ├── changelog.yml  # 校验变更日志及 PR 中的条目链接
+│       └── macos.yml      # 在 macOS 上运行原生测试并构建分发包
+├── Experiments/       # 可复跑的技术验证项目
+│   └── AppleIcon/  # 用 Apple 工具生成、渲染和编译分层图标
+│       ├── IconProbe/            # 加载实验图标的示例应用源码
+│       │   └── IconProbe.swift  # 示例应用入口和启动确认窗口
+│       ├── IconProbe.xcodeproj/  # 用于编译示例应用及图标资源的 Xcode 工程
+│       │   └── project.pbxproj  # 示例 target、资源编译和构建设置
+│       ├── Reference/            # Icon Composer 基准包与渲染参照图
+│       │   ├── ComposerBaseline.icon/  # 在 Icon Composer 中创建的双层基准图标
+│       │   │   ├── Assets/    # 基准图标实际引用的矢量图层
+│       │   │   │   ├── back.svg   # 基准图标的青色圆角矩形后景
+│       │   │   │   └── front.svg  # 基准图标的橙色圆形前景
+│       │   │   └── icon.json  # 基准包的背景、图层顺序、材质和平台设置
+│       │   ├── layered.png             # 层叠 SVG 在两代系统渲染器中的外观对照
+│       │   ├── logo.png                # 透明 Logo 在两代系统渲染器中的外观对照
+│       │   └── photo.png               # 满幅照片在两代系统渲染器中的外观对照
+│       ├── Samples/              # 生成示例和验收导出时使用的原始素材
+│       │   ├── back.svg   # 层叠实验的青色矩形后景输入
+│       │   ├── front.svg  # 层叠实验的橙色圆形前景输入
+│       │   ├── logo.png   # 透明 Logo 样本，也是打包应用图标的源图
+│       │   └── photo.png  # 用于满幅裁切和构图验收的陶碗照片
+│       ├── CheckRenders.mjs      # 解码 18 张渲染图，核对透明度、图层顺序和世代差异
+│       ├── Generate.ts           # 从基准包和样本生成三套图标 ZIP 与示例工程
+│       ├── README.md             # 实验复跑步骤、已验证字段和兼容矩阵
+│       └── Verify.sh             # 调用 ictool 渲染外观，编译示例并运行像素检查
+├── macos/             # 组装原生应用包所需的资源
+│   └── Info.plist  # 应用标识、版本、最低系统及项目文件类型声明
+├── Scripts/           # 打包、独立验收和变更日志工具
+│   ├── CheckBatchExports.mjs    # 比对批量重试前后的 ZIP、输出命名和像素
+│   ├── CheckChangelog.mjs       # 校验变更条目与 PR 描述中的链接
+│   ├── CheckChangelog.test.mjs  # 变更日志格式、路径与链接的正反例
+│   ├── CheckClassicExports.mjs  # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
+│   ├── CheckLayeredExports.sh   # 检查分层导出包、Apple 渲染结果和示例编译
+│   ├── CheckMacOSPackage.sh     # 核验分发 ZIP 的校验和、签名、架构和随包资源
+│   ├── CheckNativePNG.mjs       # 独立解码 128 像素透明色块并抽样 Alpha
+│   ├── NewTestRun.mjs           # 在目标版本下为本次验收创建独立目录
+│   └── PackageMacOS.sh          # 构建、临时签名并生成 macOS 应用 ZIP 与校验文件
+├── Sources/           # 原生应用及共享图像处理源码
+│   ├── IconKiln/      # macOS 工作台界面与会话状态
+│   │   ├── BatchSession.swift   # 管理批量队列、取消、重试和结果保存
+│   │   ├── BatchView.swift      # 批量素材选择、逐项状态和保存界面
+│   │   ├── EditorSession.swift  # 管理导入、图层编辑、预览、撤销及保存
+│   │   └── IconKilnApp.swift    # 应用入口、菜单、工作台画布和检查器
+│   └── IconKilnCore/  # 供应用和测试共用的项目、渲染及导出模块
+│       ├── Artwork.swift        # 解码素材、清除纯色背景并合成模板和图层
+│       ├── BatchExport.swift    # 规划批量文件名、替换模板素材并归档成品
+│       ├── ClassicExport.swift  # 编码 PNG、ICNS 和标准 iconset ZIP
+│       ├── ExportFormat.swift   # 定义导出格式并分派到对应编码器
+│       ├── IconProject.swift    # 定义画布和图层，校验、保存及恢复项目
+│       ├── LayeredExport.swift  # 写入 Icon Composer 图标包与分层素材包
+│       ├── PNGIcon.swift        # 检查 PNG 输入并按支持的尺寸渲染图标
+│       └── StaticSVG.swift      # 解析静态 SVG 并限制元素、属性与外部引用
+├── Tests/             # 原生回归测试及其固定输入
+│   ├── fixtures/           # 用于可重复测试的固定素材
+│   │   └── alpha-bands.png  # 含全透明、半透明与不透明区域的 PNG 色块
+│   └── IconKilnCoreTests/  # 共享图像模块的 XCTest 测试集
+│       ├── BatchExportTests.swift    # 验证批量排序、重名、数量限制与部分重试
+│       ├── IconProjectTests.swift    # 验证项目往返、素材导入、编辑与小尺寸图标
+│       ├── LayeredExportTests.swift  # 核对分层包中的变换素材与原图
+│       └── PNGIconTests.swift        # 检查各尺寸的透明度及非法或超限输入
+├── .gitignore         # 排除本机依赖、构建产物和验收记录
+├── AGENTS.md          # 开发规范、里程碑和验收要求
+├── CHANGELOG.md       # 中文版变更、验证与迁移记录
+├── CHANGELOG_en.md    # 英文版变更、验证与迁移记录
+├── DESIGN.md          # 原生工作台的布局、交互与可访问性约定
+├── LICENSE            # GPL-3.0-only 许可证全文
+├── NOTICE.md          # 素材来源和第三方依赖归属
+├── package-lock.json  # 锁定 Node 验收工具的依赖版本
+├── package.json       # 声明 Node 工具依赖、版本要求和 npm 测试入口
+├── Package.swift      # SwiftPM 模块、可执行产品、测试与部署目标
+├── README.md          # 中文安装、编辑、导出与构建指南
+└── README_en.md       # 英文安装、编辑、导出与构建指南
+```
+
 ## 许可证与源码
 
 按 [GPL-3.0-only](LICENSE) 分发。每个正式版本随附同标签的源码和构建脚本，素材与依赖归属见 [NOTICE.md](NOTICE.md)。上述源码命令生成本机架构的应用、ZIP 和校验文件。维护者可运行 `bash Scripts/CheckMacOSPackage.sh dist/macos` 独立复核归档内的签名、架构、版本、图标和许可证。
