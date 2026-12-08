@@ -118,34 +118,33 @@ private struct EditorView: View {
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
+    .background(ToolbarCaptions())
     .toolbar {
-      Button {
-        batchSheet = true
-      } label: {
-        Label("批量导出…", systemImage: "square.stack.3d.down.right")
-      }.keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
-      Button {
-        session.choose()
-      } label: {
-        Label("打开…", systemImage: "plus")
+      ToolbarItem {
+        Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
+          .keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
       }
-      .keyboardShortcut("o").help("添加图层或打开项目")
-      Button {
-        session.saveProject()
-      } label: {
-        Label("保存项目…", systemImage: "square.and.arrow.down")
+      toolbarGap
+      ToolbarItem {
+        Button("打开…", systemImage: "plus", action: session.choose)
+          .keyboardShortcut("o").help("添加图层或打开项目")
       }
-      .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(session.project.layers.isEmpty)
-      Button {
-        session.undo()
-      } label: {
-        Label("撤销", systemImage: "arrow.uturn.backward")
-      }.disabled(!session.canUndo)
-      Button {
-        session.redo()
-      } label: {
-        Label("重做", systemImage: "arrow.uturn.forward")
-      }.disabled(!session.canRedo)
+      toolbarGap
+      ToolbarItem {
+        Button("保存项目…", systemImage: "square.and.arrow.down", action: session.saveProject)
+          .keyboardShortcut("s", modifiers: [.command, .shift])
+          .disabled(session.project.layers.isEmpty)
+      }
+      toolbarGap
+      ToolbarItem {
+        Button("撤销", systemImage: "arrow.uturn.backward", action: session.undo)
+          .disabled(!session.canUndo)
+      }
+      toolbarGap
+      ToolbarItem {
+        Button("重做", systemImage: "arrow.uturn.forward", action: session.redo)
+          .disabled(!session.canRedo)
+      }
     }
     .disabled(session.busy)
     .sheet(isPresented: $batchSheet) {
@@ -176,6 +175,14 @@ private struct EditorView: View {
         }
       }.padding(20).frame(width: 320)
     }
+  }
+
+  @ToolbarContentBuilder private var toolbarGap: some ToolbarContent {
+    #if compiler(>=6.2)
+      if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
+    #else
+      ToolbarItemGroup {}
+    #endif
   }
 
   @ViewBuilder private var inspector: some View {
@@ -316,6 +323,23 @@ private struct EditorView: View {
         Text(value.wrappedValue, format: .percent.precision(.fractionLength(0))).monospacedDigit()
       }
       Slider(value: value, in: range, onEditingChanged: session.groupEdits).accessibilityLabel(name)
+    }
+  }
+}
+
+// NSToolbar supports icon-and-label mode across the full deployment range, including macOS 14.
+private struct ToolbarCaptions: NSViewRepresentable {
+  func makeNSView(context: Context) -> CaptionView { CaptionView() }
+  func updateNSView(_ view: CaptionView, context: Context) {}
+
+  final class CaptionView: NSView {
+    private var observation: NSKeyValueObservation?
+
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      observation = window?.observe(\.toolbar, options: [.initial, .new]) { window, _ in
+        window.toolbar?.displayMode = .iconAndLabel
+      }
     }
   }
 }

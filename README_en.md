@@ -18,7 +18,7 @@ The first binary targets Apple Silicon (arm64), with a macOS 14 minimum deployme
 
 ## Edit and save
 
-1. Click **＋** (⌘O) or drop files onto the preview. Each image becomes a layer and retains its original artwork. PNGs and JPEGs may be up to 8 MiB and 16 million pixels each. Static SVGs have a 1 MiB limit and support basic shapes, paths, groups, transforms, and solid colors. Convert SVGs that use scripts, external resources, or unsupported features to PNG first.
+1. Click **打开…** (⌘O) or drop files onto the preview. Each image becomes a layer and retains its original artwork. PNGs and JPEGs may be up to 8 MiB and 16 million pixels each. Static SVGs have a 1 MiB limit and support basic shapes, paths, groups, transforms, and solid colors. Convert SVGs that use scripts, external resources, or unsupported features to PNG first.
 2. Choose a template in the inspector: original, tile, folder, or document. Set the background and padding. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
 3. Undo with ⌘Z and redo with ⇧⌘Z. The editor keeps up to 12 undo steps. Save a project with ⇧⌘S and reopen it with ⌘O or drag it onto the preview. The version 1 `.iconkiln` file stores original assets, layer order, composition settings, and PNG size. A project holds up to 16 layers and 32 MiB of source images. **清除画布** clears the canvas and its undo history. Save the project first if you want to resume later.
 4. Choose a format and click **导出…** (⌘S). PNG saves the current preview at 64, 128, 256, 512, or 1024 pixels. ICNS and iconset ZIP both include 1× and 2× representations for 16, 32, 128, 256, and 512 points. The ZIP contains the standard filenames in `Icon.iconset/`.
@@ -37,7 +37,7 @@ open "dist/macos/Icon Kiln.app"
 
 The script builds the app for the host architecture, verifies its signature, and creates a ZIP. For independent checks, install Node.js 22.18 or later, run `npm ci` and `npm test`, then launch the app from the extracted ZIP.
 
-**Verify classic formats.** Use a fresh output directory. Open the [full-bleed photo](experiments/apple-icon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node scripts/new-test-run.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](experiments/apple-icon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node scripts/check-classic-exports.mjs "/path/to/output-directory"

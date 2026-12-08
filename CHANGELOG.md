@@ -2,6 +2,30 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · 顶栏玻璃按钮显示操作名称
+
+### 工作内容
+
+[工作台顶栏](Sources/IconKiln/IconKilnApp.swift)的五个按钮各自显示图标和下方文字。[打包脚本](scripts/package-macos.sh)将构建 SDK 版本写入可执行文件，让支持 Liquid Glass 的系统绘制玻璃按钮。最低部署目标为 macOS 14。
+
+### 验证
+
+Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](scripts/check-native-png.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14、26 和 Intel 实机待验。
+
+## 2026-12-08 · 本地验收结果按发布版本归档
+
+### 工作内容
+
+[验收目录脚本](scripts/new-test-run.mjs)在同一目标版本下为每次运行创建独立目录。[Apple 图标实验](experiments/apple-icon/README.md#复跑)使用相同入口。[归档约定](AGENTS.md#本地验收归档)说明正式发布后何时推进目录版本。
+
+### 验证
+
+本机 10 个历史运行目录移入 `test-results/test-results-1.0.0/`，逐项核对目录移动前后的文件系统标识一致。运行 `node scripts/new-test-run.mjs toolbar` 和 `node experiments/apple-icon/generate.ts`，两次结果均进入 `test-results-1.0.1/`。核对三个样本的 ZIP 可完整读取，且包内清单与解压后的清单一致。
+
+### 兼容与迁移
+
+查找旧验收记录时，在原运行目录名前加 `test-results/test-results-1.0.0/`。重跑旧命令时相应替换输入路径。
+
 ## 2026-12-08 · 准备首个 Apple Silicon 正式安装包
 
 ### 工作内容

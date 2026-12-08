@@ -2,6 +2,30 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Show captions below glass toolbar buttons
+
+### Changes
+
+Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a symbol with its name underneath. The [packaging script](scripts/package-macos.sh) records the build SDK in the executable so supported systems draw the native Liquid Glass controls. The minimum deployment target is macOS 14.
+
+### Verification
+
+On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](scripts/check-native-png.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Actual macOS 14, macOS 26 and Intel systems remain untested.
+
+## 2026-12-08 · Archive local test runs by release version
+
+### Changes
+
+The [run directory script](scripts/new-test-run.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](experiments/apple-icon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
+
+### Verification
+
+Moved ten historical runs to `test-results/test-results-1.0.0/` and verified that each directory retained its inode. Ran `node scripts/new-test-run.mjs toolbar` and `node experiments/apple-icon/generate.ts`. Both created runs under `test-results-1.0.1/`. All three sample ZIPs passed integrity checks and their manifests matched the extracted copies.
+
+### Compatibility and migration
+
+Historical runs can be found by appending their original directory names to `test-results/test-results-1.0.0/`. Update paths in local commands that refer to those runs.
+
 ## 2026-12-08 · Prepare the first Apple Silicon distribution
 
 ### Changes

@@ -1,8 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release --product IconKiln
+# AppKit selects its toolbar appearance using the linked SDK recorded in the executable.
+sdk_version=$(xcrun --sdk macosx --show-sdk-version)
+minimum_os=$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' macos/Info.plist)
+swift build -c release --product IconKiln \
+  -Xlinker -platform_version -Xlinker macos -Xlinker "$minimum_os" -Xlinker "$sdk_version"
 bin=$(swift build -c release --show-bin-path)
+linked_sdk=$(xcrun vtool -show-build "$bin/IconKiln" | awk '$1 == "sdk" {print $2}')
+if [[ "${linked_sdk%.0}" != "${sdk_version%.0}" ]]; then
+  echo "Expected macOS SDK $sdk_version in IconKiln, found $linked_sdk" >&2
+  exit 1
+fi
 out=dist/macos
 mkdir -p "$out"
 scratch=$(mktemp -d)
