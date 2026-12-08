@@ -7,27 +7,11 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "start": "node server.ts",
-    "dev": "npm run build && node --watch server.ts",
-    "test": "npm run build && playwright test"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sharp": "^0.34.5"
+    "test": "node --test scripts/check-changelog.test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@types/express": "^5.0.6",
-    "@types/node": "^22.20.7",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
     "github-slugger": "^2.0.0",
     "markdown-it": "^14.3.3",
-    "pngjs": "^7.0.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "pngjs": "^7.0.0"
   }
 }
