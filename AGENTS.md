@@ -58,8 +58,9 @@
 
 | 类别 | 命名方式 | 适用范围与示例 |
 | --- | --- | --- |
-| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`scripts/`、`experiments/apple-icon/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
-| 脚本、工作流、测试素材和参照图 | kebab-case | 如 `package-macos.sh`、`check-changelog.test.mjs`、`generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
+| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`experiments/apple-icon/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
+| 根目录 `Scripts/` 及其中的文件 | PascalCase | 文件名主体采用 PascalCase，如 `Scripts/PackageMacOS.sh`、`Scripts/CheckNativePNG.mjs`、`Scripts/CheckChangelog.test.mjs`。 |
+| 实验脚本、工作流、测试素材和参照图 | kebab-case | 如 `generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
 | Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
 | 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。按 `test-results/test-results-<目标版本>/<用途>-<运行标识>/` 分组，例如 `test-results/test-results-1.0.0/native-001/`。 |
 | 面向用户的应用名称 | Title Case | Finder 名称为 `Icon Kiln.app`。内部可执行文件名与 Swift 产品名 `IconKiln` 一致。 |
@@ -68,7 +69,7 @@
 
 ### 本地验收归档
 
-从仓库根目录运行 `node scripts/new-test-run.mjs <用途>` 创建本次验收目录，使用它输出的绝对路径保存样本、截图和日志。每个发布周期共用一个版本目录。v1.0.0 及之前的验收归入 `test-results-1.0.0/`，其后的开发验收归入 `test-results-1.0.1/`。正式 Release 发布后，在[目录脚本](scripts/new-test-run.mjs)中将目标版本推进一个补丁版本。若维护者调整发布版本，先将本周期目录改为实际发布版本再推进。历史运行保留原名，归档仅存本机。
+从仓库根目录运行 `node Scripts/NewTestRun.mjs <用途>` 创建本次验收目录，使用它输出的绝对路径保存样本、截图和日志。每个发布周期共用一个版本目录。v1.0.0 及之前的验收归入 `test-results-1.0.0/`，其后的开发验收归入 `test-results-1.0.1/`。正式 Release 发布后，在[目录脚本](Scripts/NewTestRun.mjs)中将目标版本推进一个补丁版本。若维护者调整发布版本，先将本周期目录改为实际发布版本再推进。历史运行保留原名，归档仅存本机。
 
 ### 文档随行为更新
 
@@ -80,7 +81,7 @@
 
 ### 按改动范围验收
 
-- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 基线使用[透明色块](Tests/fixtures/alpha-bands.png)和[独立检查](scripts/check-native-png.mjs)。新增导出格式使用能读取该格式的工具复核。
+- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 基线使用[透明色块](Tests/fixtures/alpha-bands.png)和[独立检查](Scripts/CheckNativePNG.mjs)。新增导出格式使用能读取该格式的工具复核。
 - 改动经典格式或项目读写时，从解压后的应用导入照片、编辑并保存项目，清除后重开并导出。按 [README 的经典格式验收](README.md#从源码构建和检查)用独立解码器核对 PNG、ICNS 和 iconset 的尺寸、透明度及还原后的构图。
 - 改动构建、启动或打包时，照 README 从干净源码构建并解压启动。只改说明文字时，核对涉及的文件、链接和命令，运行 `git diff --check`。PR 记录复跑命令、观察结果和待验环境。
 
@@ -92,7 +93,7 @@
 - **验证**写明实际运行的环境、命令或操作，以及能判断成败的观察结果。导出改动可写样本、目标尺寸和解码结果。引用历史验收时附日期和出处，本次待验的环境单独注明。
 - **兼容与迁移**用于影响已有用户或部署的变更。涉及项目包、API、配置默认值或导出格式时，写清旧数据或调用会怎样，以及用户需要采取的操作。
 
-[changelog-format 工作流](.github/workflows/changelog.yml)在向 main 提交或更新 PR 时检查新增条目，并在修改 PR 描述后重新检查。PR 描述请链接功能分支或具体提交上的 `CHANGELOG.md#条目锚点` 和 `CHANGELOG_en.md#英文条目锚点`。同时新增多个条目时逐条链接。在本地可运行 `node --test scripts/check-changelog.test.mjs` 复跑规则样例；检查失败时按 PR 中的行号修正。验证证据是否充分、是否需要迁移说明由审阅者核对。
+[changelog-format 工作流](.github/workflows/changelog.yml)在向 main 提交或更新 PR 时检查新增条目，并在修改 PR 描述后重新检查。PR 描述请链接功能分支或具体提交上的 `CHANGELOG.md#条目锚点` 和 `CHANGELOG_en.md#英文条目锚点`。同时新增多个条目时逐条链接。在本地可运行 `node --test Scripts/CheckChangelog.test.mjs` 复跑规则样例；检查失败时按 PR 中的行号修正。验证证据是否充分、是否需要迁移说明由审阅者核对。
 
 ### PR 合并验收
 

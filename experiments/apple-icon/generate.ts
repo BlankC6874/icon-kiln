@@ -2,7 +2,7 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { newTestRun } from '../../scripts/new-test-run.mjs'
+import { newTestRun } from '../../Scripts/NewTestRun.mjs'
 
 const experiment = resolve('experiments/apple-icon')
 const run = await newTestRun('apple-icon')

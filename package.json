@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "test": "node --test scripts/check-changelog.test.mjs"
+    "test": "node --test Scripts/CheckChangelog.test.mjs"
   },
   "devDependencies": {
     "github-slugger": "^2.0.0",

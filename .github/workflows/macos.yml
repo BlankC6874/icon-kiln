@@ -18,4 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: swift test
-      - run: bash scripts/package-macos.sh
+      - run: bash Scripts/PackageMacOS.sh

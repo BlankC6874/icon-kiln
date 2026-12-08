@@ -45,4 +45,4 @@ if ! mv "$app" "$out/Icon Kiln.app"; then
 fi
 mv "$scratch/$zip" "$out/$zip"
 (cd "$out" && shasum -a 256 "$zip" > "$zip.sha256")
-bash scripts/check-macos-package.sh "$out"
+bash Scripts/CheckMacOSPackage.sh "$out"

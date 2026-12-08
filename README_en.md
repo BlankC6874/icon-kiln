@@ -31,19 +31,19 @@ On a Mac with Xcode or a Swift 5.9+ macOS toolchain, run these commands from the
 
 ```sh
 swift test
-bash scripts/package-macos.sh
+bash Scripts/PackageMacOS.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
 The script builds the app for the host architecture, verifies its signature, and creates a ZIP. For independent checks, install Node.js 22.18 or later, run `npm ci` and `npm test`, then launch the app from the extracted ZIP.
 
-**Verify classic formats.** Run `node scripts/new-test-run.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](experiments/apple-icon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](experiments/apple-icon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
-node scripts/check-classic-exports.mjs "/path/to/output-directory"
+node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 ```
 
-**Verify PNG transparency.** Clear the canvas, open the [256 × 128 transparency fixture](Tests/fixtures/alpha-bands.png), and export it at 128 px. Run `node scripts/check-native-png.mjs "/path/to/output-directory/alpha-128.png"`. Expect a 128 × 128 image with alpha values of 0, 0, 128, and 255.
+**Verify PNG transparency.** Clear the canvas, open the [256 × 128 transparency fixture](Tests/fixtures/alpha-bands.png), and export it at 128 px. Run `node Scripts/CheckNativePNG.mjs "/path/to/output-directory/alpha-128.png"`. Expect a 128 × 128 image with alpha values of 0, 0, 128, and 255.
 
 ## Layered app icons
 
@@ -51,7 +51,7 @@ Import the [back](experiments/apple-icon/samples/back.svg) and [front](experimen
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 
-Run `bash scripts/check-layered-exports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](experiments/apple-icon/README.md#原生编辑与编译). See the [compatibility matrix](experiments/apple-icon/README.md#观察矩阵) for renderer generations and actual OS coverage.
+Run `bash Scripts/CheckLayeredExports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](experiments/apple-icon/README.md#原生编辑与编译). See the [compatibility matrix](experiments/apple-icon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
 ## Batch export
 
@@ -59,7 +59,7 @@ Set up the canvas, layers, and export format, then press ⇧⌘B. Choose 1–32 
 
 In the editor, ⌥⌘↑ and ⌥⌘↓ select layers. ⌥⌘← and ⌥⌘→ nudge the selection by one canvas pixel. In the batch sheet, ⌘O selects inputs, Esc cancels a running queue or closes the sheet, and ⌘S saves successful outputs. Each row reports the output name, status, and any error for keyboard and VoiceOver users.
 
-**Check partial failure and retry.** Select 256 px PNG and the folder template. Copy the transparent bands fixture to `logo.png`, the front SVG to `logo.svg`, and create a plain text file named `repair.png`. Process all three and save the successes as `partial.zip`. Replace the broken file with the bands fixture, retry and save `complete.zip`. Run `node scripts/check-batch-exports.mjs "/path/to/exports"` to verify filenames, dimensions and pixel stability across retry.
+**Check partial failure and retry.** Select 256 px PNG and the folder template. Copy the transparent bands fixture to `logo.png`, the front SVG to `logo.svg`, and create a plain text file named `repair.png`. Process all three and save the successes as `partial.zip`. Replace the broken file with the bands fixture, retry and save `complete.zip`. Run `node Scripts/CheckBatchExports.mjs "/path/to/exports"` to verify filenames, dimensions and pixel stability across retry.
 
 ## Moving from the web prototype
 
@@ -67,4 +67,4 @@ Open your original PNG in the Mac app to continue working. Temporary previews, d
 
 ## License and source
 
-Distributed under [GPL-3.0-only](LICENSE). Each release includes corresponding source and build scripts from the same tag. See [NOTICE.md](NOTICE.md) for artwork and dependency credits. The source-build commands produce the app, ZIP and checksum for your architecture. Run `bash scripts/check-macos-package.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
+Distributed under [GPL-3.0-only](LICENSE). Each release includes corresponding source and build scripts from the same tag. See [NOTICE.md](NOTICE.md) for artwork and dependency credits. The source-build commands produce the app, ZIP and checksum for your architecture. Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
