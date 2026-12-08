@@ -6,7 +6,7 @@ final class PNGIconTests: XCTestCase {
     func testTransparentLogoAtEverySize() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Experiments/AppleIcon/samples/logo.png")
+            .appendingPathComponent("Experiments/AppleIcon/Samples/logo.png")
         let source = try PNGIcon(file: url)
         for size in PNGIcon.sizes {
             let data = try source.render(size: size)

@@ -58,10 +58,10 @@
 
 | 类别 | 命名方式 | 适用范围与示例 |
 | --- | --- | --- |
-| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
-| 实验目录 `Experiments/` 及其子目录 `AppleIcon/` | PascalCase | 这两级目录使用 `Experiments/AppleIcon/`。其下的文件与目录按各自用途命名。 |
+| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`Tests/fixtures/`、`dist/macos/`。 |
+| Apple 图标实验的目录和脚本 | PascalCase | `Experiments/AppleIcon/` 下并列放置 `IconProbe/`、`IconProbe.xcodeproj`、`Reference/` 和 `Samples/`。实验脚本为 `Generate.ts`、`Verify.sh` 和 `CheckRenders.mjs`。 |
 | 根目录 `Scripts/` 及其中的文件 | PascalCase | 文件名主体采用 PascalCase，如 `Scripts/PackageMacOS.sh`、`Scripts/CheckNativePNG.mjs`、`Scripts/CheckChangelog.test.mjs`。 |
-| 实验脚本、工作流、测试素材和参照图 | kebab-case | 如 `generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
+| 工作流、测试素材和参照图 | kebab-case | 如 `macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
 | Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
 | 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。按 `test-results/test-results-<目标版本>/<用途>-<运行标识>/` 分组，例如 `test-results/test-results-1.0.0/native-001/`。 |
 | 面向用户的应用名称 | Title Case | Finder 名称为 `Icon Kiln.app`。内部可执行文件名与 Swift 产品名 `IconKiln` 一致。 |

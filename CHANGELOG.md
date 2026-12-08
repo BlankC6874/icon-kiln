@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · 简化 AppleIcon 示例工程目录
+
+### 工作内容
+
+[示例源码](Experiments/AppleIcon/IconProbe/IconProbe.swift)和 [Xcode 工程](Experiments/AppleIcon/IconProbe.xcodeproj)直接并列放在 AppleIcon 下。[生成器](Experiments/AppleIcon/Generate.ts)和[分层导出检查](Scripts/CheckLayeredExports.sh)分别复制这两项，组成可独立编译的工程。样本、参照目录和实验脚本的名称见[复跑说明](Experiments/AppleIcon/README.md#复跑)。
+
+### 验证
+
+Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/Generate.ts`，再用 `bash Experiments/AppleIcon/Verify.sh "$run"` 验证输出目录。三个样本各自编译成功，18 张参照图通过独立解码。分层导出检查另验证了六张渲染图并编译示例。干净源码通过 10 项 Swift 测试和 4 项 npm 测试，打包应用通过签名检查，解压后正常启动。
+
+### 兼容与迁移
+
+本地命令和书签中移除工程路径的 `probe/` 前缀，并使用 `Reference/`、`Samples/`、`CheckRenders.mjs`、`Generate.ts` 和 `Verify.sh`。原有验收目录可直接传给新的验证脚本。
+
 ## 2026-12-08 · 实验目录改为 Experiments/AppleIcon
 
 ### 工作内容
@@ -128,7 +142,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](Experiments/AppleIcon/probe/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
+- [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](Experiments/AppleIcon/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
 - [打包脚本](Scripts/PackageMacOS.sh)生成小写 ZIP 名；现有本机测试包仅改名，两次原生验收的文件分别归入 `test-results/native-001/` 和 `test-results/native-002/`。
 
 ### 验证
