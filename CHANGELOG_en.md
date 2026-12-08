@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Add a native workbench UI review checklist
+
+### Changes
+
+- The [workbench checklist](DESIGN.md#工作台界面走查) gives contributors concrete ways to review export feedback, keyboard focus, contrast in light and dark appearances, and inspector layout in a narrow window.
+
+### Verification
+
+- Checked that both changelog entries link to the new section, verified the upstream checklist reference, and ran `git diff --check` in the local checkout. This documentation change introduces review criteria for future UI changes.
+
 ## 2026-12-08 · Edit layers and export classic icons in the native workbench
 
 ### Changes
