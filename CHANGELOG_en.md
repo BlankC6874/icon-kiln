@@ -2,7 +2,7 @@
 
 [简体中文](CHANGELOG.md) · English
 
-## 2026-12-08 · Simplify the AppleIcon sample project layout
+## 2026-12-08 · Simplify the AppleIcon sample project layout · 98b6061
 
 ### Changes
 
@@ -16,7 +16,7 @@ On Apple Silicon with macOS 27.2.1 and Xcode 27.2, ran `node Experiments/AppleIc
 
 Remove `probe/` from local project paths and use `Reference/`, `Samples/`, `CheckRenders.mjs`, `Generate.ts` and `Verify.sh` in commands and bookmarks. Existing run directories can still be passed to the renamed verification script.
 
-## 2026-12-08 · Rename the experiment directories to Experiments/AppleIcon
+## 2026-12-08 · Rename the experiment directories to Experiments/AppleIcon · 1cb0f2f
 
 ### Changes
 
@@ -30,7 +30,7 @@ On Apple Silicon running macOS 27.2.1, compared all 16 tracked paths relative to
 
 Update the `experiments/apple-icon/` prefix in local commands and bookmarks to `Experiments/AppleIcon/`. For example, run the generator with `node Experiments/AppleIcon/generate.ts`.
 
-## 2026-12-08 · Use PascalCase for Scripts and its files
+## 2026-12-08 · Use PascalCase for Scripts and its files · 1d7c516
 
 ### Changes
 
@@ -44,7 +44,7 @@ On Apple Silicon with macOS 27.2.1, exported a clean source tree from the Git in
 
 Update both the directory and filenames in local commands, bookmarks and automation. For example, replace `bash scripts/package-macos.sh` with `bash Scripts/PackageMacOS.sh`. Commands in historical verification entries retain their original spelling.
 
-## 2026-12-08 · Show captions below glass toolbar buttons
+## 2026-12-08 · Show captions below glass toolbar buttons · f7ae30e
 
 ### Changes
 
@@ -54,7 +54,7 @@ Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a sym
 
 On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Actual macOS 14, macOS 26 and Intel systems remain untested.
 
-## 2026-12-08 · Archive local test runs by release version
+## 2026-12-08 · Archive local test runs by release version · f7ae30e
 
 ### Changes
 
@@ -68,7 +68,7 @@ Moved ten historical runs to `test-results/test-results-1.0.0/` and verified tha
 
 Historical runs can be found by appending their original directory names to `test-results/test-results-1.0.0/`. Update paths in local commands that refer to those runs.
 
-## 2026-12-08 · Prepare the first Apple Silicon distribution
+## 2026-12-08 · Prepare the first Apple Silicon distribution · afe7871
 
 ### Changes
 
@@ -78,7 +78,7 @@ The [packaging script](Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and
 
 On Apple Silicon running macOS 27.2.1 with Xcode 27.2, a clean source tree passed ten Swift tests and four changelog tests. Verified the extracted architecture, version, signature, resources and license. Installed 1.0.0 in an isolated location, rolled back to the retained 0.3.0 test build and upgraded to 1.0.0. Opened the same M2 project in each app and exported three PNGs byte-identical to the historical output. The binary is ad hoc signed and spctl rejected it. Actual macOS 14, macOS 26, Intel hardware and first-launch approval on other Macs remain untested.
 
-## 2026-12-08 · Export batches and retry individual items
+## 2026-12-08 · Export batches and retry individual items · 001c494
 
 ### Changes
 
@@ -88,7 +88,7 @@ The [batch sheet](Sources/IconKiln/BatchView.swift) applies the current canvas t
 
 In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](Scripts/CheckBatchExports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
 
-## 2026-12-08 · Export editable layered app icons
+## 2026-12-08 · Export editable layered app icons · df1c14a
 
 ### Changes
 
@@ -102,7 +102,7 @@ On Apple Silicon, macOS 27.2.1 and Xcode 27.2, imported two SVGs into the extrac
 
 An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px alpha baseline returned 0, 0, 128, 255. Testing on an actual macOS 26 system remains pending.
 
-## 2026-12-08 · Add a native workbench UI review checklist
+## 2026-12-08 · Add a native workbench UI review checklist · 4b17c4b
 
 ### Changes
 
@@ -112,7 +112,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Checked that both changelog entries link to the new section, verified the upstream checklist reference, and ran `git diff --check` in the local checkout. This documentation change introduces review criteria for future UI changes.
 
-## 2026-12-08 · Edit layers and export classic icons in the native workbench
+## 2026-12-08 · Edit layers and export classic icons in the native workbench · 81d3734
 
 ### Changes
 
@@ -128,7 +128,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Existing PNGs open in the original template. ⌘S still exports the result. Use ⇧⌘S for an editable project. The test package stays local. Testing on the minimum macOS 14 target and on Intel hardware is still pending.
 
-## 2026-12-08 · Standardize the bilingual changelog filenames
+## 2026-12-08 · Standardize the bilingual changelog filenames · c109f85
 
 ### Changes
 
@@ -138,7 +138,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Checked the exact case of the filenames in Git and the relative links in the documentation. All `npm test` cases passed, including a PR link that uses the old spelling and should be rejected.
 
-## 2026-12-08 · Standardize native project paths and test package names
+## 2026-12-08 · Standardize native project paths and test package names · 1ea7f40
 
 ### Changes
 
@@ -154,7 +154,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - The packaging command stays the same. Update scripts that consume the ZIP to read `dist/macos/icon-kiln-macos-<arch>.zip`. Previously generated M1 projects can still be checked with the current verification script.
 
-## 2026-12-08 · Add English documentation and adopt bilingual contributions
+## 2026-12-08 · Add English documentation and adopt bilingual contributions · d06faf4
 
 ### Changes
 
@@ -164,7 +164,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Read back the About description from GitHub. Compared dates, sections, and recorded results across both changelogs and checked relative links and heading anchors. All four `npm test` cases and `git diff --check` passed. This change covers documentation and repository metadata.
 
-## 2026-12-08 · Update the repository description and clean up local web artifacts
+## 2026-12-08 · Update the repository description and clean up local web artifacts · bac90f9
 
 ### Changes
 
@@ -175,7 +175,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 - Read back the description and topics from GitHub. The dependency tree from `npm ls --all` matched the lockfile. All four `npm test` cases passed.
 - Cleanup accidentally removed the local native test artifacts. The ZIP and app were restored from a clean build of the same source, and signature verification passed. A fresh export from the extracted app decoded independently to 128 × 128 pixels with alpha values of 0, 0, 128, and 255.
 
-## 2026-12-08 · Retire the web deployment configuration
+## 2026-12-08 · Retire the web deployment configuration · 7253180
 
 ### Changes
 
@@ -185,7 +185,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Checked the remote branches with `git ls-remote --heads origin` and queried the GitHub API. The old deployment branch was gone, with zero environments and zero deployment records. `gh workflow list --all` listed only Changelog and macOS app.
 
-## 2026-12-08 · Move PNG creation to an offline native Mac app
+## 2026-12-08 · Move PNG creation to an offline native Mac app · 75da2d1
 
 ### Changes
 
@@ -201,7 +201,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - Existing PNGs can be opened directly. HTTP sessions and temporary links expired with the web prototype. The [last web revision](https://github.com/BlankC6874/icon-kiln/tree/db7827c9bc3e92b0c035c2f2840bde216d41b52e) preserves its behavior and reproduction steps. The local build uses an ad hoc signature. Distribution checks are scheduled for M5.
 
-## 2026-12-08 · Configure a free Render container for the web preview
+## 2026-12-08 · Configure a free Render container for the web preview · c17eda1
 
 ### Changes
 
@@ -216,7 +216,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - The web prototype gained a read-only `/api/health` endpoint. Its deployment configuration was later retired when the project moved to the native app.
 
-## 2026-12-08 · Verify three editable icons from generation through compilation
+## 2026-12-08 · Verify three editable icons from generation through compilation · 3b0c127
 
 ### Changes
 
@@ -228,7 +228,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 - Recolored the foreground of a layered copy, saved it, reopened it, and compiled it. In the generation 27 Default rendering, the overlap changed from orange to blue while the background sample kept its original value. The original sample app launched and its Finder icon was inspected. Dock appearance, a physical Mac running macOS 26, and custom appearance overrides still needed verification.
 - On the same Mac, `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser` passed both M0 browser regression tests. All relative documentation links resolved, and `git diff --check` passed.
 
-## 2026-12-08 · Check changelog entries on pull requests
+## 2026-12-08 · Check changelog entries on pull requests · 84217e5
 
 ### Changes
 
@@ -239,7 +239,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 - On macOS, `node --test scripts/check-changelog.test.mjs` passed four groups of cases covering valid entries, invalid dates, misplaced entries, empty sections, missing files, and PR links pointing to an older revision.
 - In a [deliberately failing run on PR #2](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465), removing the entry link from the PR description blocked the merge. The check identified the missing anchor at line 3 of the changelog.
 
-## 2026-12-08 · Establish the PNG resizing baseline and milestone branches
+## 2026-12-08 · Establish the PNG resizing baseline and milestone branches · 6c0abbc
 
 ### Changes
 
@@ -249,7 +249,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 - The [M0 browser checks](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#复现浏览器验收) on 2026-12-08 verified the alpha channel of a downloaded 128 × 128 PNG, invalid-file feedback, isolation between anonymous sessions, and invalidation of the download link after deletion.
 
-## 2026-12-08 · Document how contributors record and verify changes
+## 2026-12-08 · Document how contributors record and verify changes · 6c0abbc
 
 ### Changes
 

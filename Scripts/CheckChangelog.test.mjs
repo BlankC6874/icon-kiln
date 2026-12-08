@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { check, prLinkResolver } from './CheckChangelog.mjs'
 
-const title = '2026-12-08 · 校验变更'
-const anchor = '2026-12-08--校验变更'
+const title = '2026-12-08 · 校验变更 · abcdef0'
+const anchor = '2026-12-08--校验变更--abcdef0'
 const entry = `## ${title}
 
 ### 工作内容
@@ -16,14 +16,18 @@ const entry = `## ${title}
 
 [guide]: ./README.md
 `
-const old = '## 2026-12-07 · 原条目\n'
+const old = '## 2026-12-07 · 原条目 · 0123456\n'
 const header = '# 变更日志\n\n'
 const repo = { full_name: 'owner/project' }
 const pr = { head: { repo, sha: 'abcdef012', ref: 'codex/ci' }, base: { repo, sha: '012345678', ref: 'main' } }
 const url = 'https://github.com/owner/project/blob/codex/ci/CHANGELOG.md#' + anchor
-function validate(current = entry + old, body = '[记录](' + url + ')') {
+function validate(current = entry + old, body = '[记录](' + url + ')', english = current, base = old) {
   const resolveAnchor = prLinkResolver(pr, ref => ref === pr.head.sha || ref === 'abcdef0' ? current : old)
-  return check({ base: header + old, current: header + current, body, files: new Set(['README.md']), resolveAnchor })
+  return check({
+    base: header + base, current: header + current, english, body,
+    files: new Set(['README.md']), resolveAnchor,
+    isReachableCommit: id => ['abcdef0', '0123456'].includes(id)
+  })
 }
 test('接受相对链接、中文锚点和已有记录的提交链接', () => {
   assert.deepEqual(validate(), [])
@@ -47,4 +51,17 @@ test('工作内容需链接仓库内文件，PR 需链接包含本条记录的�
   for (const target of [url.replace('CHANGELOG.md', 'changelog.md'), url.replace('codex/ci', 'main'), url.replace('owner/project', 'other/project'), url + '旧', '`' + url + '`']) {
     assert.ok(validate(undefined, target).length)
   }
+})
+
+test('补齐旧标题的提交 ID 不会把历史条目当作新增', () => {
+  assert.deepEqual(validate(entry + old, undefined, entry + old, old.replace(' · 0123456', '')), [])
+})
+test('要求中英文标题包含同一日期和可追溯的提交 ID', () => {
+  const translation = (entry + old).replace('校验变更', 'Check changes')
+  assert.deepEqual(validate(entry + old, undefined, translation), [])
+  for (const english of [translation.replace(' · abcdef0', ''), translation.replace('abcdef0', '0123456'),
+    translation.replace('12-08', '12-07'), translation.replace(old, '')]) {
+    assert.ok(validate(entry + old, undefined, english).some(e => e.file === 'CHANGELOG_en.md'))
+  }
+  assert.ok(validate(entry.replace('abcdef0', '1234567') + old).some(e => e.message.includes('未能唯一定位')))
 })
