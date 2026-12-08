@@ -9,6 +9,7 @@
 ### 验证
 
 - 在 macOS 上运行 `node --test scripts/check-changelog.test.mjs`，四组样例通过，覆盖正常条目、错误日期、非顶部新增、空章节、无效文件和指向旧版本的 PR 链接。
+- 在 [PR #2 的负例运行](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465)移除 PR 描述里的条目链接后，GitHub 将合并状态标为 BLOCKED，并在 changelog 第 3 行给出缺少的锚点。
 
 ## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支
 
