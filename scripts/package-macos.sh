@@ -4,12 +4,14 @@ cd "$(dirname "$0")/.."
 swift build -c release --product IconKiln
 bin=$(swift build -c release --show-bin-path)
 out=dist/macos
-app="$out/Icon Kiln.app"
+mkdir -p "$out"
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+app="$scratch/Icon Kiln.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/IconKiln" "$app/Contents/MacOS/"
 cp macos/Info.plist "$app/Contents/"
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
+cp LICENSE NOTICE.md "$app/Contents/Resources/"
 iconset="$scratch/AppIcon.iconset"
 mkdir "$iconset"
 for edge in 16 32 128 256 512; do
@@ -24,6 +26,14 @@ done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-zip="$out/icon-kiln-macos-$(uname -m).zip"
-ditto -c -k --keepParent "$app" "$zip"
-shasum -a 256 "$zip"
+zip="icon-kiln-macos-$(uname -m).zip"
+ditto -c -k --norsrc --keepParent "$app" "$scratch/$zip"
+# Replace only the generated bundle, after its replacement has passed codesign.
+if [[ -e "$out/Icon Kiln.app" ]]; then mv "$out/Icon Kiln.app" "$scratch/previous.app"; fi
+if ! mv "$app" "$out/Icon Kiln.app"; then
+  if [[ -d "$scratch/previous.app" ]]; then mv "$scratch/previous.app" "$out/Icon Kiln.app"; fi
+  exit 1
+fi
+mv "$scratch/$zip" "$out/$zip"
+(cd "$out" && shasum -a 256 "$zip" > "$zip.sha256")
+bash scripts/check-macos-package.sh "$out"
