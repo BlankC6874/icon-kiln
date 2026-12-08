@@ -2,6 +2,22 @@
 
 [简体中文](changelog.md) · English
 
+## 2026-12-08 · Standardize native project paths and test package names
+
+### Changes
+
+- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](experiments/apple-icon/probe/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
+- The [packaging script](scripts/package-macos.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
+
+### Verification
+
+- On Apple Silicon, both Swift tests passed in a clean source tree. Ran `bash scripts/package-macos.sh`, extracted the ZIP, verified the signature, and launched the extracted app. All four `npm test` cases passed.
+- Generated three sample projects with `node experiments/apple-icon/generate.ts`, then compiled them with `bash experiments/apple-icon/verify.sh "$run"`. All 18 reference images passed independent decoding checks.
+
+### Compatibility and migration
+
+- The packaging command stays the same. Update scripts that consume the ZIP to read `dist/macos/icon-kiln-macos-<arch>.zip`. Previously generated M1 projects can still be checked with the current verification script.
+
 ## 2026-12-08 · Add English documentation and adopt bilingual contributions
 
 ### Changes

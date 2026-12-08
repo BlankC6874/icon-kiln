@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 
-// Open tests/fixtures/alpha-bands.png in the packaged app and export at 128 px.
+// Open Tests/fixtures/alpha-bands.png in the packaged app and export at 128 px.
 const image = PNG.sync.read(readFileSync(process.argv[2]))
 assert.deepEqual([image.width, image.height, image.alpha], [128, 128, true])
 const alpha = (x, y) => image.data[4 * (y * image.width + x) + 3]

@@ -6,7 +6,7 @@ Icon Kiln 是原生 macOS 图标制作应用。当前本机测试版支持打开
 
 ## 使用本机测试包
 
-解压 `dist/macos/Icon-Kiln-macOS-arm64.zip`，双击 **Icon Kiln.app**。「选择 PNG…」支持不超过 8 MiB、1600 万像素的图片。「导出 PNG…」保存当前预览对应的成品，「清除」释放当前素材和预览。也可以用 ⌘O 打开、⌘S 导出。
+解压 `dist/macos/icon-kiln-macos-arm64.zip`，双击 **Icon Kiln.app**。「选择 PNG…」支持不超过 8 MiB、1600 万像素的图片。「导出 PNG…」保存当前预览对应的成品，「清除」释放当前素材和预览。也可以用 ⌘O 打开、⌘S 导出。
 
 当前验证机型为 Apple Silicon，系统为 macOS 27.2.1。构建目标最低为 macOS 14，旧系统与 Intel 实机待验。包使用本地临时签名。所有里程碑完成并验收后，再发布正式 GitHub Release。
 
@@ -22,7 +22,7 @@ open "dist/macos/Icon Kiln.app"
 
 脚本生成适用于构建机架构的 .app 和 ZIP，并校验应用签名。使用应用本身只需 macOS。SwiftUI 窗口和系统文件面板在 [Sources/IconKiln](Sources/IconKiln)，PNG 解码、缩放和编码在 [Sources/IconKilnCore](Sources/IconKilnCore)。
 
-**独立验收。** 解压 ZIP 并启动其中的应用，选择 [256 × 128 透明色块样本](tests/fixtures/alpha-bands.png)，将输出尺寸改为 128 × 128，导出至自选目录。使用 Node.js 22.18+ 执行以下开发检查：
+**独立验收。** 解压 ZIP 并启动其中的应用，选择 [256 × 128 透明色块样本](Tests/fixtures/alpha-bands.png)，将输出尺寸改为 128 × 128，导出至自选目录。使用 Node.js 22.18+ 执行以下开发检查：
 
 ```sh
 npm ci

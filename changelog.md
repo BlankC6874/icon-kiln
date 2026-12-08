@@ -2,6 +2,22 @@
 
 简体中文 · [English](changelog_en.md)
 
+## 2026-12-08 · 统一原生工程路径与本机测试包名称
+
+### 工作内容
+
+- [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](experiments/apple-icon/probe/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
+- [打包脚本](scripts/package-macos.sh)生成小写 ZIP 名；现有本机测试包仅改名，两次原生验收的文件分别归入 `test-results/native-001/` 和 `test-results/native-002/`。
+
+### 验证
+
+- 在 Apple Silicon Mac 上从干净源码运行 `swift test`（2 项通过）与 `bash scripts/package-macos.sh`，解压新 ZIP、检查签名并启动其中的应用。`npm test` 的 4 项检查通过。
+- 用 `node experiments/apple-icon/generate.ts` 生成三套工程，再用 `bash experiments/apple-icon/verify.sh "$run"` 编译，独立解码全部 18 张参照图。
+
+### 兼容与迁移
+
+- 打包命令相同，读取 ZIP 的脚本需使用新路径 `dist/macos/icon-kiln-macos-<arch>.zip`。先前生成的 M1 工程仍可用当前验证脚本复查。
+
 ## 2026-12-08 · 提供英文文档并采用双语贡献规范
 
 ### 工作内容

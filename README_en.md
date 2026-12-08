@@ -6,7 +6,7 @@ Icon Kiln is a native macOS app for making icons from PNG images. Open a PNG, ch
 
 ## Run the local test build
 
-Unzip `dist/macos/Icon-Kiln-macOS-arm64.zip` and double-click **Icon Kiln.app**. The current build uses Chinese button labels.
+Unzip `dist/macos/icon-kiln-macos-arm64.zip` and double-click **Icon Kiln.app**. The current build uses Chinese button labels.
 
 - **选择 PNG…** (Open PNG, ⌘O) accepts PNGs up to 8 MiB and 16 million pixels.
 - **导出 PNG…** (Export PNG, ⌘S) saves the image shown in the preview to a location you choose.
@@ -28,7 +28,7 @@ The packaging script builds the app for the host architecture, verifies its sign
 
 ### Verify an exported PNG
 
-Launch the app from the extracted ZIP. Open the [256 × 128 transparency fixture](tests/fixtures/alpha-bands.png), choose **128 × 128**, and export it. With Node.js 22.18 or later, run the following from the repository root. Replace the sample path with the file you saved.
+Launch the app from the extracted ZIP. Open the [256 × 128 transparency fixture](Tests/fixtures/alpha-bands.png), choose **128 × 128**, and export it. With Node.js 22.18 or later, run the following from the repository root. Replace the sample path with the file you saved.
 
 ```sh
 npm ci
