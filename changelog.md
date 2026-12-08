@@ -1,10 +1,25 @@
 # Icon Kiln 变更日志
 
+## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用
+
+### 工作内容
+
+- 新增 [SwiftUI 工作台](Sources/IconKiln/IconKilnApp.swift)、[本地 PNG 处理](Sources/IconKilnCore/PNGIcon.swift)和[打包脚本](scripts/package-macos.sh)。通过系统面板选择 PNG，调整方形尺寸、预览并导出。保留 M1 样本和兼容矩阵。
+- [开发路线](AGENTS.md#实施顺序)改为原生 M0–M5。移除 Web 运行入口和 Render 发布工作流，首个试用包只在本机保存。全部阶段验收后发布正式 GitHub Release。
+
+### 验证
+
+- Apple Silicon、macOS 27.2.1、Xcode 27.2：运行 `swift test` 与 `bash scripts/package-macos.sh`。解压本机 ZIP，启动其中的应用，经面板导入 256 × 128 PNG 并导出 128 × 128 成品。pngjs 核对四个 Alpha 采样为 0、0、128、255；清除后导出按钮禁用。最终 ZIP 的应用拒绝伪装 PNG，重新选择有效输入后可正常导出，原图字节保持一致。干净源码副本也通过原生测试和打包。最低目标 macOS 14 和 Intel 实机待验。
+
+### 兼容与迁移
+
+- 原图可直接导入。旧 HTTP 会话和临时链接随 Web 路线退役；历史行为及复现命令保存在[迁移前的仓库版本](https://github.com/BlankC6874/icon-kiln/tree/db7827c9bc3e92b0c035c2f2840bde216d41b52e)。当前本机 ZIP 使用临时签名，正式分发验收留到 M5。
+
 ## 2026-12-08 · 为网页预览配置 Render 免费容器部署
 
 ### 工作内容
 
-- [Render Blueprint](render.yaml)定义单实例免费 Web Service。[发布工作流](.github/workflows/render.yml)校验容器和已发布版本，成功后在 GitHub Deployments 提供访问入口。[维护说明](README.md#在线访问与部署)包括首次连接、免费预算及回滚。
+- [Render Blueprint](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/render.yaml)定义单实例免费 Web Service。[发布工作流](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/.github/workflows/render.yml)校验容器和已发布版本，成功后在 GitHub Deployments 提供访问入口。[维护说明](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#在线访问与部署)包括首次连接、免费预算及回滚。
 
 ### 验证
 
@@ -41,11 +56,11 @@
 
 ### 工作内容
 
-- [制作页与启动说明](README.md)涵盖上传、预览、下载和删除。自 M1 起，每阶段从最新 main 开新分支，完成后创建 PR，经[合并验收](AGENTS.md#pr-合并验收)后合入 main。
+- [制作页与启动说明](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md)涵盖上传、预览、下载和删除。自 M1 起，每阶段从最新 main 开新分支，完成后创建 PR，经[合并验收](AGENTS.md#pr-合并验收)后合入 main。
 
 ### 验证
 
-- 2026-12-08 的 [M0 浏览器验收](README.md#复现浏览器验收)验证了 128 × 128 下载文件的透明通道、非法文件提示、跨会话隔离及删除后的链接失效。
+- 2026-12-08 的 [M0 浏览器验收](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#复现浏览器验收)验证了 128 × 128 下载文件的透明通道、非法文件提示、跨会话隔离及删除后的链接失效。
 
 ## 2026-12-08 · 明确贡献者如何记录和验收改动
 
