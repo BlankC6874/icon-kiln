@@ -1,0 +1,109 @@
+# Icon Kiln changelog
+
+[简体中文](changelog.md) · English
+
+## 2026-12-08 · Add English documentation and adopt bilingual contributions
+
+### Changes
+
+- Added an [English README](README_en.md) and an English changelog covering all eight previous entries. Appended an English translation to the Chinese GitHub About description. The [contributor guidelines](AGENTS.md#文档随行为更新) now require contributors to keep both editions in sync and write commits, pull requests, and merge messages in Chinese and English.
+
+### Verification
+
+- Read back the About description from GitHub. Compared dates, sections, and recorded results across both changelogs and checked relative links and heading anchors. All four `npm test` cases and `git diff --check` passed. This change covers documentation and repository metadata.
+
+## 2026-12-08 · Update the repository description and clean up local web artifacts
+
+### Changes
+
+- Updated GitHub About to match the [README](README_en.md) and describe offline PNG processing in the SwiftUI app. Removed the old web build, browser test artifacts, and the [ignore rule for Playwright reports](.gitignore). Reinstalled development dependencies from the [current lockfile](package-lock.json).
+
+### Verification
+
+- Read back the description and topics from GitHub. The dependency tree from `npm ls --all` matched the lockfile. All four `npm test` cases passed.
+- Cleanup accidentally removed the local native test artifacts. The ZIP and app were restored from a clean build of the same source, and signature verification passed. A fresh export from the extracted app decoded independently to 128 × 128 pixels with alpha values of 0, 0, 128, and 255.
+
+## 2026-12-08 · Retire the web deployment configuration
+
+### Changes
+
+- Removed the Render setup link from the [migration notes](README_en.md#moving-from-the-web-prototype), deleted the merged deployment branch, and removed the empty GitHub production environment. [PR #3](https://github.com/BlankC6874/icon-kiln/pull/3) preserves the configuration and container test results.
+
+### Verification
+
+- Checked the remote branches with `git ls-remote --heads origin` and queried the GitHub API. The old deployment branch was gone, with zero environments and zero deployment records. `gh workflow list --all` listed only Changelog and macOS app.
+
+## 2026-12-08 · Move PNG creation to an offline native Mac app
+
+### Changes
+
+- Added the [SwiftUI editor](Sources/IconKiln/IconKilnApp.swift), [local PNG processing](Sources/IconKilnCore/PNGIcon.swift), and a [packaging script](scripts/package-macos.sh). Users can open a PNG in the system file picker, choose a square output size, preview the result, and export it. The M1 samples and compatibility matrix remain available.
+- Updated the [M0–M5 roadmap](AGENTS.md#实施顺序) for the native app and removed the web entry point and Render release workflow. The first test package stays local. A public GitHub Release is planned after all milestones pass acceptance.
+
+### Verification
+
+- Ran `swift test` and `bash scripts/package-macos.sh` on Apple Silicon with macOS 27.2.1 and Xcode 27.2. Launched the app from the extracted ZIP, opened a 256 × 128 PNG, and exported a 128 × 128 image. An independent pngjs check returned alpha values of 0, 0, 128, and 255. Clearing the image disabled export.
+- The packaged app rejected an invalid file with a PNG extension, then opened and exported a valid image. The original file remained byte-for-byte identical. Native tests and packaging also passed from a clean source tree. macOS 14 (the minimum target) and Intel hardware still need testing.
+
+### Compatibility and migration
+
+- Existing PNGs can be opened directly. HTTP sessions and temporary links expired with the web prototype. The [last web revision](https://github.com/BlankC6874/icon-kiln/tree/db7827c9bc3e92b0c035c2f2840bde216d41b52e) preserves its behavior and reproduction steps. The local build uses an ad hoc signature. Distribution checks are scheduled for M5.
+
+## 2026-12-08 · Configure a free Render container for the web preview
+
+### Changes
+
+- The [Render Blueprint](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/render.yaml) defined a single free web service. The [release workflow](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/.github/workflows/render.yml) was configured to check the container and deployed revision, then publish the service URL through GitHub Deployments. The [deployment guide](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#在线访问与部署) covered initial setup, free-tier limits, and rollback.
+
+### Verification
+
+- On macOS, `PLAYWRIGHT_CHANNEL=chrome npm test` passed both browser tests covering upload, download, transparency, deletion, session isolation, and invalid input. The [Linux container run](https://github.com/BlankC6874/icon-kiln/actions/runs/48009167469) passed the same suite.
+- With a 512 MiB memory limit and half a CPU core, one full-bleed 1024-pixel sample used 0.169 CPU seconds. Peak container memory was 42.2 MiB. Two concurrent samples used 0.186 CPU seconds in total, with peak memory of 53.9 MiB. Verification stopped at the container stage. A public instance was never launched.
+
+### Compatibility and migration
+
+- The web prototype gained a read-only `/api/health` endpoint. Its deployment configuration was later retired when the project moved to the native app.
+
+## 2026-12-08 · Verify three editable icons from generation through compilation
+
+### Changes
+
+- Added the [M1 compatibility experiments](experiments/apple-icon/README.md) with the native reference project, original assets, extracted sample projects, Apple rendering comparisons, and outstanding checks. The [README](README_en.md#m1-layered-icon-experiments) links to the reproduction steps.
+
+### Verification
+
+- On macOS 27.2.1, ran `node experiments/apple-icon/generate.ts`, then `bash experiments/apple-icon/verify.sh "$run"` with `run` set to the generator’s output directory. All three extracted icon packages opened in Icon Composer 27.0 and compiled with Xcode 27.2. All 18 reference images decoded independently at 256 × 256.
+- Recolored the foreground of a layered copy, saved it, reopened it, and compiled it. In the generation 27 Default rendering, the overlap changed from orange to blue while the background sample kept its original value. The original sample app launched and its Finder icon was inspected. Dock appearance, a physical Mac running macOS 26, and custom appearance overrides still needed verification.
+- On the same Mac, `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser` passed both M0 browser regression tests. All relative documentation links resolved, and `git diff --check` passed.
+
+## 2026-12-08 · Check changelog entries on pull requests
+
+### Changes
+
+- Added a [workflow](.github/workflows/changelog.yml) that runs the [changelog checker](scripts/check-changelog.mjs) when a pull request changes. It checks dates and placement of new entries, section order and content, repository paths, and links from the PR description to each new entry. Errors include the changelog line number.
+
+### Verification
+
+- On macOS, `node --test scripts/check-changelog.test.mjs` passed four groups of cases covering valid entries, invalid dates, misplaced entries, empty sections, missing files, and PR links pointing to an older revision.
+- In a [deliberately failing run on PR #2](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465), removing the entry link from the PR description blocked the merge. The check identified the missing anchor at line 3 of the changelog.
+
+## 2026-12-08 · Establish the PNG resizing baseline and milestone branches
+
+### Changes
+
+- The [web prototype and startup guide](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md) covered upload, preview, download, and deletion. From M1 onward, each milestone starts on a branch from the latest `main` and merges through a pull request after the [merge checks](AGENTS.md#pr-合并验收) pass.
+
+### Verification
+
+- The [M0 browser checks](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#复现浏览器验收) on 2026-12-08 verified the alpha channel of a downloaded 128 × 128 PNG, invalid-file feedback, isolation between anonymous sessions, and invalidation of the download link after deletion.
+
+## 2026-12-08 · Document how contributors record and verify changes
+
+### Changes
+
+- The [contributor guide](AGENTS.md#贡献者工作方式) assigned responsibilities by file, specified when to check compatibility and update documentation, and tied verification to the scope of each change.
+- Added [changelog requirements](AGENTS.md#changelog-条目验收) and [PR merge criteria](AGENTS.md#pr-合并验收). Authors record reproducible results. Reviewers check the final diff against the stated scope and evidence.
+
+### Verification
+
+- Checked relative links and target headings between the two Markdown documents locally and ran `git diff --check`. The change touched contributor documentation only. Browser tests were not run.
