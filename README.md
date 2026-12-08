@@ -43,3 +43,7 @@ Linux 环境若缺少浏览器系统库，可使用 `npx playwright install --wi
 | 立即删除 | 页面回到上传入口，带原有效 Cookie 访问旧预览及下载链接均返回 404 |
 
 2026-12-08 在 macOS 27.2.1、Node.js 26.14.0 和本机 Chrome 158 验收通过，浏览器视口为 390 × 844。M0 网页的 Linux 运行环境和 Safari 待验。
+
+## M1 分层图标实验
+
+[Apple 工具链实验与兼容矩阵](experiments/apple-icon/README.md)记录了三组样本的 ZIP 生成、Icon Composer 回读、Xcode 编译、26/27 渲染世代对照，以及仍待验证的系统和外观。

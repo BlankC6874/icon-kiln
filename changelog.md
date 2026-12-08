@@ -1,5 +1,17 @@
 # Icon Kiln 变更日志
 
+## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译
+
+### 工作内容
+
+- 增加 [M1 兼容性实验](experiments/apple-icon/README.md)，记录原生基准、原创素材、解压后的示例工程、Apple 渲染对照图和待验范围。从 [README](README.md#m1-分层图标实验) 可进入复跑步骤。
+
+### 验证
+
+- 在 macOS 27.2.1 上运行 `node experiments/apple-icon/generate.ts` 和 `bash experiments/apple-icon/verify.sh "$run"`（run 为生成器输出目录）。三份 ZIP 均经 Icon Composer 27.0 回读、Xcode 27.2 编译，18 张 256 × 256 参照图通过独立解码检查。
+- 分层副本前景改色并保存、重开、编译成功。27 Default 交叠处由橙色变蓝，后层采样保持原值。已观察原始示例的 Finder 图标并启动应用。Dock 实际外观、macOS 26 实机和自定义外观覆盖待验。
+- 同机运行 `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser`，M0 网页回归 2/2 通过。文档相对文件链接均可解析，`git diff --check` 通过。
+
 ## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支
 
 ### 工作内容
