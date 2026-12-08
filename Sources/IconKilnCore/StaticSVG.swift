@@ -51,7 +51,7 @@ final class StaticSVG: NSObject, XMLParserDelegate {
       attributesToWrite["height"] = String(Double(extent.height))
     }
     output += "<" + element
-    for (key, value) in attributesToWrite {
+    for (key, value) in attributesToWrite.sorted(by: { $0.key < $1.key }) {
       if key == "xmlns", value == "http://www.w3.org/2000/svg" { continue }
       guard attributes.contains(key), key != "xmlns",
         value.range(of: "^[a-zA-Z0-9#.,+%() \\t\\r\\n-]+$", options: .regularExpression) != nil,

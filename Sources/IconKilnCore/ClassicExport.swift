@@ -58,14 +58,7 @@ public enum ClassicExport: String, CaseIterable, Sendable {
     try manager.createDirectory(at: set, withIntermediateDirectories: true)
     defer { try? manager.removeItem(at: scratch) }
     for member in members { try member.png.write(to: set.appendingPathComponent(member.file)) }
-    let zip = scratch.appendingPathComponent("icon.zip")
-    let task = Process()
-    task.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-    task.arguments = ["-c", "-k", "--norsrc", "--keepParent", set.path, zip.path]
-    try task.run()
-    task.waitUntilExit()
-    guard task.terminationStatus == 0 else { throw EditorError.message("无法打包 iconset ZIP。") }
-    try Data(contentsOf: zip).write(to: url, options: .atomic)
+    try ExportFormat.archive(set, to: url)
   }
 
   private static func smallIconPlanes(_ png: Data) throws -> (rgb: Data, alpha: Data) {

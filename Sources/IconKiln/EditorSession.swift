@@ -4,9 +4,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private actor PreviewRenderer {
-  func render(_ project: IconProject) throws -> Data {
+  func render(_ project: IconProject, layered: Bool) throws -> Data {
     try Task.checkCancellation()
-    return try project.render(edge: project.size)
+    return try project.render(edge: project.size, layeredPreview: layered)
   }
 }
 
@@ -18,7 +18,9 @@ final class EditorSession: ObservableObject {
   @Published private(set) var ready = false
   @Published private(set) var busy = false
   @Published var status = ""
-  @Published var format = ClassicExport.png
+  @Published var format = ExportFormat.png {
+    didSet { if format.layered != oldValue.layered { apply(project) } }
+  }
   @Published private(set) var revision = 0
   private var previous: [IconProject] = []
   private var next: [IconProject] = []
@@ -98,7 +100,7 @@ final class EditorSession: ObservableObject {
     status = "正在生成预览…"
     rendering = Task {
       do {
-        let png = try await renderer.render(state)
+        let png = try await renderer.render(state, layered: format.layered)
         guard revision == request else { return }
         preview = png
         ready = true
@@ -172,7 +174,10 @@ final class EditorSession: ObservableObject {
     guard !busy, ready, let preview else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
-    panel.nameFieldStringValue = "icon-\(project.size)." + format.suffix
+    panel.nameFieldStringValue =
+      format.layered
+      ? (format == .composer ? "app-icon.zip" : "icon-layers.zip")
+      : "icon-\(project.size)." + format.suffix
     guard panel.runModal() == .OK, let url = panel.url else { return }
     let snapshot = project
     let format = format

@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Export editable layered app icons
+
+### Changes
+
+The [native editor](Sources/IconKiln/IconKilnApp.swift) supports layer tint, an editable app icon background, a Composer package and a separate archive of layers and original artwork. See the [walkthrough](README_en.md#layered-app-icons).
+
+### Verification
+
+On Apple Silicon, macOS 27.2.1 and Xcode 27.2, imported two SVGs into the extracted app, tinted the front layer and exported both ZIPs. Checked order, artwork, original files, and Default, Dark and Mono renders for generations 26 and 27. Changed Solid to Automatic in Composer, saved, reopened and compiled. On 27 Default, the overlap sample changed from RGB (61,135,241) to (218,149,104) while the background layer stayed (66,122,121). All eight Swift tests passed.
+
+### Compatibility and migration
+
+An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px alpha baseline returned 0, 0, 128, 255. Testing on an actual macOS 26 system remains pending.
+
 ## 2026-12-08 · Add a native workbench UI review checklist
 
 ### Changes
