@@ -48,26 +48,50 @@ function decode(value) {
   try { return decodeURIComponent(value) } catch { return '' }
 }
 
-function validDateTitle(title) {
-  const date = /^(\d{4}-\d{2}-\d{2}) · \S/.exec(title)?.[1]
-  if (!date) return false
+const commitSuffix = / · ([0-9a-f]{7,40})$/
+
+function headingRef(title) {
+  const match = /^(\d{4}-\d{2}-\d{2}) · (\S(?:.*\S)?) · ([0-9a-f]{7,40})$/.exec(title)
+  if (!match) return
+  const [, date, , id] = match
   const parsed = new Date(date + 'T00:00:00Z')
-  return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date
+  if (Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date) return { date, id }
 }
 
-export function check({ base, current, files, body, resolveAnchor }) {
+export function check({ base, current, english, files, body, resolveAnchor, isReachableCommit }) {
   const errors = []
-  const report = (line, message) => errors.push({ line, message })
+  const report = (line, message, file = 'CHANGELOG.md') => errors.push({ file, line, message })
   const old = new Set(entries(base).map(e => e.title))
   const all = entries(current)
-  const added = all.filter(e => !old.has(e.title))
+  const translations = entries(english)
+  const englishFile = 'CHANGELOG_en.md'
+  if (translations.length !== all.length) report(1, '两版变更日志的条目数量应一致。', englishFile)
+  const reachable = new Map()
+  for (const [i, entry] of all.entries()) {
+    const ref = headingRef(entry.title)
+    if (!ref) {
+      report(entry.line, '标题应为 YYYY-MM-DD · 具体变化 · 提交 ID，日期须有效。')
+      continue
+    }
+    if (!reachable.has(ref.id)) reachable.set(ref.id, isReachableCommit(ref.id))
+    if (!reachable.get(ref.id)) report(entry.line, '提交 ID 未能唯一定位到本分支历史中的提交：' + ref.id)
+    const translation = translations[i]
+    if (translation) {
+      const other = headingRef(translation.title)
+      if (!other || other.date !== ref.date || other.id !== ref.id) {
+        report(translation.line, '英文标题须包含具体变化，并与对应中文条目使用相同的日期和提交 ID。', englishFile)
+      }
+    }
+  }
+
+  // Adding IDs to legacy headings is a migration, not a new entry in the PR.
+  const added = all.filter(e => !old.has(e.title) && !old.has(e.title.replace(commitSuffix, '')))
   if (!added.length) report(1, '请在 CHANGELOG.md 顶部新增本次改动的条目。')
 
   const targets = parse(body).flatMap(b => (b.children ?? [])
     .filter(t => t.type === 'link_open').map(t => t.attrGet('href')))
   for (const [i, entry] of added.entries()) {
     if (all[i] !== entry) report(entry.line, '新增条目应连续放在原有条目之前。')
-    if (!validDateTitle(entry.title)) report(entry.line, '标题应为 YYYY-MM-DD · 具体变化，日期须有效。')
     if (entry.sections.length < 2 || entry.sections.some((s, n) => s.title !== sections[n])) {
       report(entry.line, '请依次填写三级标题「工作内容」「验证」，按需追加「兼容与迁移」。')
     }
@@ -124,14 +148,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const errors = check({
     base: git('show', pr.base.sha + ':' + basePath),
     current: readFileSync('CHANGELOG.md', 'utf8'),
+    english: readFileSync('CHANGELOG_en.md', 'utf8'),
+    isReachableCommit: id => {
+      try {
+        const sha = git('rev-parse', '--verify', id + '^{commit}').trim()
+        if (!sha.startsWith(id)) return false
+        git('merge-base', '--is-ancestor', sha, pr.head.sha)
+        return true
+      } catch { return false }
+    },
     files: new Set(git('ls-files', '-z').split('\0').filter(Boolean)),
     body: pr.body ?? '',
     resolveAnchor: prLinkResolver(pr, revision => {
       try { return git('show', revision + ':CHANGELOG.md') } catch { return '' }
     })
   })
-  for (const { line, message } of errors) {
-    console.error('::error file=CHANGELOG.md,line=' + line + '::' + message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'))
+  for (const { file, line, message } of errors) {
+    console.error('::error file=' + file + ',line=' + line + '::' + message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'))
   }
   if (errors.length) process.exitCode = 1
   else console.log('Changelog entries, repository paths and PR links verified.')

@@ -2,7 +2,31 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
-## 2026-12-08 · 简化 AppleIcon 示例工程目录
+## 2026-12-08 · 在变更标题末尾标注实现提交 · 1880a18
+
+### 工作内容
+
+中英文日志的每个改动标题末尾以「 · 」分隔提交 ID。按 Git 历史为原有 21 对条目补齐 ID，同一改动的翻译引用相同提交。[标题规范](AGENTS.md#changelog-条目验收)说明如何在实现提交后登记；[PR 检查](Scripts/CheckChangelog.mjs)核对两版标题的日期、ID 和提交是否可从功能分支追溯。
+
+### 验证
+
+按 Git 历史逐项核对原有 21 个标题和对应改动。`npm test` 六组样例通过，覆盖历史标题补录、两种语言的日期或 ID 不一致、遗漏 ID 和无法追溯的提交。
+
+### 兼容与迁移
+
+标题新增后缀后，PR 描述和指向当前日志的章节书签应使用带提交 ID 的新锚点。链接到旧提交的历史条目仍使用该提交中的标题。
+
+## 2026-12-08 · 在 README 结构树逐项说明仓库资源 · 90c942b
+
+### 工作内容
+
+[中文结构树](README.md#仓库结构)和[英文结构树](README_en.md#repository-structure)按实际层级列出源码、工具、样本、测试、工程清单和文档，每行说明该资源的用途。[文档维护规范](AGENTS.md#文档随行为更新)要求路径或职责变更时同步更新两棵树。
+
+### 验证
+
+分别从两份 README 的树形缩进还原完整路径，与 `git ls-files` 和所有父目录逐项比对。每棵树均覆盖 57 个文件、18 个子目录及仓库根目录，每行都有资源说明。
+
+## 2026-12-08 · 简化 AppleIcon 示例工程目录 · 98b6061
 
 ### 工作内容
 
@@ -16,7 +40,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 本地命令和书签中移除工程路径的 `probe/` 前缀，并使用 `Reference/`、`Samples/`、`CheckRenders.mjs`、`Generate.ts` 和 `Verify.sh`。原有验收目录可直接传给新的验证脚本。
 
-## 2026-12-08 · 实验目录改为 Experiments/AppleIcon
+## 2026-12-08 · 实验目录改为 Experiments/AppleIcon · 1cb0f2f
 
 ### 工作内容
 
@@ -30,7 +54,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 本地命令或书签中的 `experiments/apple-icon/` 前缀改为 `Experiments/AppleIcon/` 即可。例如生成命令为 `node Experiments/AppleIcon/generate.ts`。
 
-## 2026-12-08 · Scripts 目录与文件采用 PascalCase
+## 2026-12-08 · Scripts 目录与文件采用 PascalCase · 1d7c516
 
 ### 工作内容
 
@@ -44,7 +68,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 自行维护的命令、书签或自动化需要更新目录名与文件名，例如将 `bash scripts/package-macos.sh` 改为 `bash Scripts/PackageMacOS.sh`。历史验收记录中的命令保留当时的拼写。
 
-## 2026-12-08 · 顶栏玻璃按钮显示操作名称
+## 2026-12-08 · 顶栏玻璃按钮显示操作名称 · f7ae30e
 
 ### 工作内容
 
@@ -54,7 +78,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](Scripts/CheckNativePNG.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14、26 和 Intel 实机待验。
 
-## 2026-12-08 · 本地验收结果按发布版本归档
+## 2026-12-08 · 本地验收结果按发布版本归档 · f7ae30e
 
 ### 工作内容
 
@@ -68,7 +92,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 查找旧验收记录时，在原运行目录名前加 `test-results/test-results-1.0.0/`。重跑旧命令时相应替换输入路径。
 
-## 2026-12-08 · 准备首个 Apple Silicon 正式安装包
+## 2026-12-08 · 准备首个 Apple Silicon 正式安装包 · afe7871
 
 ### 工作内容
 
@@ -78,7 +102,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测试和 4 项日志测试。独立解压核对架构、版本、签名、资源和许可证。在隔离安装位置实测 1.0.0 首装、回退到 0.3.0 测试版、再升级到 1.0.0，分别从应用打开同一 M2 项目并导出，三个 PNG 与历史留样逐字节一致。签名为 ad hoc，Gatekeeper 的 spctl 评估为 rejected。真实 macOS 14、26、Intel 与其他机器上的首次放行待验。
 
-## 2026-12-08 · 批量导出与单项重试
+## 2026-12-08 · 批量导出与单项重试 · 001c494
 
 ### 工作内容
 
@@ -88,7 +112,7 @@ macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测�
 
 Apple Silicon、macOS 27.2.1 的解压应用中，两个同名素材与一个坏文件得到 2/3 成功。原地修复重试后 3/3 完成，[独立解码](Scripts/CheckBatchExports.mjs)验证三张 256 px PNG 与前两项的像素稳定性。取消 19 项 ICNS 时保留 4 项成功。窄窗口中用快捷键选层、微调并保存，重开项目恢复图层。实际开启旁白走查结果列表并恢复原设置；已核对辅助功能树中的文件、错误和动作，未录制或核对语音内容。10 项原生测试通过。
 
-## 2026-12-08 · 导出可编辑分层应用图标
+## 2026-12-08 · 导出可编辑分层应用图标 · df1c14a
 
 ### 工作内容
 
@@ -102,7 +126,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 已从窗口打开 M2 v1 项目，导出的 PNG 与 M2 留样逐字节相同。128 px 透明度基线为 0、0、128、255。macOS 26 实机待验。
 
-## 2026-12-08 · 增加原生工作台界面走查清单
+## 2026-12-08 · 增加原生工作台界面走查清单 · 4b17c4b
 
 ### 工作内容
 
@@ -112,7 +136,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 在本地检出中核对两版日志的章节链接和设计清单的上游出处，并运行 `git diff --check`。本次仅更新设计文档，应用交互留到对应界面改动时走查。
 
-## 2026-12-08 · 在原生工作台编辑图层并导出经典图标
+## 2026-12-08 · 在原生工作台编辑图层并导出经典图标 · 81d3734
 
 ### 工作内容
 
@@ -128,7 +152,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 旧 PNG 可在「原图」模板直接打开和导出。⌘S 继续导出成品，⇧⌘S 保存可编辑项目。测试包仅保存在本机，最低目标 macOS 14 和 Intel 实机仍待验。
 
-## 2026-12-08 · 固定中英文变更日志文件名
+## 2026-12-08 · 固定中英文变更日志文件名 · c109f85
 
 ### 工作内容
 
@@ -138,7 +162,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 核对 Git 中的文件名与文档相对链接的大小写。`npm test` 通过，覆盖了 PR 链接误用旧文件名的情况。
 
-## 2026-12-08 · 统一原生工程路径与本机测试包名称
+## 2026-12-08 · 统一原生工程路径与本机测试包名称 · 1ea7f40
 
 ### 工作内容
 
@@ -154,7 +178,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 打包命令相同，读取 ZIP 的脚本需使用新路径 `dist/macos/icon-kiln-macos-<arch>.zip`。先前生成的 M1 工程仍可用当前验证脚本复查。
 
-## 2026-12-08 · 提供英文文档并采用双语贡献规范
+## 2026-12-08 · 提供英文文档并采用双语贡献规范 · d06faf4
 
 ### 工作内容
 
@@ -164,7 +188,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 从 GitHub 读回双语简介，逐条对照两份日志的日期、章节和验收结果，检查文档相对链接和章节锚点。`npm test` 的四项规则测试及 `git diff --check` 通过。本次只更新文档及仓库简介。
 
-## 2026-12-08 · 更新仓库简介并清理本地网页产物
+## 2026-12-08 · 更新仓库简介并清理本地网页产物 · bac90f9
 
 ### 工作内容
 
@@ -175,7 +199,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 通过 GitHub 读回简介及主题。`npm ls --all` 显示依赖与锁文件一致，`npm test` 的四项检查通过。
 - 清理时误删了本地原生测试产物，已用同一份源码的干净构建副本恢复 ZIP 和应用，签名校验通过。从解压后的应用重新导出样本，独立解码得到 128 × 128 像素，四处 Alpha 为 0、0、128、255。
 
-## 2026-12-08 · 清理旧网页部署配置
+## 2026-12-08 · 清理旧网页部署配置 · 7253180
 
 ### 工作内容
 
@@ -185,7 +209,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 用 `git ls-remote --heads origin` 和 GitHub API 确认旧部署分支已删除，仓库的环境和部署记录均为零。`gh workflow list --all` 仅列出 Changelog 和 macOS app。
 
-## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用
+## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用 · 75da2d1
 
 ### 工作内容
 
@@ -200,7 +224,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 原图可直接导入。旧 HTTP 会话和临时链接随 Web 路线退役；历史行为及复现命令保存在[迁移前的仓库版本](https://github.com/BlankC6874/icon-kiln/tree/db7827c9bc3e92b0c035c2f2840bde216d41b52e)。当前本机 ZIP 使用临时签名，正式分发验收留到 M5。
 
-## 2026-12-08 · 为网页预览配置 Render 免费容器部署
+## 2026-12-08 · 为网页预览配置 Render 免费容器部署 · c17eda1
 
 ### 工作内容
 
@@ -214,7 +238,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 当时的 Web 原型新增了只读 `/api/health`。随原生应用迁移，这套部署配置已退役。
 
-## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译
+## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译 · 3b0c127
 
 ### 工作内容
 
@@ -226,7 +250,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 分层副本前景改色并保存、重开、编译成功。27 Default 交叠处由橙色变蓝，后层采样保持原值。已观察原始示例的 Finder 图标并启动应用。Dock 实际外观、macOS 26 实机和自定义外观覆盖待验。
 - 同机运行 `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser`，M0 网页回归 2/2 通过。文档相对文件链接均可解析，`git diff --check` 通过。
 
-## 2026-12-08 · 自动检查 PR 的变更日志
+## 2026-12-08 · 自动检查 PR 的变更日志 · 84217e5
 
 ### 工作内容
 
@@ -237,7 +261,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 在 macOS 上运行 `node --test scripts/check-changelog.test.mjs`，四组样例通过，覆盖正常条目、错误日期、非顶部新增、空章节、无效文件和指向旧版本的 PR 链接。
 - 在 [PR #2 的负例运行](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465)移除 PR 描述里的条目链接后，GitHub 将合并状态标为 BLOCKED，并在 changelog 第 3 行给出缺少的锚点。
 
-## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支
+## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支 · 6c0abbc
 
 ### 工作内容
 
@@ -247,7 +271,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 2026-12-08 的 [M0 浏览器验收](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#复现浏览器验收)验证了 128 × 128 下载文件的透明通道、非法文件提示、跨会话隔离及删除后的链接失效。
 
-## 2026-12-08 · 明确贡献者如何记录和验收改动
+## 2026-12-08 · 明确贡献者如何记录和验收改动 · 6c0abbc
 
 ### 工作内容
 
