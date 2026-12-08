@@ -12,6 +12,17 @@
 - 分层副本前景改色并保存、重开、编译成功。27 Default 交叠处由橙色变蓝，后层采样保持原值。已观察原始示例的 Finder 图标并启动应用。Dock 实际外观、macOS 26 实机和自定义外观覆盖待验。
 - 同机运行 `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser`，M0 网页回归 2/2 通过。文档相对文件链接均可解析，`git diff --check` 通过。
 
+## 2026-12-08 · 自动检查 PR 的变更日志
+
+### 工作内容
+
+- [工作流](.github/workflows/changelog.yml)在 PR 更新时运行[格式检查](scripts/check-changelog.mjs)，核对顶部新条目的日期、章节顺序和正文、工作内容中的仓库路径，以及 PR 描述指向该条目的链接。错误定位到 changelog 行号。
+
+### 验证
+
+- 在 macOS 上运行 `node --test scripts/check-changelog.test.mjs`，四组样例通过，覆盖正常条目、错误日期、非顶部新增、空章节、无效文件和指向旧版本的 PR 链接。
+- 在 [PR #2 的负例运行](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465)移除 PR 描述里的条目链接后，GitHub 将合并状态标为 BLOCKED，并在 changelog 第 3 行给出缺少的锚点。
+
 ## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支
 
 ### 工作内容
