@@ -33,7 +33,7 @@ final class IconProjectTests: XCTestCase {
   }
 
   func testRasterAndStaticVectorImport() throws {
-    let svg = root.appendingPathComponent("experiments/apple-icon/samples/front.svg")
+    let svg = root.appendingPathComponent("Experiments/AppleIcon/samples/front.svg")
     let layer = try IconLayer.importing(svg)
     var project = IconProject()
     project.layers = [layer]

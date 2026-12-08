@@ -22,8 +22,8 @@
 
 ```sh
 npm ci
-run=$(node experiments/apple-icon/generate.ts)
-bash experiments/apple-icon/verify.sh "$run"
+run=$(node Experiments/AppleIcon/generate.ts)
+bash Experiments/AppleIcon/verify.sh "$run"
 ```
 
 [生成器](generate.ts)每次创建新的 `test-results/test-results-<目标版本>/apple-icon-<运行标识>/` 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](verify.sh)运行独立应用内的 `/Applications/Icon Composer.app/Contents/Executables/ictool`。可用环境变量 ICTOOL 选择等效版本。用该工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。

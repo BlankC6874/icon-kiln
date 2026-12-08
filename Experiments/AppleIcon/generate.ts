@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { newTestRun } from '../../Scripts/NewTestRun.mjs'
 
-const experiment = resolve('experiments/apple-icon')
+const experiment = resolve('Experiments/AppleIcon')
 const run = await newTestRun('apple-icon')
 const baseline = JSON.parse(await readFile(join(experiment, 'reference/ComposerBaseline.icon/icon.json'), 'utf8'))
 const samples = {

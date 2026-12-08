@@ -28,7 +28,7 @@ for edge in 16 32 128 256 512; do
     suffix=""
     if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
     pixels=$((edge * scale))
-    sips -z "$pixels" "$pixels" experiments/apple-icon/samples/logo.png \
+    sips -z "$pixels" "$pixels" Experiments/AppleIcon/samples/logo.png \
       --out "$iconset/icon_${edge}x${edge}${suffix}.png" > /dev/null
   done
 done

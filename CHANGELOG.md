@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · 实验目录改为 Experiments/AppleIcon
+
+### 工作内容
+
+[Apple 图标实验](Experiments/AppleIcon/README.md)迁至 `Experiments/AppleIcon/`。[命名规范](AGENTS.md#文件与目录命名)将 PascalCase 约定限定在这两级目录。打包脚本、分层导出检查、原生测试和素材说明均指向新位置。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上核对 Git 中 16 个文件在实验目录内的相对路径。按实验说明运行生成器和验证脚本，三套示例工程均编译成功，18 张 PNG 通过独立解码。分层导出检查也通过六张渲染图与示例编译。干净源码通过 10 项 Swift 测试和 4 项 npm 测试，打包验签后从解压目录启动了应用。
+
+### 兼容与迁移
+
+本地命令或书签中的 `experiments/apple-icon/` 前缀改为 `Experiments/AppleIcon/` 即可。例如生成命令为 `node Experiments/AppleIcon/generate.ts`。
+
 ## 2026-12-08 · Scripts 目录与文件采用 PascalCase
 
 ### 工作内容
@@ -30,7 +44,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 ### 工作内容
 
-[验收目录脚本](Scripts/NewTestRun.mjs)在同一目标版本下为每次运行创建独立目录。[Apple 图标实验](experiments/apple-icon/README.md#复跑)使用相同入口。[归档约定](AGENTS.md#本地验收归档)说明正式发布后何时推进目录版本。
+[验收目录脚本](Scripts/NewTestRun.mjs)在同一目标版本下为每次运行创建独立目录。[Apple 图标实验](Experiments/AppleIcon/README.md#复跑)使用相同入口。[归档约定](AGENTS.md#本地验收归档)说明正式发布后何时推进目录版本。
 
 ### 验证
 
@@ -114,7 +128,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](experiments/apple-icon/probe/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
+- [测试目录](Tests)采用 SwiftPM 默认布局，打包资源放入 [macos](macos)，[M1 示例源码](Experiments/AppleIcon/probe/IconProbe/IconProbe.swift)与 Xcode target 同名。[命名规范](AGENTS.md#文件与目录命名)按用途为目录、源码、资源、文档和产物指定写法。
 - [打包脚本](Scripts/PackageMacOS.sh)生成小写 ZIP 名；现有本机测试包仅改名，两次原生验收的文件分别归入 `test-results/native-001/` 和 `test-results/native-002/`。
 
 ### 验证
@@ -190,7 +204,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- 增加 [M1 兼容性实验](experiments/apple-icon/README.md)，记录原生基准、原创素材、解压后的示例工程、Apple 渲染对照图和待验范围。从 [README](README.md#m1-分层图标实验) 可进入复跑步骤。
+- 增加 [M1 兼容性实验](Experiments/AppleIcon/README.md)，记录原生基准、原创素材、解压后的示例工程、Apple 渲染对照图和待验范围。从 [README](README.md#m1-分层图标实验) 可进入复跑步骤。
 
 ### 验证
 
