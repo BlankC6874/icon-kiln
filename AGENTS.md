@@ -61,10 +61,14 @@
 | 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`scripts/`、`experiments/apple-icon/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
 | 脚本、工作流、测试素材和参照图 | kebab-case | 如 `package-macos.sh`、`check-changelog.test.mjs`、`generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
 | Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
-| 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。在 `test-results/` 下按用途加运行号或唯一标识，如 `native-001/`、`apple-icon-<运行标识>/`，以便保留并区分每次结果。 |
+| 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。按 `test-results/test-results-<目标版本>/<用途>-<运行标识>/` 分组，例如 `test-results/test-results-1.0.0/native-001/`。 |
 | 面向用户的应用名称 | Title Case | Finder 名称为 `Icon Kiln.app`。内部可执行文件名与 Swift 产品名 `IconKiln` 一致。 |
 | 仓库入口、规范与双语文档 | No Convention | 使用约定全名：`AGENTS.md`、`DESIGN.md`、`README.md`、`README_en.md`、`CHANGELOG.md`、`CHANGELOG_en.md`。子目录入口也用 `README.md`。英文版在对应主名后加 `_en`。 |
 | 工具路径、清单和原生包内部结构 | No Convention | 遵循工具或文件格式，如 SwiftPM 的 `Package.swift`、`Sources/`、`Tests/`，GitHub 的 `.github/workflows/`，npm 的 `package.json`、`package-lock.json`、`node_modules/`，以及 `Info.plist`、`project.pbxproj`、`Contents/MacOS/`、`Assets/`、`icon.json`。工具生成的名称（含 Apple 的 iconset 尺寸名）及缓存保留原样。 |
+
+### 本地验收归档
+
+从仓库根目录运行 `node scripts/new-test-run.mjs <用途>` 创建本次验收目录，使用它输出的绝对路径保存样本、截图和日志。每个发布周期共用一个版本目录。v1.0.0 及之前的验收归入 `test-results-1.0.0/`，其后的开发验收归入 `test-results-1.0.1/`。正式 Release 发布后，在[目录脚本](scripts/new-test-run.mjs)中将目标版本推进一个补丁版本。若维护者调整发布版本，先将本周期目录改为实际发布版本再推进。历史运行保留原名，归档仅存本机。
 
 ### 文档随行为更新
 

@@ -1,11 +1,11 @@
 // Run from the repository root. Each run has fresh, independently editable outputs.
-import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { newTestRun } from '../../scripts/new-test-run.mjs'
 
 const experiment = resolve('experiments/apple-icon')
-await mkdir('test-results', { recursive: true })
-const run = await mkdtemp(resolve('test-results/apple-icon-'))
+const run = await newTestRun('apple-icon')
 const baseline = JSON.parse(await readFile(join(experiment, 'reference/ComposerBaseline.icon/icon.json'), 'utf8'))
 const samples = {
   layered: ['front.svg', 'back.svg'],

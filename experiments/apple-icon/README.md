@@ -26,7 +26,7 @@ run=$(node experiments/apple-icon/generate.ts)
 bash experiments/apple-icon/verify.sh "$run"
 ```
 
-[生成器](generate.ts)每次创建新的 test-results/apple-icon-* 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](verify.sh)运行独立应用内的 `/Applications/Icon Composer.app/Contents/Executables/ictool`。可用环境变量 ICTOOL 选择等效版本。用该工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。
+[生成器](generate.ts)每次创建新的 `test-results/test-results-<目标版本>/apple-icon-<运行标识>/` 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](verify.sh)运行独立应用内的 `/Applications/Icon Composer.app/Contents/Executables/ictool`。可用环境变量 ICTOOL 选择等效版本。用该工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。
 
 脚本检查三个 .app 的可执行文件、Assets.car 和 Info.plist 中的 CFBundleIconName，再用 [pngjs](check-renders.mjs) 独立解码 18 张 PNG，核对尺寸、角点透明、中心不透明、渲染世代间像素有差异和重叠区域颜色。原始 PNG 与构建日志在各样本的 renders/ 和 build.log。
 
