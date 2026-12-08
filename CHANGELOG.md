@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · 准备首个 Apple Silicon 正式安装包
+
+### 工作内容
+
+[打包脚本](scripts/package-macos.sh)生成 1.0.0 的 arm64 ZIP 和 SHA-256 文件。应用随附 [GPL-3.0-only](LICENSE) 与[素材归属](NOTICE.md)。[安装说明](README.md#安装更新与回退)覆盖来源核对、未公证提示、升级和回退。
+
+### 验证
+
+macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测试和 4 项日志测试。独立解压核对架构、版本、签名、资源和许可证。在隔离安装位置实测 1.0.0 首装、回退到 0.3.0 测试版、再升级到 1.0.0，分别从应用打开同一 M2 项目并导出，三个 PNG 与历史留样逐字节一致。签名为 ad hoc，Gatekeeper 的 spctl 评估为 rejected。真实 macOS 14、26、Intel 与其他机器上的首次放行待验。
+
 ## 2026-12-08 · 批量导出与单项重试
 
 ### 工作内容

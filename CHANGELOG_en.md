@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Prepare the first Apple Silicon distribution
+
+### Changes
+
+The [packaging script](scripts/package-macos.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](LICENSE) and [asset credits](NOTICE.md). The [installation guide](README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1 with Xcode 27.2, a clean source tree passed ten Swift tests and four changelog tests. Verified the extracted architecture, version, signature, resources and license. Installed 1.0.0 in an isolated location, rolled back to the retained 0.3.0 test build and upgraded to 1.0.0. Opened the same M2 project in each app and exported three PNGs byte-identical to the historical output. The binary is ad hoc signed and spctl rejected it. Actual macOS 14, macOS 26, Intel hardware and first-launch approval on other Macs remain untested.
+
 ## 2026-12-08 · Export batches and retry individual items
 
 ### Changes

@@ -2,11 +2,21 @@
 
 简体中文 · [English](README_en.md) · [变更日志](CHANGELOG.md)
 
-Icon Kiln 是离线运行的原生 macOS 图标编辑器。把照片、透明 Logo 或静态 SVG 放到同一张画布上，调整构图，导出 PNG、多尺寸 ICNS 或标准 iconset ZIP。可将素材与参数一起保存为项目，在另一台装有 Icon Kiln 的 Mac 上继续编辑。
+Icon Kiln 是离线运行的原生 macOS 图标编辑器。可编辑图层、保存项目、批量导出 PNG、ICNS、iconset 或可在 Icon Composer 中编辑的分层应用图标。
 
-## 使用本机测试包
+## 安装、更新与回退
 
-解压 `dist/macos/icon-kiln-macos-arm64.zip`，双击 **Icon Kiln.app**。测试包使用本地临时签名。已在 Apple Silicon、macOS 27.2.1 验证，最低构建目标为 macOS 14；旧系统和 Intel 实机待验。所有里程碑验收后再发布正式 GitHub Release。
+从 [GitHub Releases](https://github.com/BlankC6874/icon-kiln/releases) 下载同一版本的 `icon-kiln-macos-arm64.zip` 和 `icon-kiln-macos-arm64.zip.sha256`。在下载目录运行以下命令，确认显示 `OK`，再解压并将 **Icon Kiln.app** 拖入「应用程序」。
+
+```sh
+shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
+```
+
+**分发包使用临时签名，未经 Apple 公证。** macOS 可能阻止首次启动。核对下载来源和校验值后，可按 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)在「系统设置 → 隐私与安全性」确认是否允许这个应用。组织管理的 Mac 可能限制此操作。
+
+首个发布包为 Apple Silicon（arm64），最低构建目标 macOS 14。实测为 macOS 27.2.1；macOS 26、最低系统及 Intel 实机仍待验。更新前保存 `.iconkiln` 项目并保留上一版 ZIP，退出应用后替换安装。回退时退出应用，用已核验的旧包替换，再打开备份项目。M2 项目 v1 可由 1.0.0 直接打开。
+
+## 编辑与保存
 
 1. 用工具栏的 **＋**（⌘O）选择图片，或将文件拖入预览区。每张图片成为单独的图层，原图会随编辑保留。单张最多 8 MiB、1600 万像素。静态 SVG 限 1 MiB，支持基本几何、路径、组、变换和纯色填充；含脚本、外部资源或其他不支持内容的 SVG 请先导成 PNG。
 2. 在右侧选择原图、底板、文件夹或文档模板，调整背景和留白。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
@@ -54,3 +64,7 @@ node scripts/check-classic-exports.mjs "/验收目录"
 ## 从 Web 原型迁移
 
 在本机应用中选择原 PNG 文件即可继续制作。旧网页的临时预览、下载链接和会话凭据已失效。
+
+## 许可证与源码
+
+按 [GPL-3.0-only](LICENSE) 分发。每个正式版本随附同标签的源码和构建脚本，素材与依赖归属见 [NOTICE.md](NOTICE.md)。上述源码命令生成本机架构的应用、ZIP 和校验文件。维护者可运行 `bash scripts/check-macos-package.sh dist/macos` 独立复核归档内的签名、架构、版本、图标和许可证。

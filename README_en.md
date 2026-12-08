@@ -2,11 +2,21 @@
 
 [简体中文](README.md) · English · [Changelog](CHANGELOG_en.md)
 
-Icon Kiln is an offline macOS icon editor. Combine photos, transparent logos, static SVG artwork, and text, then export a PNG, a multi-resolution ICNS file, or a zipped iconset. A project file carries the original artwork and editing settings so you can resume on another Mac running Icon Kiln.
+Icon Kiln is an offline macOS icon editor. Edit layers, save portable projects, and export PNG, ICNS, iconsets or editable Icon Composer packages individually or in batches.
 
-## Run the local test build
+## Install, update and roll back
 
-Unzip `dist/macos/icon-kiln-macos-arm64.zip` and open **Icon Kiln.app**. This build uses an ad hoc signature. It was tested on Apple Silicon running macOS 27.2.1 and targets macOS 14 or later. Older macOS versions and Intel hardware still need testing. The first public GitHub Release is planned after all milestones pass acceptance.
+Download `icon-kiln-macos-arm64.zip` and its matching `icon-kiln-macos-arm64.zip.sha256` from the same [GitHub Release](https://github.com/BlankC6874/icon-kiln/releases). In the download directory, run the following command and look for `OK`. Unzip the archive and drag **Icon Kiln.app** to Applications.
+
+```sh
+shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
+```
+
+**The binary is ad hoc signed and has not been notarized by Apple.** macOS may block the first launch. After checking the source and checksum, follow [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445) to review the per-app exception in System Settings → Privacy & Security. Managed Macs may restrict this option.
+
+The first binary targets Apple Silicon (arm64), with a macOS 14 minimum deployment target. Tested on macOS 27.2.1. Actual macOS 26, minimum-version and Intel systems remain untested. Before updating, save your `.iconkiln` projects and keep the previous ZIP. Quit before replacing the app. To roll back, quit, replace the bundle with the verified earlier build and open your backed-up project. Version 1.0.0 opens M2 version 1 projects directly.
+
+## Edit and save
 
 1. Click **＋** (⌘O) or drop files onto the preview. Each image becomes a layer and retains its original artwork. PNGs and JPEGs may be up to 8 MiB and 16 million pixels each. Static SVGs have a 1 MiB limit and support basic shapes, paths, groups, transforms, and solid colors. Convert SVGs that use scripts, external resources, or unsupported features to PNG first.
 2. Choose a template in the inspector: original, tile, folder, or document. Set the background and padding. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
@@ -54,3 +64,7 @@ In the editor, ⌥⌘↑ and ⌥⌘↓ select layers. ⌥⌘← and ⌥⌘→ nu
 ## Moving from the web prototype
 
 Open your original PNG in the Mac app to continue working. Temporary previews, download links, and session credentials from the web prototype have expired.
+
+## License and source
+
+Distributed under [GPL-3.0-only](LICENSE). Each release includes corresponding source and build scripts from the same tag. See [NOTICE.md](NOTICE.md) for artwork and dependency credits. The source-build commands produce the app, ZIP and checksum for your architecture. Run `bash scripts/check-macos-package.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
