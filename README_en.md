@@ -43,6 +43,14 @@ Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single gro
 
 Run `bash scripts/check-layered-exports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](experiments/apple-icon/README.md#原生编辑与编译). See the [compatibility matrix](experiments/apple-icon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
+## Batch export
+
+Set up the canvas, layers, and export format, then press ⇧⌘B. Choose 1–32 images. Each input replaces the bottommost image layer, keeping its transforms and all other layers. An empty canvas gets one image layer. The queue runs one item at a time and retains up to 256 MiB of output. Duplicate names receive suffixes such as `-2` and `-3`. Cancel remaining work, retry individual or all unfinished items, or save completed outputs in a ZIP under `Icons/`. Repair a failed input at its original path before retrying. Closing the sheet releases temporary outputs. Save the canvas as a project to reuse the template later.
+
+In the editor, ⌥⌘↑ and ⌥⌘↓ select layers. ⌥⌘← and ⌥⌘→ nudge the selection by one canvas pixel. In the batch sheet, ⌘O selects inputs, Esc cancels a running queue or closes the sheet, and ⌘S saves successful outputs. Each row reports the output name, status, and any error for keyboard and VoiceOver users.
+
+**Check partial failure and retry.** Select 256 px PNG and the folder template. Copy the transparent bands fixture to `logo.png`, the front SVG to `logo.svg`, and create a plain text file named `repair.png`. Process all three and save the successes as `partial.zip`. Replace the broken file with the bands fixture, retry and save `complete.zip`. Run `node scripts/check-batch-exports.mjs "/path/to/exports"` to verify filenames, dimensions and pixel stability across retry.
+
 ## Moving from the web prototype
 
 Open your original PNG in the Mac app to continue working. Temporary previews, download links, and session credentials from the web prototype have expired.

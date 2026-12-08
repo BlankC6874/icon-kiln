@@ -31,12 +31,13 @@ public enum ExportFormat: String, CaseIterable, Sendable {
 
   static func archive(_ directory: URL, to url: URL) throws {
     let zip = directory.deletingLastPathComponent().appendingPathComponent("export.zip")
+    defer { try? FileManager.default.removeItem(at: zip) }
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
     task.arguments = ["-c", "-k", "--norsrc", "--keepParent", directory.path, zip.path]
     try task.run()
     task.waitUntilExit()
     guard task.terminationStatus == 0 else { throw EditorError.message("无法保存 ZIP。") }
-    try Data(contentsOf: zip).write(to: url, options: .atomic)
+    try Data(contentsOf: zip, options: .mappedIfSafe).write(to: url, options: .atomic)
   }
 }

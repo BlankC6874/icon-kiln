@@ -8,6 +8,20 @@ struct IconKilnApp: App {
     Window("Icon Kiln", id: "editor") { EditorView(session: session) }
       .defaultSize(width: 920, height: 650)
       .commands {
+        CommandMenu("图层") {
+          Button("选择上一图层") { session.selectRelative(1) }
+            .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
+              session.busy || session.project.layers.isEmpty)
+          Button("选择下一图层") { session.selectRelative(-1) }
+            .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
+              session.busy || session.project.layers.isEmpty)
+          Button("向右微调") { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
+            .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
+              session.busy || session.layer == nil)
+          Button("向左微调") { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
+            .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
+              session.busy || session.layer == nil)
+        }
         CommandGroup(replacing: .undoRedo) {
           Button("撤销") { session.undo() }.keyboardShortcut("z").disabled(!session.canUndo)
           Button("重做") { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
@@ -22,6 +36,7 @@ private struct EditorView: View {
   @State private var isTargeted = false
   @State private var textDraft = ""
   @State private var textSheet = false
+  @State private var batchSheet = false
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
@@ -105,6 +120,11 @@ private struct EditorView: View {
     .frame(minWidth: 650, minHeight: 470)
     .toolbar {
       Button {
+        batchSheet = true
+      } label: {
+        Label("批量导出…", systemImage: "square.stack.3d.down.right")
+      }.keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
+      Button {
         session.choose()
       } label: {
         Label("打开…", systemImage: "plus")
@@ -128,6 +148,9 @@ private struct EditorView: View {
       }.disabled(!session.canRedo)
     }
     .disabled(session.busy)
+    .sheet(isPresented: $batchSheet) {
+      BatchView(batch: BatchSession(template: session.project, format: session.format))
+    }
     .sheet(isPresented: $textSheet) {
       VStack(alignment: .leading, spacing: 16) {
         Text("文字与 Emoji").font(.headline)

@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Export batches and retry individual items
+
+### Changes
+
+The [batch sheet](Sources/IconKiln/BatchView.swift) applies the current canvas to multiple inputs, reports each result, and supports cancellation, retry, and saving successful items. The [walkthrough](README_en.md#batch-export) covers limits, filename collisions, and keyboard commands.
+
+### Verification
+
+In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](scripts/check-batch-exports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
+
 ## 2026-12-08 · Export editable layered app icons
 
 ### Changes
