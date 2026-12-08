@@ -49,8 +49,22 @@
 
 ### 文件归属与兼容性
 
-- 界面在 [Sources/IconKiln](Sources/IconKiln)，图像代码在 [Sources/IconKilnCore](Sources/IconKilnCore)，测试在 [tests](tests)。生产入口和测试共用图像模块。可复现样本随仓库提供，构建和单次验收输出使用已忽略的 dist/ 与 test-results/。
+- 界面在 [Sources/IconKiln](Sources/IconKiln)，图像代码在 [Sources/IconKilnCore](Sources/IconKilnCore)，测试在 [Tests](Tests)。生产入口和测试共用图像模块。可复现样本随仓库提供，构建和单次验收输出使用已忽略的 dist/ 与 test-results/。
 - 移动文件或调整接口时核对 Package.swift、打包脚本、CI、菜单命令、测试及文档示例。格式变更检查输出命名、尺寸、透明度和项目向后兼容性。
+
+### 文件与目录命名
+
+先按下表确定文件或目录的用途，再为名称主体选择一种写法。扩展名、测试标记（如 `.test.mjs`）、工具提供的架构标识（如 `x86_64`）和临时目录的随机后缀保留各自拼写。新增路径须在区分大小写的文件系统上也能解析。
+
+| 类别 | 命名方式 | 适用范围与示例 |
+| --- | --- | --- |
+| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`scripts/`、`experiments/apple-icon/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
+| 脚本、工作流、测试素材和参照图 | kebab-case | 如 `package-macos.sh`、`check-changelog.test.mjs`、`generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
+| Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
+| 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。在 `test-results/` 下按用途加运行号或唯一标识，如 `native-001/`、`apple-icon-<运行标识>/`，以便保留并区分每次结果。 |
+| 面向用户的应用名称 | Title Case | Finder 名称为 `Icon Kiln.app`。内部可执行文件名与 Swift 产品名 `IconKiln` 一致。 |
+| 仓库入口、规范与双语文档 | No Convention | 使用约定全名：`AGENTS.md`、`DESIGN.md`、`README.md`、`README_en.md`、`changelog.md`、`changelog_en.md`。子目录入口也用 `README.md`。英文版在对应主名后加 `_en`。 |
+| 工具路径、清单和原生包内部结构 | No Convention | 遵循工具或文件格式，如 SwiftPM 的 `Package.swift`、`Sources/`、`Tests/`，GitHub 的 `.github/workflows/`，npm 的 `package.json`、`package-lock.json`、`node_modules/`，以及 `Info.plist`、`project.pbxproj`、`Contents/MacOS/`、`Assets/`、`icon.json`。工具生成的名称（含 Apple 的 iconset 尺寸名）及缓存保留原样。 |
 
 ### 文档随行为更新
 
@@ -62,7 +76,7 @@
 
 ### 按改动范围验收
 
-- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 基线使用[透明色块](tests/fixtures/alpha-bands.png)和[独立检查](scripts/check-native-png.mjs)。新增导出格式使用能读取该格式的工具复核。
+- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 基线使用[透明色块](Tests/fixtures/alpha-bands.png)和[独立检查](scripts/check-native-png.mjs)。新增导出格式使用能读取该格式的工具复核。
 - 改动构建、启动或打包时，照 README 从干净源码构建并解压启动。只改说明文字时，核对涉及的文件、链接和命令，运行 `git diff --check`。PR 记录复跑命令、观察结果和待验环境。
 
 ### Changelog 条目验收

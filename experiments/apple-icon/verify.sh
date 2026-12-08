@@ -6,7 +6,11 @@ tool=${ICTOOL:-/Applications/Icon Composer.app/Contents/Executables/ictool}
 for sample in layered logo photo; do
   dir="$run/$sample"
   project="$dir/project"
-  icon="$project/Probe/AppIcon.icon"
+  icon="$project/IconProbe/AppIcon.icon"
+  # Earlier runs used Probe as the Xcode source group.
+  if [[ ! -d "$project/IconProbe" && -d "$project/Probe" ]]; then
+    icon="$project/Probe/AppIcon.icon"
+  fi
   mkdir -p "$dir/renders"
   for generation in 26 27; do
     for appearance in Default Dark Mono; do

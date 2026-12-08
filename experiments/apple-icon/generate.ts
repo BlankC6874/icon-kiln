@@ -26,6 +26,6 @@ for (const [name, files] of Object.entries(samples)) {
   await writeFile(join(icon, 'icon.json'), JSON.stringify(manifest, null, 2) + '\n')
   execFileSync('zip', ['-qr', 'AppIcon.zip', 'AppIcon.icon'], { cwd: dir })
   await cp(join(experiment, 'probe'), join(dir, 'project'), { recursive: true })
-  execFileSync('unzip', ['-q', join(dir, 'AppIcon.zip'), '-d', join(dir, 'project/Probe')])
+  execFileSync('unzip', ['-q', join(dir, 'AppIcon.zip'), '-d', join(dir, 'project/IconProbe')])
 }
 console.log(run)

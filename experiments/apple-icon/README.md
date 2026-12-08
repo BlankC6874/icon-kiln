@@ -48,7 +48,7 @@ macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 
 
 ```sh
 cp -R "$run/layered/project" "$run/edited-project"
-open -a "Icon Composer" "$run/edited-project/Probe/AppIcon.icon"
+open -a "Icon Composer" "$run/edited-project/IconProbe/AppIcon.icon"
 # 完成上述改色、保存与重开后执行
 xcodebuild -project "$run/edited-project/IconProbe.xcodeproj" -scheme IconProbe \
   -configuration Release -destination 'platform=macOS' -derivedDataPath "$run/edited-build" \

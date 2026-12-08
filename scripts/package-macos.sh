@@ -7,7 +7,7 @@ out=dist/macos
 app="$out/Icon Kiln.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/IconKiln" "$app/Contents/MacOS/"
-cp macOS/Info.plist "$app/Contents/"
+cp macos/Info.plist "$app/Contents/"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 iconset="$scratch/AppIcon.iconset"
@@ -24,6 +24,6 @@ done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-zip="$out/Icon-Kiln-macOS-$(uname -m).zip"
+zip="$out/icon-kiln-macos-$(uname -m).zip"
 ditto -c -k --keepParent "$app" "$zip"
 shasum -a 256 "$zip"
