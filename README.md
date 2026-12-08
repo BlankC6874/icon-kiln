@@ -13,7 +13,7 @@
 3. 在 Actions 的 **Render deployment** 工作流选择 main 并运行。以后合并到 main 后会自动执行。[发布工作流](.github/workflows/render.yml)先在 Linux 上构建容器并完成网页验收，再按提交 SHA 触发 Render 部署。服务的 `/api/health` 返回匹配的 revision 且公网浏览器上传、下载、解码与删除成功后，GitHub 才记录成功。
 4. 回滚时在 Render 的 Events 选择上次成功版本并执行 Rollback，核对 `/api/health` 的 revision。若要使 main 和回滚后的版本持续一致，通过 PR 撤回引入问题的变更，并检查新的 GitHub deployment。
 
-容器默认监听 `0.0.0.0:10000`。生产配置仍使用 M0 的内存会话和并发上限。PR 容器验收将内存限制为 512 MiB、CPU 限制为 0.5 核，日志记录测试窗口的累计 CPU 和内存峰值。可用 `ICON_KILN_TEST_URL=https://你的服务地址 npx playwright test` 对自己的实例复跑网页验收。测试会上传合成 PNG 并删除成品。
+容器默认监听 `0.0.0.0:10000`。生产配置仍使用 M0 的内存会话和并发上限。PR 容器验收将内存限制为 512 MiB、CPU 限制为 0.5 核，日志记录单张满幅影像及两张并发样本各自的 CPU 时间和容器累计内存峰值。可用 `ICON_KILN_TEST_URL=https://你的服务地址 npx playwright test` 对自己的实例复跑网页验收。测试会上传合成 PNG 并删除成品。
 
 ## 从干净检出启动
 

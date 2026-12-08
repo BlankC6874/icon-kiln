@@ -32,8 +32,8 @@ jobs:
         env:
           ICON_KILN_TEST_URL: http://127.0.0.1:10000
           PLAYWRIGHT_CHANNEL: chrome
-      - name: Record resource use after sample processing
-        run: docker exec kiln sh -c 'cat /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/memory.peak'
+      - name: Measure single and concurrent sample processing
+        run: bash scripts/measure-container.sh
 
   deploy:
     name: Deploy and verify the published version
