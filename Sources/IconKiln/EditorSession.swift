@@ -153,6 +153,12 @@ final class EditorSession: ObservableObject {
     }
   }
 
+  func selectRelative(_ direction: Int) {
+    guard !busy, !project.layers.isEmpty else { return }
+    let current = project.layers.firstIndex { $0.id == selected } ?? 0
+    selected = project.layers[min(project.layers.count - 1, max(0, current + direction))].id
+  }
+
   func move(_ delta: Int) {
     guard let i = project.layers.firstIndex(where: { $0.id == selected }),
       project.layers.indices.contains(i + delta)

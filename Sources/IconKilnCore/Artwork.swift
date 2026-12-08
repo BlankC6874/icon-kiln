@@ -10,6 +10,10 @@ enum Artwork {
     guard data.count <= PNGIcon.maxBytes else { throw PNGError.sizeLimit }
     let raster = data.starts(with: [0x89, 0x50, 0x4e, 0x47]) || data.starts(with: [0xff, 0xd8])
     if !raster {
+      let prefix = data.starts(with: [0xef, 0xbb, 0xbf]) ? data.dropFirst(3) : data[...]
+      guard prefix.first(where: { ![9, 10, 13, 32].contains($0) }) == 60 else {
+        throw PNGError.invalidFile
+      }
       let clean = try StaticSVG.sanitized(data)
       guard let vector = NSImage(data: clean), vector.size.width > 0, vector.size.height > 0
       else { throw PNGError.invalidFile }
