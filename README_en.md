@@ -70,82 +70,82 @@ Open your original PNG in the Mac app to continue working. Temporary previews, d
 These paths ship with the source. Local packages are written to `dist/macos/` and verification runs to `test-results/`.
 
 ```text
-icon-kiln/  # Icon Kiln repository root
-├── .github/           # GitHub automation configuration
-│   └── workflows/  # CI jobs for pull requests and main
-│       ├── changelog.yml  # Checks changelog entries and their pull request links
-│       └── macos.yml      # Runs native tests and builds the macOS distribution
-├── Experiments/       # Reproducible engineering experiments
-│   └── AppleIcon/  # Layered icon generation, rendering and compilation with Apple tools
-│       ├── IconProbe/            # Source of the sample app that uses the experiment icon
-│       │   └── IconProbe.swift  # Sample app entry point and launch confirmation window
-│       ├── IconProbe.xcodeproj/  # Xcode project for compiling the sample app and its icon
-│       │   └── project.pbxproj  # Sample target, resource compilation and build settings
-│       ├── Reference/            # Icon Composer baseline and reference renders
-│       │   ├── ComposerBaseline.icon/  # Two-layer baseline icon authored in Icon Composer
-│       │   │   ├── Assets/    # Vector layers referenced by the baseline icon
-│       │   │   │   ├── back.svg   # Teal rounded rectangle behind the baseline foreground
-│       │   │   │   └── front.svg  # Orange circle at the front of the baseline icon
-│       │   │   └── icon.json  # Baseline background, layer order, material and platform settings
-│       │   ├── layered.png             # Layered SVG appearances across two renderer generations
-│       │   ├── logo.png                # Transparent logo appearances across two renderer generations
-│       │   └── photo.png               # Full-bleed photo appearances across two renderer generations
-│       ├── Samples/              # Original inputs for sample generation and export checks
-│       │   ├── back.svg   # Teal rectangle used as the rear layer in the overlap test
-│       │   ├── front.svg  # Orange circle used as the front layer in the overlap test
-│       │   ├── logo.png   # Transparent logo fixture and source of the packaged app icon
-│       │   └── photo.png  # Full-bleed bowl photograph for crop and composition checks
-│       ├── CheckRenders.mjs      # Decodes 18 renders to check alpha, layer order and generation differences
-│       ├── Generate.ts           # Builds three icon archives and sample projects from the baseline and inputs
-│       ├── README.md             # Experiment instructions, verified fields and compatibility matrix
-│       └── Verify.sh             # Renders appearances with ictool, builds samples and runs pixel checks
-├── macos/             # Resources for assembling the native app bundle
-│   └── Info.plist  # Bundle identity, version, minimum OS and project file type declaration
-├── Scripts/           # Packaging, independent verification and changelog tools
-│   ├── CheckBatchExports.mjs    # Compares archive names and output pixels before and after batch retry
-│   ├── CheckChangelog.mjs       # Validates changelog entries and links in pull request descriptions
-│   ├── CheckChangelog.test.mjs  # Passing and failing cases for changelog format, paths and links
-│   ├── CheckClassicExports.mjs  # Checks restored PNG pixels and ten ICNS and iconset representations
-│   ├── CheckLayeredExports.sh   # Verifies layered archives, Apple renders and the compiled sample
-│   ├── CheckMacOSPackage.sh     # Checks the ZIP checksum, signature, architecture and bundled resources
-│   ├── CheckNativePNG.mjs       # Decodes the 128 px transparency fixture and samples alpha
-│   ├── NewTestRun.mjs           # Creates a fresh run directory under the target release version
-│   └── PackageMacOS.sh          # Builds and ad hoc signs the app, then writes its ZIP and checksum
-├── Sources/           # Native app and shared image-processing sources
-│   ├── IconKiln/      # macOS editor interface and session state
-│   │   ├── BatchSession.swift   # Manages the batch queue, cancellation, retries and saving results
-│   │   ├── BatchView.swift      # Batch input selection, per-item status and save controls
-│   │   ├── EditorSession.swift  # Coordinates imports, layer edits, previews, undo and saving
-│   │   └── IconKilnApp.swift    # App entry point, menus, editor canvas and inspector
-│   └── IconKilnCore/  # Project, rendering and export code shared by the app and tests
-│       ├── Artwork.swift        # Decodes artwork, removes a solid background and composites layers
-│       ├── BatchExport.swift    # Plans batch filenames, substitutes template inputs and archives outputs
-│       ├── ClassicExport.swift  # Writes PNG, ICNS and standard iconset archives
-│       ├── ExportFormat.swift   # Defines export formats and routes projects to the matching writer
-│       ├── IconProject.swift    # Defines canvas and layers and validates, saves and restores projects
-│       ├── LayeredExport.swift  # Writes Icon Composer packages and layered asset archives
-│       ├── PNGIcon.swift        # Validates PNG input and renders icons at supported sizes
-│       └── StaticSVG.swift      # Parses static SVGs and restricts elements, attributes and external references
-├── Tests/             # Native regression tests and their fixtures
-│   ├── fixtures/           # Fixed inputs for reproducible tests
-│   │   └── alpha-bands.png  # PNG bands with transparent, translucent and opaque regions
-│   └── IconKilnCoreTests/  # XCTest suite for the shared image module
-│       ├── BatchExportTests.swift    # Tests batch ordering, naming collisions, limits and partial retry
-│       ├── IconProjectTests.swift    # Tests project round trips, imports, edits and small icon output
-│       ├── LayeredExportTests.swift  # Checks transformed layers and original sources in layered archives
-│       └── PNGIconTests.swift        # Tests transparency across sizes and rejects invalid or oversized inputs
-├── .gitignore         # Excludes local dependencies, builds and verification output
-├── AGENTS.md          # Contributor rules, milestones and acceptance criteria
-├── CHANGELOG.md       # Changes, verification and migration notes in Chinese
-├── CHANGELOG_en.md    # Changes, verification and migration notes in English
-├── DESIGN.md          # Layout, interaction and accessibility guidelines for the editor
-├── LICENSE            # Full GPL-3.0-only license text
-├── NOTICE.md          # Artwork provenance and third-party dependency credits
-├── package-lock.json  # Pins dependency versions for the Node verification tools
-├── package.json       # Declares Node tool dependencies, the runtime requirement and npm test command
-├── Package.swift      # SwiftPM modules, executable, tests and deployment target
-├── README.md          # Installation, editing, export and build guide in Chinese
-└── README_en.md       # Installation, editing, export and build guide in English
+icon-kiln/                                  # Icon Kiln repository root
+├── .github/                                # GitHub automation configuration
+│   └── workflows/                          # CI jobs for pull requests and main
+│       ├── changelog.yml                   # Checks changelog entries and their pull request links
+│       └── macos.yml                       # Runs native tests and builds the macOS distribution
+├── Experiments/                            # Reproducible engineering experiments
+│   └── AppleIcon/                          # Layered icon generation, rendering and compilation with Apple tools
+│       ├── IconProbe/                      # Source of the sample app that uses the experiment icon
+│       │   └── IconProbe.swift             # Sample app entry point and launch confirmation window
+│       ├── IconProbe.xcodeproj/            # Xcode project for compiling the sample app and its icon
+│       │   └── project.pbxproj             # Sample target, resource compilation and build settings
+│       ├── Reference/                      # Icon Composer baseline and reference renders
+│       │   ├── ComposerBaseline.icon/      # Two-layer baseline icon authored in Icon Composer
+│       │   │   ├── Assets/                 # Vector layers referenced by the baseline icon
+│       │   │   │   ├── back.svg            # Teal rounded rectangle behind the baseline foreground
+│       │   │   │   └── front.svg           # Orange circle at the front of the baseline icon
+│       │   │   └── icon.json               # Baseline background, layer order, material and platform settings
+│       │   ├── layered.png                 # Layered SVG appearances across two renderer generations
+│       │   ├── logo.png                    # Transparent logo appearances across two renderer generations
+│       │   └── photo.png                   # Full-bleed photo appearances across two renderer generations
+│       ├── Samples/                        # Original inputs for sample generation and export checks
+│       │   ├── back.svg                    # Teal rectangle used as the rear layer in the overlap test
+│       │   ├── front.svg                   # Orange circle used as the front layer in the overlap test
+│       │   ├── logo.png                    # Transparent logo fixture and source of the packaged app icon
+│       │   └── photo.png                   # Full-bleed bowl photograph for crop and composition checks
+│       ├── CheckRenders.mjs                # Decodes 18 renders to check alpha, layer order and generation differences
+│       ├── Generate.ts                     # Builds three icon archives and sample projects from the baseline and inputs
+│       ├── README.md                       # Experiment instructions, verified fields and compatibility matrix
+│       └── Verify.sh                       # Renders appearances with ictool, builds samples and runs pixel checks
+├── macos/                                  # Resources for assembling the native app bundle
+│   └── Info.plist                          # Bundle identity, version, minimum OS and project file type declaration
+├── Scripts/                                # Packaging, independent verification and changelog tools
+│   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
+│   ├── CheckChangelog.mjs                  # Validates changelog entries and links in pull request descriptions
+│   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
+│   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
+│   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
+│   ├── CheckMacOSPackage.sh                # Checks the ZIP checksum, signature, architecture and bundled resources
+│   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha
+│   ├── NewTestRun.mjs                      # Creates a fresh run directory under the target release version
+│   └── PackageMacOS.sh                     # Builds and ad hoc signs the app, then writes its ZIP and checksum
+├── Sources/                                # Native app and shared image-processing sources
+│   ├── IconKiln/                           # macOS editor interface and session state
+│   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
+│   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
+│   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
+│   │   └── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
+│   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests
+│       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
+│       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
+│       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
+│       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
+│       ├── IconProject.swift               # Defines canvas and layers and validates, saves and restores projects
+│       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
+│       ├── PNGIcon.swift                   # Validates PNG input and renders icons at supported sizes
+│       └── StaticSVG.swift                 # Parses static SVGs and restricts elements, attributes and external references
+├── Tests/                                  # Native regression tests and their fixtures
+│   ├── fixtures/                           # Fixed inputs for reproducible tests
+│   │   └── alpha-bands.png                 # PNG bands with transparent, translucent and opaque regions
+│   └── IconKilnCoreTests/                  # XCTest suite for the shared image module
+│       ├── BatchExportTests.swift          # Tests batch ordering, naming collisions, limits and partial retry
+│       ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
+│       ├── LayeredExportTests.swift        # Checks transformed layers and original sources in layered archives
+│       └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs
+├── .gitignore                              # Excludes local dependencies, builds and verification output
+├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
+├── CHANGELOG.md                            # Changes, verification and migration notes in Chinese
+├── CHANGELOG_en.md                         # Changes, verification and migration notes in English
+├── DESIGN.md                               # Layout, interaction and accessibility guidelines for the editor
+├── LICENSE                                 # Full GPL-3.0-only license text
+├── NOTICE.md                               # Artwork provenance and third-party dependency credits
+├── package-lock.json                       # Pins dependency versions for the Node verification tools
+├── package.json                            # Declares Node tool dependencies, the runtime requirement and npm test command
+├── Package.swift                           # SwiftPM modules, executable, tests and deployment target
+├── README.md                               # Installation, editing, export and build guide in Chinese
+└── README_en.md                            # Installation, editing, export and build guide in English
 ```
 
 ## License and source
