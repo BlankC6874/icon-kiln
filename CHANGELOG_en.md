@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Edit layers and export classic icons in the native workbench
+
+### Changes
+
+- The [M2 editor](Sources/IconKiln/IconKilnApp.swift) imports PNG, JPEG, and static SVG. Compose image and text layers using original, tile, folder, or document templates and undo or redo edits. The [portable project format](Sources/IconKilnCore/IconProject.swift) embeds original artwork and editing parameters in one versioned file.
+- [Classic export](Sources/IconKilnCore/ClassicExport.swift) renders the same composition to PNG, ten standard iconset members, and ICNS. Dedicated alpha masks preserve translucent edges in the 16 px and 32 px standard-resolution ICNS slots. The [user guide](README_en.md) covers input limits, manual Finder use, and verification steps.
+
+### Verification
+
+- On Apple Silicon with macOS 27.2.1, all seven Swift tests passed in a clean source tree. Ran `bash scripts/package-macos.sh`, verified the extracted app’s signature, and used it to import a JPEG, select the folder template, add a text layer, undo, redo, save the project, and export. Reopening the project after clearing the canvas restored its template and layers.
+- The [independent format check](scripts/check-classic-exports.mjs) confirmed the edits changed the PNG and the 256 × 256 export after reopening was pixel-identical to the saved composition. Decoding the ICNS with iconutil and reading the ZIP with unzip yielded ten matching names, dimensions, and pixel buffers when decoded with pngjs. Also opened and exported a static SVG through the app. The 128 × 128 PNG baseline returned alpha values of 0, 0, 128, and 255. All four npm tests passed.
+
+### Compatibility and migration
+
+- Existing PNGs open in the original template. ⌘S still exports the result. Use ⇧⌘S for an editable project. The test package stays local. Testing on the minimum macOS 14 target and on Intel hardware is still pending.
+
 ## 2026-12-08 · Standardize the bilingual changelog filenames
 
 ### Changes

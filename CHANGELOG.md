@@ -2,6 +2,22 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-08 · 在原生工作台编辑图层并导出经典图标
+
+### 工作内容
+
+- [M2 工作台](Sources/IconKiln/IconKilnApp.swift)支持导入 PNG、JPEG、静态 SVG，使用原图、底板、文件夹和文档模板，编辑图像与文字图层并撤销或重做。[便携项目](Sources/IconKilnCore/IconProject.swift)在单个 v1 文件中保存原始素材和参数。
+- [经典格式导出](Sources/IconKilnCore/ClassicExport.swift)使用同一构图生成 PNG、十个标准 iconset 成员和 ICNS。16、32 像素的普通倍率 ICNS 使用独立透明掩码，以保留半透明边缘。[操作与复跑步骤](README.md#从源码构建和检查)包含 Finder 手动使用方法和文件限制。
+
+### 验证
+
+- Apple Silicon，macOS 27.2.1。从干净源码运行 `swift test`（7 项通过）和 `bash scripts/package-macos.sh`，在签名校验通过的解压应用中导入 JPEG，选择文件夹模板、添加文字、撤销、重做并导出。保存项目、清除后重开，模板与图层均恢复。
+- 运行 [经典格式独立检查](scripts/check-classic-exports.mjs)，编辑前后的 PNG 像素发生变化，重开项目的 256 × 256 PNG 与保存前 RGBA 完全相同；用 iconutil 反解 ICNS、unzip 读取 ZIP、pngjs 解码，两套十张图的文件名、尺寸和像素逐一匹配。通过窗口导入静态 SVG 并导出；透明 PNG 的 128 × 128 基线 Alpha 为 0、0、128、255。`npm test` 通过 4 项。
+
+### 兼容与迁移
+
+- 旧 PNG 可在「原图」模板直接打开和导出。⌘S 继续导出成品，⇧⌘S 保存可编辑项目。测试包仅保存在本机，最低目标 macOS 14 和 Intel 实机仍待验。
+
 ## 2026-12-08 · 固定中英文变更日志文件名
 
 ### 工作内容

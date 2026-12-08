@@ -1,0 +1,192 @@
+import AppKit
+import IconKilnCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+private actor PreviewRenderer {
+  func render(_ project: IconProject) throws -> Data {
+    try Task.checkCancellation()
+    return try project.render(edge: project.size)
+  }
+}
+
+@MainActor
+final class EditorSession: ObservableObject {
+  @Published private(set) var project = IconProject()
+  @Published var selected: UUID?
+  @Published private(set) var preview: Data?
+  @Published private(set) var ready = false
+  @Published private(set) var busy = false
+  @Published var status = ""
+  @Published var format = ClassicExport.png
+  @Published private(set) var revision = 0
+  private var previous: [IconProject] = []
+  private var next: [IconProject] = []
+  private var gestureStart: IconProject?
+  private let renderer = PreviewRenderer()
+  private var rendering: Task<Void, Never>?
+  var canUndo: Bool { !previous.isEmpty && !busy }
+  var canRedo: Bool { !next.isEmpty && !busy }
+  var layer: IconLayer? { project.layers.first { $0.id == selected } }
+
+  func edit(_ change: (inout IconProject) -> Void) {
+    var result = project
+    change(&result)
+    guard result != project else { return }
+    do { try result.validated() } catch {
+      status = error.localizedDescription
+      return
+    }
+    if gestureStart == nil { remember(project) }
+    next.removeAll()
+    apply(result)
+  }
+
+  func editLayer(_ change: (inout IconLayer) -> Void) {
+    guard let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
+    edit { change(&$0.layers[index]) }
+  }
+
+  func groupEdits(_ active: Bool) {
+    if active {
+      gestureStart = project
+    } else if let start = gestureStart {
+      if start != project { remember(start) }
+      gestureStart = nil
+      objectWillChange.send()
+    }
+  }
+
+  private func remember(_ state: IconProject) {
+    previous.append(state)
+    if previous.count > 12 { previous.removeFirst() }
+  }
+
+  func clear() {
+    guard !busy else { return }
+    previous.removeAll()
+    next.removeAll()
+    gestureStart = nil
+    apply(IconProject())
+    status = "已清除画布与撤销记录。"
+  }
+
+  func undo() {
+    guard canUndo, let state = previous.popLast() else { return }
+    next.append(project)
+    apply(state)
+  }
+
+  func redo() {
+    guard canRedo, let state = next.popLast() else { return }
+    remember(project)
+    apply(state)
+  }
+
+  private func apply(_ state: IconProject) {
+    project = state
+    if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }
+    revision += 1
+    let request = revision
+    rendering?.cancel()
+    ready = false
+    status = ""
+    guard !state.layers.isEmpty else {
+      preview = nil
+      return
+    }
+    status = "正在生成预览…"
+    rendering = Task {
+      do {
+        let png = try await renderer.render(state)
+        guard revision == request else { return }
+        preview = png
+        ready = true
+        status = ""
+      } catch {
+        if revision == request { status = error.localizedDescription }
+      }
+    }
+  }
+
+  func choose() {
+    guard !busy else { return }
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.png, .jpeg, .svg, Self.projectType]
+    panel.allowsMultipleSelection = true
+    if panel.runModal() == .OK { load(panel.urls) }
+  }
+
+  static let projectType = UTType(
+    exportedAs: "io.github.blankc6874.iconkiln.project", conformingTo: .data)
+
+  func load(_ urls: [URL]) {
+    guard !busy, !urls.isEmpty else { return }
+    let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
+    guard !openingProject || urls.count == 1 else {
+      status = "请单独打开一个项目。"
+      return
+    }
+    guard openingProject || project.layers.count + urls.count <= IconProject.layerLimit else {
+      status = "每个项目最多 16 个图层。"
+      return
+    }
+    let original = project
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let result = try await Task.detached {
+          if openingProject { return try IconProject.open(urls[0]) }
+          var result = original
+          for url in urls {
+            result.layers.append(try IconLayer.importing(url))
+            try result.validated()
+          }
+          return result
+        }.value
+        edit { $0 = result }
+        selected = result.layers.last?.id
+      } catch { status = error.localizedDescription }
+    }
+  }
+
+  func move(_ delta: Int) {
+    guard let i = project.layers.firstIndex(where: { $0.id == selected }),
+      project.layers.indices.contains(i + delta)
+    else { return }
+    edit { $0.layers.swapAt(i, i + delta) }
+  }
+
+  func saveProject() {
+    guard !busy else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [Self.projectType]
+    panel.nameFieldStringValue = "Icon.iconkiln"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    let snapshot = project
+    write(to: url) { try snapshot.save(to: url) }
+  }
+
+  func export() {
+    guard !busy, ready, let preview else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
+    panel.nameFieldStringValue = "icon-\(project.size)." + format.suffix
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    let snapshot = project
+    let format = format
+    write(to: url) { try format.write(project: snapshot, preview: preview, to: url) }
+  }
+
+  private func write(to url: URL, operation: @escaping @Sendable () throws -> Void) {
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        try await Task.detached(operation: operation).value
+        status = "已保存 \(url.lastPathComponent)"
+      } catch { status = error.localizedDescription }
+    }
+  }
+}

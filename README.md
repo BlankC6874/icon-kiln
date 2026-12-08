@@ -2,13 +2,18 @@
 
 简体中文 · [English](README_en.md) · [变更日志](CHANGELOG.md)
 
-Icon Kiln 是原生 macOS 图标制作应用。当前本机测试版支持打开 PNG，选择 64、128、256、512 或 1024 像素，在棋盘格上预览，再通过系统保存面板导出。图片始终在这台 Mac 处理。原图按比例居中，方形画布的空白处保持透明；切换尺寸会从原图重新生成。
+Icon Kiln 是离线运行的原生 macOS 图标编辑器。把照片、透明 Logo 或静态 SVG 放到同一张画布上，调整构图，导出 PNG、多尺寸 ICNS 或标准 iconset ZIP。可将素材与参数一起保存为项目，在另一台装有 Icon Kiln 的 Mac 上继续编辑。
 
 ## 使用本机测试包
 
-解压 `dist/macos/icon-kiln-macos-arm64.zip`，双击 **Icon Kiln.app**。「选择 PNG…」支持不超过 8 MiB、1600 万像素的图片。「导出 PNG…」保存当前预览对应的成品，「清除」释放当前素材和预览。也可以用 ⌘O 打开、⌘S 导出。
+解压 `dist/macos/icon-kiln-macos-arm64.zip`，双击 **Icon Kiln.app**。测试包使用本地临时签名。已在 Apple Silicon、macOS 27.2.1 验证，最低构建目标为 macOS 14；旧系统和 Intel 实机待验。所有里程碑验收后再发布正式 GitHub Release。
 
-当前验证机型为 Apple Silicon，系统为 macOS 27.2.1。构建目标最低为 macOS 14，旧系统与 Intel 实机待验。包使用本地临时签名。所有里程碑完成并验收后，再发布正式 GitHub Release。
+1. 用工具栏的 **＋**（⌘O）选择图片，或将文件拖入预览区。每张图片成为单独的图层，原图会随编辑保留。单张最多 8 MiB、1600 万像素。静态 SVG 限 1 MiB，支持基本几何、路径、组、变换和纯色填充；含脚本、外部资源或其他不支持内容的 SVG 请先导成 PNG。
+2. 在右侧选择原图、底板、文件夹或文档模板，调整背景和留白。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
+3. 用 ⌘Z 撤销、⇧⌘Z 重做，保留最近 12 步。⇧⌘S 保存 `.iconkiln` 项目，⌘O 或拖入项目可重新打开。项目 v1 在一个文件中保存原始素材、图层顺序、编辑参数和 PNG 尺寸，最多 16 层、素材合计 32 MiB。「清除画布」会清除当前作品和撤销记录，续作前请先保存项目。
+4. 在窗口底部选择格式并点「导出…」（⌘S）。PNG 取当前预览的 64、128、256、512 或 1024 像素。ICNS 和 iconset ZIP 均含 16、32、128、256、512 点的 1× 和 2× 表示。ZIP 内的 `Icon.iconset/` 使用标准文件名。
+
+要在 Finder 中手动应用图标，可用「预览」打开导出的 PNG，选中并复制图像。选取目标文件或文件夹，按 ⌘I，在「显示简介」窗口点选左上角小图标再粘贴。
 
 ## 从源码构建和检查
 
@@ -20,21 +25,19 @@ bash scripts/package-macos.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
-脚本生成适用于构建机架构的 .app 和 ZIP，并校验应用签名。使用应用本身只需 macOS。SwiftUI 窗口和系统文件面板在 [Sources/IconKiln](Sources/IconKiln)，PNG 解码、缩放和编码在 [Sources/IconKilnCore](Sources/IconKilnCore)。
+脚本为本机架构生成 .app 和 ZIP，并校验签名。独立验收需 Node.js 22.18+。先运行 `npm ci` 和 `npm test`，再从解压的 ZIP 启动应用。
 
-**独立验收。** 解压 ZIP 并启动其中的应用，选择 [256 × 128 透明色块样本](Tests/fixtures/alpha-bands.png)，将输出尺寸改为 128 × 128，导出至自选目录。使用 Node.js 22.18+ 执行以下开发检查：
+**经典格式验收。** 在一个新目录保存本次结果。打开[满幅照片](experiments/apple-icon/samples/photo.png)，用原图模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
-npm ci
-node scripts/check-native-png.mjs "/导出目录/icon-128.png"
-npm test
+node scripts/check-classic-exports.mjs "/验收目录"
 ```
 
-pngjs 解码应得到 128 × 128 和 Alpha 采样 0、0、128、255。另用伪装成 PNG 的文件检查错误提示，再打开有效图片验证可继续操作。npm test 运行贡献规范检查样例；原生应用的测试入口为 swift test。
+**透明度基线。** 清除画布，打开 [256 × 128 透明色块](Tests/fixtures/alpha-bands.png)，以 128 px 导出。运行 `node scripts/check-native-png.mjs "/验收目录/alpha-128.png"`，应得到 128 × 128 和 Alpha 采样 0、0、128、255。
 
 ## M1 分层图标实验
 
-[Apple 工具链实验与兼容矩阵](experiments/apple-icon/README.md)记录三组样本的 Icon Composer 回读、Xcode 编译和 26/27 世代对照。图层编辑、模板、ICNS 和 .icon 的用户导出按[里程碑](AGENTS.md#实施顺序)推进。
+[Apple 工具链实验与兼容矩阵](experiments/apple-icon/README.md)记录 Icon Composer 回读、Xcode 编译和 26/27 渲染世代对照。工作台导出可编辑的 Apple `.icon` 包安排在 [M3](AGENTS.md#实施顺序)。
 
 ## 从 Web 原型迁移
 

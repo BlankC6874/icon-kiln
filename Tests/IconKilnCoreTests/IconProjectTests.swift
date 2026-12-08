@@ -1,0 +1,123 @@
+import ImageIO
+import UniformTypeIdentifiers
+import XCTest
+
+@testable import IconKilnCore
+
+final class IconProjectTests: XCTestCase {
+  let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    .deletingLastPathComponent()
+
+  func testPortableProjectRetainsSourcesAndComposition() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    var project = IconProject()
+    let image = try IconLayer.importing(
+      root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    project.layers = [image, IconLayer(name: "Kiln", content: .text("窑 🪴"))]
+    let original = try project.render(edge: 128)
+    project.template = .folder
+    project.padding = 0.04
+    project.layers[1].y = 0.15
+    project.layers[1].opacity = 0.6
+    let edited = try project.render(edge: 128)
+    XCTAssertNotEqual(original, edited)
+    let file = dir.appendingPathComponent("test.iconkiln")
+    try project.save(to: file)
+    let reopened = try IconProject.open(file)
+    XCTAssertEqual(project, reopened)
+    XCTAssertEqual(edited, try reopened.render(edge: 128))
+    project.layers.reverse()
+    XCTAssertNotEqual(edited, try project.render(edge: 128))
+  }
+
+  func testRasterAndStaticVectorImport() throws {
+    let svg = root.appendingPathComponent("experiments/apple-icon/samples/front.svg")
+    let layer = try IconLayer.importing(svg)
+    var project = IconProject()
+    project.layers = [layer]
+    let png = try project.render(edge: 128)
+    let image = try Artwork.image(png, maximum: 128)
+    XCTAssertEqual(image.width, 128)
+    let jpeg = NSMutableData()
+    let output = try XCTUnwrap(
+      CGImageDestinationCreateWithData(jpeg, UTType.jpeg.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(output, image, nil)
+    XCTAssertTrue(CGImageDestinationFinalize(output))
+    XCTAssertEqual(try Artwork.image(jpeg as Data, maximum: 64).width, 64)
+
+    for input in [
+      "<svg width='16' height='16'><image href='https://example.org/a'/></svg>",
+      "<svg width='16' height='16'><script/></svg>",
+      "<!DOCTYPE svg><svg width='16' height='16'/>",
+    ] {
+      XCTAssertThrowsError(try Artwork.image(Data(input.utf8), maximum: 64))
+    }
+  }
+
+  func testRemovingCornerColorKeepsOtherPixels() throws {
+    let source = try Artwork.bitmap(4, 4)
+    source.setFillColor(Ink(220, 80, 64).cg)
+    source.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+    source.setFillColor(Ink(40, 60, 80).cg)
+    source.fill(CGRect(x: 1, y: 1, width: 2, height: 2))
+    let original = try XCTUnwrap(source.makeImage())
+    let cutout = try Artwork.clearingCornerColor(original)
+    let result = try Artwork.bitmap(4, 4)
+    result.draw(cutout, in: CGRect(x: 0, y: 0, width: 4, height: 4))
+    let pixels = try XCTUnwrap(result.data?.assumingMemoryBound(to: UInt8.self))
+    XCTAssertEqual(pixels[3], 0)
+    XCTAssertEqual(pixels[4 * 5 + 3], 255)
+    XCTAssertEqual(pixels[4 * 5], 40)
+  }
+
+  func testSmallICNSSlotsPreserveTranslucentEdges() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    var project = IconProject()
+    project.template = .folder
+    let icon = dir.appendingPathComponent("sample.icns")
+    try ClassicExport.icns.write(
+      project: project, preview: project.render(edge: project.size), to: icon)
+    let output = dir.appendingPathComponent("decoded.iconset")
+    let tool = Process()
+    tool.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
+    tool.arguments = ["-c", "iconset", icon.path, "-o", output.path]
+    try tool.run()
+    tool.waitUntilExit()
+    XCTAssertEqual(tool.terminationStatus, 0)
+    for edge in [16, 32] {
+      func pixels(_ data: Data) throws -> Data {
+        let image = try Artwork.image(data, maximum: edge)
+        let ctx = try Artwork.bitmap(edge, edge)
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: edge, height: edge))
+        return Data(bytes: try XCTUnwrap(ctx.data), count: edge * edge * 4)
+      }
+      let member = output.appendingPathComponent("icon_\(edge)x\(edge).png")
+      XCTAssertEqual(try pixels(Data(contentsOf: member)), try pixels(project.render(edge: edge)))
+    }
+  }
+
+  func testProjectLimitsAndInvalidVersion() throws {
+    var project = IconProject()
+    project.layers = [IconLayer(name: "A", content: .text("A"))]
+    project.layers[0].x = .infinity
+    XCTAssertThrowsError(try project.validated())
+    project.layers[0].x = 0
+    project.layers.append(project.layers[0])
+    XCTAssertThrowsError(try project.validated())
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let encoder = PropertyListEncoder()
+    encoder.outputFormat = .binary
+    let data = try encoder.encode(IconProject())
+    var plist = try XCTUnwrap(
+      PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+    plist["version"] = 2
+    try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
+      to: url)
+    XCTAssertThrowsError(try IconProject.open(url))
+  }
+}
