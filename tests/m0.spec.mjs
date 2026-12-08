@@ -48,6 +48,7 @@ test('网页上传、下载、会话隔离和立即删除', async ({ page, brows
     expect((await other.request.get(path)).status()).toBe(404)
     expect((await other.request.get(url)).status()).toBe(404)
     expect((await other.request.delete(path)).status()).toBe(404)
+    expect((await other.request.delete(ownPath)).status()).toBe(204)
   } finally {
     await other.close()
   }
