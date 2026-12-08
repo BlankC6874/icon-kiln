@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Align resource descriptions in both README trees · 8a929d7
+
+### Changes
+
+The [Chinese](README.md#仓库结构) and [English](README_en.md#repository-structure) trees place every description in a single column with space after the longest path. The [contributor guide](AGENTS.md#文档随行为更新) describes how to maintain the alignment.
+
+### Verification
+
+Compared the path and description text on all 76 rows in each tree. Every `#` starts in column 45, with a minimum gap of six spaces. `git diff --check` passed.
+
 ## 2026-12-08 · Append implementation commit IDs to change titles · 1880a18
 
 ### Changes
