@@ -29,4 +29,4 @@ for sample in layered logo photo; do
   /usr/libexec/PlistBuddy -c 'Print CFBundleIconName' "$app/Contents/Info.plist" | grep -qx AppIcon
   echo "$sample: $app"
 done
-node experiments/apple-icon/check-renders.mjs "$run"
+node Experiments/AppleIcon/check-renders.mjs "$run"

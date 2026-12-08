@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-08 · Rename the experiment directories to Experiments/AppleIcon
+
+### Changes
+
+The [Apple icon experiment](Experiments/AppleIcon/README.md) now lives at `Experiments/AppleIcon/`. The [naming guide](AGENTS.md#文件与目录命名) applies PascalCase to these two directories. Packaging, layered export checks, native tests and artwork credits use the new location.
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1, compared all 16 tracked paths relative to the experiment directory. Ran the documented generator and verification commands. All three sample projects compiled and all 18 PNGs passed independent decoding. The layered export check verified six renders and compiled its sample. A clean source build passed ten Swift tests and four npm tests. The package passed signature verification and launched after extraction.
+
+### Compatibility and migration
+
+Update the `experiments/apple-icon/` prefix in local commands and bookmarks to `Experiments/AppleIcon/`. For example, run the generator with `node Experiments/AppleIcon/generate.ts`.
+
 ## 2026-12-08 · Use PascalCase for Scripts and its files
 
 ### Changes
@@ -30,7 +44,7 @@ On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed a
 
 ### Changes
 
-The [run directory script](Scripts/NewTestRun.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](experiments/apple-icon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
+The [run directory script](Scripts/NewTestRun.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](Experiments/AppleIcon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
 
 ### Verification
 
@@ -114,7 +128,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](experiments/apple-icon/probe/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
+- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](Experiments/AppleIcon/probe/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
 - The [packaging script](Scripts/PackageMacOS.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
 
 ### Verification
@@ -192,7 +206,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added the [M1 compatibility experiments](experiments/apple-icon/README.md) with the native reference project, original assets, extracted sample projects, Apple rendering comparisons, and outstanding checks. The [README](README_en.md#m1-layered-icon-experiments) links to the reproduction steps.
+- Added the [M1 compatibility experiments](Experiments/AppleIcon/README.md) with the native reference project, original assets, extracted sample projects, Apple rendering comparisons, and outstanding checks. The [README](README_en.md#m1-layered-icon-experiments) links to the reproduction steps.
 
 ### Verification
 

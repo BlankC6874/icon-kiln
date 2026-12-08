@@ -37,7 +37,7 @@ open "dist/macos/Icon Kiln.app"
 
 The script builds the app for the host architecture, verifies its signature, and creates a ZIP. For independent checks, install Node.js 22.18 or later, run `npm ci` and `npm test`, then launch the app from the extracted ZIP.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](experiments/apple-icon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](Experiments/AppleIcon/samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
@@ -47,11 +47,11 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 ## Layered app icons
 
-Import the [back](experiments/apple-icon/samples/back.svg) and [front](experiments/apple-icon/samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered preview approximates the composition against the app icon background. The system renders its gradient and derives Dark and Mono appearances.
+Import the [back](Experiments/AppleIcon/samples/back.svg) and [front](Experiments/AppleIcon/samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered preview approximates the composition against the app icon background. The system renders its gradient and derives Dark and Mono appearances.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 
-Run `bash Scripts/CheckLayeredExports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](experiments/apple-icon/README.md#原生编辑与编译). See the [compatibility matrix](experiments/apple-icon/README.md#观察矩阵) for renderer generations and actual OS coverage.
+Run `bash Scripts/CheckLayeredExports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](Experiments/AppleIcon/README.md#原生编辑与编译). See the [compatibility matrix](Experiments/AppleIcon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
 ## Batch export
 

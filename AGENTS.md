@@ -37,7 +37,7 @@
 | 里程碑 | 实施内容 | 完成证据 |
 | --- | --- | --- |
 | M0 · 本机导入到保存 | 原生 Mac 应用选择 PNG，等比缩放、预览、导出和清除。提供打包命令和本机 ZIP | 从解压的 .app 导入透明样本，独立解码输出并核对尺寸、透明通道、原图留存和错误提示 |
-| M1 · Apple 技术验证 | 保留三组样本的分层生成、解压、Icon Composer 回读和 Xcode 编译 | [复跑步骤与已验矩阵](experiments/apple-icon/README.md)记录已验证字段、26/27 渲染世代差异及缺少的实机环境 |
+| M1 · Apple 技术验证 | 保留三组样本的分层生成、解压、Icon Composer 回读和 Xcode 编译 | [复跑步骤与已验矩阵](Experiments/AppleIcon/README.md)记录已验证字段、26/27 渲染世代差异及缺少的实机环境 |
 | M2 · 核心编辑与经典格式 | 在原生工作台实现导入、模板、图层编辑、撤销、PNG/iconset/ICNS 输出。便携项目包支持保存和打开 | 打包应用实际完成导入编辑和保存，用独立工具验证各尺寸，恢复项目后构图一致 |
 | M3 · 分层应用图标 | 将 M1 验证的字段接入原生编辑器，支持可编辑应用图标包和逐层素材导出 | 从应用导入多层素材，生成物能走通 M1 的编辑和编译检查 |
 | M4 · 批量与可访问性 | 支持队列、重名、取消、部分重试、额度提示、键盘与 VoiceOver | 混合成功和失败样本不中断整批；键盘和窄窗口完成导入、编辑、保存；关闭再打开项目可继续工作 |
@@ -58,7 +58,8 @@
 
 | 类别 | 命名方式 | 适用范围与示例 |
 | --- | --- | --- |
-| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`experiments/apple-icon/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
+| 普通目录 | kebab-case | 目录名小写，多词用连字符，如 `macos/`、`probe/`、`reference/`、`samples/`、`Tests/fixtures/`、`dist/macos/`。 |
+| 实验目录 `Experiments/` 及其子目录 `AppleIcon/` | PascalCase | 这两级目录使用 `Experiments/AppleIcon/`。其下的文件与目录按各自用途命名。 |
 | 根目录 `Scripts/` 及其中的文件 | PascalCase | 文件名主体采用 PascalCase，如 `Scripts/PackageMacOS.sh`、`Scripts/CheckNativePNG.mjs`、`Scripts/CheckChangelog.test.mjs`。 |
 | 实验脚本、工作流、测试素材和参照图 | kebab-case | 如 `generate.ts`、`macos.yml`、`alpha-bands.png`、`front.svg`。普通专题文档也采用此写法。 |
 | Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
