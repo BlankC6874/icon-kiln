@@ -1,5 +1,15 @@
 # Icon Kiln 变更日志
 
+## 2026-12-08 · 清理旧网页部署配置
+
+### 工作内容
+
+- 从 [README 的迁移说明](README.md#从-web-原型迁移)移除 Render 配置入口，删除已合并的部署分支和空的 GitHub production 环境。旧配置及容器验收记录可在 [PR #3](https://github.com/BlankC6874/icon-kiln/pull/3) 查阅。
+
+### 验证
+
+- 用 `git ls-remote --heads origin` 和 GitHub API 确认旧部署分支已删除，仓库的环境和部署记录均为零。`gh workflow list --all` 仅列出 Changelog 和 macOS app。
+
 ## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用
 
 ### 工作内容
@@ -23,11 +33,11 @@
 
 ### 验证
 
-- 在 macOS 上运行 `PLAYWRIGHT_CHANNEL=chrome npm test`，网页上传、下载、透明度、删除、隔离及非法文件检查 2/2 通过。[Linux 容器验收](https://github.com/BlankC6874/icon-kiln/actions/runs/48009167469)通过同一套浏览器测试。512 MiB、0.5 核限制下，满幅 1024 像素样本用 CPU 0.169 秒，期间容器累计峰值 42.2 MiB；两张并发共用 CPU 0.186 秒，累计峰值 53.9 MiB。首次公网验收在托管服务连接后执行。
+- 在 macOS 上运行 `PLAYWRIGHT_CHANNEL=chrome npm test`，网页上传、下载、透明度、删除、隔离及非法文件检查 2/2 通过。[Linux 容器验收](https://github.com/BlankC6874/icon-kiln/actions/runs/48009167469)通过同一套浏览器测试。512 MiB、0.5 核限制下，满幅 1024 像素样本用 CPU 0.169 秒，期间容器累计峰值 42.2 MiB；两张并发共用 CPU 0.186 秒，累计峰值 53.9 MiB。当时仅完成容器验收，未上线公网实例。
 
 ### 兼容与迁移
 
-- 增加只读 `/api/health`。本地仍可按原命令启动。已配置远程实例的维护者需设置服务地址和环境部署钩子，生产进程重启后重新上传临时文件。
+- 当时的 Web 原型新增了只读 `/api/health`。随原生应用迁移，这套部署配置已退役。
 
 ## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译
 
