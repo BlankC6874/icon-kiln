@@ -1,128 +1,280 @@
-import AppKit
-import SwiftUI
-import UniformTypeIdentifiers
 import IconKilnCore
+import SwiftUI
 
 @main
 struct IconKilnApp: App {
-    var body: some Scene {
-        Window("Icon Kiln", id: "editor") {
-            EditorView()
+  @StateObject private var session = EditorSession()
+  var body: some Scene {
+    Window("Icon Kiln", id: "editor") { EditorView(session: session) }
+      .defaultSize(width: 920, height: 650)
+      .commands {
+        CommandGroup(replacing: .undoRedo) {
+          Button("撤销") { session.undo() }.keyboardShortcut("z").disabled(!session.canUndo)
+          Button("重做") { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
+            .disabled(!session.canRedo)
         }
-        .defaultSize(width: 640, height: 480)
-    }
+      }
+  }
 }
 
 private struct EditorView: View {
-    @State private var source: PNGIcon?
-    @State private var name = ""
-    @State private var size = 256
-    @State private var rendered: Data?
-    @State private var busy = false
-    @State private var status = ""
+  @ObservedObject var session: EditorSession
+  @State private var isTargeted = false
+  @State private var textDraft = ""
+  @State private var textSheet = false
+  @State private var editingText: UUID?
+  @State private var dragOrigin: CGPoint?
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("PNG 图标").font(.title.bold())
-                Spacer()
-                Button("选择 PNG…", action: choose).keyboardShortcut("o")
-            }
-            ZStack {
-                if let rendered, let image = NSImage(data: rendered) {
-                    Checkerboard().accessibilityHidden(true)
-                    Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
-                        .accessibilityLabel("透明 PNG 预览")
-                } else {
-                    ContentUnavailableView("选择 PNG 图片", systemImage: "photo",
-                        description: Text("图片在这台 Mac 上处理。最多 8 MiB、1600 万像素。"))
+  var body: some View {
+    VStack(spacing: 0) {
+      HSplitView {
+        VStack(spacing: 16) {
+          ZStack {
+            if let data = session.preview, let image = NSImage(data: data) {
+              GeometryReader { geometry in
+                let edge = min(geometry.size.width, geometry.size.height)
+                ZStack {
+                  Checkerboard()
+                  Image(nsImage: image).resizable().interpolation(.high)
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.quaternary.opacity(0.4)).clipShape(RoundedRectangle(cornerRadius: 8))
-            if !name.isEmpty { Text(name).lineLimit(1).truncationMode(.middle) }
-            HStack {
-                Picker("输出尺寸", selection: $size) {
-                    ForEach(PNGIcon.sizes, id: \.self) { edge in
-                        Text("\(edge) × \(edge)").tag(edge)
+                .frame(width: edge, height: edge)
+                .overlay(Rectangle().stroke(.separator, lineWidth: 1))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("图标预览")
+                .gesture(
+                  DragGesture().onChanged { drag in
+                    guard let layer = session.layer, edge > 0, !session.busy else { return }
+                    if dragOrigin == nil {
+                      dragOrigin = CGPoint(x: layer.x, y: layer.y)
+                      session.groupEdits(true)
                     }
-                }.fixedSize()
-                Spacer()
-                Button("清除", action: clear).disabled(source == nil)
-                Button("导出 PNG…", action: save)
-                    .keyboardShortcut("s").disabled(rendered == nil)
+                    guard let start = dragOrigin else { return }
+                    session.editLayer {
+                      $0.x = max(-1, min(1, start.x + drag.translation.width / edge))
+                      $0.y = max(-1, min(1, start.y + drag.translation.height / edge))
+                    }
+                  }.onEnded { _ in
+                    dragOrigin = nil
+                    session.groupEdits(false)
+                  }
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+              }
+            } else {
+              ContentUnavailableView(
+                "导入素材", systemImage: "photo.on.rectangle",
+                description: Text("拖入 PNG、JPEG、静态 SVG 或已有项目。"))
             }
-            Text(busy ? "正在处理…" : status.isEmpty ? "等比缩放，透明留白。" : status)
-                .font(.callout).foregroundStyle(.secondary)
+          }
+          .padding(24)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
+          .dropDestination(for: URL.self) { urls, _ in
+            guard !session.busy, !urls.isEmpty else { return false }
+            session.load(urls)
+            return true
+          } isTargeted: {
+            isTargeted = $0
+          }
+        }.frame(minWidth: 290)
+        ScrollView {
+          inspector.padding(16)
+        }.frame(minWidth: 248, idealWidth: 278, maxWidth: 340)
+      }
+      Divider()
+      HStack {
+        Text(session.busy ? "正在处理…" : session.status)
+          .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+        Spacer()
+        Picker("格式", selection: $session.format) {
+          ForEach(ClassicExport.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }.fixedSize()
+        if session.format == .png {
+          Picker("尺寸", selection: setting(\.size)) {
+            ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
+          }.fixedSize()
         }
-        .padding(24).frame(minWidth: 500, minHeight: 390)
-        .disabled(busy)
-        .onChange(of: size) { _, edge in
-            guard let source else { return }
-            process(file: nil, existing: source, edge: edge)
-        }
+        Button("导出…") { session.export() }.buttonStyle(.borderedProminent)
+          .disabled(!session.ready).keyboardShortcut("s")
+      }.padding(12)
     }
-
-    private func choose() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png]
-        panel.canChooseDirectories = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        process(file: url, existing: nil, edge: size)
+    .frame(minWidth: 650, minHeight: 470)
+    .toolbar {
+      Button {
+        session.choose()
+      } label: {
+        Label("打开…", systemImage: "plus")
+      }
+      .keyboardShortcut("o").help("添加图层或打开项目")
+      Button {
+        session.saveProject()
+      } label: {
+        Label("保存项目…", systemImage: "square.and.arrow.down")
+      }
+      .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(session.project.layers.isEmpty)
+      Button {
+        session.undo()
+      } label: {
+        Label("撤销", systemImage: "arrow.uturn.backward")
+      }.disabled(!session.canUndo)
+      Button {
+        session.redo()
+      } label: {
+        Label("重做", systemImage: "arrow.uturn.forward")
+      }.disabled(!session.canRedo)
     }
-
-    private func process(file: URL?, existing: PNGIcon?, edge: Int) {
-        busy = true
-        Task { @MainActor in
-            defer { busy = false }
-            do {
-                let (input, output) = try await Task.detached(priority: .userInitiated) {
-                    let input: PNGIcon
-                    if let file { input = try PNGIcon(file: file) }
-                    else if let existing { input = existing }
-                    else { throw PNGError.invalidFile }
-                    return (input, try input.render(size: edge))
-                }.value
-                source = input
-                rendered = output
-                if let file { name = file.lastPathComponent }
-                status = "预览已更新，可以导出。"
-            } catch {
-                if file == nil { rendered = nil }
-                status = error.localizedDescription
+    .disabled(session.busy)
+    .sheet(isPresented: $textSheet) {
+      VStack(alignment: .leading, spacing: 16) {
+        Text("文字与 Emoji").font(.headline)
+        TextField("图层文字", text: $textDraft)
+        HStack {
+          Spacer()
+          Button("取消") { textSheet = false }.keyboardShortcut(.cancelAction)
+          Button("应用") {
+            if let id = editingText {
+              session.selected = id
+              session.editLayer {
+                $0.name = textDraft
+                $0.content = .text(textDraft)
+              }
+            } else {
+              let layer = IconLayer(name: textDraft, content: .text(textDraft))
+              session.edit { $0.layers.append(layer) }
+              session.selected = layer.id
             }
+            textSheet = false
+          }.keyboardShortcut(.defaultAction).disabled(
+            textDraft.isEmpty || textDraft.utf8.count > 512)
         }
+      }.padding(20).frame(width: 320)
     }
+  }
 
-    private func save() {
-        guard let rendered else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = "icon-\(size).png"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try rendered.write(to: url, options: .atomic)
-            status = "已保存 \(url.lastPathComponent)"
-        } catch { status = error.localizedDescription }
+  @ViewBuilder private var inspector: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text("画布").font(.headline)
+      Picker("模板", selection: setting(\.template)) {
+        ForEach(IconTemplate.allCases, id: \.self) { Text($0.title).tag($0) }
+      }
+      if session.project.template == .original {
+        Toggle("透明背景", isOn: setting(\.transparent))
+      }
+      if session.project.template != .original || !session.project.transparent {
+        ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
+      }
+      adjustment("留白", setting(\.padding), 0...0.4)
+      Divider()
+      HStack {
+        Text("图层").font(.headline)
+        Spacer()
+        Button("添加文字…") { editText(nil) }
+          .disabled(session.project.layers.count >= IconProject.layerLimit)
+      }
+      ForEach(session.project.layers.reversed()) { layer in
+        Button {
+          session.selected = layer.id
+        } label: {
+          Label(layer.name, systemImage: symbol(layer)).lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            .background(
+              session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
+              in: RoundedRectangle(cornerRadius: 5))
+        }.buttonStyle(.plain)
+      }
+      if let layer = session.layer,
+        let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
+      {
+        HStack {
+          Button("上移") { session.move(1) }.disabled(index == session.project.layers.count - 1)
+          Button("下移") { session.move(-1) }.disabled(index == 0)
+          Spacer()
+          Button("删除图层") { session.edit { $0.layers.remove(at: index) } }
+        }
+        Divider()
+        if case .text(let text) = layer.content {
+          Button("编辑文字…") { editText(text) }
+          ColorPicker("文字颜色", selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
+        } else {
+          Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+          Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
+        }
+        adjustment("缩放", layerSetting(\.scale, layer), 0.1...4)
+        adjustment("水平位置", layerSetting(\.x, layer), -1...1)
+        adjustment("垂直位置", layerSetting(\.y, layer), -1...1)
+        adjustment("不透明度", layerSetting(\.opacity, layer), 0...1)
+      }
+      if !session.project.layers.isEmpty {
+        Divider()
+        Button("清除画布", action: session.clear)
+      }
     }
+  }
 
-    private func clear() {
-        source = nil
-        rendered = nil
-        name = ""
-        status = "已清除当前图片。"
+  private func editText(_ existing: String?) {
+    editingText = existing == nil ? nil : session.selected
+    textDraft = existing ?? ""
+    textSheet = true
+  }
+
+  private func symbol(_ layer: IconLayer) -> String {
+    switch layer.content {
+    case .image: return "photo"
+    case .text: return "textformat"
     }
+  }
+
+  private func setting<T>(_ key: WritableKeyPath<IconProject, T>) -> Binding<T> {
+    Binding(
+      get: { session.project[keyPath: key] },
+      set: { value in session.edit { $0[keyPath: key] = value } })
+  }
+
+  private func layerSetting<T>(_ key: WritableKeyPath<IconLayer, T>, _ layer: IconLayer) -> Binding<
+    T
+  > {
+    Binding(
+      get: { (session.layer ?? layer)[keyPath: key] },
+      set: { value in session.editLayer { $0[keyPath: key] = value } })
+  }
+
+  private func color(_ ink: Binding<Ink>) -> Binding<Color> {
+    Binding {
+      let c = ink.wrappedValue
+      return Color(
+        .sRGB, red: Double(c.red) / 255, green: Double(c.green) / 255, blue: Double(c.blue) / 255)
+    } set: { value in
+      if let c = NSColor(value).usingColorSpace(.sRGB) {
+        func byte(_ v: CGFloat) -> UInt8 { UInt8(clamping: Int((v * 255).rounded())) }
+        ink.wrappedValue = Ink(byte(c.redComponent), byte(c.greenComponent), byte(c.blueComponent))
+      }
+    }
+  }
+
+  private func adjustment(_ name: String, _ value: Binding<Double>, _ range: ClosedRange<Double>)
+    -> some View
+  {
+    VStack(spacing: 2) {
+      HStack {
+        Text(name)
+        Spacer()
+        Text(value.wrappedValue, format: .percent.precision(.fractionLength(0))).monospacedDigit()
+      }
+      Slider(value: value, in: range, onEditingChanged: session.groupEdits).accessibilityLabel(name)
+    }
+  }
 }
 
 private struct Checkerboard: View {
-    var body: some View {
-        Canvas { ctx, size in
-            let tile = 12
-            for y in stride(from: 0, to: Int(size.height.rounded(.up)), by: tile) {
-                for x in stride(from: (y / tile % 2) * tile, to: Int(size.width.rounded(.up)), by: tile * 2) {
-                    ctx.fill(Path(CGRect(x: x, y: y, width: tile, height: tile)), with: .color(.gray.opacity(0.15)))
-                }
-            }
+  var body: some View {
+    Canvas { ctx, size in
+      ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
+      for y in stride(from: 0, to: Int(size.height.rounded(.up)), by: 12) {
+        for x in stride(from: (y / 12 % 2) * 12, to: Int(size.width.rounded(.up)), by: 24) {
+          ctx.fill(
+            Path(CGRect(x: x, y: y, width: 12, height: 12)), with: .color(.gray.opacity(0.22)))
         }
-    }
+      }
+    }.accessibilityHidden(true)
+  }
 }
