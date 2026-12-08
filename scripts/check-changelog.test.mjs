@@ -20,7 +20,7 @@ const old = '## 2026-12-07 · 原条目\n'
 const header = '# 变更日志\n\n'
 const repo = { full_name: 'owner/project' }
 const pr = { head: { repo, sha: 'abcdef012', ref: 'codex/ci' }, base: { repo, sha: '012345678', ref: 'main' } }
-const url = 'https://github.com/owner/project/blob/codex/ci/changelog.md#' + anchor
+const url = 'https://github.com/owner/project/blob/codex/ci/CHANGELOG.md#' + anchor
 function validate(current = entry + old, body = '[记录](' + url + ')') {
   const resolveAnchor = prLinkResolver(pr, ref => ref === pr.head.sha || ref === 'abcdef0' ? current : old)
   return check({ base: header + old, current: header + current, body, files: new Set(['README.md']), resolveAnchor })
@@ -44,7 +44,7 @@ test('工作内容需链接仓库内文件，PR 需链接包含本条记录的�
   for (const path of ['missing.md', '../README.md', 'https://example.org']) {
     assert.ok(validate(entry.replace('./README.md', path) + old).length)
   }
-  for (const target of [url.replace('codex/ci', 'main'), url.replace('owner/project', 'other/project'), url + '旧', '`' + url + '`']) {
+  for (const target of [url.replace('CHANGELOG.md', 'changelog.md'), url.replace('codex/ci', 'main'), url.replace('owner/project', 'other/project'), url + '旧', '`' + url + '`']) {
     assert.ok(validate(undefined, target).length)
   }
 })

@@ -1,6 +1,6 @@
 # Icon Kiln
 
-[简体中文](README.md) · English · [Changelog](changelog_en.md)
+[简体中文](README.md) · English · [Changelog](CHANGELOG_en.md)
 
 Icon Kiln is a native macOS app for making icons from PNG images. Open a PNG, choose a size (64, 128, 256, 512, or 1024 pixels), and preview it on a checkerboard before saving. The app centers the image on a square canvas, keeps its proportions, and leaves any padding transparent. Each time you change the size, it renders from the original. All image processing happens on your Mac.
 

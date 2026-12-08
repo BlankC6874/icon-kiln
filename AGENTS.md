@@ -63,12 +63,12 @@
 | Swift 模块、源码、测试及命名工程 | PascalCase | 模块目录与 target 同名，源码及测试文件与主要类型同名，如 `IconKilnCore/PNGIcon.swift`、`IconKilnCoreTests/PNGIconTests.swift`、`IconProbe/IconProbe.swift`。工程及基准包如 `IconProbe.xcodeproj`、`ComposerBaseline.icon`。 |
 | 本机分发 ZIP 和验收运行目录 | kebab-case | 如 `icon-kiln-macos-arm64.zip`。在 `test-results/` 下按用途加运行号或唯一标识，如 `native-001/`、`apple-icon-<运行标识>/`，以便保留并区分每次结果。 |
 | 面向用户的应用名称 | Title Case | Finder 名称为 `Icon Kiln.app`。内部可执行文件名与 Swift 产品名 `IconKiln` 一致。 |
-| 仓库入口、规范与双语文档 | No Convention | 使用约定全名：`AGENTS.md`、`DESIGN.md`、`README.md`、`README_en.md`、`changelog.md`、`changelog_en.md`。子目录入口也用 `README.md`。英文版在对应主名后加 `_en`。 |
+| 仓库入口、规范与双语文档 | No Convention | 使用约定全名：`AGENTS.md`、`DESIGN.md`、`README.md`、`README_en.md`、`CHANGELOG.md`、`CHANGELOG_en.md`。子目录入口也用 `README.md`。英文版在对应主名后加 `_en`。 |
 | 工具路径、清单和原生包内部结构 | No Convention | 遵循工具或文件格式，如 SwiftPM 的 `Package.swift`、`Sources/`、`Tests/`，GitHub 的 `.github/workflows/`，npm 的 `package.json`、`package-lock.json`、`node_modules/`，以及 `Info.plist`、`project.pbxproj`、`Contents/MacOS/`、`Assets/`、`icon.json`。工具生成的名称（含 Apple 的 iconset 尺寸名）及缓存保留原样。 |
 
 ### 文档随行为更新
 
-- 根目录的 [中文 README](README.md) 与[英文 README](README_en.md)、[中文变更日志](changelog.md)与[英文变更日志](changelog_en.md)分别成对维护，页首互链。内容变更在同一提交中同步。两版都应能独立使用，用各自语言中开发者熟悉的术语和句式。命令、路径、版本、限制、验证结果和待验范围保持一致。引用界面操作时保留应用实际显示的标签，按需加译名。
+- 根目录的 [中文 README](README.md) 与[英文 README](README_en.md)、[中文变更日志](CHANGELOG.md)与[英文变更日志](CHANGELOG_en.md)分别成对维护，页首互链。内容变更在同一提交中同步。两版都应能独立使用，用各自语言中开发者熟悉的术语和句式。命令、路径、版本、限制、验证结果和待验范围保持一致。引用界面操作时保留应用实际显示的标签，按需加译名。
 - GitHub About 简介先中文后英文，描述当前已交付的功能。修改简介后从 GitHub 读回核对。
 
 - [README](README.md) 说明当前能做什么、怎样启动和怎样判断成功。改动启动或打包命令、导入限制、文件生命周期或导出步骤时，在同一笔改动中更新对应说明。工作台的交互、布局和反馈约定写在 [DESIGN.md](DESIGN.md)，里程碑及其验收条件写在本文件。
@@ -87,7 +87,7 @@
 - **验证**写明实际运行的环境、命令或操作，以及能判断成败的观察结果。导出改动可写样本、目标尺寸和解码结果。引用历史验收时附日期和出处，本次待验的环境单独注明。
 - **兼容与迁移**用于影响已有用户或部署的变更。涉及项目包、API、配置默认值或导出格式时，写清旧数据或调用会怎样，以及用户需要采取的操作。
 
-[changelog-format 工作流](.github/workflows/changelog.yml)在向 main 提交或更新 PR 时检查新增条目，并在修改 PR 描述后重新检查。PR 描述请链接功能分支或具体提交上的 `changelog.md#条目锚点`。同时新增多个条目时逐条链接。在本地可运行 `node --test scripts/check-changelog.test.mjs` 复跑规则样例；检查失败时按 PR 中的行号修正。验证证据是否充分、是否需要迁移说明由审阅者核对。
+[changelog-format 工作流](.github/workflows/changelog.yml)在向 main 提交或更新 PR 时检查新增条目，并在修改 PR 描述后重新检查。PR 描述请链接功能分支或具体提交上的 `CHANGELOG.md#条目锚点` 和 `CHANGELOG_en.md#英文条目锚点`。同时新增多个条目时逐条链接。在本地可运行 `node --test scripts/check-changelog.test.mjs` 复跑规则样例；检查失败时按 PR 中的行号修正。验证证据是否充分、是否需要迁移说明由审阅者核对。
 
 ### PR 合并验收
 
