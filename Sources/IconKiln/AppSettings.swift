@@ -104,29 +104,30 @@ struct AppSettings: View {
         }
         Text(localized("Language changes take effect the next time you open Icon Kiln."))
           .font(.callout).foregroundStyle(.secondary)
-      }
-      if language != launchLanguage {
-        Button(localized("Restart Now")) {
-          restartError = nil
-          if NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
-            restartError = localized("Close the open sheet before restarting.")
-          } else if !session.project.layers.isEmpty || session.canUndo || session.canRedo {
-            confirmRestart = true
-          } else {
-            restart()
+        if language != launchLanguage {
+          Button(localized("Restart Now")) {
+            restartError = nil
+            if NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
+              restartError = localized("Close the open sheet before restarting.")
+            } else if !session.project.layers.isEmpty || session.canUndo || session.canRedo {
+              confirmRestart = true
+            } else {
+              restart()
+            }
           }
-        }
-        .disabled(session.busy)
-        .alert(localized("Save the canvas before restarting?"), isPresented: $confirmRestart) {
-          Button(localized("Save and Restart…")) {
-            session.saveProjectThen { url in restart(opening: url) }
+          .frame(maxWidth: .infinity, alignment: .trailing)
+          .disabled(session.busy)
+          .alert(localized("Save the canvas before restarting?"), isPresented: $confirmRestart) {
+            Button(localized("Save and Restart…")) {
+              session.saveProjectThen { url in restart(opening: url) }
+            }
+            Button(localized("Restart Without Saving"), role: .destructive) { restart() }
+            Button(localized("Cancel"), role: .cancel) {}
+          } message: {
+            Text(localized("Save a project to reopen this canvas in the new language."))
           }
-          Button(localized("Restart Without Saving"), role: .destructive) { restart() }
-          Button(localized("Cancel"), role: .cancel) {}
-        } message: {
-          Text(localized("Save a project to reopen this canvas in the new language."))
+          if let restartError { Text(restartError).font(.callout) }
         }
-        if let restartError { Text(restartError).font(.callout) }
       }
       Section(localized("Updates")) {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)
