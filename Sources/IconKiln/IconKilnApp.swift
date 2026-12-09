@@ -237,6 +237,7 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
+        FinderIconHelp()
         Text(session.busy ? "正在处理…" : session.status)
           .font(.callout).foregroundStyle(.secondary).lineLimit(2)
         Spacer()
@@ -282,7 +283,7 @@ private struct EditorView: View {
       }
       toolbarGap
       ToolbarItem {
-        Button("打开…", systemImage: "plus", action: session.choose)
+        Button(session.project.layers.isEmpty ? "打开…" : "添加图层…", systemImage: "plus", action: session.choose)
           .keyboardShortcut("o").help("添加图层或打开项目")
       }
       toolbarGap
@@ -292,14 +293,14 @@ private struct EditorView: View {
           .disabled(session.project.layers.isEmpty)
       }
       toolbarGap
-      ToolbarItem {
-        Button("撤销", systemImage: "arrow.uturn.backward", action: session.undo)
-          .disabled(!session.canUndo)
-      }
-      toolbarGap
-      ToolbarItem {
-        Button("重做", systemImage: "arrow.uturn.forward", action: session.redo)
-          .disabled(!session.canRedo)
+      ToolbarItemGroup {
+        HStack(spacing: 0) {
+          historyButton("撤销", symbol: "arrow.uturn.backward", enabled: session.canUndo, action: session.undo)
+          Divider().frame(height: 16)
+          historyButton("重做", symbol: "arrow.uturn.forward", enabled: session.canRedo, action: session.redo)
+        }
+      } label: {
+        Text("撤销/重做")
       }
     }
     .disabled(session.busy)
@@ -331,6 +332,18 @@ private struct EditorView: View {
         }
       }.padding(20).frame(width: 320)
     }
+  }
+
+  private func historyButton(_ title: String, symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: symbol)
+        .frame(width: 32, height: 28)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(title)
+    .help(title)
+    .disabled(!enabled)
   }
 
   @ToolbarContentBuilder private var toolbarGap: some ToolbarContent {
@@ -519,6 +532,29 @@ private struct ToolbarCaptions: NSViewRepresentable {
         window.toolbar?.displayMode = .iconAndLabel
       }
     }
+  }
+}
+
+struct FinderIconHelp: View {
+  @State private var showingHelp = false
+
+  var body: some View {
+    Button("如何使用导出的图标", systemImage: "questionmark.circle") { showingHelp.toggle() }
+      .labelStyle(.iconOnly)
+      .buttonStyle(.borderless)
+      .help("如何使用导出的图标")
+      .popover(isPresented: $showingHelp, arrowEdge: .top) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("在 Finder 中更换图标").font(.headline)
+          Text("1. 用「预览」打开导出的 PNG，按 ⌘A 全选图像，再按 ⌘C 拷贝。")
+          Text("2. 在 Finder 中选中要更换图标的应用、文件或文件夹，按 ⌘I 打开「显示简介」。")
+          Text("3. 点选简介窗口左上角、名称旁的小图标，按 ⌘V 粘贴。")
+          Text("如果导出的是「应用图标 ZIP」，先解压，用 Icon Composer 打开 .icon 并导出所需外观的 PNG，再按以上步骤操作。")
+            .font(.callout).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding().frame(width: 310)
+      }
   }
 }
 

@@ -30,6 +30,7 @@ struct BatchView: View {
         }
       }
       HStack {
+        FinderIconHelp()
         Text(batch.message).font(.callout)
         Spacer()
         if batch.running {
