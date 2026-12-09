@@ -1,5 +1,15 @@
 import Foundation
 
+extension IconProject {
+  /// Batch inputs replace the first image in the back-to-front layer order.
+  public var batchImageIndex: Int? {
+    layers.firstIndex { layer in
+      if case .image = layer.content { return true }
+      return false
+    }
+  }
+}
+
 public struct BatchInput: Identifiable, Sendable {
   public let id = UUID()
   public let source: URL
@@ -28,10 +38,7 @@ public struct BatchInput: Identifiable, Sendable {
   public func write(template: IconProject, format: ExportFormat, to directory: URL) async throws -> Int {
     let imported = try IconLayer.importing(source)
     var project = template
-    if let index = project.layers.firstIndex(where: {
-      if case .image = $0.content { return true }
-      return false
-    }) {
+    if let index = project.batchImageIndex {
       project.layers[index].content = imported.content
       project.layers[index].name = imported.name
     } else {

@@ -10,6 +10,7 @@ struct IconKilnApp: App {
   @Environment(\.openWindow) private var openWindow
   private let launchLanguage = InterfaceLanguage.selection
   @FocusedValue(\.editorActions) private var editorActions
+  @FocusedValue(\.closeBatch) private var closeBatch
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
@@ -33,7 +34,9 @@ struct IconKilnApp: App {
           }.disabled(editorActions == nil || session.busy)
         }
         CommandGroup(replacing: .saveItem) {
-          Button(localized("Close Window")) { NSApp.keyWindow?.performClose(nil) }
+          Button(localized("Close Window")) {
+            if let closeBatch { closeBatch() } else { NSApp.keyWindow?.performClose(nil) }
+          }
             .keyboardShortcut("w")
           Divider()
           Group {
@@ -139,6 +142,7 @@ private struct EditorView: View {
   @State private var textDraft = ""
   @State private var textSheet = false
   @State private var batchSheet = false
+  @State private var confirmClear = false
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
@@ -569,7 +573,19 @@ private struct EditorView: View {
       }
       if !session.project.layers.isEmpty {
         Divider()
-        Button(localized("Clear Canvas"), action: session.clear)
+        Button(localized("Clear Canvas")) {
+          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
+        }
+        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
+          Button(localized("Save Project and Clear…")) {
+            session.saveProjectThen { _ in session.clear() }
+          }
+          .keyboardShortcut(.defaultAction)
+          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
+          Button(localized("Cancel"), role: .cancel) {}
+        } message: {
+          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
+        }
       }
     }
   }

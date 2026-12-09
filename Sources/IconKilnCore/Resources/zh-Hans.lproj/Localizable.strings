@@ -56,7 +56,6 @@
 "Document" = "文档";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "单张图片限 8 MiB，项目素材合计限 32 MiB。";
-"Each input replaces the bottom image layer and keeps the other layers and settings. Choose up to 32 items, with a combined output limit of 256 MiB." = "每张素材替换画布最底部的图像层，保留其他图层与编辑参数。每批最多 32 项，成品合计限 256 MiB。";
 "Edge Padding (All Layers)" = "边缘留白（适用所有图层）";
 "Edit Text…" = "编辑文字…";
 "Export…" = "导出…";
@@ -69,7 +68,6 @@
 "Folder Layout" = "文件夹构图";
 "For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above." = "如果导出的是「应用图标 ZIP」，先解压，用 Icon Composer 打开 .icon 并导出所需外观的 PNG，再按以上步骤操作。";
 "Format" = "格式";
-"Format · " = "格式 · ";
 "Full-Bleed Document" = "满版文档";
 "Full-Color Badge" = "原色徽标";
 "Generating Apple preview…" = "正在生成 Apple 预览…";
@@ -194,7 +192,11 @@
 "help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。新画布默认使用「文件夹」模版，图片会变成文件夹正面的徽标。试试「文档」「系统盘」或「可移动介质」，看看同一张图放在不同底图上的效果。拖入 Mac 应用则会添加它的图标。";
 "help.start.layouts" = "在「文件夹构图」选「徽标」，图片会贴在系统文件夹正面。选「着色」再改「背景色」，变色的是徽标后面的文件夹。选「封面」，照片就会自动裁成横幅，铺在文件夹正面。";
 "help.start.export" = "在窗口底部选 PNG 和 256 px，点「导出…」（⌘S），选好位置后保存。用「预览」打开这张 PNG，就能看到做好的 256 × 256 像素图标。";
-"help.start.save" = "点「保存项目…」（⇧⌘S），把原图、图层和设置存入 .iconkiln 文件。下次按 ⌘O 打开它就能接着改。「清除画布」会清空图层和撤销记录，想保留作品就先保存项目。";
+"Save your changes before clearing the canvas?" = "清除画布前保存更改？";
+"Save Project and Clear…" = "保存项目并清除…";
+"Clear Without Saving" = "直接清除";
+"Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除当前图层和撤销记录。保存为项目后，可以重新打开这一版继续编辑。";
+"help.start.save" = "点「保存项目…」（⇧⌘S），把原图、图层和设置存入 .iconkiln 文件。下次按 ⌘O 打开它就能继续编辑。画布有未保存的更改时，点「清除画布」后可选「保存项目并清除…」保留这一版，也可点「取消」接着做。";
 "help.layers.text" = "画布上有照片时，点「添加文字…」，输入名字或 Emoji，再点「应用」。「图层」列表最上面的一层显示在最前面。文字被图片挡住时，选中文字层并点「上移」，直到文字露出来。";
 "help.layers.position" = "先在列表中点选一层，再到预览中拖动，就能移动它。「缩放」和「不透明度」只影响选中的这一层。调大「边缘留白（适用所有图层）」，所有素材都会在模版内多留一圈空隙。";
 "help.layers.crop" = "选中图片层，勾选「填满并裁切」，照片会等比放大到填满画框，超出边缘的部分会被裁掉。拖动预览可调整可见区域。素材和画框比例相同时，这个选项呈灰色。文件夹的「封面」会自动裁切。";
@@ -210,10 +212,26 @@
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。默认、深色、单色外观共用这一份设计，画布上选哪种外观都能保留三种。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";
 "help.batch.setup" = "先导入一张照片，在上方加一层文字。在工作台调好模版和导出格式。例如选 PNG 和 256 px，就能批量得到一组 256 像素、都带相同文字的图标。";
-"help.batch.inputs" = "点「批量导出…」（⇧⌘B），再点「选择素材…」，最多可选 32 项。每项素材替换最底部的图像层，沿用它的缩放和位置，其他图层保留。画布上没有图像层时，每项素材会作为新的底层。";
-"help.batch.retry" = "处理结束后，点「保存 ZIP…」即可打包已完成的图标。重名会自动加上 -2、-3 等后缀。遇到失败项，修正原文件后点该行的「重试」，再保存一次 ZIP 就能包含补做的图标。关闭窗口或选择新一批素材前记得保存。";
+"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和替换图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的底部图像层，沿用它的位置与缩放。画布上没有图像层时，每项素材会成为新的底层。";
+"help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
 "Layout examples using the same landscape" = "同一张风景图的构图示例";
 "The whole landscape sits in a small badge on the folder." = "整张风景图缩小，作为徽标贴在文件夹正面。";
 "The same badge sits on a purple folder." = "徽标保持原样，文件夹底图变为紫色。";
 "The landscape is cropped to fill the wide cover." = "风景图经裁切后铺满文件夹正面的横向封面。";
+
+/* Batch export summary and unsaved results */
+"Template" = "模版";
+"Replacement Layer" = "替换图层";
+"PNG · %lld px" = "PNG · %lld px";
+"%@ · 10 standard slots (16–1024 px)" = "%@ · 10 个标准槽位（16–1024 px）";
+"%@ · 1024 × 1024 px canvas" = "%@ · 1024 × 1024 px 画布";
+"Add each input as a new bottom layer" = "将每项素材添加为新的底层";
+"Each input keeps the other layers and settings. Choose up to 32 items, with a combined output limit of 256 MiB." = "每项素材沿用其他图层和设置。每批最多 32 项，成品合计限 256 MiB。";
+" · Ready to save as ZIP" = " · 待保存 ZIP";
+"Save completed icons before continuing?" = "继续前保存已完成的图标？";
+"Save ZIP and Close…" = "保存 ZIP 并关闭…";
+"Save ZIP and Choose Inputs…" = "保存 ZIP 并选择新素材…";
+"Close Without Saving" = "不保存并关闭";
+"Choose Inputs Without Saving…" = "不保存并选择新素材…";
+"This batch has completed icons that have not been saved to a ZIP." = "本批有尚未保存到 ZIP 的图标。";

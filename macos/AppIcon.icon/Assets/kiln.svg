@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ceramic" x1="0" y1="0" x2=".75" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff4c9"/><stop offset=".46" stop-color="#ffd496"/><stop offset="1" stop-color="#e58962"/>
+    </linearGradient>
+    <linearGradient id="reveal" x2="0" y2="1">
+      <stop stop-color="#b13f32"/><stop offset="1" stop-color="#f69d65"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#reveal)" d="M308 734V529c0-120 88-210 204-210s204 90 204 210v205h-54V537c0-98-62-165-150-165s-150 67-150 165v197Z"/>
+  <path fill="url(#ceramic)" d="M185 713V530c0-195 134-330 327-330s327 135 327 330v183c0 19-15 34-34 34h-81c-19 0-34-15-34-34V527c0-113-75-188-178-188s-178 75-178 188v186c0 19-15 34-34 34h-81c-19 0-34-15-34-34Z"/>
+  <path fill="#d69b70" d="M342 244c8-5 15-9 23-12l58 126c-6 3-12 6-18 10Z"/>
+  <path fill="#ffebbb" d="M363 233l5-2 59 125-5 3Z"/>
+  <path fill="#ca8965" d="M658 233c9 4 17 8 24 13l-62 123c-6-4-12-7-19-10Z"/>
+  <path fill="#ffdfa2" d="M681 245l5 3-63 122-4-2Z"/>
+  <path fill="#d38360" d="M200 785c0-12 10-22 22-22h580c12 0 22 10 22 22v9c0 18-15 33-33 33H233c-18 0-33-15-33-33Z"/>
+  <path fill="#ffc58a" d="M204 779c2-9 10-16 20-16h576c10 0 18 7 20 16Z"/>
+</svg>
