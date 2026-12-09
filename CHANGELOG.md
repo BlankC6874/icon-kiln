@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 统一 GitHub Release 标题与双语正文格式 · 9d0fa2b
+
+### 工作内容
+
+[发布规范](AGENTS.md#github-release-发布规范)规定 Release 标题只含软件名称和版本号。正文以“发布说明/Release Notes”为标题，中文在前，分隔线后直接进入英文。
+
+### 验证
+
+用仓库的 Markdown 解析器检查示例，得到一个二级标题、中文段落、一条水平分隔线和英文段落。示例 Release 标题为 `Icon Kiln 1.0.2`。
+
 ## 2026-12-09 · 将新验收记录归入 1.0.2 · 90735a5
 
 ### 工作内容
