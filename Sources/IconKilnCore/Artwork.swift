@@ -49,7 +49,7 @@ enum Artwork {
     let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
     guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
       let bundle = Bundle(url: url), bundle.executableURL != nil
-    else { throw EditorError.message("请选择有效的 Mac 应用（.app）。") }
+    else { throw EditorError.message(localized("Choose a valid Mac application (.app).")) }
 
     let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     let ctx = try bitmap(1024, 1024)

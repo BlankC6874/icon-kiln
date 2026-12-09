@@ -11,11 +11,11 @@ final class BatchSession: ObservableObject {
     case cancelled
     var label: String {
       switch self {
-      case .waiting: return "等待"
-      case .working: return "正在处理"
-      case .success: return "已完成"
-      case .failed(let reason): return "失败 · " + reason
-      case .cancelled: return "已取消"
+      case .waiting: return localized("Waiting")
+      case .working: return localized("Processing")
+      case .success: return localized("Completed")
+      case .failed(let reason): return localized("Failed · ") + reason
+      case .cancelled: return localized("Cancelled")
       }
     }
     var canRetry: Bool {
@@ -93,7 +93,7 @@ final class BatchSession: ObservableObject {
             onCancel: { worker.cancel() })
           try Task.checkCancellation()
           guard size <= BatchFiles.byteLimit - bytes else {
-            throw EditorError.message("本批成品总计限 256 MiB，请分批处理。")
+            throw EditorError.message(localized("Batch output is limited to 256 MiB. Try a smaller batch."))
           }
           bytes += size
           rows[i].state = .success
@@ -103,14 +103,14 @@ final class BatchSession: ObservableObject {
         }
       }
       running = false
-      message = "完成 \(successes) / \(rows.count)"
+      message = localized("Completed \(successes) of \(rows.count)")
       if rows.contains(where: {
         if case .failed = $0.state { return true }
         return false
       }) {
-        message += " · 可修正原文件后重试"
+        message += localized(" · Fix the source files and retry")
       } else if rows.contains(where: { $0.state == .cancelled }) {
-        message += " · 可重试已取消项"
+        message += localized(" · Cancelled items can be retried")
       }
       task = nil
       if NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow {
@@ -134,7 +134,7 @@ final class BatchSession: ObservableObject {
       defer { saving = false }
       do {
         try await Task.detached { try files.save(to: url) }.value
-        message = "已保存 \(url.lastPathComponent) · \(successes) 项"
+        message = localized("Saved \(url.lastPathComponent) · \(successes) items")
       } catch { message = error.localizedDescription }
     }
   }

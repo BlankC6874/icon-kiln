@@ -89,7 +89,7 @@ final class EditorSession: ObservableObject {
     gestureStart = nil
     documentID = UUID()
     apply(IconProject())
-    status = "已清除画布与撤销记录。"
+    status = localized("Cleared the canvas and undo history.")
   }
 
   func undo() {
@@ -125,7 +125,7 @@ final class EditorSession: ObservableObject {
       preview = nil
       return
     }
-    status = "正在生成预览…"
+    status = localized("Generating preview…")
     rendering = Task {
       do {
         let result = try await renderer.render(state, layered: format.layered)
@@ -155,11 +155,11 @@ final class EditorSession: ObservableObject {
     guard !busy, !urls.isEmpty else { return }
     let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
     guard !openingProject || urls.count == 1 else {
-      status = "请单独打开一个项目。"
+      status = localized("Open one project at a time.")
       return
     }
     guard openingProject || project.layers.count + urls.count <= IconProject.layerLimit else {
-      status = "每个项目最多 16 个图层。"
+      status = localized("A project can contain up to 16 layers.")
       return
     }
     let original = project
@@ -231,7 +231,7 @@ final class EditorSession: ObservableObject {
       defer { busy = false }
       do {
         try await Task.detached(operation: operation).value
-        status = "已保存 \(url.lastPathComponent)"
+        status = localized("Saved \(url.lastPathComponent)")
       } catch { status = error.localizedDescription }
     }
   }

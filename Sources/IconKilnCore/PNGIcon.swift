@@ -7,11 +7,11 @@ public enum PNGError: LocalizedError {
 
   public var errorDescription: String? {
     switch self {
-    case .sizeLimit: return "文件超过 8 MiB，请选择较小的图片。"
-    case .pixelLimit: return "图片超过 1600 万像素，请缩小原图。"
-    case .invalidFile: return "无法读取图片，请检查文件格式和内容。"
-    case .invalidSize: return "请选择列表中的输出尺寸。"
-    case .renderFailed: return "无法生成图标，请重新选择图片。"
+    case .sizeLimit: return localized("The file exceeds 8 MiB. Choose a smaller image.")
+    case .pixelLimit: return localized("The image exceeds 16 million pixels. Reduce its dimensions first.")
+    case .invalidFile: return localized("Could not read the image. Check the file format and contents.")
+    case .invalidSize: return localized("Choose one of the listed output sizes.")
+    case .renderFailed: return localized("Could not render the icon. Try selecting the image again.")
     }
   }
 }

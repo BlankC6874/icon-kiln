@@ -23,7 +23,7 @@ struct TemplateBrowser: View {
     let snapshot = Self.composition(session.project)
     let current = renderedProject == snapshot
     VStack(alignment: .leading, spacing: 6) {
-      Text("模版").font(.headline)
+      Text(localized("Templates")).font(.headline)
       ScrollView {
         LazyVGrid(columns: columns, spacing: 7) {
           ForEach(SystemIcon.allCases, id: \.self) { icon in

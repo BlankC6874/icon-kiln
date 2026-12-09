@@ -16,6 +16,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 首个发布包为 Apple Silicon（arm64），最低构建目标 macOS 14。实测为 macOS 27.2.1；macOS 26、最低系统及 Intel 实机仍待验。更新前保存 `.iconkiln` 项目并保留上一版 ZIP，退出应用后替换安装。回退时退出应用，用已核验的旧包替换，再打开备份项目。M2 项目 v1 可由 1.0.0 直接打开。
 
+从 **Icon Kiln → 设置…**（⌘,）选择「跟随系统」、简体中文或 English。重新打开应用后，编辑器和系统菜单一同切换语言。点「立即检查」可查询本项目最新的 GitHub 正式版，也可开启「启动时检查更新」（默认关闭）。发现新版会提供发布页下载链接。编辑与导出均可离线使用。
+
 ## 编辑与保存
 
 1. 点工具栏的 **打开…**（⌘O）选择图片或 Mac 应用（`.app`），也可直接从 Finder 拖入预览区。画布有图层时，此按钮显示为「添加图层…」；移除全部图层后恢复为「打开…」。导入应用时，Icon Kiln 优先保留 Finder 自定义图标。使用传统图标文件的应用会从包内读取原图，保留透明边缘，避开系统添加的灰色圆角底板。使用命名资源目录图标或无法读取独立原图时，采用 Finder 显示的图标。结果保存为一张独立的 1024 × 1024 PNG 图层；保存项目后，即使移动源应用也可继续编辑。旧项目若已保存带灰底的图层，可重新导入该应用以获取原图。每张图片成为单独的图层，原图会随编辑保留。单张最多 8 MiB、1600 万像素。静态 SVG 限 1 MiB，支持基本几何、路径、组、变换和纯色填充；含脚本、外部资源或其他不支持内容的 SVG 请先导成 PNG。
@@ -118,12 +120,18 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   └── PackageMacOS.sh                     # 构建、临时签名并生成 macOS 应用 ZIP 与校验文件
 ├── Sources/                                # 原生应用及共享图像处理源码
 │   ├── IconKiln/                           # macOS 工作台界面与会话状态
+│   │   ├── AppSettings.swift               # 语言偏好、设置窗口和正式版本检查
 │   │   ├── BatchSession.swift              # 管理批量队列、取消、重试和结果保存
 │   │   ├── BatchView.swift                 # 批量素材选择、逐项状态和保存界面
 │   │   ├── EditorSession.swift             # 管理导入、图层编辑、预览、撤销及保存
 │   │   ├── IconKilnApp.swift               # 应用入口、菜单、工作台画布和检查器
 │   │   └── TemplateBrowser.swift           # 显示可选择的当前素材模板缩略图
 │   └── IconKilnCore/                       # 供应用和测试共用的项目、渲染及导出模块
+│       ├── Resources/                      # 随应用分发的本地化文本
+│       │   ├── en.lproj/                   # 英文资源
+│       │   │   └── Localizable.strings     # 英文界面及状态提示
+│       │   └── zh-Hans.lproj/              # 简体中文资源
+│       │       └── Localizable.strings     # 简体中文界面及状态提示
 │       ├── AppleIconPreview.swift          # 调用 Icon Composer 渲染当前分层作品
 │       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
 │       ├── BatchExport.swift               # 规划批量文件名、替换模板素材并归档成品
@@ -131,6 +139,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器
 │       ├── IconProject.swift               # 定义画布和图层，校验、保存及恢复项目
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
+│       ├── Localization.swift              # 从应用或 SwiftPM 资源中读取译文
 │       ├── PNGIcon.swift                   # 检查 PNG 输入并按支持的尺寸渲染图标
 │       ├── StaticSVG.swift                 # 解析静态 SVG 并限制元素、属性与外部引用
 │       ├── SystemIcon.swift                # 从本机 macOS 读取各类模板的原始图标

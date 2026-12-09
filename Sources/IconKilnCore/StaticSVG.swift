@@ -16,7 +16,7 @@ final class StaticSVG: NSObject, XMLParserDelegate {
   private var rejected = false
 
   static func sanitized(_ data: Data) throws -> Data {
-    let error = EditorError.message("SVG 仅支持静态路径、基本形状及纯色填充；请将其他 SVG 导出为 PNG。")
+    let error = EditorError.message(localized("SVG supports static paths, basic shapes and solid fills. Export other SVG artwork as PNG first."))
     guard data.count <= 1024 * 1024, let text = String(data: data, encoding: .utf8),
       !text.contains("<!"), !text.contains("&"), !text.contains("\0")
     else { throw error }

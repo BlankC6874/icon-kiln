@@ -8,9 +8,9 @@ public struct AppleIconPreview: Sendable {
     case mono = "Mono"
     public var title: String {
       switch self {
-      case .standard: return "默认"
-      case .dark: return "深色"
-      case .mono: return "单色"
+      case .standard: return localized("Default")
+      case .dark: return localized("Dark")
+      case .mono: return localized("Mono")
       }
     }
   }
@@ -24,7 +24,7 @@ public struct AppleIconPreview: Sendable {
     let manager = FileManager.default
     let tool = URL(fileURLWithPath: "/Applications/Icon Composer.app/Contents/Executables/ictool")
     guard manager.isExecutableFile(atPath: tool.path) else {
-      throw EditorError.message("需在「应用程序」中安装兼容的 Icon Composer。")
+      throw EditorError.message(localized("Install a compatible version of Icon Composer in Applications."))
     }
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try manager.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -76,11 +76,11 @@ public struct AppleIconPreview: Sendable {
     defer { if task.isRunning { task.terminate() } }
     let deadline = ContinuousClock.now + .seconds(20)
     while task.isRunning {
-      guard ContinuousClock.now < deadline else { throw EditorError.message("Apple 渲染超时。") }
+      guard ContinuousClock.now < deadline else { throw EditorError.message(localized("Apple rendering timed out.")) }
       try await Task.sleep(for: .milliseconds(40))
     }
     guard task.terminationStatus == 0 else {
-      throw EditorError.message("Icon Composer 无法渲染所选世代或外观。")
+      throw EditorError.message(localized("Icon Composer could not render the selected style or appearance."))
     }
   }
 }

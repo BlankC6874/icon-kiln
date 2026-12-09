@@ -3,10 +3,11 @@ import PackageDescription
 
 let package = Package(
     name: "IconKiln",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [.executable(name: "IconKiln", targets: ["IconKiln"])],
     targets: [
-        .target(name: "IconKilnCore"),
+        .target(name: "IconKilnCore", resources: [.process("Resources")]),
         .executableTarget(name: "IconKiln", dependencies: ["IconKilnCore"]),
         .testTarget(name: "IconKilnCoreTests", dependencies: ["IconKilnCore"])
     ]

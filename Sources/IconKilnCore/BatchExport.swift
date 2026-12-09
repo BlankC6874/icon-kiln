@@ -7,7 +7,7 @@ public struct BatchInput: Identifiable, Sendable {
 
   public static func plan(_ urls: [URL], format: ExportFormat) throws -> [Self] {
     guard !urls.isEmpty, urls.count <= 32 else {
-      throw EditorError.message("每批请选择 1 至 32 个文件。")
+      throw EditorError.message(localized("Choose between 1 and 32 files per batch."))
     }
     var names = Set<String>()
     return urls.map { url in
