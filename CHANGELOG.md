@@ -2,6 +2,30 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 导出应用图标当前外观的 ICNS、PNG 和 iconset · 38587e2
+
+### 工作内容
+
+[静态导出](Sources/IconKilnCore/ClassicExport.swift)按当前样式和外观使用同一张 1024 像素 Apple 渲染图，ICNS 和 iconset 包含十个标准尺寸槽位。编辑器在当前渲染就绪后开放静态导出。[批量导出](Sources/IconKilnCore/BatchExport.swift)按相同设置逐项渲染。
+
+### 验证
+
+在 macOS 27.2.1 arm64 的解压应用中打开旧透明样本项目，导出 macOS 27 默认、27 深色和 26 单色 ICNS。用 `iconutil -c iconset` 拆包，三份最大尺寸 PNG 的 SHA-256 分别与 ictool 27.0 (129) 从导出的 .icon 独立渲染的结果一致。深色 ICNS 与 iconset 的十个槽位尺寸和 Alpha 一致，两枚传统小尺寸图像经 sRGB 转换后的预乘通道误差小于一级。128 像素 PNG 与相应槽位逐像素一致。26 单色的单项与批量 ICNS 文件相同。macOS 14、26 与 Intel 实机待验。
+
+## 2026-12-09 · 切换导出格式时保留当前模版 · 38587e2
+
+### 工作内容
+
+[工作台](Sources/IconKiln/IconKilnApp.swift)按当前模版列出导出格式。五种模版共用静态格式，应用图标另提供可编辑图标 ZIP 和分层素材 ZIP。
+
+### 验证
+
+在打包应用中逐一选中文件夹、文档、系统盘和可移动介质，来回切换 PNG 和 ICNS 后各自保持选中。重新打开已保存的应用图标项目，恢复 macOS 26、单色和 ICNS。`swift test` 通过 17 项，`npm test` 通过 12 项。
+
+### 兼容与迁移
+
+[项目读取](Sources/IconKilnCore/IconProject.swift)根据旧项目的分层导出格式恢复应用图标模版。新版记录模版、格式、样式与预览外观。使用本版或更新版本重新打开新保存的应用图标项目。
+
 ## 2026-12-09 · 语言设置组内右对齐重启按钮 · 743159f
 
 ### 工作内容

@@ -2,6 +2,30 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Export the current app icon appearance to ICNS, PNG and iconset · 38587e2
+
+### Changes
+
+[Static exports](Sources/IconKilnCore/ClassicExport.swift) use one 1024-pixel Apple render for the selected style and appearance. ICNS and iconset include ten standard slots. The editor enables static export when the current render is ready. [Batch export](Sources/IconKilnCore/BatchExport.swift) renders each input with the same settings.
+
+### Verification
+
+Opened the legacy transparency fixture in the unpacked arm64 app on macOS 27.2.1. Exported macOS 27 Default, 27 Dark and 26 Mono ICNS files. After extraction with `iconutil -c iconset`, the largest PNG from each file matched the SHA-256 of the independent ictool 27.0 (129) render from the exported .icon. The ten Dark ICNS slots matched the iconset in size and alpha. After conversion to sRGB, the two legacy slots differed by less than one premultiplied channel level. The 128-pixel PNG matched its slot pixel for pixel. Single and batch 26 Mono ICNS files were identical. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Keep the selected template when changing export formats · 38587e2
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) lists the formats supported by the selected template. All five offer static formats. App Icon also offers App Icon ZIP and Layer Assets ZIP.
+
+### Verification
+
+In the packaged app, selected Folder, Document, System Drive and External Drive in turn. Each stayed selected when switching between PNG and ICNS. Reopening a saved app icon project restored macOS 26, Mono and ICNS. All 17 Swift tests and 12 npm tests passed.
+
+### Compatibility and migration
+
+The [project reader](Sources/IconKilnCore/IconProject.swift) restores the app icon template from the layered export format in older projects. New projects store the template, format, style and preview appearance. Reopen newly saved app icon projects with this build or later.
+
 ## 2026-12-09 · Align the restart button within the language settings group · 743159f
 
 ### Changes
