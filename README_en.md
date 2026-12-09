@@ -27,6 +27,8 @@ Open **Icon Kiln → Settings…** (⌘,) to select System Default, 简体中文
 
 **Application and folder previews.** Select **App Icon**, then choose an export format in the bottom bar. With a compatible Icon Composer in `/Applications`, compare macOS 26 and 27 in Default, Dark or Mono. Apple rendering starts automatically. Once the canvas contains a layer, use **Preview Appearance** below it to change the preview. PNG, ICNS and iconset ZIP capture the Apple render for the selected style and appearance. App Icon ZIP and Layer Assets ZIP use a 1024 × 1024 canvas. App Icon ZIP preserves one editable .icon design for all appearances, and Layer Assets ZIP also includes the original inputs. Changing the export format keeps the selected template. While you edit, the canvas and app thumbnail keep their last Apple render until the updated image is ready. A rendering error displays the reason and a **Retry** button. Any retained preview is identified as the previous result. Finder-style folders combine the current system’s folder image with your layers into a static export. A text or emoji layer works as a badge. Cover templates crop images to the frame. Old projects still open. Use this build to reopen projects saved with new template names.
 
+For a first project, choose **Help → Icon Kiln Help**. You can also search for a control or format at the top of the Help menu and open a matching topic directly. **Make Your First Folder Icon** compares Badge, Tinted and Cover using the same sample image, then walks through exporting a PNG and saving an editable project. The Help menu also opens guides to layers and cropping, formats and sizes, layered app icons, batch export and Finder icons. Search the help window for a term such as “opacity” or “ICNS” to find matching instructions. Choose **Read Entire Topic** to see the surrounding steps. The guides and examples are available offline.
+
 Click the question mark at the lower left of the editor or batch export panel for instructions. To apply an icon manually in Finder, open the exported PNG in Preview, select and copy the image, then select the target app, file, or folder in Finder. Press ⌘I, select the small icon at the top left of the Get Info window, and paste.
 
 ## Build from source
@@ -124,6 +126,10 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
+│   │   ├── FolderLayoutExamples.swift      # Renders three folder layouts for the guide using the local system icon
+│   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
+│   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
+│   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
 │   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests

@@ -5,17 +5,22 @@ import SwiftUI
 struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
+  @State private var helpLocation = HelpLocation()
+  @State private var helpMenuSearch: HelpMenuSearch?
+  @Environment(\.openWindow) private var openWindow
   private let launchLanguage = InterfaceLanguage.selection
   @FocusedValue(\.editorActions) private var editorActions
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
       EditorView(session: session, updates: updates)
+        .onAppear(perform: registerHelpSearch)
         .task { await updates.checkAtLaunch() }
     }
       .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
       .commands {
+        HelpCommands(location: $helpLocation)
         CommandGroup(replacing: .newItem) {
           Group {
             Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
@@ -28,6 +33,9 @@ struct IconKilnApp: App {
           }.disabled(editorActions == nil || session.busy)
         }
         CommandGroup(replacing: .saveItem) {
+          Button(localized("Close Window")) { NSApp.keyWindow?.performClose(nil) }
+            .keyboardShortcut("w")
+          Divider()
           Group {
             Button(localized("Save Project…"), action: session.saveProject)
               .keyboardShortcut("s", modifiers: [.command, .shift])
@@ -63,6 +71,20 @@ struct IconKilnApp: App {
         }
       }
     Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
+    Window(localized("Icon Kiln Help"), id: HelpGuide.windowID) {
+      HelpGuide(location: $helpLocation)
+    }
+    .defaultSize(width: 820, height: 540)
+  }
+
+  private func registerHelpSearch() {
+    guard helpMenuSearch == nil else { return }
+    let handler = HelpMenuSearch { topic, query in
+      helpLocation = HelpLocation(topic: topic, query: query)
+      openWindow(id: HelpGuide.windowID)
+    }
+    NSApplication.shared.registerUserInterfaceItemSearchHandler(handler)
+    helpMenuSearch = handler
   }
 }
 
