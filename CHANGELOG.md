@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 在 CI 检查双语 README 结构树 · 1456b4c
+
+### 工作内容
+
+[readme-tree 工作流](.github/workflows/readme-tree.yml)在面向 main 的 PR 和 main 推送上运行。[检查脚本](Scripts/CheckReadmeTree.mjs)将两棵树中的完整路径与 Git 索引逐项比对，核对父目录、大小写、重复项、资源说明和 `#` 的显示列。出错时标注 README 与行号。新增文件加入索引后，可在本地运行 `npm run check:readme`。
+
+### 验证
+
+在 macOS 27.2.1 的干净检出中运行 `npm ci`、`npm test` 和 `npm run check:readme`。12 组测试通过，两版均覆盖 60 个跟踪文件及其父目录。在临时副本中暂存一个树中遗漏的文件，改错目录大小写、移除一行说明，并将英文树一处 `#` 从第 45 列移到第 46 列。检查返回非零状态，分别报告缺失路径和出错行。
+
 ## 2026-12-08 · 对齐 README 结构树的资源说明 · 8a929d7
 
 ### 工作内容

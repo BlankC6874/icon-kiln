@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Check both README trees in CI · 1456b4c
+
+### Changes
+
+The [readme-tree workflow](.github/workflows/readme-tree.yml) runs on pull requests targeting main and pushes to main. The [checker](Scripts/CheckReadmeTree.mjs) compares full paths against the Git index, including parent directories and exact casing. It flags duplicates, missing descriptions and misaligned comment markers with the README filename and line number. Stage new paths before running `npm run check:readme` locally.
+
+### Verification
+
+Ran `npm ci`, `npm test` and `npm run check:readme` in a clean checkout on macOS 27.2.1. All 12 tests passed and both trees covered 60 tracked files and their parent directories. In a temporary copy, staged an undocumented file, changed a directory’s case, removed a description and moved one English comment marker from column 45 to 46. The checker exited with a failure and reported all four issues.
+
 ## 2026-12-08 · Align resource descriptions in both README trees · 8a929d7
 
 ### Changes
