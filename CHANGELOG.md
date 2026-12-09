@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 将新验收记录归入 1.0.2 · 90735a5
+
+### 工作内容
+
+1.0.1 正式发布后，[目录脚本](Scripts/NewTestRun.mjs)为接下来的开发验收在 `test-results/test-results-1.0.2/` 下创建独立目录。1.0.1 的安装包、截图和升级回退记录仍保存在原版本目录。
+
+### 验证
+
+在 macOS 27.2.1 运行 `node Scripts/NewTestRun.mjs cycle-start`，新目录位于 `test-results-1.0.2`。检查 1.0.1 归档中的发行 ZIP 和公开下载副本，两者 SHA-256 一致。
+
 ## 2026-12-09 · 清除前保存画布并保留可撤销的改动 · d8b0ce8
 
 ### 工作内容

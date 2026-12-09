@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 // Advance after a release. Runs from the same release cycle share this directory.
-const targetVersion = '1.0.1'
+const targetVersion = '1.0.2'
 const results = fileURLToPath(new URL('../test-results/', import.meta.url))
 
 export async function newTestRun(name) {
