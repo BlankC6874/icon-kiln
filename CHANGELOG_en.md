@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Remove the persistent render label from the app icon card · c9f0973
+
+### Changes
+
+Once the preview is ready, the [app icon card](Sources/IconKiln/IconKilnApp.swift) shows only the template name. Updates and failures still appear on the card, and the canvas retains the render tool and style information.
+
+### Verification
+
+Imported a transparent PNG in the packaged arm64 app on macOS 27.2.1 and verified that the finished card showed only its name. Used the Layer menu to nudge right and then left, exporting and independently decoding the layer at each step. The first nudge moved the artwork one canvas pixel. The second restored the original pixels.
+
 ## 2026-12-09 · Move undo and redo before the title and reorder trailing actions · 5697421
 
 ### Changes
