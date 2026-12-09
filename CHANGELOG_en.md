@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Standardize GitHub release titles and bilingual notes · 9d0fa2b
+
+### Changes
+
+The [release guidelines](AGENTS.md#github-release-发布规范) specify the app name and version as the release title. The notes open with “发布说明/Release Notes”. Chinese comes first, followed by a horizontal rule and the English text.
+
+### Verification
+
+Parsed a sample with the repository’s Markdown parser and confirmed one level-two heading, a Chinese paragraph, a horizontal rule and an English paragraph. The example release title was `Icon Kiln 1.0.2`.
+
 ## 2026-12-09 · Collect new acceptance runs under 1.0.2 · 90735a5
 
 ### Changes
