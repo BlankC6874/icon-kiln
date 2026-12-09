@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Manage layers, saving and export from the File menu · 240ec8e
+
+### Changes
+
+The [File menu](Sources/IconKiln/IconKilnApp.swift) offers Add Layers (⌘O), Add Text Layer (⌥⌘N), Delete Selected Layer (⌘⌫), Save Project (⇧⌘S), Export (⌘S) and Batch Export (⇧⌘B). The menu and inspector share an undoable deletion action.
+
+### Verification
+
+Checked the unpacked arm64 app on macOS 27.2.1. Delete, Save Project and Export were disabled on an empty canvas. Imported a PNG from File, then used shortcuts to add text, delete the layer and undo. Pressing ⌘⌫ in the text field preserved the canvas layers. In the batch sheet, ⌘O opened its input picker. Independent reads found two layers in the saved project and a 256 × 256 RGBA PNG export. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Move layer selection and nudging to the Edit menu · 240ec8e
+
+### Changes
+
+The [Edit menu](Sources/IconKiln/IconKilnApp.swift) lists layer selection and horizontal nudging after the system clipboard commands. Their existing Option-Command arrow shortcuts remain available.
+
+### Verification
+
+Invoked Nudge Right from Edit in the unpacked app and confirmed all four commands appeared there. Pressing ⌥⌘↑ selected the text layer above the base image. The standalone Layer menu was gone.
+
 ## 2026-12-09 · Remove the persistent render label from the app icon card · c9f0973
 
 ### Changes
