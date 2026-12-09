@@ -16,7 +16,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 The first binary targets Apple Silicon (arm64), with a macOS 14 minimum deployment target. Tested on macOS 27.2.1. Actual macOS 26, minimum-version and Intel systems remain untested. Before updating, save your `.iconkiln` projects and keep the previous ZIP. Quit before replacing the app. To roll back, quit, replace the bundle with the verified earlier build and open your backed-up project. Version 1.0.0 opens M2 version 1 projects directly.
 
-Open **Icon Kiln → Settings…** (⌘,) to select System Default, 简体中文 or English. The editor and macOS menus use the selected language the next time you open the app. **Check Now** checks this project’s latest public GitHub release. You can also enable **Check for updates at launch**, which is off by default. A newer version links to its release page for download. Editing and exporting work offline.
+Open **Icon Kiln → Settings…** (⌘,) to select System Default, 简体中文 or English. After changing the language, click **Restart Now** below the language setting, or reopen the app later. To continue editing your canvas, choose **Save and Restart…**. The saved project reopens in the selected language. **Check Now** checks this project’s latest public GitHub release. You can also enable **Check for updates at launch**, which is off by default. A newer version links to its release page for download. Editing and exporting work offline.
 
 ## Edit and save
 

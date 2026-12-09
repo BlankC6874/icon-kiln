@@ -5,6 +5,7 @@ import SwiftUI
 struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
+  private let launchLanguage = InterfaceLanguage.selection
   @FocusedValue(\.editorActions) private var editorActions
 
   var body: some Scene {
@@ -61,7 +62,7 @@ struct IconKilnApp: App {
             .disabled(editorActions == nil || !session.canRedo)
         }
       }
-    Settings { AppSettings(updates: updates) }
+    Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
   }
 }
 

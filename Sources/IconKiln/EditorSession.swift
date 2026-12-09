@@ -201,14 +201,45 @@ final class EditorSession: ObservableObject {
     edit { $0.layers.swapAt(i, i + delta) }
   }
 
+  private static let resumeArgument = "--resume-saved-project"
+
+  init() {
+    let arguments = CommandLine.arguments.dropFirst()
+    if arguments.count == 2, arguments.first == Self.resumeArgument, let path = arguments.last,
+      URL(fileURLWithPath: path).pathExtension.lowercased() == "iconkiln" {
+      load([URL(fileURLWithPath: path)])
+    }
+  }
+
+  func relaunch(opening project: URL?, onFailure: @escaping (Error) -> Void) {
+    guard !busy else { return }
+    busy = true
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.createsNewApplicationInstance = true
+    if let project { configuration.arguments = [Self.resumeArgument, project.path] }
+    Task {
+      do {
+        _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+        NSApp.terminate(nil)
+      } catch {
+        busy = false
+        onFailure(error)
+      }
+    }
+  }
+
   func saveProject() {
+    saveProjectThen { _ in }
+  }
+
+  func saveProjectThen(_ onSaved: @escaping (URL) -> Void) {
     guard !busy else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [Self.projectType]
     panel.nameFieldStringValue = "Icon.iconkiln"
     guard panel.runModal() == .OK, let url = panel.url else { return }
     let snapshot = project
-    write(to: url) { try snapshot.save(to: url) }
+    write(to: url, onSaved: onSaved) { try snapshot.save(to: url) }
   }
 
   func export() {
@@ -225,14 +256,18 @@ final class EditorSession: ObservableObject {
     write(to: url) { try format.write(project: snapshot, preview: preview, to: url) }
   }
 
-  private func write(to url: URL, operation: @escaping @Sendable () throws -> Void) {
+  private func write(to url: URL, onSaved: ((URL) -> Void)? = nil, operation: @escaping @Sendable () throws -> Void) {
     busy = true
     Task {
-      defer { busy = false }
       do {
         try await Task.detached(operation: operation).value
+        busy = false
         status = localized("Saved \(url.lastPathComponent)")
-      } catch { status = error.localizedDescription }
+        onSaved?(url)
+      } catch {
+        busy = false
+        status = error.localizedDescription
+      }
     }
   }
 }

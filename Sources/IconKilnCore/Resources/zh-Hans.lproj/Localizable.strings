@@ -150,3 +150,9 @@
 "Vertical Position" = "垂直位置";
 "View Release" = "查看发布页";
 "Waiting" = "等待";
+"Restart Now" = "立即重启";
+"Save the canvas before restarting?" = "重启前保存当前画布？";
+"Save and Restart…" = "保存并重启…";
+"Restart Without Saving" = "不保存并重启";
+"Save a project to reopen this canvas in the new language." = "保存为项目后，应用会以新语言重新打开当前画布。";
+"Close the open sheet before restarting." = "请先关闭当前打开的面板，再重启应用。";

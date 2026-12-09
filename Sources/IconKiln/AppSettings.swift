@@ -53,7 +53,7 @@ final class ReleaseUpdates: ObservableObject {
   }
 }
 
-private enum InterfaceLanguage: String, CaseIterable {
+enum InterfaceLanguage: String, CaseIterable {
   case system, chinese = "zh-Hans", english = "en"
 
   var title: String {
@@ -85,6 +85,10 @@ private enum InterfaceLanguage: String, CaseIterable {
 
 struct AppSettings: View {
   @ObservedObject var updates: ReleaseUpdates
+  @ObservedObject var session: EditorSession
+  let launchLanguage: InterfaceLanguage
+  @State private var confirmRestart = false
+  @State private var restartError: String?
   @State private var language = InterfaceLanguage.selection
   @AppStorage(ReleaseUpdates.automaticKey) private var automatic = false
 
@@ -100,6 +104,29 @@ struct AppSettings: View {
         }
         Text(localized("Language changes take effect the next time you open Icon Kiln."))
           .font(.callout).foregroundStyle(.secondary)
+      }
+      if language != launchLanguage {
+        Button(localized("Restart Now")) {
+          restartError = nil
+          if NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
+            restartError = localized("Close the open sheet before restarting.")
+          } else if !session.project.layers.isEmpty || session.canUndo || session.canRedo {
+            confirmRestart = true
+          } else {
+            restart()
+          }
+        }
+        .disabled(session.busy)
+        .alert(localized("Save the canvas before restarting?"), isPresented: $confirmRestart) {
+          Button(localized("Save and Restart…")) {
+            session.saveProjectThen { url in restart(opening: url) }
+          }
+          Button(localized("Restart Without Saving"), role: .destructive) { restart() }
+          Button(localized("Cancel"), role: .cancel) {}
+        } message: {
+          Text(localized("Save a project to reopen this canvas in the new language."))
+        }
+        if let restartError { Text(restartError).font(.callout) }
       }
       Section(localized("Updates")) {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)
@@ -128,6 +155,12 @@ struct AppSettings: View {
     .formStyle(.grouped)
     .frame(width: 430)
     .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func restart(opening project: URL? = nil) {
+    session.relaunch(opening: project) { error in
+      restartError = error.localizedDescription
+    }
   }
 
   private var isChecking: Bool {

@@ -150,3 +150,9 @@
 "Vertical Position" = "Vertical Position";
 "View Release" = "View Release";
 "Waiting" = "Waiting";
+"Restart Now" = "Restart Now";
+"Save the canvas before restarting?" = "Save the canvas before restarting?";
+"Save and Restart…" = "Save and Restart…";
+"Restart Without Saving" = "Restart Without Saving";
+"Save a project to reopen this canvas in the new language." = "Save a project to reopen this canvas in the new language.";
+"Close the open sheet before restarting." = "Close the open sheet before restarting.";
