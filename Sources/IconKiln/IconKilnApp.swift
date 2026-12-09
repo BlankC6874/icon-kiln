@@ -31,6 +31,36 @@ struct IconKilnApp: App {
   }
 }
 
+private struct CropHelp: PreferenceKey {
+  struct Tip {
+    let anchor: Anchor<CGRect>
+    let reason: String
+  }
+  static var defaultValue: Tip? { nil }
+  static func reduce(value: inout Tip?, nextValue: () -> Tip?) {
+    if let tip = nextValue() { value = tip }
+  }
+}
+
+private struct DisabledCropToggle: View {
+  let reason: String
+  @State private var hovering = false
+
+  var body: some View {
+    HStack {
+      Toggle("填满并裁切", isOn: .constant(false))
+        .disabled(true)
+        .accessibilityHint(reason)
+      Spacer(minLength: 0)
+    }
+    .contentShape(Rectangle())
+    .onHover { hovering = $0 }
+    .anchorPreference(key: CropHelp.self, value: .bounds) {
+      hovering ? CropHelp.Tip(anchor: $0, reason: reason) : nil
+    }
+  }
+}
+
 private struct EditorView: View {
   @ObservedObject var session: EditorSession
   @State private var isTargeted = false
@@ -145,6 +175,28 @@ private struct EditorView: View {
             .padding(10)
           Divider()
           ScrollView { inspector.padding(16) }
+            .overlayPreferenceValue(CropHelp.self) { tip in
+              if let tip {
+                GeometryReader { geometry in
+                  let row = geometry[tip.anchor]
+                  let above = row.midY > geometry.size.height / 2
+                  if row.maxY > 0 && row.minY < geometry.size.height {
+                    Text(tip.reason)
+                      .font(.callout)
+                      .padding(.horizontal, 10).padding(.vertical, 6)
+                      .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                      .shadow(color: .black.opacity(0.16), radius: 3, y: 1)
+                      .padding(.horizontal, 12)
+                      .padding(above ? .bottom : .top,
+                               above ? geometry.size.height - row.minY + 4 : row.maxY + 4)
+                      .frame(maxWidth: .infinity, maxHeight: .infinity,
+                             alignment: above ? .bottomLeading : .topLeading)
+                  }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+              }
+            }
         }.frame(minWidth: 248, idealWidth: 294, maxWidth: 340)
       }
       Divider()
@@ -324,15 +376,13 @@ private struct EditorView: View {
             || ![.finderCover, .documentCover].contains(session.project.template)
           {
             let available = session.cropAvailability[layer.id]
-            let reason = available == nil ? "正在检查素材与画框的宽高比。" : "素材与画框的宽高比相同，填满后无需裁切。"
-            Toggle("填满并裁切", isOn: available == true ? layerSetting(\.fillFrame, layer) : .constant(false))
-              .disabled(available != true)
-              .accessibilityHint(available == true ? "等比放大素材，裁掉超出画框的部分。" : reason)
-              .overlay {
-                if available != true {
-                  Color.clear.contentShape(Rectangle()).help(reason).accessibilityHidden(true)
-                }
-              }
+            if available == true {
+              Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+                .accessibilityHint("等比放大素材，裁掉超出画框的部分。")
+            } else {
+              DisabledCropToggle(reason: available == nil
+                ? "正在检查素材与画框的宽高比。" : "素材与画框的宽高比相同，填满后无需裁切。")
+            }
           }
           Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
         }
