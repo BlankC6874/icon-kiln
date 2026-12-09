@@ -67,14 +67,15 @@ Open your original PNG in the Mac app to continue working. Temporary previews, d
 
 ## Repository structure
 
-These paths ship with the source. Local packages are written to `dist/macos/` and verification runs to `test-results/`.
+These paths ship with the source. Local packages are written to `dist/macos/` and verification runs to `test-results/`. From the repository root, run `npm ci` and `npm run check:readme` to repeat the CI check for both trees.
 
 ```text
 icon-kiln/                                  # Icon Kiln repository root
 ├── .github/                                # GitHub automation configuration
 │   └── workflows/                          # CI jobs for pull requests and main
 │       ├── changelog.yml                   # Checks changelog entries and their pull request links
-│       └── macos.yml                       # Runs native tests and builds the macOS distribution
+│       ├── macos.yml                       # Runs native tests and builds the macOS distribution
+│       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
 ├── Experiments/                            # Reproducible engineering experiments
 │   └── AppleIcon/                          # Layered icon generation, rendering and compilation with Apple tools
 │       ├── IconProbe/                      # Source of the sample app that uses the experiment icon
@@ -109,6 +110,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks the ZIP checksum, signature, architecture and bundled resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha
+│   ├── CheckReadmeTree.mjs                 # Checks both trees against Git paths and validates descriptions and alignment
+│   ├── CheckReadmeTree.test.mjs            # Exercises missing paths, bad nesting, empty descriptions and column errors
 │   ├── NewTestRun.mjs                      # Creates a fresh run directory under the target release version
 │   └── PackageMacOS.sh                     # Builds and ad hoc signs the app, then writes its ZIP and checksum
 ├── Sources/                                # Native app and shared image-processing sources

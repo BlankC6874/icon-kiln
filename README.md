@@ -67,14 +67,15 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 
 ## 仓库结构
 
-下列路径随源码分发。本机打包结果位于 `dist/macos/`，验收记录位于 `test-results/`。
+下列路径随源码分发。本机打包结果位于 `dist/macos/`，验收记录位于 `test-results/`。在仓库根目录运行 `npm ci` 和 `npm run check:readme`，可复跑 CI 对两份结构树的检查。
 
 ```text
 icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .github/                                # GitHub 自动化配置
 │   └── workflows/                          # PR 和主分支的持续集成任务
 │       ├── changelog.yml                   # 校验变更日志及 PR 中的条目链接
-│       └── macos.yml                       # 在 macOS 上运行原生测试并构建分发包
+│       ├── macos.yml                       # 在 macOS 上运行原生测试并构建分发包
+│       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
 ├── Experiments/                            # 可复跑的技术验证项目
 │   └── AppleIcon/                          # 用 Apple 工具生成、渲染和编译分层图标
 │       ├── IconProbe/                      # 加载实验图标的示例应用源码
@@ -109,6 +110,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验分发 ZIP 的校验和、签名、架构和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha
+│   ├── CheckReadmeTree.mjs                 # 按 Git 路径核对双语结构树、说明和列宽
+│   ├── CheckReadmeTree.test.mjs            # 覆盖漏项、错路径、空说明和错列等情况
 │   ├── NewTestRun.mjs                      # 在目标版本下为本次验收创建独立目录
 │   └── PackageMacOS.sh                     # 构建、临时签名并生成 macOS 应用 ZIP 与校验文件
 ├── Sources/                                # 原生应用及共享图像处理源码
