@@ -16,9 +16,15 @@ enum LayeredExport {
     let manager = FileManager.default
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let root = scratch.appendingPathComponent(materials ? "Icon-Layers" : "AppIcon.icon")
+    defer { try? manager.removeItem(at: scratch) }
+    try writeDirectory(project, materials: materials, to: root)
+    try ExportFormat.archive(root, to: url)
+  }
+
+  static func writeDirectory(_ project: IconProject, materials: Bool, to root: URL) throws {
+    let manager = FileManager.default
     let assets = root.appendingPathComponent("Assets")
     try manager.createDirectory(at: assets, withIntermediateDirectories: true)
-    defer { try? manager.removeItem(at: scratch) }
     var layers: [[String: Any]] = []
     var parameters: [[String: Any]] = []
     for (index, layer) in project.layers.reversed().enumerated() {
@@ -75,7 +81,6 @@ enum LayeredExport {
     }
     try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
       .write(to: root.appendingPathComponent(materials ? "layers.json" : "icon.json"))
-    try ExportFormat.archive(root, to: url)
   }
 
   private static func asset(for layer: IconLayer, project: IconProject) throws -> (

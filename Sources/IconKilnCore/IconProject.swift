@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import UniformTypeIdentifiers
 
 public enum EditorError: LocalizedError {
   case message(String)
@@ -12,12 +13,25 @@ public enum EditorError: LocalizedError {
 
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
   case original, tile, folder, document
+  case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
+  case systemDocument, systemDisk, systemRemovable
   public var title: String {
     switch self {
     case .original: return "原图"
     case .tile: return "底板"
     case .folder: return "文件夹"
     case .document: return "文档"
+    case .finderBadge: return "原色徽标"
+    case .finderTinted: return "着色徽标"
+    case .finderCover: return "文件夹封面"
+    case .documentCover: return "满版文档"
+    case .drive: return "外置驱动器"
+    case .usb: return "U 盘"
+    case .sdCard: return "SD 卡"
+    case .photoStack: return "照片堆栈"
+    case .systemDocument: return "文档"
+    case .systemDisk: return "系统盘"
+    case .systemRemovable: return "可移动介质"
     }
   }
 }
@@ -56,7 +70,13 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     self.name = name
     self.content = content
   }
+  public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
+
   public static func importing(_ url: URL) throws -> Self {
+    if url.pathExtension.lowercased() == "app" {
+      return Self(
+        name: url.lastPathComponent, content: .image(try Artwork.applicationIcon(at: url)))
+    }
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
     _ = try Artwork.image(bytes, maximum: 256)
     return Self(name: url.lastPathComponent, content: .image(bytes))
@@ -78,7 +98,8 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static let layerLimit = 16
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1
-  public var template: IconTemplate = .original
+  public var template: IconTemplate = .finderBadge
+  public var exportFormat: ExportFormat?
   public var background = Ink(79, 142, 190)
   public var transparent = true
   public var padding = 0.0

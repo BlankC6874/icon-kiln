@@ -1,0 +1,68 @@
+import AppKit
+import UniformTypeIdentifiers
+
+/// The unmodified Finder artwork for each template family. Ask the running OS
+/// for a declared type instead of shipping copies of its icon resources.
+public enum SystemIcon: CaseIterable, Sendable {
+  case application, folder, document, disk, removable
+
+  public var title: String {
+    switch self {
+    case .application: return "应用图标"
+    case .folder: return "文件夹"
+    case .document: return "文档"
+    case .disk: return "系统盘"
+    case .removable: return "可移动介质"
+    }
+  }
+
+  private var type: UTType? {
+    switch self {
+    case .application: return .applicationBundle
+    case .folder: return .folder
+    case .document: return .data
+    // Finder's standard hard-disk and removable-media icon type codes.
+    case .disk:
+      return UTType(
+        tag: "hdsk", tagClass: UTTagClass(rawValue: "com.apple.ostype"), conformingTo: nil)
+    case .removable:
+      return UTType(
+        tag: "rmov", tagClass: UTTagClass(rawValue: "com.apple.ostype"), conformingTo: nil)
+    }
+  }
+
+  private static let images: [Self: CGImage] = {
+    var images: [Self: CGImage] = [:]
+    for icon in allCases {
+      guard let type = icon.type, type.isDeclared else { continue }
+      let image = NSWorkspace.shared.icon(for: type)
+      var bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+      images[icon] = image.cgImage(forProposedRect: &bounds, context: nil, hints: nil)
+    }
+    return images
+  }()
+
+  public var image: CGImage? { Self.images[self] }
+
+  public func template(folderMode: IconTemplate) -> IconTemplate? {
+    switch self {
+    case .application: return nil
+    case .folder: return folderMode.systemIcon == .folder ? folderMode : .finderBadge
+    case .document: return .systemDocument
+    case .disk: return .systemDisk
+    case .removable: return .systemRemovable
+    }
+  }
+}
+
+extension IconTemplate {
+  public var systemIcon: SystemIcon? {
+    switch self {
+    case .finderBadge, .finderTinted, .finderCover: return .folder
+    case .systemDocument: return .document
+    case .systemDisk: return .disk
+    case .systemRemovable: return .removable
+    default: return nil  // Saved compositions from earlier builds.
+    }
+  }
+}

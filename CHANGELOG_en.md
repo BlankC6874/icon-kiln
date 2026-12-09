@@ -2,6 +2,158 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Rename the canvas style, background and edge padding controls · 261c44e
+
+### Changes
+
+The [canvas inspector](Sources/IconKiln/IconKilnApp.swift) now uses **样式**, **背景** and **边缘留白（适用所有图层）**. Both READMEs use the new labels.
+
+### Verification
+
+Selected the app icon template in the unzipped arm64 build and checked all three visible labels and accessibility names. The full padding label and its percentage fit in a 650-point-wide window. Package verification and both README tree checks passed.
+
+## 2026-12-09 · Show layer scope in the padding and scale slider labels · 1dd065e
+
+### Changes
+
+The [inspector](Sources/IconKiln/IconKilnApp.swift) labels padding as applying to all layers and scale as applying only to the selected layer. Both sliders use the same wording for accessibility.
+
+### Verification
+
+Imported FMOD Studio.app in the unzipped build on arm64 macOS 27.2.1. Both labels and their percentages were fully visible in a 650-point-wide window. Set padding to 10% and the selected layer’s scale to 80%, then exported an app icon ZIP. The archive passed an integrity check and contained a 1024 × 1024 foreground PNG.
+
+## 2026-12-09 · Move preview appearance below the canvas and explain its export behavior · c93db6d
+
+### Changes
+
+The [appearance selector](Sources/IconKiln/IconKilnApp.swift) sits below the main app icon preview. Hovering explains that Default and Dark export the same design. The same text is available to accessibility tools.
+
+### Verification
+
+Imported FMOD Studio.app into the unzipped build on arm64 macOS 27.2.1. The entire explanation was visible in the narrow window and disappeared when the pointer left. Exported one ZIP each from Default and Dark. The extracted icon.json and foreground PNG were byte-identical across exports. The foreground decoded as a 1024 × 1024 image with alpha.
+
+## 2026-12-09 · Retain the last Apple render while editing an app icon · c93db6d
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) requests Apple rendering automatically. The canvas and [template card](Sources/IconKiln/TemplateBrowser.swift) retain the previous image and indicate when an update is pending. The first render shows progress. Failures explain the issue and offer a retry.
+
+### Verification
+
+Changed padding from 0% to 10% on the dark FMOD icon in the unzipped build. A 528 × 528 region of the canvas matched the preceding frame pixel for pixel while updating. After completion, 179,874 pixels differed. A separate instance with ictool execution restricted showed the tool requirement and a retry button. Export remained available. All 16 Swift and 12 script tests passed. This walkthrough used macOS 27.2.1.
+
+## 2026-12-09 · Check that first-time users can tell what controls affect · c93db6d
+
+### Changes
+
+The [contributor guide](AGENTS.md) and [design guidance](DESIGN.md) call for controls next to the content they affect and clear distinctions between preview and export settings. Both READMEs describe the app icon workflow.
+
+### Verification
+
+Checked the labels, placement and export behavior in the packaged app against both READMEs. The README tree check and git diff --check passed.
+
+## 2026-12-09 · Show hover help beside the disabled crop option · f75bc40
+
+### Changes
+
+The [inspector](Sources/IconKiln/IconKilnApp.swift) tracks the pointer across the entire crop row while the checkbox stays disabled. Entering the row displays the reason beside it inside the inspector. Leaving dismisses the text. The checkbox exposes the same explanation to accessibility tools.
+
+### Verification
+
+Imported REAPER.app in the unzipped application on arm64 macOS 27.2.1 and confirmed the disabled checkbox in the app icon template. All 16 Swift tests, 12 script tests and both README tree checks passed. XCTest timed out while enabling UI automation. Visible pointer entry and exit remain to be confirmed.
+
+## 2026-12-09 · Preserve transparent edges when importing legacy app icons · d5fd4a6
+
+### Changes
+
+[App icon import](Sources/IconKilnCore/Artwork.swift) reads the largest available representation in the app’s declared legacy icon file and fits it onto a transparent layer. This omits the gray plate the system adds to icons such as REAPER’s. Finder custom icons take precedence. Apps with named asset catalog icons or no readable standalone artwork keep their Finder appearance.
+
+### Verification
+
+Opened REAPER.app in the unzipped application on arm64 macOS 27.2.1, saved a project and exported a folder PNG and an app icon ZIP. Independent decoding found opaque gray (190, 190, 190) at (145, 785) in the 1024 × 1024 Finder snapshot and full transparency there in both the imported layer and the ZIP foreground. The ZIP foreground matched the imported pixels, and the folder PNG matched after reopening the project. A custom Finder icon matched its previous snapshot pixel for pixel. All 16 Swift tests passed, including a regression case for transparent edges and semitransparent gray artwork. This run used macOS 27.2.1.
+
+### Compatibility and migration
+
+Existing projects retain their saved pixels. To replace an older gray-backed layer, reimport the source app, position the new layer and remove the old one.
+
+## 2026-12-09 · Disable fill and crop for matching aspect ratios · 1246bf6
+
+### Changes
+
+The [layer inspector](Sources/IconKiln/IconKilnApp.swift) dims **填满并裁切** when an image and its template frame share an aspect ratio. Hover and accessibility help explain why. Switching back to a frame with a different ratio restores the layer’s previous choice. The [renderer](Sources/IconKilnCore/Artwork.swift) uses the oriented source dimensions for layout so thumbnail rounding cannot change crop availability.
+
+### Verification
+
+On arm64 macOS 27.2.1, imported REAPER.app in the unzipped application. The app icon template dimmed the checkbox and its accessibility help explained the matching ratios. The document template enabled the control and restored its checked state after switching away and back. Exported the wide color-band project with each setting. Independent decoding found 11,712 differing pixels in the two 128 × 128 PNGs. All 15 Swift tests passed, including an oriented JPEG and a nearly square SVG. The system hover tooltip was not captured separately.
+
+## 2026-12-09 · Import the current Finder icon of a Mac app · 7e6c5ba
+
+### Changes
+
+Choose a `.app` in the open panel or drop it onto the canvas. The [importer](Sources/IconKilnCore/IconProject.swift) captures its current Finder icon as one 1024 × 1024 PNG layer stored in the project. The [batch panel](Sources/IconKiln/BatchSession.swift) accepts apps as well. Edited artwork uses the existing export formats and save panel.
+
+### Verification
+
+Used the open panel in the unpacked arm64 app on macOS 27.2.1 to import a sample app with a custom Finder icon. Independently decoded the stored PNG and matched the assigned image pixel for pixel. After editing, reopening and exporting, the source app’s file contents, FinderInfo and resource fork fingerprints matched the originals. `node Scripts/CheckClassicExports.mjs <run-directory>` verified PNG restoration and all ten multi-size representations. A batch import of Finder.app produced a 256 × 256 Finder.png. All 13 Swift tests passed, including rejection of an invalid app directory. Cross-window dragging was not separately exercised by hand in this run.
+
+## 2026-12-09 · Shorten the template heading to 模版 · 7e6c5ba
+
+### Changes
+
+The [template panel](Sources/IconKiln/TemplateBrowser.swift) uses the two-character heading. Both READMEs follow the label shown in the app.
+
+### Verification
+
+Checked the heading in the unpacked app before and after importing an application icon.
+
+## 2026-12-09 · Show five native macOS icons on the empty canvas · b39f9c6
+
+### Changes
+
+The [template browser](Sources/IconKiln/TemplateBrowser.swift) shows unmodified [system artwork](Sources/IconKilnCore/SystemIcon.swift) for applications, folders, documents, the system disk and removable media. Selecting a card shows the system icon on the empty canvas. Importing adds the current layers to the previews. The folder has one card with badge, tint and cover compositions. The catalog drops the original-image template and hand-drawn styles.
+
+### Verification
+
+All 12 Swift tests passed on arm64 macOS 27.2.1. Built with `bash Scripts/PackageMacOS.sh`, launched from the extracted ZIP and visually checked the five empty-state icons, including the silver system disk and orange removable drive. Imported a photo and saved six distinct 256 px compositions. Switched between Apple rendering and the approximate preview. Clearing restored the native artwork. `CheckClassicExports.mjs` verified project restoration and ten matching ICNS and iconset sizes. `CheckNativePNG.mjs` verified alpha samples from a legacy project. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+### Compatibility and migration
+
+New projects start with the system folder. Existing files retain their saved compositions and layers. The [archived project](Tests/fixtures/alpha-bands-v1.iconkiln) exercises original-image compatibility.
+
+## 2026-12-09 · Compare current artwork in the template browser · 2d5b519
+
+### Changes
+
+The [template browser](Sources/IconKiln/TemplateBrowser.swift) builds scrollable thumbnails from the current layers. Selecting the app icon enters layered export. A static template restores the classic format. Version 1 projects can store the selected template and export format.
+
+### Verification
+
+Ran `swift test` on arm64 macOS 27.2.1. All 11 tests passed. Built with `bash Scripts/PackageMacOS.sh`, unpacked the ZIP, opened the full-bleed photo in the app and exported individual templates. After clearing and reopening the tinted badge project, the PNG pixels matched. Opening an archived M2 project reproduced the historical PNG pixel for pixel.
+
+### Compatibility and migration
+
+All four original templates retain their compositions. Older projects without a stored format open in PNG mode. Continue editing projects that use the new templates with this build or later.
+
+## 2026-12-09 · Compare two generations of Liquid Glass app icons · 2d5b519
+
+### Changes
+
+The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) and [layered exports](Sources/IconKilnCore/LayeredExport.swift) use the same document builder. A compatible local Icon Composer renders current artwork for macOS design generations 26 and 27 in Default, Dark and Mono. The canvas includes the tool version and a 32-point preview. Disabling the tool or a rendering failure displays an approximate composition.
+
+### Verification
+
+Viewed all six combinations in the unpacked app. Each displayed ictool 27.0 (129), the selected generation and appearance. Switching Apple rendering off and on updated both the canvas and thumbnail labels. Edited the front layer tint of a two-SVG composition and saved both ZIP formats. Running `bash Scripts/CheckLayeredExports.sh <run-directory>` verified six Apple renders and the Xcode build. Finder and Dock on a physical macOS 26 system remain untested.
+
+## 2026-12-09 · Add Finder folder, document, storage and photo templates · 2d5b519
+
+### Changes
+
+The [template renderer](Sources/IconKilnCore/TemplateArtwork.swift) uses the current system folder image for a plain badge, tinted badge or cover. Additional templates include an external drive, USB stick, SD card and photo stack. The [full-page document](Sources/IconKilnCore/Artwork.swift) crops artwork around its folded corner. Folder previews and static exports use the same compositing rules.
+
+### Verification
+
+Exported three Finder-style folders, two documents, three devices and a photo stack from the packaged app. Independent decoding found nine distinct 256 × 256 PNGs with transparent corners. Checked all three custom folder icons in Finder icon view on macOS 27.2.1. Ran `node Scripts/CheckClassicExports.mjs <run-directory>` to verify PNG restoration and the names, dimensions, transparency and matching pixels of all ten ICNS and iconset representations.
+
 ## 2026-12-09 · Check both README trees in CI · 1456b4c
 
 ### Changes

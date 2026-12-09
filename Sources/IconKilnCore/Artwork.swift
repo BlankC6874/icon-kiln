@@ -1,12 +1,17 @@
 import AppKit
 import CoreGraphics
 import CoreText
+import Darwin
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
 enum Artwork {
   static func image(_ data: Data, maximum: Int) throws -> CGImage {
+    try decodedImage(data, maximum: maximum).pixels
+  }
+
+  static func decodedImage(_ data: Data, maximum: Int) throws -> (pixels: CGImage, size: CGSize) {
     guard data.count <= PNGIcon.maxBytes else { throw PNGError.sizeLimit }
     let raster = data.starts(with: [0x89, 0x50, 0x4e, 0x47]) || data.starts(with: [0xff, 0xd8])
     if !raster {
@@ -26,9 +31,9 @@ enum Artwork {
       NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
       vector.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
       guard let image = ctx.makeImage() else { throw PNGError.renderFailed }
-      return image
+      return (image, vector.size)
     }
-    let source = try rasterSource(data)
+    let (source, size) = try rasterInfo(data)
     let options: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,
       kCGImageSourceCreateThumbnailWithTransform: true,
@@ -37,10 +42,97 @@ enum Artwork {
     guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
       CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
     else { throw PNGError.invalidFile }
-    return image
+    return (image, size)
+  }
+
+  static func applicationIcon(at url: URL) throws -> Data {
+    let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
+    guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
+      let bundle = Bundle(url: url), bundle.executableURL != nil
+    else { throw EditorError.message("请选择有效的 Mac 应用（.app）。") }
+
+    let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let ctx = try bitmap(1024, 1024)
+    if let image = originalApplicationIcon(in: bundle) {
+      let scale = bounds.width / CGFloat(max(image.width, image.height))
+      let width = CGFloat(image.width) * scale, height = CGFloat(image.height) * scale
+      ctx.draw(image, in: CGRect(x: (bounds.width - width) / 2, y: (bounds.height - height) / 2,
+                                 width: width, height: height))
+    } else {
+      let icon = NSWorkspace.shared.icon(forFile: url.path)
+      NSGraphicsContext.saveGraphicsState()
+      defer { NSGraphicsContext.restoreGraphicsState() }
+      NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+      icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
+    }
+    guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
+    return try png(result)
+  }
+
+  private static func originalApplicationIcon(in bundle: Bundle) -> CGImage? {
+    // Finder overrides and named asset-catalog icons take precedence over a legacy ICNS.
+    guard let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+      !name.isEmpty, name == (name as NSString).lastPathComponent,
+      let resources = bundle.resourceURL
+    else { return nil }
+
+    if let asset = bundle.object(forInfoDictionaryKey: "CFBundleIconName") as? String,
+      !asset.isEmpty, bundle.url(forResource: "Assets", withExtension: "car") != nil {
+      return nil
+    }
+
+    // NSURLCustomIconKey is unimplemented. The Finder flags live at bytes 8–9,
+    // in big-endian order, with kHasCustomIcon at 0x0400.
+    var finderInfo = [UInt8](repeating: 0, count: 32)
+    let length = getxattr(bundle.bundleURL.path, XATTR_FINDERINFO_NAME, &finderInfo, 32, 0, 0)
+    if length < 0 {
+      guard errno == ENOATTR || errno == ENOTSUP else { return nil }
+    } else if length != finderInfo.count || finderInfo[8] & 0x04 != 0 {
+      return nil
+    }
+
+    let filename = (name as NSString).pathExtension.isEmpty ? name + ".icns" : name
+    let file = resources.appendingPathComponent(filename).resolvingSymlinksInPath()
+    let root = bundle.bundleURL.resolvingSymlinksInPath()
+    guard file.path.hasPrefix(root.path + "/"),
+      let bytes = try? boundedRead(file, limit: PNGIcon.maxBytes),
+      bytes.starts(with: Data("icns".utf8)) || bytes.starts(with: [0x89, 0x50, 0x4e, 0x47]),
+      let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+      CGImageSourceGetStatus(source) == .statusComplete
+    else { return nil }
+
+    // ICNS can contain several point sizes and Retina representations.
+    // Compare pixel dimensions instead of relying on their order in the file.
+    var bestIndex: Int?
+    var bestWidth = 0
+    for index in 0..<CGImageSourceGetCount(source) {
+      guard let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+        let width = props[kCGImagePropertyPixelWidth] as? Int,
+        let height = props[kCGImagePropertyPixelHeight] as? Int,
+        width > bestWidth, height > 0, width <= 16_000_000 / height
+      else { continue }
+      bestIndex = index
+      bestWidth = width
+    }
+    guard let bestIndex else { return nil }
+    return CGImageSourceCreateImageAtIndex(source, bestIndex, nil)
+  }
+
+  static func png(_ image: CGImage) throws -> Data {
+    let bytes = NSMutableData()
+    guard
+      let dest = CGImageDestinationCreateWithData(bytes, UTType.png.identifier as CFString, 1, nil)
+    else { throw PNGError.renderFailed }
+    CGImageDestinationAddImage(dest, image, nil)
+    guard CGImageDestinationFinalize(dest) else { throw PNGError.renderFailed }
+    return bytes as Data
   }
 
   static func rasterSource(_ data: Data) throws -> CGImageSource {
+    try rasterInfo(data).source
+  }
+
+  private static func rasterInfo(_ data: Data) throws -> (source: CGImageSource, size: CGSize) {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
       CGImageSourceGetCount(source) > 0, CGImageSourceGetStatus(source) == .statusComplete
     else {
@@ -53,7 +145,9 @@ enum Artwork {
       let h = props[kCGImagePropertyPixelHeight] as? Int, h > 0
     else { throw PNGError.invalidFile }
     guard w <= 16_000_000 / h else { throw PNGError.pixelLimit }
-    return source
+    let orientation = props[kCGImagePropertyOrientation] as? Int ?? 1
+    let size = (5...8).contains(orientation) ? CGSize(width: h, height: w) : CGSize(width: w, height: h)
+    return (source, size)
   }
 
   static func bitmap(_ width: Int, _ height: Int) throws -> CGContext {
@@ -87,7 +181,10 @@ enum Artwork {
 
 extension IconProject {
   // All formats use this canvas. Coordinates are normalized; positive y in the editor is down.
-  public func render(edge: Int, layeredPreview: Bool = false) throws -> Data {
+  public func render(
+    edge: Int, layeredPreview: Bool = false,
+    cropAvailability: ((UUID, Bool) -> Void)? = nil
+  ) throws -> Data {
     guard (1...1024).contains(edge) else { throw PNGError.invalidSize }
     let ctx = try Artwork.bitmap(edge, edge)
     let unit = CGFloat(edge) / 1024
@@ -98,7 +195,7 @@ extension IconProject {
       ctx.setFillColor(background.cg)
       ctx.fill(frame)
     } else {
-      frame = drawTemplate(in: ctx)
+      frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
     for layer in layers {
@@ -111,14 +208,17 @@ extension IconProject {
       let center = CGPoint(x: area.midX + layer.x * 1024, y: area.midY - layer.y * 1024)
       switch layer.content {
       case .image(let data):
-        var image = try Artwork.image(
+        let (pixels, size) = try Artwork.decodedImage(
           data, maximum: min(4096, max(edge, Int(Double(edge) * layer.scale))))
-        if layer.removeBackground { image = try Artwork.clearingCornerColor(image) }
-        let sx = area.width / CGFloat(image.width)
-        let sy = area.height / CGFloat(image.height)
-        let ratio = (layer.fillFrame ? max(sx, sy) : min(sx, sy)) * layer.scale
-        let w = CGFloat(image.width) * ratio
-        let h = CGFloat(image.height) * ratio
+        let image = layer.removeBackground ? try Artwork.clearingCornerColor(pixels) : pixels
+        let sx = area.width / size.width
+        let sy = area.height / size.height
+        let cover = !layeredPreview && (template == .documentCover || template == .finderCover)
+        // Uniform padding and zoom preserve the frame's aspect ratio.
+        cropAvailability?(layer.id, !cover && frame.width * size.height != frame.height * size.width)
+        let ratio = (layer.fillFrame || cover ? max(sx, sy) : min(sx, sy)) * layer.scale
+        let w = size.width * ratio
+        let h = size.height * ratio
         ctx.draw(image, in: CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h))
       case .text(let text):
         let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, 220, nil)
@@ -146,16 +246,11 @@ extension IconProject {
       }
       ctx.restoreGState()
     }
-    let bytes = NSMutableData()
-    guard let image = ctx.makeImage(),
-      let dest = CGImageDestinationCreateWithData(bytes, UTType.png.identifier as CFString, 1, nil)
-    else { throw PNGError.renderFailed }
-    CGImageDestinationAddImage(dest, image, nil)
-    guard CGImageDestinationFinalize(dest) else { throw PNGError.renderFailed }
-    return bytes as Data
+    guard let image = ctx.makeImage() else { throw PNGError.renderFailed }
+    return try Artwork.png(image)
   }
 
-  private func drawTemplate(in ctx: CGContext) -> CGRect {
+  private func drawTemplate(in ctx: CGContext) throws -> CGRect {
     let canvas = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     ctx.setFillColor(background.cg)
     func rounded(_ rect: CGRect, _ radius: CGFloat) {
@@ -183,13 +278,29 @@ extension IconProject {
       ctx.setFillColor(CGColor(gray: 1, alpha: 0.23))
       rounded(CGRect(x: 58, y: 160, width: 908, height: 540), 62)
       return CGRect(x: 144, y: 214, width: 736, height: 430)
-    case .document:
+    case .finderBadge, .finderTinted, .finderCover, .systemDocument, .systemDisk, .systemRemovable:
+      return try systemArtwork(in: ctx)
+    case .drive, .usb, .sdCard:
+      return storageDevice(in: ctx)
+    case .photoStack:
+      return photoStack(in: ctx)
+    case .document, .documentCover:
       polygon([
         .init(x: 176, y: 56), .init(x: 848, y: 56), .init(x: 848, y: 738),
         .init(x: 624, y: 968), .init(x: 176, y: 968),
       ])
       ctx.setFillColor(CGColor(gray: 1, alpha: 0.5))
       polygon([.init(x: 624, y: 968), .init(x: 624, y: 738), .init(x: 848, y: 738)])
+      if template == .documentCover {
+        ctx.addLines(between: [
+          .init(x: 176, y: 56), .init(x: 848, y: 56),
+          .init(x: 848, y: 738), .init(x: 624, y: 738), .init(x: 624, y: 968),
+          .init(x: 176, y: 968),
+        ])
+        ctx.closePath()
+        ctx.clip()
+        return CGRect(x: 176, y: 56, width: 672, height: 912)
+      }
       return CGRect(x: 240, y: 156, width: 544, height: 548)
     }
   }

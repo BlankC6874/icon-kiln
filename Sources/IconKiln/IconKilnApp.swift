@@ -31,6 +31,36 @@ struct IconKilnApp: App {
   }
 }
 
+private struct CropHelp: PreferenceKey {
+  struct Tip {
+    let anchor: Anchor<CGRect>
+    let reason: String
+  }
+  static var defaultValue: Tip? { nil }
+  static func reduce(value: inout Tip?, nextValue: () -> Tip?) {
+    if let tip = nextValue() { value = tip }
+  }
+}
+
+private struct DisabledCropToggle: View {
+  let reason: String
+  @State private var hovering = false
+
+  var body: some View {
+    HStack {
+      Toggle("填满并裁切", isOn: .constant(false))
+        .disabled(true)
+        .accessibilityHint(reason)
+      Spacer(minLength: 0)
+    }
+    .contentShape(Rectangle())
+    .onHover { hovering = $0 }
+    .anchorPreference(key: CropHelp.self, value: .bounds) {
+      hovering ? CropHelp.Tip(anchor: $0, reason: reason) : nil
+    }
+  }
+}
+
 private struct EditorView: View {
   @ObservedObject var session: EditorSession
   @State private var isTargeted = false
@@ -40,12 +70,41 @@ private struct EditorView: View {
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
+  @State private var generation = 27
+  @State private var appearance = AppleIconPreview.Appearance.standard
+  @State private var renderAttempt = 0
+  @State private var hoveringAppearance = false
+  @State private var renderedRequest: AppleRequest?
+  @State private var applePreview: AppleIconPreview?
+  @State private var failedRequest: AppleRequest?
+  @State private var appleFailure = ""
+
+  private let appearanceHelp = "在 Icon Kiln 里选「默认」，只决定你现在看到哪种预览。选「默认」和选「深色」导出的 .icon 相同，不需要分别导出两次。"
+
+  private struct AppleRequest: Equatable {
+    let project: IconProject
+    let generation: Int
+    let appearance: AppleIconPreview.Appearance
+    let documentID: UUID
+    let attempt: Int
+  }
+
   var body: some View {
-    VStack(spacing: 0) {
+    let request = AppleRequest(
+      project: TemplateBrowser.composition(session.project), generation: generation,
+      appearance: appearance, documentID: session.documentID, attempt: renderAttempt)
+    let hasArtwork = !request.project.layers.isEmpty
+    let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
+    let current = renderedRequest == request
+    let failure = failedRequest == request ? appleFailure : nil
+    let caption = !hasArtwork ? nil : current ? "Apple 渲染" : failure == nil ? "正在更新…" : "预览未更新"
+    return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = session.preview, let image = NSImage(data: data) {
+            if let data = session.format.layered ? apple?.png : session.preview,
+              let image = NSImage(data: data)
+            {
               GeometryReader { geometry in
                 let edge = min(geometry.size.width, geometry.size.height)
                 ZStack {
@@ -75,10 +134,24 @@ private struct EditorView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
+            } else if !session.project.layers.isEmpty {
+              if session.format.layered, failure != nil {
+                Label("Apple 预览暂不可用", systemImage: "photo")
+              } else {
+                ProgressView(session.format.layered ? "正在生成 Apple 预览…" : "正在生成预览…")
+              }
             } else {
-              ContentUnavailableView(
-                "导入素材", systemImage: "photo.on.rectangle",
-                description: Text("拖入 PNG、JPEG、静态 SVG 或已有项目。"))
+              VStack(spacing: 10) {
+                if let image =
+                  (session.format.layered
+                  ? SystemIcon.application : session.project.template.systemIcon)?.image
+                {
+                  Image(decorative: image, scale: 1).resizable().scaledToFit()
+                    .frame(maxWidth: 140, maxHeight: 140)
+                }
+                Button("导入素材…", action: session.choose)
+                Text("拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。").font(.callout).foregroundStyle(.secondary)
+              }
             }
           }
           .padding(24)
@@ -92,13 +165,76 @@ private struct EditorView: View {
             isTargeted = $0
           }
           if session.format.layered {
-            Text("近似预览 · 系统生成高光及深色、单色外观").font(.caption).foregroundStyle(.secondary)
-              .padding(.bottom, 6)
+            VStack(spacing: 6) {
+              if hasArtwork {
+                HStack {
+                  if let apple, let image = NSImage(data: apple.png) {
+                    Image(nsImage: image).resizable().frame(width: 32, height: 32)
+                  }
+                  if let failure {
+                    Text((apple == nil ? "" : "仍显示上次预览。") + failure)
+                    Button("重试") { renderAttempt += 1 }
+                  } else if current, let apple {
+                    Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
+                  } else if apple != nil {
+                    Text("正在更新，当前显示上次的 Apple 预览…")
+                  }
+                }.font(.caption).frame(minHeight: 32)
+              }
+              Picker("预览外观", selection: $appearance) {
+                ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+              }
+              .pickerStyle(.segmented)
+              .accessibilityHint(appearanceHelp)
+              .contentShape(Rectangle())
+              .onHover { hoveringAppearance = $0 }
+              .overlay(alignment: .top) {
+                if hoveringAppearance {
+                  Text(appearanceHelp).font(.callout)
+                    .padding(8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                    .shadow(radius: 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .visualEffect { content, geometry in
+                      content.offset(y: -geometry.size.height - 4)
+                    }
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                }
+              }
+              .onDisappear { hoveringAppearance = false }
+            }.padding(.horizontal, 12).padding(.bottom, 6)
+          } else if hasArtwork && session.project.template.systemIcon == .folder {
+            Text("Finder 样式 · 本机文件夹底图 · 静态合成").font(.caption).padding(.bottom, 6)
           }
         }.frame(minWidth: 290)
-        ScrollView {
-          inspector.padding(16)
-        }.frame(minWidth: 248, idealWidth: 278, maxWidth: 340)
+        VStack(spacing: 0) {
+          TemplateBrowser(session: session, appImage: apple?.png, appCaption: caption)
+            .padding(10)
+          Divider()
+          ScrollView { inspector.padding(16) }
+            .overlayPreferenceValue(CropHelp.self) { tip in
+              if let tip {
+                GeometryReader { geometry in
+                  let row = geometry[tip.anchor]
+                  let above = row.midY > geometry.size.height / 2
+                  if row.maxY > 0 && row.minY < geometry.size.height {
+                    Text(tip.reason)
+                      .font(.callout)
+                      .padding(.horizontal, 10).padding(.vertical, 6)
+                      .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                      .shadow(color: .black.opacity(0.16), radius: 3, y: 1)
+                      .padding(.horizontal, 12)
+                      .padding(above ? .bottom : .top,
+                               above ? geometry.size.height - row.minY + 4 : row.maxY + 4)
+                      .frame(maxWidth: .infinity, maxHeight: .infinity,
+                             alignment: above ? .bottomLeading : .topLeading)
+                  }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+              }
+            }
+        }.frame(minWidth: 248, idealWidth: 294, maxWidth: 340)
       }
       Divider()
       HStack {
@@ -119,6 +255,27 @@ private struct EditorView: View {
     }
     .frame(minWidth: 650, minHeight: 470)
     .background(ToolbarCaptions())
+    .task(id: request) {
+      failedRequest = nil
+      if !hasArtwork || renderedRequest?.documentID != request.documentID {
+        applePreview = nil
+        renderedRequest = nil
+      }
+      guard hasArtwork, renderedRequest != request else { return }
+      do {
+        try await Task.sleep(for: .milliseconds(250))
+        let result = try await AppleIconPreview.render(
+          request.project, generation: request.generation,
+          appearance: request.appearance)
+        try Task.checkCancellation()
+        applePreview = result
+        renderedRequest = request
+      } catch {
+        guard !Task.isCancelled else { return }
+        appleFailure = error.localizedDescription
+        failedRequest = request
+      }
+    }
     .toolbar {
       ToolbarItem {
         Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
@@ -189,19 +346,30 @@ private struct EditorView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("画布").font(.headline)
       if session.format.layered {
-        ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
+        Picker("样式", selection: $generation) {
+          Text("macOS 26").tag(26)
+          Text("macOS 27").tag(27)
+        }.pickerStyle(.segmented)
+        ColorPicker("背景", selection: color(setting(\.background)), supportsOpacity: false)
       } else {
-        Picker("模板", selection: setting(\.template)) {
-          ForEach(IconTemplate.allCases, id: \.self) { Text($0.title).tag($0) }
+        if session.project.template.systemIcon == .folder {
+          Picker("文件夹构图", selection: setting(\.template)) {
+            Text("徽标").tag(IconTemplate.finderBadge)
+            Text("着色").tag(IconTemplate.finderTinted)
+            Text("封面").tag(IconTemplate.finderCover)
+          }.pickerStyle(.segmented)
         }
         if session.project.template == .original {
           Toggle("透明背景", isOn: setting(\.transparent))
         }
-        if session.project.template != .original || !session.project.transparent {
+        if [.tile, .folder, .document, .documentCover, .finderTinted, .usb, .sdCard].contains(
+          session.project.template)
+          || (session.project.template == .original && !session.project.transparent)
+        {
           ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
-      adjustment("留白", setting(\.padding), 0...0.4)
+      adjustment("边缘留白（适用所有图层）", setting(\.padding), 0...0.4)
       Divider()
       HStack {
         Text("图层").font(.headline)
@@ -240,7 +408,18 @@ private struct EditorView: View {
           Button("编辑文字…") { editText(text) }
           ColorPicker("文字颜色", selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
-          Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+          if session.format.layered
+            || ![.finderCover, .documentCover].contains(session.project.template)
+          {
+            let available = session.cropAvailability[layer.id]
+            if available == true {
+              Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+                .accessibilityHint("等比放大素材，裁掉超出画框的部分。")
+            } else {
+              DisabledCropToggle(reason: available == nil
+                ? "正在检查素材与画框的宽高比。" : "素材与画框的宽高比相同，填满后无需裁切。")
+            }
+          }
           Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
         }
         if session.format.layered {
@@ -261,7 +440,7 @@ private struct EditorView: View {
               supportsOpacity: false)
           }
         }
-        adjustment("缩放", layerSetting(\.scale, layer), 0.1...4)
+        adjustment("缩放（仅适用当前选中图层）", layerSetting(\.scale, layer), 0.1...4)
         adjustment("水平位置", layerSetting(\.x, layer), -1...1)
         adjustment("垂直位置", layerSetting(\.y, layer), -1...1)
         adjustment("不透明度", layerSetting(\.opacity, layer), 0...1)

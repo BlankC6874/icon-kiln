@@ -32,6 +32,150 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(edited, try project.render(edge: 128))
   }
 
+  func testGalleryTemplatesKeepSourceAndProduceDistinctTransparentIcons() throws {
+    let photo = try IconLayer.importing(
+      root.appendingPathComponent("Experiments/AppleIcon/Samples/photo.png"))
+    var project = IconProject()
+    project.layers = [photo]
+    var previews = Set<Data>()
+    for template in IconTemplate.allCases {
+      project.template = template
+      let data = try project.render(edge: 128)
+      XCTAssertTrue(previews.insert(data).inserted, template.title)
+      XCTAssertEqual(try Artwork.image(data, maximum: 128).height, 128)
+      XCTAssertEqual(project.layers, [photo])
+    }
+    project.template = .finderBadge
+    let badge = try project.render(edge: 128)
+    project.background = Ink(175, 66, 55)
+    XCTAssertEqual(try project.render(edge: 128), badge)
+    project.template = .finderTinted
+    let red = try project.render(edge: 128)
+    project.background = Ink(58, 106, 200)
+    XCTAssertNotEqual(try project.render(edge: 128), red)
+  }
+
+  func testCropAvailabilityFollowsImageAndFrame() throws {
+    let square = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg"))
+    let wide = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    var project = IconProject()
+    project.layers = [square, wide]
+    project.padding = 0.13
+    var availability: [UUID: Bool] = [:]
+    func render(layered: Bool = false) throws -> Data {
+      try project.render(edge: 128, layeredPreview: layered) { availability[$0] = $1 }
+    }
+
+    let fit = try render()
+    XCTAssertEqual(availability, [square.id: false, wide.id: true])
+    project.layers[0].fillFrame = true
+    XCTAssertEqual(try render(), fit)
+    project.layers[1].fillFrame = true
+    XCTAssertNotEqual(try render(), fit)
+    project.template = .systemDocument
+    _ = try render()
+    XCTAssertEqual(availability[square.id], true)
+    project.template = .finderCover
+    _ = try render()
+    XCTAssertEqual(availability, [square.id: false, wide.id: false])
+    _ = try render(layered: true)
+    XCTAssertEqual(availability, [square.id: false, wide.id: true])
+  }
+
+  func testCropUsesOrientedSourceDimensionsBeforeThumbnailRounding() throws {
+    let bitmap = try Artwork.bitmap(480, 440)
+    let jpeg = NSMutableData()
+    let output = try XCTUnwrap(
+      CGImageDestinationCreateWithData(jpeg, UTType.jpeg.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(output, try XCTUnwrap(bitmap.makeImage()),
+      [kCGImagePropertyOrientation: 6] as CFDictionary)
+    XCTAssertTrue(CGImageDestinationFinalize(output))
+    var project = IconProject()
+    project.template = .systemDocument // 440 × 480
+    project.layers = [IconLayer(name: "Portrait", content: .image(jpeg as Data))]
+    var canCrop: Bool?
+    _ = try project.render(edge: 16) { _, available in canCrop = available }
+    XCTAssertEqual(canCrop, false)
+    project.layers[0].content = .image(Data(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1023'><rect width='1024' height='1023'/></svg>".utf8))
+    _ = try project.render(edge: 16, layeredPreview: true) { _, available in canCrop = available }
+    XCTAssertEqual(canCrop, true)
+  }
+
+  func testNativeCatalogAndLegacyOriginalProject() throws {
+    XCTAssertEqual(SystemIcon.allCases, [.application, .folder, .document, .disk, .removable])
+    XCTAssertEqual(IconProject().template, .finderBadge)
+    for family in SystemIcon.allCases {
+      XCTAssertNotNil(family.image, family.title)
+    }
+    for mode in [IconTemplate.finderBadge, .finderTinted, .finderCover] {
+      XCTAssertEqual(mode.systemIcon, .folder)
+      XCTAssertEqual(SystemIcon.folder.template(folderMode: mode), mode)
+    }
+    let legacy = try IconProject.open(
+      root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
+    XCTAssertEqual(legacy.template, .original)
+    XCTAssertNil(legacy.template.systemIcon)
+    let source = try PNGIcon(file: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
+  }
+
+  func testApplicationIconImportsAsAPortablePNGAndRejectsAnEmptyPackage() throws {
+    let finder = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let layer = try IconLayer.importing(finder)
+    XCTAssertEqual(layer.name, "Finder.app")
+    guard case .image(let data) = layer.content else { return XCTFail("Expected an image layer") }
+    let source = try Artwork.rasterSource(data)
+    XCTAssertEqual(CGImageSourceGetType(source) as String?, UTType.png.identifier)
+    let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    XCTAssertEqual(image.width, 1024)
+    XCTAssertEqual(image.height, 1024)
+
+    let invalid = FileManager.default.temporaryDirectory.appendingPathComponent(
+      UUID().uuidString + ".app")
+    try FileManager.default.createDirectory(at: invalid, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: invalid) }
+    XCTAssertThrowsError(try IconLayer.importing(invalid))
+  }
+
+  func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
+    let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".app")
+    let contents = app.appendingPathComponent("Contents")
+    let resources = contents.appendingPathComponent("Resources")
+    let bin = contents.appendingPathComponent("MacOS")
+    defer { try? FileManager.default.removeItem(at: app) }
+    for dir in [resources, bin] {
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+    try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"),
+                                     to: bin.appendingPathComponent("Sample"))
+    let info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
+                "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": "Legacy"]
+    try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+      .write(to: contents.appendingPathComponent("Info.plist"))
+    var source = IconProject()
+    source.template = .original
+    let mark = try Artwork.bitmap(1024, 1024)
+    mark.setFillColor(CGColor(gray: 0.5, alpha: 0.5))
+    mark.fill(CGRect(x: 200, y: 300, width: 450, height: 350))
+    let gray = try Artwork.png(XCTUnwrap(mark.makeImage()))
+    source.layers = [IconLayer(name: "Gray", content: .image(gray))]
+    try ClassicExport.icns.write(project: source, preview: source.render(edge: source.size),
+                                 to: resources.appendingPathComponent("Legacy.icns"))
+
+    let layer = try IconLayer.importing(app)
+    guard case .image(let png) = layer.content else { return XCTFail("Expected image") }
+    let expected = try source.render(edge: 1024)
+    let actual = try Artwork.image(png, maximum: 1024)
+    XCTAssertEqual(actual.width, 1024)
+    func samples(_ data: Data) throws -> Data {
+      let ctx = try Artwork.bitmap(1024, 1024)
+      ctx.draw(try Artwork.image(data, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+      return Data(bytes: try XCTUnwrap(ctx.data), count: 1024 * 1024 * 4)
+    }
+    XCTAssertTrue(try samples(png) == samples(expected))
+  }
+
   func testRasterAndStaticVectorImport() throws {
     let svg = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
     let layer = try IconLayer.importing(svg)
