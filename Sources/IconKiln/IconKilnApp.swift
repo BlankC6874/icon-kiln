@@ -4,30 +4,79 @@ import SwiftUI
 @main
 struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
+  @StateObject private var updates = ReleaseUpdates()
+  private let launchLanguage = InterfaceLanguage.selection
+  @FocusedValue(\.editorActions) private var editorActions
+
   var body: some Scene {
-    Window("Icon Kiln", id: "editor") { EditorView(session: session) }
+    Window("Icon Kiln", id: "editor") {
+      EditorView(session: session, updates: updates)
+        .task { await updates.checkAtLaunch() }
+    }
+      .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
       .commands {
-        CommandMenu("图层") {
-          Button("选择上一图层") { session.selectRelative(1) }
-            .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.project.layers.isEmpty)
-          Button("选择下一图层") { session.selectRelative(-1) }
-            .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.project.layers.isEmpty)
-          Button("向右微调") { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
-            .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.layer == nil)
-          Button("向左微调") { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
-            .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.layer == nil)
+        CommandGroup(replacing: .newItem) {
+          Group {
+            Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
+            Button(localized("Add Text Layer…")) { editorActions?.addText() }
+              .keyboardShortcut("n", modifiers: [.command, .option])
+              .disabled(session.project.layers.count >= IconProject.layerLimit)
+            Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
+              .keyboardShortcut(.delete, modifiers: .command)
+              .disabled(session.layer == nil)
+          }.disabled(editorActions == nil || session.busy)
+        }
+        CommandGroup(replacing: .saveItem) {
+          Group {
+            Button(localized("Save Project…"), action: session.saveProject)
+              .keyboardShortcut("s", modifiers: [.command, .shift])
+              .disabled(session.project.layers.isEmpty)
+            Divider()
+            Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
+              .disabled(editorActions?.export == nil)
+            Button(localized("Batch Export…")) { editorActions?.openBatch() }
+              .keyboardShortcut("b", modifiers: [.command, .shift])
+          }.disabled(editorActions == nil || session.busy)
+        }
+        CommandGroup(after: .pasteboard) {
+          Group {
+            Divider()
+            Button(localized("Select Previous Layer")) { session.selectRelative(1) }
+              .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.project.layers.isEmpty)
+            Button(localized("Select Next Layer")) { session.selectRelative(-1) }
+              .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.project.layers.isEmpty)
+            Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
+              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.layer == nil)
+            Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
+              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.layer == nil)
+          }.disabled(editorActions == nil)
         }
         CommandGroup(replacing: .undoRedo) {
-          Button("撤销") { session.undo() }.keyboardShortcut("z").disabled(!session.canUndo)
-          Button("重做") { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
-            .disabled(!session.canRedo)
+          Button(localized("Undo")) { session.undo() }.keyboardShortcut("z").disabled(editorActions == nil || !session.canUndo)
+          Button(localized("Redo")) { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
+            .disabled(editorActions == nil || !session.canRedo)
         }
       }
+    Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
+  }
+}
+
+private struct EditorActions: FocusedValueKey {
+  typealias Value = EditorActions
+  let addText: () -> Void
+  let openBatch: () -> Void
+  let export: (() -> Void)?
+}
+
+private extension FocusedValues {
+  var editorActions: EditorActions? {
+    get { self[EditorActions.self] }
+    set { self[EditorActions.self] = newValue }
   }
 }
 
@@ -48,7 +97,7 @@ private struct DisabledCropToggle: View {
 
   var body: some View {
     HStack {
-      Toggle("填满并裁切", isOn: .constant(false))
+      Toggle(localized("Fill and Crop"), isOn: .constant(false))
         .disabled(true)
         .accessibilityHint(reason)
       Spacer(minLength: 0)
@@ -63,6 +112,7 @@ private struct DisabledCropToggle: View {
 
 private struct EditorView: View {
   @ObservedObject var session: EditorSession
+  @ObservedObject var updates: ReleaseUpdates
   @State private var isTargeted = false
   @State private var textDraft = ""
   @State private var textSheet = false
@@ -70,16 +120,16 @@ private struct EditorView: View {
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
-  @State private var generation = 27
-  @State private var appearance = AppleIconPreview.Appearance.standard
   @State private var renderAttempt = 0
   @State private var hoveringAppearance = false
   @State private var renderedRequest: AppleRequest?
   @State private var applePreview: AppleIconPreview?
   @State private var failedRequest: AppleRequest?
   @State private var appleFailure = ""
+  @State private var resizedPNG: (request: PNGRequest, data: Data)?
+  @State private var resizeFailure: (request: PNGRequest, message: String)?
 
-  private let appearanceHelp = "在 Icon Kiln 里选「默认」，只决定你现在看到哪种预览。选「默认」和选「深色」导出的 .icon 相同，不需要分别导出两次。"
+  private let appearanceHelp = localized("PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.")
 
   private struct AppleRequest: Equatable {
     let project: IconProject
@@ -89,20 +139,40 @@ private struct EditorView: View {
     let attempt: Int
   }
 
+  private struct PNGRequest: Equatable {
+    let master: AppleRequest
+    let edge: Int
+  }
+
+  private static nonisolated func resize(_ master: AppleIconPreview, to edge: Int) async throws -> Data {
+    try Task.checkCancellation()
+    return try master.png(at: edge)
+  }
+
   var body: some View {
     let request = AppleRequest(
-      project: TemplateBrowser.composition(session.project), generation: generation,
-      appearance: appearance, documentID: session.documentID, attempt: renderAttempt)
+      project: TemplateBrowser.composition(session.project), generation: session.project.generation,
+      appearance: session.project.appearance, documentID: session.documentID, attempt: renderAttempt)
     let hasArtwork = !request.project.layers.isEmpty
     let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
     let current = renderedRequest == request
+    let requiresAppleImage = session.project.template == .application && !session.format.layered
+    let edge = session.format.previewEdge(pngSize: session.project.size)
+    let pngRequest = requiresAppleImage && edge < IconProject.canvasEdge && apple != nil
+      ? renderedRequest.map { PNGRequest(master: $0, edge: edge) } : nil
+    let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
+    let retainedPNG = resizedPNG?.request.master.documentID == request.documentID ? resizedPNG?.data : nil
+    let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
+    let canExport = session.ready && (!requiresAppleImage || (current && sizeReady))
+    let export = { session.export(applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
-    let caption = !hasArtwork ? nil : current ? "Apple 渲染" : failure == nil ? "正在更新…" : "预览未更新"
+    let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
+    let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
     return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = session.format.layered ? apple?.png : session.preview,
+            if let data = session.project.template == .application ? appleCanvas : session.preview,
               let image = NSImage(data: data)
             {
               GeometryReader { geometry in
@@ -114,7 +184,7 @@ private struct EditorView: View {
                 .frame(width: edge, height: edge)
                 .overlay(Rectangle().stroke(.separator, lineWidth: 1))
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("图标预览")
+                .accessibilityLabel(localized("Icon Preview"))
                 .gesture(
                   DragGesture().onChanged { drag in
                     guard let layer = session.layer, edge > 0, !session.busy else { return }
@@ -135,22 +205,23 @@ private struct EditorView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
             } else if !session.project.layers.isEmpty {
-              if session.format.layered, failure != nil {
-                Label("Apple 预览暂不可用", systemImage: "photo")
+              if session.project.template == .application, canvasFailure != nil {
+                Label(localized("Apple preview unavailable"), systemImage: "photo")
               } else {
-                ProgressView(session.format.layered ? "正在生成 Apple 预览…" : "正在生成预览…")
+                ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
               }
             } else {
               VStack(spacing: 10) {
-                if let image =
-                  (session.format.layered
-                  ? SystemIcon.application : session.project.template.systemIcon)?.image
+                if let icon = session.project.template.systemIcon,
+                  let image = icon.image
                 {
                   Image(decorative: image, scale: 1).resizable().scaledToFit()
-                    .frame(maxWidth: 140, maxHeight: 140)
+                    // Compensate for the transparent inset in Finder's application artwork.
+                    .scaleEffect(icon == .application ? 1.1 : 1)
+                    .frame(width: 140, height: 140)
                 }
-                Button("导入素材…", action: session.choose)
-                Text("拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。").font(.callout).foregroundStyle(.secondary)
+                Button(localized("Import Artwork…"), action: session.choose)
+                Text(localized("Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.")).font(.callout).foregroundStyle(.secondary)
               }
             }
           }
@@ -164,24 +235,19 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
-          if session.format.layered {
+          if session.project.template == .application && hasArtwork {
             VStack(spacing: 6) {
-              if hasArtwork {
-                HStack {
-                  if let apple, let image = NSImage(data: apple.png) {
-                    Image(nsImage: image).resizable().frame(width: 32, height: 32)
-                  }
-                  if let failure {
-                    Text((apple == nil ? "" : "仍显示上次预览。") + failure)
-                    Button("重试") { renderAttempt += 1 }
-                  } else if current, let apple {
-                    Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
-                  } else if apple != nil {
-                    Text("正在更新，当前显示上次的 Apple 预览…")
-                  }
-                }.font(.caption).frame(minHeight: 32)
-              }
-              Picker("预览外观", selection: $appearance) {
+              HStack {
+                if let canvasFailure {
+                  Text((apple == nil ? "" : localized("Showing the previous preview. ")) + canvasFailure)
+                  Button(localized("Retry")) { renderAttempt += 1 }
+                } else if current && sizeReady, let apple {
+                  Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
+                } else if apple != nil {
+                  Text(localized("Updating. Showing the previous Apple preview…"))
+                }
+              }.font(.caption)
+              Picker(localized("Preview Appearance"), selection: setting(\.appearance)) {
                 ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
               }
               .pickerStyle(.segmented)
@@ -204,7 +270,7 @@ private struct EditorView: View {
               .onDisappear { hoveringAppearance = false }
             }.padding(.horizontal, 12).padding(.bottom, 6)
           } else if hasArtwork && session.project.template.systemIcon == .folder {
-            Text("Finder 样式 · 本机文件夹底图 · 静态合成").font(.caption).padding(.bottom, 6)
+            Text(localized("Finder style · System folder artwork · Static composition")).font(.caption).padding(.bottom, 6)
           }
         }.frame(minWidth: 290)
         VStack(spacing: 0) {
@@ -238,23 +304,45 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
-        Text(session.busy ? "正在处理…" : session.status)
+        FinderIconHelp()
+        if case .available(let version, let url) = updates.result {
+          Link(localized("Version \(version) is available."), destination: url)
+            .font(.callout)
+        }
+        Text(session.busy ? localized("Processing…") : session.status)
           .font(.callout).foregroundStyle(.secondary).lineLimit(2)
         Spacer()
-        Picker("格式", selection: $session.format) {
-          ForEach(ExportFormat.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        Picker(localized("Format"), selection: $session.format) {
+          ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
         }.fixedSize()
         if session.format == .png {
-          Picker("尺寸", selection: setting(\.size)) {
+          Picker(localized("Size"), selection: setting(\.size)) {
             ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
           }.fixedSize()
         }
-        Button("导出…") { session.export() }.buttonStyle(.borderedProminent)
-          .disabled(!session.ready).keyboardShortcut("s")
+        Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+          .disabled(!canExport)
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
-    .background(ToolbarCaptions())
+    .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
+      addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
+    .background(EditorToolbarConfiguration())
+    .task(id: pngRequest) {
+      resizeFailure = nil
+      guard let pngRequest, let apple else {
+        resizedPNG = nil
+        return
+      }
+      guard resizedPNG?.request != pngRequest else { return }
+      do {
+        let data = try await Self.resize(apple, to: pngRequest.edge)
+        try Task.checkCancellation()
+        resizedPNG = (pngRequest, data)
+      } catch {
+        if !Task.isCancelled { resizeFailure = (pngRequest, error.localizedDescription) }
+      }
+    }
     .task(id: request) {
       failedRequest = nil
       if !hasArtwork || renderedRequest?.documentID != request.documentID {
@@ -277,30 +365,30 @@ private struct EditorView: View {
       }
     }
     .toolbar {
-      ToolbarItem {
-        Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
-          .keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
+      ToolbarItem(id: EditorToolbarConfiguration.historyID, placement: .navigation) {
+        ControlGroup {
+          HStack(spacing: 0) {
+            historyButton(localized("Undo"), symbol: "arrow.uturn.backward", enabled: session.canUndo, action: session.undo)
+            Divider().frame(height: 16)
+            historyButton(localized("Redo"), symbol: "arrow.uturn.forward", enabled: session.canRedo, action: session.redo)
+          }
+        } label: {
+          Text(localized("Undo/Redo"))
+        }
+      }
+      ToolbarItem(placement: .primaryAction) {
+        Button(session.project.layers.isEmpty ? localized("Open…") : localized("Add Layers…"), systemImage: "plus", action: session.choose)
+          .help(localized("Add layers or open a project"))
       }
       toolbarGap
-      ToolbarItem {
-        Button("打开…", systemImage: "plus", action: session.choose)
-          .keyboardShortcut("o").help("添加图层或打开项目")
+      ToolbarItem(placement: .primaryAction) {
+        Button(localized("Batch Export…"), systemImage: "square.stack.3d.down.right") { batchSheet = true }
+          .help(localized("Apply the current template to a batch of inputs"))
       }
       toolbarGap
-      ToolbarItem {
-        Button("保存项目…", systemImage: "square.and.arrow.down", action: session.saveProject)
-          .keyboardShortcut("s", modifiers: [.command, .shift])
+      ToolbarItem(placement: .primaryAction) {
+        Button(localized("Save Project…"), systemImage: "square.and.arrow.down", action: session.saveProject)
           .disabled(session.project.layers.isEmpty)
-      }
-      toolbarGap
-      ToolbarItem {
-        Button("撤销", systemImage: "arrow.uturn.backward", action: session.undo)
-          .disabled(!session.canUndo)
-      }
-      toolbarGap
-      ToolbarItem {
-        Button("重做", systemImage: "arrow.uturn.forward", action: session.redo)
-          .disabled(!session.canRedo)
       }
     }
     .disabled(session.busy)
@@ -309,12 +397,12 @@ private struct EditorView: View {
     }
     .sheet(isPresented: $textSheet) {
       VStack(alignment: .leading, spacing: 16) {
-        Text("文字与 Emoji").font(.headline)
-        TextField("图层文字", text: $textDraft)
+        Text(localized("Text and Emoji")).font(.headline)
+        TextField(localized("Layer text"), text: $textDraft)
         HStack {
           Spacer()
-          Button("取消") { textSheet = false }.keyboardShortcut(.cancelAction)
-          Button("应用") {
+          Button(localized("Cancel")) { textSheet = false }.keyboardShortcut(.cancelAction)
+          Button(localized("Apply")) {
             if let id = editingText {
               session.selected = id
               session.editLayer {
@@ -334,6 +422,18 @@ private struct EditorView: View {
     }
   }
 
+  private func historyButton(_ title: String, symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: symbol)
+        .frame(width: 32, height: 28)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(title)
+    .help(title)
+    .disabled(!enabled)
+  }
+
   @ToolbarContentBuilder private var toolbarGap: some ToolbarContent {
     #if compiler(>=6.2)
       if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
@@ -344,37 +444,37 @@ private struct EditorView: View {
 
   @ViewBuilder private var inspector: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("画布").font(.headline)
-      if session.format.layered {
-        Picker("样式", selection: $generation) {
+      Text(localized("Canvas")).font(.headline)
+      if session.project.template == .application {
+        Picker(localized("Style"), selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
-        ColorPicker("背景", selection: color(setting(\.background)), supportsOpacity: false)
+        ColorPicker(localized("Background"), selection: color(setting(\.background)), supportsOpacity: false)
       } else {
         if session.project.template.systemIcon == .folder {
-          Picker("文件夹构图", selection: setting(\.template)) {
-            Text("徽标").tag(IconTemplate.finderBadge)
-            Text("着色").tag(IconTemplate.finderTinted)
-            Text("封面").tag(IconTemplate.finderCover)
+          Picker(localized("Folder Layout"), selection: setting(\.template)) {
+            Text(localized("Badge")).tag(IconTemplate.finderBadge)
+            Text(localized("Tinted")).tag(IconTemplate.finderTinted)
+            Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented)
         }
         if session.project.template == .original {
-          Toggle("透明背景", isOn: setting(\.transparent))
+          Toggle(localized("Transparent Background"), isOn: setting(\.transparent))
         }
         if [.tile, .folder, .document, .documentCover, .finderTinted, .usb, .sdCard].contains(
           session.project.template)
           || (session.project.template == .original && !session.project.transparent)
         {
-          ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
+          ColorPicker(localized("Background Color"), selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
-      adjustment("边缘留白（适用所有图层）", setting(\.padding), 0...0.4)
+      adjustment(localized("Edge Padding (All Layers)"), setting(\.padding), 0...0.4)
       Divider()
       HStack {
-        Text("图层").font(.headline)
+        Text(localized("Layers")).font(.headline)
         Spacer()
-        Button("添加文字…") { editText(nil) }
+        Button(localized("Add Text…")) { editText(nil) }
           .disabled(session.project.layers.count >= IconProject.layerLimit)
       }
       ForEach(session.project.layers.reversed()) { layer in
@@ -398,33 +498,33 @@ private struct EditorView: View {
         let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
       {
         HStack {
-          Button("上移") { session.move(1) }.disabled(index == session.project.layers.count - 1)
-          Button("下移") { session.move(-1) }.disabled(index == 0)
+          Button(localized("Move Up")) { session.move(1) }.disabled(index == session.project.layers.count - 1)
+          Button(localized("Move Down")) { session.move(-1) }.disabled(index == 0)
           Spacer()
-          Button("删除图层") { session.edit { $0.layers.remove(at: index) } }
+          Button(localized("Delete Layer"), action: session.deleteSelectedLayer)
         }
         Divider()
         if case .text(let text) = layer.content {
-          Button("编辑文字…") { editText(text) }
-          ColorPicker("文字颜色", selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
+          Button(localized("Edit Text…")) { editText(text) }
+          ColorPicker(localized("Text Color"), selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
-          if session.format.layered
+          if session.project.template == .application
             || ![.finderCover, .documentCover].contains(session.project.template)
           {
             let available = session.cropAvailability[layer.id]
             if available == true {
-              Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
-                .accessibilityHint("等比放大素材，裁掉超出画框的部分。")
+              Toggle(localized("Fill and Crop"), isOn: layerSetting(\.fillFrame, layer))
+                .accessibilityHint(localized("Scale the artwork proportionally and crop it to fill the frame."))
             } else {
               DisabledCropToggle(reason: available == nil
-                ? "正在检查素材与画框的宽高比。" : "素材与画框的宽高比相同，填满后无需裁切。")
+                ? localized("Checking the artwork and frame proportions.") : localized("The artwork and frame have the same proportions. Filling the frame needs no crop."))
             }
           }
-          Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
+          Toggle(localized("Remove Top-Left Color"), isOn: layerSetting(\.removeBackground, layer))
         }
-        if session.format.layered {
+        if session.project.template == .application {
           Toggle(
-            "图标图层着色",
+            localized("Tint Icon Layer"),
             isOn: Binding(
               get: { layer.composerTint != nil },
               set: { enabled in
@@ -432,7 +532,7 @@ private struct EditorView: View {
               }))
           if let tint = layer.composerTint {
             ColorPicker(
-              "图层填色",
+              localized("Layer Fill"),
               selection: color(
                 Binding(
                   get: { layer.composerTint ?? tint },
@@ -440,14 +540,14 @@ private struct EditorView: View {
               supportsOpacity: false)
           }
         }
-        adjustment("缩放（仅适用当前选中图层）", layerSetting(\.scale, layer), 0.1...4)
-        adjustment("水平位置", layerSetting(\.x, layer), -1...1)
-        adjustment("垂直位置", layerSetting(\.y, layer), -1...1)
-        adjustment("不透明度", layerSetting(\.opacity, layer), 0...1)
+        adjustment(localized("Scale (Selected Layer Only)"), layerSetting(\.scale, layer), 0.1...4)
+        adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
+        adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
+        adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
       }
       if !session.project.layers.isEmpty {
         Divider()
-        Button("清除画布", action: session.clear)
+        Button(localized("Clear Canvas"), action: session.clear)
       }
     }
   }
@@ -506,20 +606,71 @@ private struct EditorView: View {
   }
 }
 
-// NSToolbar supports icon-and-label mode across the full deployment range, including macOS 14.
-private struct ToolbarCaptions: NSViewRepresentable {
-  func makeNSView(context: Context) -> CaptionView { CaptionView() }
-  func updateNSView(_ view: CaptionView, context: Context) {}
+private struct EditorToolbarConfiguration: NSViewRepresentable {
+  static let historyID = "edit-history"
 
-  final class CaptionView: NSView {
+  func makeNSView(context: Context) -> ToolbarView { ToolbarView() }
+  func updateNSView(_ view: ToolbarView, context: Context) {}
+
+  final class ToolbarView: NSView {
     private var observation: NSKeyValueObservation?
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
-      observation = window?.observe(\.toolbar, options: [.initial, .new]) { window, _ in
-        window.toolbar?.displayMode = .iconAndLabel
+      guard let window else {
+        observation = nil
+        configure(nil)
+        return
+      }
+      observation = window.observe(\.toolbar, options: [.initial, .new]) { [weak self] window, _ in
+        self?.configure(window.toolbar)
       }
     }
+
+    private func configure(_ toolbar: NSToolbar?) {
+      let center = NotificationCenter.default
+      center.removeObserver(self, name: NSToolbar.willAddItemNotification, object: nil)
+      guard let toolbar else { return }
+      toolbar.displayMode = .iconAndLabel
+      toolbar.items.forEach(configureItem)
+      center.addObserver(self, selector: #selector(willAddItem), name: NSToolbar.willAddItemNotification, object: toolbar)
+    }
+
+    @objc private func willAddItem(_ notification: Notification) {
+      if let item = notification.userInfo?[NSToolbarUserInfoKey.itemKey.rawValue] as? NSToolbarItem {
+        configureItem(item)
+      }
+    }
+
+    private func configureItem(_ item: NSToolbarItem) {
+      // SwiftUI's labeled ControlGroup needs the AppKit flag to precede the window title.
+      if item.itemIdentifier.rawValue == EditorToolbarConfiguration.historyID {
+        item.isNavigational = true
+      }
+    }
+  }
+}
+
+struct FinderIconHelp: View {
+  @State private var showingHelp = false
+
+  var body: some View {
+    Button(localized("How to Use Exported Icons"), systemImage: "questionmark.circle") { showingHelp.toggle() }
+      .labelStyle(.iconOnly)
+      .buttonStyle(.borderless)
+      .help(localized("How to Use Exported Icons"))
+      .popover(isPresented: $showingHelp, arrowEdge: .top) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text(localized("Change an Icon in Finder")).font(.headline)
+          Text(localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."))
+          Text(localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."))
+          Text(localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."))
+          Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
+            .font(.callout).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding().frame(width: 310)
+      }
   }
 }
 

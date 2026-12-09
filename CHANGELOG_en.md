@@ -2,6 +2,204 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Preview icons at the resolution used by each export format · cc093b0
+
+### Changes
+
+Every template now previews PNG at the selected output size. Switching to ICNS or iconset ZIP shows the largest 1024-pixel slot. The suggested filenames are `icon.icns` and `iconset.zip`. For App Icon, the canvas scales the current Apple render to the selected PNG size and reuses the master when that size changes. Both layered ZIP formats use the full 1024 × 1024 canvas. Switching back to PNG restores the last size. See the [editor preview](Sources/IconKiln/IconKilnApp.swift) and [export size rules](Sources/IconKilnCore/ExportFormat.swift).
+
+### Verification
+
+In the previous packaged arm64 app on macOS 27.2.1, selected 64- and 1024-pixel PNG in turn for the same photo on the Folder template, switching to ICNS each time. The canvas showed different levels of detail. The two exported ICNS files were byte-identical. Repeated the sequence with Folder and App Icon in the fixed, unpacked app. In a 496 × 384-pixel crop from each canvas, the two PNG previews differed. Both ICNS previews matched the 1024-pixel PNG preview pixel for pixel.
+
+Compared 100 single exports from each build across 16 current and legacy compositions using saved PNG sizes of 64 and 512 pixels. Decoding with `iconutil` and Pillow confirmed identical pixels before and after the fix for every PNG and every multi-size slot. In the fixed build, all 15 non-app compositions showed the exact pixels from the 1024-pixel slot for both ICNS and iconset ZIP. Both layered archives retained the same assets and manifests. All 36 batch outputs from the six current static compositions matched their corresponding single exports at every size. All 19 tests passed with `swift test`. macOS 14, macOS 26 and Intel hardware remain untested.
+
+### Compatibility and migration
+
+Existing projects retain their saved PNG size. Previously exported ICNS, iconsets and layered assets can still be used.
+
+## 2026-12-09 · Export the current app icon appearance to ICNS, PNG and iconset · 38587e2
+
+### Changes
+
+[Static exports](Sources/IconKilnCore/ClassicExport.swift) use one 1024-pixel Apple render for the selected style and appearance. ICNS and iconset include ten standard slots. The editor enables static export when the current render is ready. [Batch export](Sources/IconKilnCore/BatchExport.swift) renders each input with the same settings.
+
+### Verification
+
+Opened the legacy transparency fixture in the unpacked arm64 app on macOS 27.2.1. Exported macOS 27 Default, 27 Dark and 26 Mono ICNS files. After extraction with `iconutil -c iconset`, the largest PNG from each file matched the SHA-256 of the independent ictool 27.0 (129) render from the exported .icon. The ten Dark ICNS slots matched the iconset in size and alpha. After conversion to sRGB, the two legacy slots differed by less than one premultiplied channel level. The 128-pixel PNG matched its slot pixel for pixel. Single and batch 26 Mono ICNS files were identical. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Keep the selected template when changing export formats · 38587e2
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) lists the formats supported by the selected template. All five offer static formats. App Icon also offers App Icon ZIP and Layer Assets ZIP.
+
+### Verification
+
+In the packaged app, selected Folder, Document, System Drive and External Drive in turn. Each stayed selected when switching between PNG and ICNS. Reopening a saved app icon project restored macOS 26, Mono and ICNS. All 17 Swift tests and 12 npm tests passed.
+
+### Compatibility and migration
+
+The [project reader](Sources/IconKilnCore/IconProject.swift) restores the app icon template from the layered export format in older projects. New projects store the template, format, style and preview appearance. Reopen newly saved app icon projects with this build or later.
+
+## 2026-12-09 · Align the restart button within the language settings group · 743159f
+
+### Changes
+
+[Language settings](Sources/IconKiln/AppSettings.swift) keeps the picker, explanation and conditional Restart Now button in one group. The restart button aligns with the right edge of Check Now in Updates.
+
+### Verification
+
+Opened Settings with ⌘, in the unpacked arm64 app on macOS 27.2.1. Switched from Chinese to English and back. Both interfaces displayed three rows in one rounded group with the two buttons aligned at their right edges. After restarting in English, the language group returned to two rows.
+
+## 2026-12-09 · Restart from language settings and resume editing a saved project · 7fd065f
+
+### Changes
+
+[Settings](Sources/IconKiln/AppSettings.swift) shows Restart Now when the selected language preference differs from the one at launch. With canvas content or edit history, users can cancel, save and restart, or discard the canvas. After saving, the [editor](Sources/IconKiln/EditorSession.swift) reopens the project in the new language.
+
+### Verification
+
+Opened the v1 transparency fixture in the unpacked arm64 app on macOS 27.2.1. Returning to the original language hid the button. Closing and reopening Settings retained the pending restart. Cancelled once, then chose Save and Restart. The Chinese editor restored the layer and exported a 128 × 128 PNG with independently verified alpha samples of 0, 0, 128 and 255. Cleared the canvas and restarted directly into English, where the restart button was hidden. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Rename the removable device template to External Drive · c9e57b5
+
+### Changes
+
+The orange device card uses the [English label](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) External Drive.
+
+### Verification
+
+Checked the template browser in the unpacked arm64 app on macOS 27.2.1. The card read External Drive in English and 可移动介质 in Simplified Chinese.
+
+## 2026-12-09 · Shorten the settings window title · c9e57b5
+
+### Changes
+
+The [settings window](Sources/IconKiln/AppSettings.swift) uses the title Settings or 设置.
+
+### Verification
+
+Launched the same packaged app in English and Simplified Chinese and pressed ⌘, to verify each window title.
+
+## 2026-12-09 · Add Chinese and English settings for the editor and system menus · feded1f
+
+### Changes
+
+Open [language settings](Sources/IconKiln/AppSettings.swift) from Icon Kiln → Settings… (⌘,). Choose System Default, Simplified Chinese or English. After relaunch, the system menus, file panels, editor, batch sheet and help use the selected language. The [packaging script](Scripts/PackageMacOS.sh) includes both translations in the application bundle.
+
+### Verification
+
+Checked the Chinese system menus, application menu and settings in the unpacked arm64 app on macOS 27.2.1. Selected English and relaunched, then verified the editor, File menu, batch sheet, app icon export label and Settings shortcut. Returning to System Default restored Chinese on the test Mac. All 16 native and 12 Node tests passed. macOS 14, macOS 26 and Intel hardware remain untested.
+
+### Compatibility and migration
+
+Saved projects retain their export identifiers and user-provided layer names. Opening the repository’s v1 project in English and exporting it produced a 128 × 128 PNG. Independent alpha samples were 0, 0, 128 and 255.
+
+## 2026-12-09 · Check for official releases manually or at launch · feded1f
+
+### Changes
+
+[Update settings](Sources/IconKiln/AppSettings.swift) show the installed version. Check Now queries the latest official release. Users can also enable checking at launch. When an update is available, the editor and settings link to its release page for download.
+
+### Verification
+
+A manual check in the packaged app reported that the installed 1.0.0 was current. A separate local test copy reporting version 0.9.9 with launch checking enabled displayed the official v1.0.0 release link in both the editor and settings.
+
+### Compatibility and migration
+
+Launch checking is off by default. Editing and exporting continue to work offline.
+
+## 2026-12-09 · Manage layers, saving and export from the File menu · 240ec8e
+
+### Changes
+
+The [File menu](Sources/IconKiln/IconKilnApp.swift) offers Add Layers (⌘O), Add Text Layer (⌥⌘N), Delete Selected Layer (⌘⌫), Save Project (⇧⌘S), Export (⌘S) and Batch Export (⇧⌘B). The menu and inspector share an undoable deletion action.
+
+### Verification
+
+Checked the unpacked arm64 app on macOS 27.2.1. Delete, Save Project and Export were disabled on an empty canvas. Imported a PNG from File, then used shortcuts to add text, delete the layer and undo. Pressing ⌘⌫ in the text field preserved the canvas layers. In the batch sheet, ⌘O opened its input picker. Independent reads found two layers in the saved project and a 256 × 256 RGBA PNG export. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Move layer selection and nudging to the Edit menu · 240ec8e
+
+### Changes
+
+The [Edit menu](Sources/IconKiln/IconKilnApp.swift) lists layer selection and horizontal nudging after the system clipboard commands. Their existing Option-Command arrow shortcuts remain available.
+
+### Verification
+
+Invoked Nudge Right from Edit in the unpacked app and confirmed all four commands appeared there. Pressing ⌥⌘↑ selected the text layer above the base image. The standalone Layer menu was gone.
+
+## 2026-12-09 · Remove the persistent render label from the app icon card · c9f0973
+
+### Changes
+
+Once the preview is ready, the [app icon card](Sources/IconKiln/IconKilnApp.swift) shows only the template name. Updates and failures still appear on the card, and the canvas retains the render tool and style information.
+
+### Verification
+
+Imported a transparent PNG in the packaged arm64 app on macOS 27.2.1 and verified that the finished card showed only its name. Used the Layer menu to nudge right and then left, exporting and independently decoding the layer at each step. The first nudge moved the artwork one canvas pixel. The second restored the original pixels.
+
+## 2026-12-09 · Move undo and redo before the title and reorder trailing actions · 5697421
+
+### Changes
+
+The [editor toolbar](Sources/IconKiln/IconKilnApp.swift) places the history capsule between the window controls and title. Its trailing actions are Open (Add Layers when populated), Batch Export and Save Project, in that order.
+
+### Verification
+
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1 and used the capsule to undo and redo. Checked the title position, action order and import label in a 650-point-wide window. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Simplify the app icon render caption · 5697421
+
+### Changes
+
+The [preview canvas](Sources/IconKiln/IconKilnApp.swift) drops the small image and repeated appearance name from the caption. It shows the Apple tool version and macOS style, with the appearance indicated by the segmented control.
+
+### Verification
+
+Selected the macOS 26 style and Mono appearance in the unpacked app. The caption showed ictool 27.0 (129) and macOS 26 with Mono selected below. The app icon ZIP exported from the app passed an integrity check.
+
+## 2026-12-09 · Group undo and redo in one capsule · 049b68b
+
+### Changes
+
+The two arrows in the [toolbar](Sources/IconKiln/IconKilnApp.swift) share one glass background and remain individually actionable.
+
+### Verification
+
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1. The left arrow removed the imported layer and the right arrow restored it. A screenshot confirmed the shared capsule and center divider. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Label the import button according to canvas contents · 049b68b
+
+### Changes
+
+The [import button](Sources/IconKiln/IconKilnApp.swift) reads 打开… (Open) on an empty canvas and 添加图层… (Add Layers) when it contains layers.
+
+### Verification
+
+Opened a transparent PNG in the packaged app, undid and redid the import, then cleared the canvas. The label followed the layer state at each step.
+
+## 2026-12-09 · Add Finder icon instructions to the export footer · 049b68b
+
+### Changes
+
+A question mark at the lower left of the [editor](Sources/IconKiln/IconKilnApp.swift) and [batch export sheet](Sources/IconKiln/BatchView.swift) opens instructions for applying exported artwork to an app, file or folder.
+
+### Verification
+
+Opened the help in both views and checked the steps. A PNG exported from the editor independently decoded as 256 × 256 RGBA.
+
+## 2026-12-09 · Align the empty canvas across all five templates · bac03c9
+
+### Changes
+
+Switching [empty canvas templates](Sources/IconKiln/IconKilnApp.swift) keeps the import button and drop instructions in place. The application icon is scaled proportionally to compensate for transparent padding in the system artwork. The app icon appearance picker appears when the canvas contains a layer and disappears when the last layer is removed.
+
+### Verification
+
+Switched through all five templates in the unpacked app on Apple Silicon running macOS 27.2.1. The import button and instructions were pixel-identical across five screenshots of the same window size. Importing a transparent PNG revealed all three appearances. Removing the last layer hid the picker. The exported app icon ZIP passed an integrity check, and its layer decoded independently as 1024 × 1024 RGBA. macOS 14, macOS 26 and Intel hardware remain untested.
+
 ## 2026-12-09 · Rename the canvas style, background and edge padding controls · 261c44e
 
 ### Changes

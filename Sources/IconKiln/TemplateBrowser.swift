@@ -16,6 +16,8 @@ struct TemplateBrowser: View {
     snapshot.template = .original
     snapshot.size = 128
     snapshot.exportFormat = nil
+    snapshot.generation = 27
+    snapshot.appearance = .standard
     return snapshot
   }
 
@@ -23,13 +25,13 @@ struct TemplateBrowser: View {
     let snapshot = Self.composition(session.project)
     let current = renderedProject == snapshot
     VStack(alignment: .leading, spacing: 6) {
-      Text("模版").font(.headline)
+      Text(localized("Templates")).font(.headline)
       ScrollView {
         LazyVGrid(columns: columns, spacing: 7) {
           ForEach(SystemIcon.allCases, id: \.self) { icon in
             if let original = icon.image {
               let template = icon.template(folderMode: session.folderMode)
-              let data = template.flatMap { current ? thumbnails[$0] : nil }
+              let data = current ? thumbnails[template] : nil
               card(
                 icon, template: template, original: original,
                 data: icon == .application ? appImage : data,
@@ -70,11 +72,10 @@ struct TemplateBrowser: View {
   }
 
   private func card(
-    _ icon: SystemIcon, template: IconTemplate?, original: CGImage, data: Data?,
+    _ icon: SystemIcon, template: IconTemplate, original: CGImage, data: Data?,
     caption: String? = nil
   ) -> some View {
-    let selected =
-      session.format.layered ? icon == .application : icon == session.project.template.systemIcon
+    let selected = session.project.template == template
     return Button {
       session.selectTemplate(template)
     } label: {

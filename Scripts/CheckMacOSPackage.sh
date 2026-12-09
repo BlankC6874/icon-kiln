@@ -16,6 +16,11 @@ for key in CFBundleShortVersionString CFBundleVersion LSMinimumSystemVersion CFB
   test "$(/usr/libexec/PlistBuddy -c "Print $key" "$app/Contents/Info.plist")" = \
     "$(/usr/libexec/PlistBuddy -c "Print $key" "$repo/macos/Info.plist")"
 done
+for language in zh-Hans en; do
+  strings="$language.lproj/Localizable.strings"
+  cmp "$repo/Sources/IconKilnCore/Resources/$strings" "$app/Contents/Resources/$strings"
+  plutil -lint "$app/Contents/Resources/$strings"
+done
 cmp "$repo/LICENSE" "$app/Contents/Resources/LICENSE"
 cmp "$repo/NOTICE.md" "$app/Contents/Resources/NOTICE.md"
 test -s "$app/Contents/Resources/AppIcon.icns"

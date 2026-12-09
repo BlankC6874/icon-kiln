@@ -8,11 +8,11 @@ public enum SystemIcon: CaseIterable, Sendable {
 
   public var title: String {
     switch self {
-    case .application: return "应用图标"
-    case .folder: return "文件夹"
-    case .document: return "文档"
-    case .disk: return "系统盘"
-    case .removable: return "可移动介质"
+    case .application: return localized("App Icon")
+    case .folder: return localized("Folder")
+    case .document: return localized("Document")
+    case .disk: return localized("System Drive")
+    case .removable: return localized("Removable Media")
     }
   }
 
@@ -44,9 +44,9 @@ public enum SystemIcon: CaseIterable, Sendable {
 
   public var image: CGImage? { Self.images[self] }
 
-  public func template(folderMode: IconTemplate) -> IconTemplate? {
+  public func template(folderMode: IconTemplate) -> IconTemplate {
     switch self {
-    case .application: return nil
+    case .application: return .application
     case .folder: return folderMode.systemIcon == .folder ? folderMode : .finderBadge
     case .document: return .systemDocument
     case .disk: return .systemDisk
@@ -58,6 +58,7 @@ public enum SystemIcon: CaseIterable, Sendable {
 extension IconTemplate {
   public var systemIcon: SystemIcon? {
     switch self {
+    case .application: return .application
     case .finderBadge, .finderTinted, .finderCover: return .folder
     case .systemDocument: return .document
     case .systemDisk: return .disk

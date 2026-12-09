@@ -38,7 +38,7 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.layers = [photo]
     var previews = Set<Data>()
-    for template in IconTemplate.allCases {
+    for template in IconTemplate.allCases where template != .application {
       project.template = template
       let data = try project.render(edge: 128)
       XCTAssertTrue(previews.insert(data).inserted, template.title)
@@ -118,6 +118,87 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNil(legacy.template.systemIcon)
     let source = try PNGIcon(file: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
+  }
+
+  func testAppIconFormatAndAppearanceSurviveReopening() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    // Older layered projects stored the last classic template in this field.
+    project.template = .systemDocument
+    project.exportFormat = .composer
+    try project.save(to: file)
+    project = try IconProject.open(file)
+    XCTAssertEqual(project.template, .application)
+    XCTAssertEqual(project.generation, 27)
+    XCTAssertEqual(project.appearance, .standard)
+    XCTAssertEqual(project.availableFormats, ExportFormat.allCases)
+
+    project.exportFormat = .icns
+    project.generation = 26
+    project.appearance = .dark
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+    // A stale classic raster must never become an app icon.
+    XCTAssertThrowsError(try ExportFormat.icns.write(project: project, preview: Data(), to: file))
+
+    for template in [IconTemplate.finderBadge, .systemDocument, .systemDisk, .systemRemovable] {
+      project.template = template
+      XCTAssertEqual(project.availableFormats, [.png, .icns, .iconset])
+    }
+  }
+
+  func testOnlyPNGUsesTheSelectedPreviewSize() throws {
+    var project = IconProject()
+    for template in IconTemplate.allCases {
+      project.template = template
+      for format in project.availableFormats {
+        for size in PNGIcon.sizes {
+          XCTAssertEqual(format.previewEdge(pngSize: size), format == .png ? size : 1024,
+                         "\(template) / \(format)")
+        }
+      }
+    }
+
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    project.template = .original
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let master = try AppleIconPreview(png: project.render(edge: 1024), version: "fixture")
+    project.template = .application
+    for size in PNGIcon.sizes {
+      project.size = size
+      let preview = try master.png(at: ExportFormat.png.previewEdge(pngSize: size))
+      try ExportFormat.png.write(project: project, applePreview: master, to: file)
+      let data = try Data(contentsOf: file)
+      XCTAssertEqual(data, preview)
+      let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
+      XCTAssertEqual(image.width, size)
+      XCTAssertEqual(image.height, size)
+    }
+  }
+
+  func testIconsetRendersTheHiddenPNGSizeSlotFromTheComposition() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    var project = IconProject()
+    project.size = 64
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let archive = dir.appendingPathComponent("icons.zip")
+    let preview = try project.render(edge: ExportFormat.iconset.previewEdge(pngSize: project.size))
+    try ExportFormat.iconset.write(project: project, preview: preview, to: archive)
+
+    let unzip = Process()
+    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+    unzip.arguments = ["-q", archive.path, "-d", dir.path]
+    try unzip.run()
+    unzip.waitUntilExit()
+    XCTAssertEqual(unzip.terminationStatus, 0)
+    let set = dir.appendingPathComponent("Icon.iconset")
+    XCTAssertEqual(try Data(contentsOf: set.appendingPathComponent("icon_32x32@2x.png")),
+                   try project.render(edge: 64))
+    XCTAssertEqual(try Data(contentsOf: set.appendingPathComponent("icon_512x512@2x.png")), preview)
   }
 
   func testApplicationIconImportsAsAPortablePNGAndRejectsAnEmptyPackage() throws {
@@ -223,8 +304,7 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.template = .folder
     let icon = dir.appendingPathComponent("sample.icns")
-    try ClassicExport.icns.write(
-      project: project, preview: project.render(edge: project.size), to: icon)
+    try ClassicExport.icns.write(project: project, preview: project.render(edge: 1024), to: icon)
     let output = dir.appendingPathComponent("decoded.iconset")
     let tool = Process()
     tool.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
@@ -232,6 +312,10 @@ final class IconProjectTests: XCTestCase {
     try tool.run()
     tool.waitUntilExit()
     XCTAssertEqual(tool.terminationStatus, 0)
+    let slot = try Data(contentsOf: output.appendingPathComponent("icon_256x256.png"))
+    let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(slot), 0, nil))
+    XCTAssertEqual(image.width, 256)
+    XCTAssertEqual(image.height, 256)
     for edge in [16, 32] {
       func pixels(_ data: Data) throws -> Data {
         let image = try Artwork.image(data, maximum: edge)

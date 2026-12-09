@@ -8,7 +8,22 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
   case composer = "应用图标 ZIP"
   case materials = "分层素材 ZIP"
 
+  public var title: String {
+    switch self {
+    case .composer: return localized("App Icon ZIP")
+    case .materials: return localized("Layer Assets ZIP")
+    default: return rawValue
+    }
+  }
+
   public var layered: Bool { self == .composer || self == .materials }
+
+  public func previewEdge(pngSize: Int) -> Int {
+    switch self {
+    case .png: return pngSize
+    case .icns, .iconset, .composer, .materials: return IconProject.canvasEdge
+    }
+  }
 
   public var suffix: String {
     switch self {
@@ -18,15 +33,20 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     }
   }
 
-  public func write(project: IconProject, preview: Data, to url: URL) throws {
+  public func write(project: IconProject, preview: Data? = nil, applePreview: AppleIconPreview? = nil, to url: URL) throws {
     if layered {
       try LayeredExport.write(project, materials: self == .materials, to: url)
       return
     }
     guard let classic = ClassicExport(rawValue: rawValue) else {
-      throw EditorError.message("无法识别导出格式。")
+      throw EditorError.message(localized("Unrecognized export format."))
     }
-    try classic.write(project: project, preview: preview, to: url)
+    if project.template == .application {
+      guard let applePreview else { throw PNGError.renderFailed }
+      try classic.write(applePreview: applePreview, size: project.size, to: url)
+    } else {
+      try classic.write(project: project, preview: preview, to: url)
+    }
   }
 
   static func archive(_ directory: URL, to url: URL) throws {
@@ -37,7 +57,7 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     task.arguments = ["-c", "-k", "--norsrc", "--keepParent", directory.path, zip.path]
     try task.run()
     task.waitUntilExit()
-    guard task.terminationStatus == 0 else { throw EditorError.message("无法保存 ZIP。") }
+    guard task.terminationStatus == 0 else { throw EditorError.message(localized("Could not save the ZIP.")) }
     try Data(contentsOf: zip, options: .mappedIfSafe).write(to: url, options: .atomic)
   }
 }

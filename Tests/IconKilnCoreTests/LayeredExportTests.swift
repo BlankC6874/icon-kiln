@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import XCTest
 
 @testable import IconKilnCore
@@ -15,6 +16,7 @@ final class LayeredExportTests: XCTestCase {
     front.x = 0.25
     front.composerTint = Ink(0, 0, 255)
     var project = IconProject()
+    project.size = 64
     project.layers = [back, front]
     let archive = root.appendingPathComponent("layers.zip")
     try ExportFormat.materials.write(project: project, preview: Data(), to: archive)
@@ -31,7 +33,9 @@ final class LayeredExportTests: XCTestCase {
       FileManager.default.fileExists(
         atPath: contents.appendingPathComponent("Assets/layer-02.svg").path))
     let data = try Data(contentsOf: contents.appendingPathComponent("Assets/layer-01.png"))
-    let image = try Artwork.image(data, maximum: 1024)
+    let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
+    XCTAssertEqual(image.width, 1024)
+    XCTAssertEqual(image.height, 1024)
     let ctx = try Artwork.bitmap(1024, 1024)
     ctx.draw(image, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
     let bytes = try XCTUnwrap(ctx.data?.assumingMemoryBound(to: UInt8.self))

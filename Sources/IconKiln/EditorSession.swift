@@ -4,10 +4,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private actor PreviewRenderer {
-  func render(_ project: IconProject, layered: Bool) throws -> (png: Data, crop: [UUID: Bool]) {
+  func render(_ project: IconProject, edge: Int) throws -> (png: Data, crop: [UUID: Bool]) {
     try Task.checkCancellation()
     var crop: [UUID: Bool] = [:]
-    let png = try project.render(edge: project.size, layeredPreview: layered) { crop[$0] = $1 }
+    let png = try project.render(edge: edge, layeredPreview: project.template == .application) { crop[$0] = $1 }
     return (png, crop)
   }
 }
@@ -29,13 +29,13 @@ final class EditorSession: ObservableObject {
     set { edit { $0.exportFormat = newValue } }
   }
 
-  func selectTemplate(_ template: IconTemplate?) {
+  func selectTemplate(_ template: IconTemplate) {
     edit { state in
-      if let template {
-        state.template = template
-        if format.layered { state.exportFormat = classicFormat }
-      } else if !format.layered {
+      state.template = template
+      if template == .application && state.exportFormat == nil {
         state.exportFormat = .composer
+      } else if !state.availableFormats.contains(format) {
+        state.exportFormat = classicFormat
       }
     }
   }
@@ -89,7 +89,7 @@ final class EditorSession: ObservableObject {
     gestureStart = nil
     documentID = UUID()
     apply(IconProject())
-    status = "已清除画布与撤销记录。"
+    status = localized("Cleared the canvas and undo history.")
   }
 
   func undo() {
@@ -105,9 +105,8 @@ final class EditorSession: ObservableObject {
   }
 
   private func apply(_ state: IconProject) {
-    let formatChanged = format.layered != (state.exportFormat ?? .png).layered
-    if formatChanged { preview = nil }
-    if formatChanged || state.template != project.template
+    if state.template != project.template { preview = nil }
+    if state.template != project.template
       || state.layers.map(\.content) != project.layers.map(\.content)
     {
       cropAvailability = [:]
@@ -125,10 +124,11 @@ final class EditorSession: ObservableObject {
       preview = nil
       return
     }
-    status = "正在生成预览…"
+    status = localized("Generating preview…")
+    let edge = format.previewEdge(pngSize: state.size)
     rendering = Task {
       do {
-        let result = try await renderer.render(state, layered: format.layered)
+        let result = try await renderer.render(state, edge: edge)
         guard revision == request else { return }
         cropAvailability = result.crop
         preview = result.png
@@ -155,11 +155,11 @@ final class EditorSession: ObservableObject {
     guard !busy, !urls.isEmpty else { return }
     let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
     guard !openingProject || urls.count == 1 else {
-      status = "请单独打开一个项目。"
+      status = localized("Open one project at a time.")
       return
     }
     guard openingProject || project.layers.count + urls.count <= IconProject.layerLimit else {
-      status = "每个项目最多 16 个图层。"
+      status = localized("A project can contain up to 16 layers.")
       return
     }
     let original = project
@@ -189,6 +189,11 @@ final class EditorSession: ObservableObject {
     selected = project.layers[min(project.layers.count - 1, max(0, current + direction))].id
   }
 
+  func deleteSelectedLayer() {
+    guard !busy, let selected else { return }
+    edit { $0.layers.removeAll { $0.id == selected } }
+  }
+
   func move(_ delta: Int) {
     guard let i = project.layers.firstIndex(where: { $0.id == selected }),
       project.layers.indices.contains(i + delta)
@@ -196,38 +201,77 @@ final class EditorSession: ObservableObject {
     edit { $0.layers.swapAt(i, i + delta) }
   }
 
+  private static let resumeArgument = "--resume-saved-project"
+
+  init() {
+    let arguments = CommandLine.arguments.dropFirst()
+    if arguments.count == 2, arguments.first == Self.resumeArgument, let path = arguments.last,
+      URL(fileURLWithPath: path).pathExtension.lowercased() == "iconkiln" {
+      load([URL(fileURLWithPath: path)])
+    }
+  }
+
+  func relaunch(opening project: URL?, onFailure: @escaping (Error) -> Void) {
+    guard !busy else { return }
+    busy = true
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.createsNewApplicationInstance = true
+    if let project { configuration.arguments = [Self.resumeArgument, project.path] }
+    Task {
+      do {
+        _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+        NSApp.terminate(nil)
+      } catch {
+        busy = false
+        onFailure(error)
+      }
+    }
+  }
+
   func saveProject() {
+    saveProjectThen { _ in }
+  }
+
+  func saveProjectThen(_ onSaved: @escaping (URL) -> Void) {
     guard !busy else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [Self.projectType]
     panel.nameFieldStringValue = "Icon.iconkiln"
     guard panel.runModal() == .OK, let url = panel.url else { return }
     let snapshot = project
-    write(to: url) { try snapshot.save(to: url) }
+    write(to: url, onSaved: onSaved) { try snapshot.save(to: url) }
   }
 
-  func export() {
+  func export(applePreview: AppleIconPreview?) {
     guard !busy, ready, let preview else { return }
-    let panel = NSSavePanel()
-    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
-    panel.nameFieldStringValue =
-      format.layered
-      ? (format == .composer ? "app-icon.zip" : "icon-layers.zip")
-      : "icon-\(project.size)." + format.suffix
-    guard panel.runModal() == .OK, let url = panel.url else { return }
+    guard project.template != .application || format.layered || applePreview != nil else { return }
     let snapshot = project
     let format = format
-    write(to: url) { try format.write(project: snapshot, preview: preview, to: url) }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
+    switch format {
+    case .png: panel.nameFieldStringValue = "icon-\(snapshot.size).png"
+    case .icns: panel.nameFieldStringValue = "icon.icns"
+    case .iconset: panel.nameFieldStringValue = "iconset.zip"
+    case .composer: panel.nameFieldStringValue = "app-icon.zip"
+    case .materials: panel.nameFieldStringValue = "icon-layers.zip"
+    }
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 
-  private func write(to url: URL, operation: @escaping @Sendable () throws -> Void) {
+  private func write(to url: URL, onSaved: ((URL) -> Void)? = nil, operation: @escaping @Sendable () throws -> Void) {
     busy = true
     Task {
-      defer { busy = false }
       do {
         try await Task.detached(operation: operation).value
-        status = "已保存 \(url.lastPathComponent)"
-      } catch { status = error.localizedDescription }
+        busy = false
+        status = localized("Saved \(url.lastPathComponent)")
+        onSaved?(url)
+      } catch {
+        busy = false
+        status = error.localizedDescription
+      }
     }
   }
 }

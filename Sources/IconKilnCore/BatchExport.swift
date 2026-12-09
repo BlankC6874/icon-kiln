@@ -7,7 +7,7 @@ public struct BatchInput: Identifiable, Sendable {
 
   public static func plan(_ urls: [URL], format: ExportFormat) throws -> [Self] {
     guard !urls.isEmpty, urls.count <= 32 else {
-      throw EditorError.message("每批请选择 1 至 32 个文件。")
+      throw EditorError.message(localized("Choose between 1 and 32 files per batch."))
     }
     var names = Set<String>()
     return urls.map { url in
@@ -25,7 +25,7 @@ public struct BatchInput: Identifiable, Sendable {
     }
   }
 
-  public func write(template: IconProject, format: ExportFormat, to directory: URL) throws -> Int {
+  public func write(template: IconProject, format: ExportFormat, to directory: URL) async throws -> Int {
     let imported = try IconLayer.importing(source)
     var project = template
     if let index = project.layers.firstIndex(where: {
@@ -39,9 +39,13 @@ public struct BatchInput: Identifiable, Sendable {
     }
     try project.validated()
     try Task.checkCancellation()
-    let preview = try format.layered ? Data() : project.render(edge: project.size)
+    var applePreview: AppleIconPreview?
+    if project.template == .application && !format.layered {
+      applePreview = try await AppleIconPreview.render(
+        project, generation: project.generation, appearance: project.appearance)
+    }
     let output = directory.appendingPathComponent(filename)
-    try format.write(project: project, preview: preview, to: output)
+    try format.write(project: project, applePreview: applePreview, to: output)
     return try output.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   }
 }

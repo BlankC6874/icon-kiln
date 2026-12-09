@@ -12,26 +12,27 @@ public enum EditorError: LocalizedError {
 }
 
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
-  case original, tile, folder, document
+  case application, original, tile, folder, document
   case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
   case systemDocument, systemDisk, systemRemovable
   public var title: String {
     switch self {
-    case .original: return "原图"
-    case .tile: return "底板"
-    case .folder: return "文件夹"
-    case .document: return "文档"
-    case .finderBadge: return "原色徽标"
-    case .finderTinted: return "着色徽标"
-    case .finderCover: return "文件夹封面"
-    case .documentCover: return "满版文档"
-    case .drive: return "外置驱动器"
-    case .usb: return "U 盘"
-    case .sdCard: return "SD 卡"
-    case .photoStack: return "照片堆栈"
-    case .systemDocument: return "文档"
-    case .systemDisk: return "系统盘"
-    case .systemRemovable: return "可移动介质"
+    case .application: return localized("App Icon")
+    case .original: return localized("Original")
+    case .tile: return localized("Base Plate")
+    case .folder: return localized("Folder")
+    case .document: return localized("Document")
+    case .finderBadge: return localized("Full-Color Badge")
+    case .finderTinted: return localized("Tinted Badge")
+    case .finderCover: return localized("Folder Cover")
+    case .documentCover: return localized("Full-Bleed Document")
+    case .drive: return localized("External Drive")
+    case .usb: return localized("USB Drive")
+    case .sdCard: return localized("SD Card")
+    case .photoStack: return localized("Photo Stack")
+    case .systemDocument: return localized("Document")
+    case .systemDisk: return localized("System Drive")
+    case .systemRemovable: return localized("Removable Media")
     }
   }
 }
@@ -85,21 +86,37 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
 func boundedRead(_ url: URL, limit: Int) throws -> Data {
   guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
-    throw EditorError.message("请选择普通文件。")
+    throw EditorError.message(localized("Choose a regular file."))
   }
   let handle = try FileHandle(forReadingFrom: url)
   defer { try? handle.close() }
   let data = try handle.read(upToCount: limit + 1) ?? Data()
-  guard data.count <= limit else { throw EditorError.message("文件超过 \(limit / 1024 / 1024) MiB。") }
+  guard data.count <= limit else { throw EditorError.message(localized("The file exceeds \(limit / 1024 / 1024) MiB.")) }
   return data
 }
 
 public struct IconProject: Codable, Equatable, Sendable {
+  public static let canvasEdge = 1024
   public static let layerLimit = 16
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1
   public var template: IconTemplate = .finderBadge
   public var exportFormat: ExportFormat?
+  private var designGeneration: Int?
+  private var previewAppearance: AppleIconPreview.Appearance?
+  public var generation: Int {
+    get { designGeneration ?? 27 }
+    set { designGeneration = newValue }
+  }
+  public var appearance: AppleIconPreview.Appearance {
+    get { previewAppearance ?? .standard }
+    set { previewAppearance = newValue }
+  }
+
+  public var availableFormats: [ExportFormat] {
+    ExportFormat.allCases.filter { template == .application || !$0.layered }
+  }
+
   public var background = Ink(79, 142, 190)
   public var transparent = true
   public var padding = 0.0
@@ -108,27 +125,27 @@ public struct IconProject: Codable, Equatable, Sendable {
   public init() {}
 
   public func validated(checkImages: Bool = false) throws {
-    guard version == 1 else { throw EditorError.message("此项目版本暂不支持。") }
+    guard version == 1 else { throw EditorError.message(localized("This project version is not supported.")) }
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
-      PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
+      [26, 27].contains(generation), PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
     else {
-      throw EditorError.message("项目尺寸、留白或图层数量无效（最多 16 层）。")
+      throw EditorError.message(localized("Invalid project dimensions, padding, or layer count (maximum 16 layers)."))
     }
     var total = 0
     for layer in layers {
       guard (0.1...4).contains(layer.scale), (-1...1).contains(layer.x),
         (-1...1).contains(layer.y), (0...1).contains(layer.opacity),
         layer.name.utf8.count <= 1024
-      else { throw EditorError.message("图层参数无效。") }
+      else { throw EditorError.message(localized("Invalid layer settings.")) }
       switch layer.content {
       case .text(let text):
         guard !text.isEmpty, text.utf8.count <= 512 else {
-          throw EditorError.message("文字须为 1 至 512 字节。")
+          throw EditorError.message(localized("Text must be between 1 and 512 bytes."))
         }
       case .image(let data):
         total += data.count
         guard data.count <= PNGIcon.maxBytes, total <= Self.assetLimit else {
-          throw EditorError.message("单张图片限 8 MiB，项目素材合计限 32 MiB。")
+          throw EditorError.message(localized("Each image is limited to 8 MiB, with a total of 32 MiB per project."))
         }
         if checkImages { _ = try Artwork.image(data, maximum: 256) }
       }
@@ -145,8 +162,10 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static func open(_ url: URL) throws -> Self {
     let data = try boundedRead(url, limit: assetLimit + 1024 * 1024)
     guard data.starts(with: Data("bplist00".utf8)),
-      let project = try? PropertyListDecoder().decode(Self.self, from: data)
-    else { throw EditorError.message("无法读取 Icon Kiln 项目。") }
+      var project = try? PropertyListDecoder().decode(Self.self, from: data)
+    else { throw EditorError.message(localized("Could not read the Icon Kiln project.")) }
+    // Earlier projects identified the app canvas by its layered export format.
+    if project.exportFormat?.layered == true { project.template = .application }
     try project.validated(checkImages: true)
     return project
   }
