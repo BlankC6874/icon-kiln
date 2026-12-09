@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Align the empty canvas across all five templates · bac03c9
+
+### Changes
+
+Switching [empty canvas templates](Sources/IconKiln/IconKilnApp.swift) keeps the import button and drop instructions in place. The application icon is scaled proportionally to compensate for transparent padding in the system artwork. The app icon appearance picker appears when the canvas contains a layer and disappears when the last layer is removed.
+
+### Verification
+
+Switched through all five templates in the unpacked app on Apple Silicon running macOS 27.2.1. The import button and instructions were pixel-identical across five screenshots of the same window size. Importing a transparent PNG revealed all three appearances. Removing the last layer hid the picker. The exported app icon ZIP passed an integrity check, and its layer decoded independently as 1024 × 1024 RGBA. macOS 14, macOS 26 and Intel hardware remain untested.
+
 ## 2026-12-09 · Rename the canvas style, background and edge padding controls · 261c44e
 
 ### Changes
