@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Restart from language settings and resume editing a saved project · 7fd065f
+
+### Changes
+
+[Settings](Sources/IconKiln/AppSettings.swift) shows Restart Now when the selected language preference differs from the one at launch. With canvas content or edit history, users can cancel, save and restart, or discard the canvas. After saving, the [editor](Sources/IconKiln/EditorSession.swift) reopens the project in the new language.
+
+### Verification
+
+Opened the v1 transparency fixture in the unpacked arm64 app on macOS 27.2.1. Returning to the original language hid the button. Closing and reopening Settings retained the pending restart. Cancelled once, then chose Save and Restart. The Chinese editor restored the layer and exported a 128 × 128 PNG with independently verified alpha samples of 0, 0, 128 and 255. Cleared the canvas and restarted directly into English, where the restart button was hidden. macOS 14, macOS 26 and Intel hardware remain untested.
+
 ## 2026-12-09 · Rename the removable device template to External Drive · c9e57b5
 
 ### Changes
