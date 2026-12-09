@@ -4,24 +4,52 @@ import SwiftUI
 @main
 struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
+  @FocusedValue(\.editorActions) private var editorActions
+
   var body: some Scene {
     Window("Icon Kiln", id: "editor") { EditorView(session: session) }
       .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
       .commands {
-        CommandMenu("图层") {
-          Button("选择上一图层") { session.selectRelative(1) }
-            .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.project.layers.isEmpty)
-          Button("选择下一图层") { session.selectRelative(-1) }
-            .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.project.layers.isEmpty)
-          Button("向右微调") { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
-            .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.layer == nil)
-          Button("向左微调") { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
-            .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
-              session.busy || session.layer == nil)
+        CommandGroup(replacing: .newItem) {
+          Group {
+            Button("添加图层…", action: session.choose).keyboardShortcut("o")
+            Button("添加文字图层…") { editorActions?.addText() }
+              .keyboardShortcut("n", modifiers: [.command, .option])
+              .disabled(session.project.layers.count >= IconProject.layerLimit)
+            Button("删除所选图层", action: session.deleteSelectedLayer)
+              .keyboardShortcut(.delete, modifiers: .command)
+              .disabled(session.layer == nil)
+          }.disabled(editorActions == nil || session.busy)
+        }
+        CommandGroup(replacing: .saveItem) {
+          Group {
+            Button("保存项目…", action: session.saveProject)
+              .keyboardShortcut("s", modifiers: [.command, .shift])
+              .disabled(session.project.layers.isEmpty)
+            Divider()
+            Button("导出…", action: session.export).keyboardShortcut("s")
+              .disabled(!session.ready)
+            Button("批量导出…") { editorActions?.openBatch() }
+              .keyboardShortcut("b", modifiers: [.command, .shift])
+          }.disabled(editorActions == nil || session.busy)
+        }
+        CommandGroup(after: .pasteboard) {
+          Group {
+            Divider()
+            Button("选择上一图层") { session.selectRelative(1) }
+              .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.project.layers.isEmpty)
+            Button("选择下一图层") { session.selectRelative(-1) }
+              .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.project.layers.isEmpty)
+            Button("向右微调") { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
+              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.layer == nil)
+            Button("向左微调") { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
+              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
+                session.busy || session.layer == nil)
+          }.disabled(editorActions == nil)
         }
         CommandGroup(replacing: .undoRedo) {
           Button("撤销") { session.undo() }.keyboardShortcut("z").disabled(!session.canUndo)
@@ -29,6 +57,19 @@ struct IconKilnApp: App {
             .disabled(!session.canRedo)
         }
       }
+  }
+}
+
+private struct EditorActions: FocusedValueKey {
+  typealias Value = EditorActions
+  let addText: () -> Void
+  let openBatch: () -> Void
+}
+
+private extension FocusedValues {
+  var editorActions: EditorActions? {
+    get { self[EditorActions.self] }
+    set { self[EditorActions.self] = newValue }
   }
 }
 
@@ -248,10 +289,12 @@ private struct EditorView: View {
           }.fixedSize()
         }
         Button("导出…") { session.export() }.buttonStyle(.borderedProminent)
-          .disabled(!session.ready).keyboardShortcut("s")
+          .disabled(!session.ready)
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
+    .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
+      addText: { editText(nil) }, openBatch: { batchSheet = true }))
     .background(EditorToolbarConfiguration())
     .task(id: request) {
       failedRequest = nil
@@ -288,17 +331,16 @@ private struct EditorView: View {
       }
       ToolbarItem(placement: .primaryAction) {
         Button(session.project.layers.isEmpty ? "打开…" : "添加图层…", systemImage: "plus", action: session.choose)
-          .keyboardShortcut("o").help("添加图层或打开项目")
+          .help("添加图层或打开项目")
       }
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
         Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
-          .keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
+          .help("将当前模板应用到一批素材")
       }
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
         Button("保存项目…", systemImage: "square.and.arrow.down", action: session.saveProject)
-          .keyboardShortcut("s", modifiers: [.command, .shift])
           .disabled(session.project.layers.isEmpty)
       }
     }
@@ -412,7 +454,7 @@ private struct EditorView: View {
           Button("上移") { session.move(1) }.disabled(index == session.project.layers.count - 1)
           Button("下移") { session.move(-1) }.disabled(index == 0)
           Spacer()
-          Button("删除图层") { session.edit { $0.layers.remove(at: index) } }
+          Button("删除图层", action: session.deleteSelectedLayer)
         }
         Divider()
         if case .text(let text) = layer.content {

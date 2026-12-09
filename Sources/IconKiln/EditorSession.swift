@@ -189,6 +189,11 @@ final class EditorSession: ObservableObject {
     selected = project.layers[min(project.layers.count - 1, max(0, current + direction))].id
   }
 
+  func deleteSelectedLayer() {
+    guard !busy, let selected else { return }
+    edit { $0.layers.removeAll { $0.id == selected } }
+  }
+
   func move(_ delta: Int) {
     guard let i = project.layers.firstIndex(where: { $0.id == selected }),
       project.layers.indices.contains(i + delta)
