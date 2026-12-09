@@ -105,7 +105,7 @@
 "Processing" = "Processing";
 "Processing…" = "Processing…";
 "Redo" = "Redo";
-"Removable Media" = "Removable Media";
+"Removable Media" = "External Drive";
 "Remove Top-Left Color" = "Remove Top-Left Color";
 "Retry" = "Retry";
 "Retry " = "Retry ";
@@ -121,6 +121,7 @@
 "Select Next Layer" = "Select Next Layer";
 "Select Previous Layer" = "Select Previous Layer";
 "Showing the previous preview. " = "Showing the previous preview. ";
+"Settings" = "Settings";
 "Size" = "Size";
 "Style" = "Style";
 "System Default" = "System Default";

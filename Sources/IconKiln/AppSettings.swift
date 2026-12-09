@@ -124,6 +124,7 @@ struct AppSettings: View {
         }
       }
     }
+    .navigationTitle(localized("Settings"))
     .formStyle(.grouped)
     .frame(width: 430)
     .fixedSize(horizontal: false, vertical: true)
