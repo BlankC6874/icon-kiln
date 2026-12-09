@@ -5,17 +5,23 @@ import SwiftUI
 struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
+  @State private var helpLocation = HelpLocation()
+  @State private var helpMenuSearch: HelpMenuSearch?
+  @Environment(\.openWindow) private var openWindow
   private let launchLanguage = InterfaceLanguage.selection
   @FocusedValue(\.editorActions) private var editorActions
+  @FocusedValue(\.closeBatch) private var closeBatch
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
       EditorView(session: session, updates: updates)
+        .onAppear(perform: registerHelpSearch)
         .task { await updates.checkAtLaunch() }
     }
       .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
       .commands {
+        HelpCommands(location: $helpLocation)
         CommandGroup(replacing: .newItem) {
           Group {
             Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
@@ -28,6 +34,11 @@ struct IconKilnApp: App {
           }.disabled(editorActions == nil || session.busy)
         }
         CommandGroup(replacing: .saveItem) {
+          Button(localized("Close Window")) {
+            if let closeBatch { closeBatch() } else { NSApp.keyWindow?.performClose(nil) }
+          }
+            .keyboardShortcut("w")
+          Divider()
           Group {
             Button(localized("Save Project…"), action: session.saveProject)
               .keyboardShortcut("s", modifiers: [.command, .shift])
@@ -63,6 +74,20 @@ struct IconKilnApp: App {
         }
       }
     Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
+    Window(localized("Icon Kiln Help"), id: HelpGuide.windowID) {
+      HelpGuide(location: $helpLocation)
+    }
+    .defaultSize(width: 820, height: 540)
+  }
+
+  private func registerHelpSearch() {
+    guard helpMenuSearch == nil else { return }
+    let handler = HelpMenuSearch { topic, query in
+      helpLocation = HelpLocation(topic: topic, query: query)
+      openWindow(id: HelpGuide.windowID)
+    }
+    NSApplication.shared.registerUserInterfaceItemSearchHandler(handler)
+    helpMenuSearch = handler
   }
 }
 
@@ -117,6 +142,7 @@ private struct EditorView: View {
   @State private var textDraft = ""
   @State private var textSheet = false
   @State private var batchSheet = false
+  @State private var confirmClear = false
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
@@ -547,7 +573,19 @@ private struct EditorView: View {
       }
       if !session.project.layers.isEmpty {
         Divider()
-        Button(localized("Clear Canvas"), action: session.clear)
+        Button(localized("Clear Canvas")) {
+          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
+        }
+        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
+          Button(localized("Save Project and Clear…")) {
+            session.saveProjectThen { _ in session.clear() }
+          }
+          .keyboardShortcut(.defaultAction)
+          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
+          Button(localized("Cancel"), role: .cancel) {}
+        } message: {
+          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
+        }
       }
     }
   }

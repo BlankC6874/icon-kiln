@@ -6,6 +6,7 @@ Icon Kiln 由项目贡献者按 GNU 通用公共许可证第 3 版（仅此版�
 
 ## Artwork and tools / 素材与工具
 
-- The project provides the geometric SVGs, transparency fixtures, and geometric logo. The app icon is resized from that logo. The bowl photograph is a generated sample; the prompt and tool are recorded in the [experiment notes](Experiments/AppleIcon/README.md). 仓库自带几何 SVG、透明度样本及 Logo，应用图标由该 Logo 缩放生成。碗的图片为生成样本，实验记录含工具与提示词。
+- Icon Kiln contributors created the kiln arch, firelight and glazed tile for the [editable app icon](macos/AppIcon.icon). The [classic icon artwork](macos/app-icon.png) is a macOS rendering of that document. 窑拱、炉火和釉面方砖由项目贡献者原创，可在 Icon Composer 中逐层编辑。经典图标使用 macOS 对同一作品的渲染。
+- The project provides the geometric sample SVGs, transparency fixtures and sample logo. The bowl photograph is a generated sample. 仓库自带几何 SVG、透明度样本与实验 Logo。碗的图片为生成样本，提示词和工具见[实验记录 / experiment notes](Experiments/AppleIcon/README.md)。
 - The app uses macOS frameworks, system fonts and system symbols at runtime. Apple’s Icon Composer and Xcode are used to verify editable icon packages. 项目在运行时使用系统框架、字体和符号，分层图标由 Apple 工具验收。
 - JavaScript packages are development and verification dependencies. See the [lockfile](package-lock.json) for exact versions and declared licenses. The Mac app ships its Swift executable and resources. JavaScript 依赖用于开发与独立验收，锁文件列有版本和许可。

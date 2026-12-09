@@ -15,6 +15,8 @@ private actor PreviewRenderer {
 @MainActor
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
+  private var savedProject = IconProject()
+  var hasUnsavedChanges: Bool { project != savedProject }
   private(set) var documentID = UUID()
   @Published var selected: UUID?
   @Published private(set) var preview: Data?
@@ -88,7 +90,8 @@ final class EditorSession: ObservableObject {
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
-    apply(IconProject())
+    savedProject = IconProject()
+    apply(savedProject)
     status = localized("Cleared the canvas and undo history.")
   }
 
@@ -124,7 +127,8 @@ final class EditorSession: ObservableObject {
       preview = nil
       return
     }
-    status = localized("Generating preview…")
+    let previewStatus = localized("Generating preview…")
+    status = previewStatus
     let edge = format.previewEdge(pngSize: state.size)
     rendering = Task {
       do {
@@ -133,7 +137,7 @@ final class EditorSession: ObservableObject {
         cropAvailability = result.crop
         preview = result.png
         ready = true
-        status = ""
+        if status == previewStatus { status = "" }
       } catch {
         if revision == request { status = error.localizedDescription }
       }
@@ -176,7 +180,10 @@ final class EditorSession: ObservableObject {
           }
           return result
         }.value
-        if openingProject { documentID = UUID() }
+        if openingProject {
+          documentID = UUID()
+          savedProject = result
+        }
         edit { $0 = result }
         selected = result.layers.last?.id
       } catch { status = error.localizedDescription }
@@ -238,8 +245,18 @@ final class EditorSession: ObservableObject {
     panel.allowedContentTypes = [Self.projectType]
     panel.nameFieldStringValue = "Icon.iconkiln"
     guard panel.runModal() == .OK, let url = panel.url else { return }
+    saveProject(to: url, onSaved: onSaved)
+  }
+
+  func saveProject(to url: URL, onSaved: @escaping (URL) -> Void) {
+    guard !busy else { return }
+    let document = documentID
     let snapshot = project
-    write(to: url, onSaved: onSaved) { try snapshot.save(to: url) }
+    write(to: url, onSaved: { savedURL in
+      guard self.documentID == document else { return }
+      self.savedProject = snapshot
+      if self.project == snapshot { onSaved(savedURL) }
+    }) { try snapshot.save(to: url) }
   }
 
   func export(applePreview: AppleIconPreview?) {

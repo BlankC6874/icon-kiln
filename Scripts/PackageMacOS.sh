@@ -22,6 +22,18 @@ cp "$bin/IconKiln" "$app/Contents/MacOS/"
 cp macos/Info.plist "$app/Contents/"
 cp -R Sources/IconKilnCore/Resources/*.lproj "$app/Contents/Resources/"
 cp LICENSE NOTICE.md "$app/Contents/Resources/"
+# Xcode 27 can compile this Composer document with its refractivity setting.
+# The same Apple-rendered design supplies the classic icon on every toolchain.
+if (( ${sdk_version%%.*} >= 27 )); then
+  mkdir "$scratch/catalog"
+  xcrun actool "$PWD/macos/AppIcon.icon" --compile "$scratch/catalog" \
+    --output-format human-readable-text --notices --warnings \
+    --app-icon AppIcon --target-device mac --platform macosx \
+    --minimum-deployment-target "$minimum_os" --output-partial-info-plist "$scratch/icon-info.plist"
+  cp "$scratch/catalog/Assets.car" "$app/Contents/Resources/"
+else
+  /usr/libexec/PlistBuddy -c 'Delete :CFBundleIconName' "$app/Contents/Info.plist"
+fi
 iconset="$scratch/AppIcon.iconset"
 mkdir "$iconset"
 for edge in 16 32 128 256 512; do
@@ -29,7 +41,7 @@ for edge in 16 32 128 256 512; do
     suffix=""
     if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
     pixels=$((edge * scale))
-    sips -z "$pixels" "$pixels" Experiments/AppleIcon/Samples/logo.png \
+    sips -z "$pixels" "$pixels" macos/app-icon.png \
       --out "$iconset/icon_${edge}x${edge}${suffix}.png" > /dev/null
   done
 done

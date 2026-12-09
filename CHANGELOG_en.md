@@ -2,6 +2,70 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Save canvas changes before clearing the undo history · d8b0ce8
+
+### Changes
+
+When a canvas differs from its last opened or saved project, the [editor](Sources/IconKiln/IconKilnApp.swift) offers Save Project and Clear…, Clear Without Saving, and Cancel. Saving clears the canvas and undo history once the write succeeds. Undoing back to a saved state allows an immediate clear. Exporting a finished icon leaves project edits available to save.
+
+### Verification
+
+In the unpacked app on macOS 27.2.1 arm64, changed a folder cover to a badge and cancelled both the alert and the save panel. Each kept the layer and badge layout. Saving and clearing produced a project that reopened with the original artwork and the badge. An unchanged reopened project cleared immediately. Clear Without Saving emptied an edited canvas. [Session tests](Tests/IconKilnTests/EditorSessionTests.swift) also exercised failed writes, a new edit while saving and undo/redo across the saved state.
+
+## 2026-12-09 · Check batch sizes and replacement layers and save new results before leaving · d8b0ce8
+
+### Changes
+
+[Batch Export](Sources/IconKiln/BatchView.swift) shows the template, folder layout, PNG dimensions or size slots, and the image layer each input will replace. A text-only template identifies the input as a new bottom layer. Users can save partial successes and save again after a successful retry. Closing or picking another batch prompts for outstanding icons. The [batch session](Sources/IconKiln/BatchSession.swift) records a save once the ZIP write succeeds.
+
+### Verification
+
+In the unpacked app on macOS 27.2.1 arm64, selected two valid inputs and one damaged image. ⌘W, Esc, Close and Choose New Batch all prompted about outstanding results. Cancelling preserved the queue. Saving the partial ZIP allowed the next batch to be selected. Repairing the input and retrying took the queue from 2/3 to 3/3 and prompted again. Independent decoding with `node Scripts/CheckBatchExports.mjs` found two pixel-identical earlier outputs and one additional image, all 256 × 256 with transparent corners. [Session tests](Tests/IconKilnTests/BatchSessionTests.swift) covered a write failure, another failed retry and updating a previously saved ZIP.
+
+## 2026-12-09 · Give the app a three-layer kiln icon · d8b0ce8
+
+### Changes
+
+The [editable Icon Composer source](macos/AppIcon.icon) separates the kiln arch, firelight and glazed tile into original vector layers. The [packaging script](Scripts/PackageMacOS.sh) compiles layered artwork with the macOS 27 SDK or later and includes a ten-slot ICNS of the same Apple render in every build. Both READMEs share the [classic artwork](macos/app-icon.png).
+
+### Verification
+
+Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 with Xcode 27.2. Rendered Default, Dark and Mono for both design generations and inspected 16, 32, 48 and 64 px thumbnails. NSWorkspace returned the new kiln icon from the unpacked app. The [package check](Scripts/CheckMacOSPackage.sh) verified the signature, ten ICNS slots and three appearances in the compiled assets. Physical macOS 14, macOS 26 and Intel systems remain untested.
+
+## 2026-12-09 · Prepare the 1.0.1 release overview with real editor screenshots and downloads · d8b0ce8
+
+### Changes
+
+The [English](README_en.md) and [Chinese](README.md) release overviews link the Apple Silicon package and source. Actual editor screenshots show a ceramic bowl photograph on a folder cover. The guides explain the three layouts, exporting icons, saving editable projects, first launch, upgrades and rollback. Developer verification steps and the complete file tree are expandable. Updated the [contributor guide](AGENTS.md), [design conventions](DESIGN.md), and app version to 1.0.1 (build 3).
+
+### Verification
+
+Checked both screenshots, UI labels and walkthroughs on macOS 27.2.1 arm64. All 23 Swift tests and 12 Node tests passed. `npm run check:readme` checked all 82 tracked files. Ran `bash Scripts/PackageMacOS.sh` from an isolated source copy with Xcode 27.2 and verified the version, architecture, signature, license and icon resources in the extracted package.
+
+### Compatibility and migration
+
+1.0.1 reads existing projects. Before updating, save the project and keep the 1.0.0 ZIP and a project backup. Quit the app before replacing it. The arm64 package is ad hoc signed and has not been notarized by Apple.
+
+## 2026-12-09 · Search offline icon-making instructions from the Help menu · fbf64fb
+
+### Changes
+
+Help → Icon Kiln Help opens six [task guides](Sources/IconKiln/HelpTopic.swift). The first compares Badge, Tinted and Cover using [the same landscape](Sources/IconKiln/FolderLayoutExamples.swift), then walks through exporting a PNG and saving an editable project. The other guides cover layers and cropping, formats and sizes, layered app icons, batch export and changing an icon in Finder. Both the [system Help menu search](Sources/IconKiln/HelpMenuSearch.swift) and the guide sidebar search titles and instructions. Select a result to see the matching steps, or choose Read Entire Topic to see them in context.
+
+### Verification
+
+In the previous unpacked arm64 app on macOS 27.2.1, choosing Icon Kiln Help displayed the system’s missing-help alert. Built with `bash Scripts/PackageMacOS.sh` and launched the unpacked app in Chinese and English. All six menu entries led to the corresponding topic in a single help window. Searching the system Help menu for “左上角纯色” or “top-left pixel” opened the background removal instructions. Searching for “1024” and choosing Show All Help Topics listed three matching topics. The first guide displayed three distinct folder layouts with an accessible label and description for each. Using the arrow keys in the sidebar changed the displayed topic. All 19 Swift tests and 12 Node tests passed. Physical macOS 14, macOS 26 and Intel systems and spoken VoiceOver output remain untested.
+
+## 2026-12-09 · Return to the current project when closing Help · fbf64fb
+
+### Changes
+
+The [File menu](Sources/IconKiln/IconKilnApp.swift) provides Close Window (⌘W). Editor commands such as Export and Delete Selected Layer are disabled while the help window has focus. Closing Help returns to the canvas.
+
+### Verification
+
+Opened the archived transparent bands project in the unpacked arm64 app on macOS 27.2.1. Closing Help using File → Close Window or ⌘W returned to the selected image layer with PNG still set to 128 px. Reopening Help allowed another search. Closing Settings with ⌘W also returned to the same canvas.
+
 ## 2026-12-09 · Preview icons at the resolution used by each export format · cc093b0
 
 ### Changes

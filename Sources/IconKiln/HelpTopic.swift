@@ -1,0 +1,86 @@
+import Foundation
+import IconKilnCore
+
+enum HelpTopic: String, CaseIterable, Identifiable {
+  case start, layers, formats, application, batch, finder
+
+  var id: Self { self }
+
+  typealias Step = (title: String, detail: String)
+  typealias Match = (topic: HelpTopic, steps: [Step])
+
+  static func matches(for query: String) -> [Match] {
+    let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    var matches: [Match] = []
+    for topic in allCases {
+      let wholeTopic = term.isEmpty || topic.title.localizedStandardContains(term)
+      let steps = topic.steps.filter { step in
+        wholeTopic || step.title.localizedStandardContains(term) || step.detail.localizedStandardContains(term)
+      }
+      if !steps.isEmpty { matches.append((topic, steps)) }
+    }
+    return matches
+  }
+
+  var title: String {
+    switch self {
+    case .start: return localized("Make Your First Folder Icon")
+    case .layers: return localized("Arrange and Crop Layers")
+    case .formats: return localized("Choose a Format and Size")
+    case .application: return localized("Make a Layered App Icon")
+    case .batch: return localized("Batch Export with One Template")
+    case .finder: return localized("Change an Icon in Finder")
+    }
+  }
+
+  var steps: [Step] {
+    switch self {
+    case .start:
+      return [
+        (localized("Open a photo or logo"), localized("help.start.open")),
+        (localized("Try the three folder layouts"), localized("help.start.layouts")),
+        (localized("Export your first PNG"), localized("help.start.export")),
+        (localized("Keep a copy you can edit"), localized("help.start.save")),
+      ]
+    case .layers:
+      return [
+        (localized("Put a name or emoji over a photo"), localized("help.layers.text")),
+        (localized("Move one layer or give all layers more room"), localized("help.layers.position")),
+        (localized("Fill the frame with a photo"), localized("help.layers.crop")),
+        (localized("Remove a solid background from a logo"), localized("help.layers.transparent")),
+        (localized("Undo a change or put it back"), localized("help.layers.undo")),
+      ]
+    case .formats:
+      return [
+        (localized("One image at a specific size"), localized("help.formats.png")),
+        (localized("One Mac icon with several sizes"), localized("help.formats.icns")),
+        (localized("A folder of images at standard sizes"), localized("help.formats.iconset")),
+        (localized("A design you can edit again"), localized("help.formats.editable")),
+      ]
+    case .application:
+      return [
+        (localized("Build the icon in layers"), localized("help.application.layers")),
+        (localized("Change the background or tint one layer"), localized("help.application.colors")),
+        (localized("See how the icon looks in Dark or Mono"), localized("help.application.appearance")),
+        (localized("Keep the layers for Icon Composer or Xcode"), localized("help.application.composer")),
+        (localized("Share the artwork and original files"), localized("help.application.assets")),
+      ]
+    case .batch:
+      return [
+        (localized("Set up one example first"), localized("help.batch.setup")),
+        (localized("Choose the batch inputs"), localized("help.batch.inputs")),
+        (localized("Save completed icons and retry the rest"), localized("help.batch.retry")),
+      ]
+    case .finder:
+      return [
+        (localized("Export a PNG for Finder"), localized("help.finder.export")),
+        (localized("Copy the image and paste it in Get Info"), [
+          localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."),
+          localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."),
+          localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."),
+        ].joined(separator: "\n\n")),
+        (localized("Start from an App Icon ZIP"), localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above.")),
+      ]
+    }
+  }
+}

@@ -12,7 +12,7 @@ app="$scratch/Icon Kiln.app"
 bin="$app/Contents/MacOS/IconKiln"
 codesign --verify --deep --strict "$app"
 test "$(lipo -archs "$bin")" = "$arch"
-for key in CFBundleShortVersionString CFBundleVersion LSMinimumSystemVersion CFBundleIdentifier; do
+for key in CFBundleShortVersionString CFBundleVersion LSMinimumSystemVersion CFBundleIdentifier CFBundleIconFile; do
   test "$(/usr/libexec/PlistBuddy -c "Print $key" "$app/Contents/Info.plist")" = \
     "$(/usr/libexec/PlistBuddy -c "Print $key" "$repo/macos/Info.plist")"
 done
@@ -23,5 +23,31 @@ for language in zh-Hans en; do
 done
 cmp "$repo/LICENSE" "$app/Contents/Resources/LICENSE"
 cmp "$repo/NOTICE.md" "$app/Contents/Resources/NOTICE.md"
-test -s "$app/Contents/Resources/AppIcon.icns"
+iconset="$scratch/AppIcon.iconset"
+iconutil -c iconset "$app/Contents/Resources/AppIcon.icns" -o "$iconset"
+for edge in 16 32 128 256 512; do
+  for scale in 1 2; do
+    suffix=""
+    if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
+    pixels=$((edge * scale))
+    dimensions=$(sips -g pixelWidth -g pixelHeight "$iconset/icon_${edge}x${edge}${suffix}.png" | awk '/pixel(Width|Height):/ {print $2}')
+    [[ "$dimensions" == "$pixels"$'\n'"$pixels" ]]
+  done
+done
+sdk=$(xcrun vtool -show-build "$bin" | awk '$1 == "sdk" {print $2}')
+if (( ${sdk%%.*} >= 27 )); then
+  test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconName' "$app/Contents/Info.plist")" = AppIcon
+  xcrun assetutil --info "$app/Contents/Resources/Assets.car" > "$scratch/assets.json"
+  python3 - "$scratch/assets.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1]) as catalog:
+    appearances = {asset.get("Appearance") for asset in json.load(catalog)
+                   if asset.get("AssetType") == "IconImageStack" and asset.get("Name") == "AppIcon"}
+expected = {"NSAppearanceNameAqua", "NSAppearanceNameDarkAqua", "ISAppearanceTintable"}
+if not expected.issubset(appearances):
+    sys.exit("Missing layered AppIcon appearances: " + str(expected - appearances))
+PY
+fi
 echo "Verified package metadata, $arch executable, signature, license, notices and icon."

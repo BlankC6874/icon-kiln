@@ -9,6 +9,7 @@ let package = Package(
     targets: [
         .target(name: "IconKilnCore", resources: [.process("Resources")]),
         .executableTarget(name: "IconKiln", dependencies: ["IconKilnCore"]),
-        .testTarget(name: "IconKilnCoreTests", dependencies: ["IconKilnCore"])
+        .testTarget(name: "IconKilnCoreTests", dependencies: ["IconKilnCore"]),
+        .testTarget(name: "IconKilnTests", dependencies: ["IconKiln", "IconKilnCore"])
     ]
 )

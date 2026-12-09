@@ -40,7 +40,34 @@ final class BatchSession: ObservableObject {
   private var task: Task<Void, Never>?
   private var files: BatchFiles?
   private var bytes = 0
+  // A successful row stays in this batch through cancellation and retries.
+  private var savedSuccesses = 0
   var successes: Int { rows.filter { $0.state == .success }.count }
+  var hasUnsavedResults: Bool { successes > savedSuccesses }
+
+  var templateDescription: String {
+    let layout: String
+    switch template.template {
+    case .finderBadge: layout = localized("Badge")
+    case .finderTinted: layout = localized("Tinted")
+    case .finderCover: layout = localized("Cover")
+    default: return template.template.title
+    }
+    return localized("Folder") + " · " + layout
+  }
+
+  var formatDescription: String {
+    switch format {
+    case .png: return localized("PNG · \(template.size) px")
+    case .icns, .iconset: return localized("\(format.title) · 10 standard slots (16–1024 px)")
+    case .composer, .materials: return localized("\(format.title) · 1024 × 1024 px canvas")
+    }
+  }
+
+  var replacementDescription: String {
+    guard let index = template.batchImageIndex else { return localized("Add each input as a new bottom layer") }
+    return template.layers[index].name
+  }
 
   init(template: IconProject, format: ExportFormat) {
     self.template = template
@@ -48,15 +75,22 @@ final class BatchSession: ObservableObject {
   }
 
   func choose() {
+    guard !running, !saving else { return }
     let panel = NSOpenPanel()
     panel.allowedContentTypes = IconLayer.importTypes
     panel.allowsMultipleSelection = true
     guard panel.runModal() == .OK else { return }
+    begin(with: panel.urls)
+  }
+
+  func begin(with urls: [URL]) {
+    guard !running, !saving else { return }
     do {
-      let entries = try BatchInput.plan(panel.urls, format: format)
+      let entries = try BatchInput.plan(urls, format: format)
       files = try BatchFiles()
       rows = entries.map { Row(input: $0) }
       bytes = 0
+      savedSuccesses = 0
       start()
     } catch { message = error.localizedDescription }
   }
@@ -111,6 +145,8 @@ final class BatchSession: ObservableObject {
         message += localized(" · Fix the source files and retry")
       } else if rows.contains(where: { $0.state == .cancelled }) {
         message += localized(" · Cancelled items can be retried")
+      } else if hasUnsavedResults {
+        message += localized(" · Ready to save as ZIP")
       }
       task = nil
       if NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow {
@@ -123,19 +159,29 @@ final class BatchSession: ObservableObject {
     }
   }
 
-  func save() {
-    guard !running, !saving, successes > 0, let files else { return }
+  func save(then onSaved: (() -> Void)? = nil) {
+    guard !running, !saving, successes > 0 else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.zip]
     panel.nameFieldStringValue = "icons.zip"
     guard panel.runModal() == .OK, let url = panel.url else { return }
+    save(to: url, then: onSaved)
+  }
+
+  func save(to url: URL, then onSaved: (() -> Void)? = nil) {
+    guard !running, !saving, successes > 0, let files else { return }
     saving = true
     Task {
-      defer { saving = false }
       do {
         try await Task.detached { try files.save(to: url) }.value
+        savedSuccesses = successes
         message = localized("Saved \(url.lastPathComponent) · \(successes) items")
-      } catch { message = error.localizedDescription }
+        saving = false
+        onSaved?()
+      } catch {
+        saving = false
+        message = error.localizedDescription
+      }
     }
   }
 }
