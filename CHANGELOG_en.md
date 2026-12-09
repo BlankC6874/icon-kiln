@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Rename the canvas style, background and edge padding controls · 261c44e
+
+### Changes
+
+The [canvas inspector](Sources/IconKiln/IconKilnApp.swift) now uses **样式**, **背景** and **边缘留白（适用所有图层）**. Both READMEs use the new labels.
+
+### Verification
+
+Selected the app icon template in the unzipped arm64 build and checked all three visible labels and accessibility names. The full padding label and its percentage fit in a 650-point-wide window. Package verification and both README tree checks passed.
+
 ## 2026-12-09 · Show layer scope in the padding and scale slider labels · 1dd065e
 
 ### Changes
