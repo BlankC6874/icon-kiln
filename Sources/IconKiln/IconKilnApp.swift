@@ -98,7 +98,7 @@ private struct EditorView: View {
     let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
     let current = renderedRequest == request
     let failure = failedRequest == request ? appleFailure : nil
-    let caption = !hasArtwork ? nil : current ? "Apple 渲染" : failure == nil ? "正在更新…" : "预览未更新"
+    let caption = hasArtwork && !current ? (failure == nil ? "正在更新…" : "预览未更新") : nil
     return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
