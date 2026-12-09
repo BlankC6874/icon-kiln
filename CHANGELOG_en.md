@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Show five native macOS icons on the empty canvas · b39f9c6
+
+### Changes
+
+The [template browser](Sources/IconKiln/TemplateBrowser.swift) shows unmodified [system artwork](Sources/IconKilnCore/SystemIcon.swift) for applications, folders, documents, the system disk and removable media. Selecting a card shows the system icon on the empty canvas. Importing adds the current layers to the previews. The folder has one card with badge, tint and cover compositions. The catalog drops the original-image template and hand-drawn styles.
+
+### Verification
+
+All 12 Swift tests passed on arm64 macOS 27.2.1. Built with `bash Scripts/PackageMacOS.sh`, launched from the extracted ZIP and visually checked the five empty-state icons, including the silver system disk and orange removable drive. Imported a photo and saved six distinct 256 px compositions. Switched between Apple rendering and the approximate preview. Clearing restored the native artwork. `CheckClassicExports.mjs` verified project restoration and ten matching ICNS and iconset sizes. `CheckNativePNG.mjs` verified alpha samples from a legacy project. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+### Compatibility and migration
+
+New projects start with the system folder. Existing files retain their saved compositions and layers. The [archived project](Tests/fixtures/alpha-bands-v1.iconkiln) exercises original-image compatibility.
+
 ## 2026-12-09 · Compare current artwork in the template browser · 2d5b519
 
 ### Changes

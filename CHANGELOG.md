@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 在空画布展示五种 macOS 系统原图 · b39f9c6
+
+### 工作内容
+
+[模板浏览器](Sources/IconKiln/TemplateBrowser.swift)从[本机系统图标](Sources/IconKilnCore/SystemIcon.swift)展示应用图标、文件夹、文档、系统盘和可移动介质。选中后可在主画布查看原图，导入后用当前图层预览。文件夹只有一张卡，构图在徽标、着色和封面之间切换。「原图」和手绘样式移出目录。
+
+### 验证
+
+在 arm64 macOS 27.2.1 上运行 `swift test`，12 个测试通过。从 `bash Scripts/PackageMacOS.sh` 生成的 ZIP 解压启动，目视核对空画布的五张原图，包括银色系统盘与橙色可移动介质。导入照片，保存六种不同的 256 px 静态构图；切换应用图标的 Apple 渲染与近似预览。清除后恢复系统原图。`CheckClassicExports.mjs` 核对重开项目后的 PNG 与十个 ICNS、iconset 尺寸。`CheckNativePNG.mjs` 核对旧项目的透明度采样。macOS 14、26 及 Intel 实机待验。
+
+### 兼容与迁移
+
+新项目默认选中系统文件夹。已有项目保留保存时的模板与图层，可用[旧版项目样本](Tests/fixtures/alpha-bands-v1.iconkiln)复核原图构图。
+
 ## 2026-12-09 · 在模板浏览器中比较当前作品 · 2d5b519
 
 ### 工作内容
