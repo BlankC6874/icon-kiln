@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Show hover help beside the disabled crop option · f75bc40
+
+### Changes
+
+The [inspector](Sources/IconKiln/IconKilnApp.swift) tracks the pointer across the entire crop row while the checkbox stays disabled. Entering the row displays the reason beside it inside the inspector. Leaving dismisses the text. The checkbox exposes the same explanation to accessibility tools.
+
+### Verification
+
+Imported REAPER.app in the unzipped application on arm64 macOS 27.2.1 and confirmed the disabled checkbox in the app icon template. All 16 Swift tests, 12 script tests and both README tree checks passed. XCTest timed out while enabling UI automation. Visible pointer entry and exit remain to be confirmed.
+
 ## 2026-12-09 · Preserve transparent edges when importing legacy app icons · d5fd4a6
 
 ### Changes
