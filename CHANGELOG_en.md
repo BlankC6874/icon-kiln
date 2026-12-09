@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Align the restart button within the language settings group · 743159f
+
+### Changes
+
+[Language settings](Sources/IconKiln/AppSettings.swift) keeps the picker, explanation and conditional Restart Now button in one group. The restart button aligns with the right edge of Check Now in Updates.
+
+### Verification
+
+Opened Settings with ⌘, in the unpacked arm64 app on macOS 27.2.1. Switched from Chinese to English and back. Both interfaces displayed three rows in one rounded group with the two buttons aligned at their right edges. After restarting in English, the language group returned to two rows.
+
 ## 2026-12-09 · Restart from language settings and resume editing a saved project · 7fd065f
 
 ### Changes
