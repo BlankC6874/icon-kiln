@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Preview icons at the resolution used by each export format · cc093b0
+
+### Changes
+
+Every template now previews PNG at the selected output size. Switching to ICNS or iconset ZIP shows the largest 1024-pixel slot. The suggested filenames are `icon.icns` and `iconset.zip`. For App Icon, the canvas scales the current Apple render to the selected PNG size and reuses the master when that size changes. Both layered ZIP formats use the full 1024 × 1024 canvas. Switching back to PNG restores the last size. See the [editor preview](Sources/IconKiln/IconKilnApp.swift) and [export size rules](Sources/IconKilnCore/ExportFormat.swift).
+
+### Verification
+
+In the previous packaged arm64 app on macOS 27.2.1, selected 64- and 1024-pixel PNG in turn for the same photo on the Folder template, switching to ICNS each time. The canvas showed different levels of detail. The two exported ICNS files were byte-identical. Repeated the sequence with Folder and App Icon in the fixed, unpacked app. In a 496 × 384-pixel crop from each canvas, the two PNG previews differed. Both ICNS previews matched the 1024-pixel PNG preview pixel for pixel.
+
+Compared 100 single exports from each build across 16 current and legacy compositions using saved PNG sizes of 64 and 512 pixels. Decoding with `iconutil` and Pillow confirmed identical pixels before and after the fix for every PNG and every multi-size slot. In the fixed build, all 15 non-app compositions showed the exact pixels from the 1024-pixel slot for both ICNS and iconset ZIP. Both layered archives retained the same assets and manifests. All 36 batch outputs from the six current static compositions matched their corresponding single exports at every size. All 19 tests passed with `swift test`. macOS 14, macOS 26 and Intel hardware remain untested.
+
+### Compatibility and migration
+
+Existing projects retain their saved PNG size. Previously exported ICNS, iconsets and layered assets can still be used.
+
 ## 2026-12-09 · Export the current app icon appearance to ICNS, PNG and iconset · 38587e2
 
 ### Changes
