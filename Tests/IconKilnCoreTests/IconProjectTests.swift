@@ -55,6 +55,53 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(try project.render(edge: 128), red)
   }
 
+  func testCropAvailabilityFollowsImageAndFrame() throws {
+    let square = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg"))
+    let wide = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    var project = IconProject()
+    project.layers = [square, wide]
+    project.padding = 0.13
+    var availability: [UUID: Bool] = [:]
+    func render(layered: Bool = false) throws -> Data {
+      try project.render(edge: 128, layeredPreview: layered) { availability[$0] = $1 }
+    }
+
+    let fit = try render()
+    XCTAssertEqual(availability, [square.id: false, wide.id: true])
+    project.layers[0].fillFrame = true
+    XCTAssertEqual(try render(), fit)
+    project.layers[1].fillFrame = true
+    XCTAssertNotEqual(try render(), fit)
+    project.template = .systemDocument
+    _ = try render()
+    XCTAssertEqual(availability[square.id], true)
+    project.template = .finderCover
+    _ = try render()
+    XCTAssertEqual(availability, [square.id: false, wide.id: false])
+    _ = try render(layered: true)
+    XCTAssertEqual(availability, [square.id: false, wide.id: true])
+  }
+
+  func testCropUsesOrientedSourceDimensionsBeforeThumbnailRounding() throws {
+    let bitmap = try Artwork.bitmap(480, 440)
+    let jpeg = NSMutableData()
+    let output = try XCTUnwrap(
+      CGImageDestinationCreateWithData(jpeg, UTType.jpeg.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(output, try XCTUnwrap(bitmap.makeImage()),
+      [kCGImagePropertyOrientation: 6] as CFDictionary)
+    XCTAssertTrue(CGImageDestinationFinalize(output))
+    var project = IconProject()
+    project.template = .systemDocument // 440 × 480
+    project.layers = [IconLayer(name: "Portrait", content: .image(jpeg as Data))]
+    var canCrop: Bool?
+    _ = try project.render(edge: 16) { _, available in canCrop = available }
+    XCTAssertEqual(canCrop, false)
+    project.layers[0].content = .image(Data(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1023'><rect width='1024' height='1023'/></svg>".utf8))
+    _ = try project.render(edge: 16, layeredPreview: true) { _, available in canCrop = available }
+    XCTAssertEqual(canCrop, true)
+  }
+
   func testNativeCatalogAndLegacyOriginalProject() throws {
     XCTAssertEqual(SystemIcon.allCases, [.application, .folder, .document, .disk, .removable])
     XCTAssertEqual(IconProject().template, .finderBadge)

@@ -4,9 +4,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private actor PreviewRenderer {
-  func render(_ project: IconProject, layered: Bool) throws -> Data {
+  func render(_ project: IconProject, layered: Bool) throws -> (png: Data, crop: [UUID: Bool]) {
     try Task.checkCancellation()
-    return try project.render(edge: project.size, layeredPreview: layered)
+    var crop: [UUID: Bool] = [:]
+    let png = try project.render(edge: project.size, layeredPreview: layered) { crop[$0] = $1 }
+    return (png, crop)
   }
 }
 
@@ -15,6 +17,7 @@ final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   @Published var selected: UUID?
   @Published private(set) var preview: Data?
+  @Published private(set) var cropAvailability: [UUID: Bool] = [:]
   @Published private(set) var ready = false
   @Published private(set) var busy = false
   @Published var status = ""
@@ -100,7 +103,13 @@ final class EditorSession: ObservableObject {
   }
 
   private func apply(_ state: IconProject) {
-    if format.layered != (state.exportFormat ?? .png).layered { preview = nil }
+    let formatChanged = format.layered != (state.exportFormat ?? .png).layered
+    if formatChanged { preview = nil }
+    if formatChanged || state.template != project.template
+      || state.layers.map(\.content) != project.layers.map(\.content)
+    {
+      cropAvailability = [:]
+    }
     if state.template.systemIcon == .folder { folderMode = state.template }
     project = state
     if !format.layered { classicFormat = format }
@@ -117,9 +126,10 @@ final class EditorSession: ObservableObject {
     status = "正在生成预览…"
     rendering = Task {
       do {
-        let png = try await renderer.render(state, layered: format.layered)
+        let result = try await renderer.render(state, layered: format.layered)
         guard revision == request else { return }
-        preview = png
+        cropAvailability = result.crop
+        preview = result.png
         ready = true
         status = ""
       } catch {

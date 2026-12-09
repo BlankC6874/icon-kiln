@@ -323,7 +323,16 @@ private struct EditorView: View {
           if session.format.layered
             || ![.finderCover, .documentCover].contains(session.project.template)
           {
-            Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+            let available = session.cropAvailability[layer.id]
+            let reason = available == nil ? "正在检查素材与画框的宽高比。" : "素材与画框的宽高比相同，填满后无需裁切。"
+            Toggle("填满并裁切", isOn: available == true ? layerSetting(\.fillFrame, layer) : .constant(false))
+              .disabled(available != true)
+              .accessibilityHint(available == true ? "等比放大素材，裁掉超出画框的部分。" : reason)
+              .overlay {
+                if available != true {
+                  Color.clear.contentShape(Rectangle()).help(reason).accessibilityHidden(true)
+                }
+              }
           }
           Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
         }
