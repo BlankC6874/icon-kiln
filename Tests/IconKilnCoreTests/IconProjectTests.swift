@@ -38,7 +38,7 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.layers = [photo]
     var previews = Set<Data>()
-    for template in IconTemplate.allCases {
+    for template in IconTemplate.allCases where template != .application {
       project.template = template
       let data = try project.render(edge: 128)
       XCTAssertTrue(previews.insert(data).inserted, template.title)
@@ -118,6 +118,34 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNil(legacy.template.systemIcon)
     let source = try PNGIcon(file: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
+  }
+
+  func testAppIconFormatAndAppearanceSurviveReopening() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    // Older layered projects stored the last classic template in this field.
+    project.template = .systemDocument
+    project.exportFormat = .composer
+    try project.save(to: file)
+    project = try IconProject.open(file)
+    XCTAssertEqual(project.template, .application)
+    XCTAssertEqual(project.generation, 27)
+    XCTAssertEqual(project.appearance, .standard)
+    XCTAssertEqual(project.availableFormats, ExportFormat.allCases)
+
+    project.exportFormat = .icns
+    project.generation = 26
+    project.appearance = .dark
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+    // A stale classic raster must never become an app icon.
+    XCTAssertThrowsError(try ExportFormat.icns.write(project: project, preview: Data(), to: file))
+
+    for template in [IconTemplate.finderBadge, .systemDocument, .systemDisk, .systemRemovable] {
+      project.template = template
+      XCTAssertEqual(project.availableFormats, [.png, .icns, .iconset])
+    }
   }
 
   func testApplicationIconImportsAsAPortablePNGAndRejectsAnEmptyPackage() throws {

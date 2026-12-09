@@ -33,8 +33,8 @@ struct IconKilnApp: App {
               .keyboardShortcut("s", modifiers: [.command, .shift])
               .disabled(session.project.layers.isEmpty)
             Divider()
-            Button(localized("Export…"), action: session.export).keyboardShortcut("s")
-              .disabled(!session.ready)
+            Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
+              .disabled(editorActions?.export == nil)
             Button(localized("Batch Export…")) { editorActions?.openBatch() }
               .keyboardShortcut("b", modifiers: [.command, .shift])
           }.disabled(editorActions == nil || session.busy)
@@ -70,6 +70,7 @@ private struct EditorActions: FocusedValueKey {
   typealias Value = EditorActions
   let addText: () -> Void
   let openBatch: () -> Void
+  let export: (() -> Void)?
 }
 
 private extension FocusedValues {
@@ -119,8 +120,6 @@ private struct EditorView: View {
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
-  @State private var generation = 27
-  @State private var appearance = AppleIconPreview.Appearance.standard
   @State private var renderAttempt = 0
   @State private var hoveringAppearance = false
   @State private var renderedRequest: AppleRequest?
@@ -128,7 +127,7 @@ private struct EditorView: View {
   @State private var failedRequest: AppleRequest?
   @State private var appleFailure = ""
 
-  private let appearanceHelp = localized("Default and Dark change the preview. Both export the same .icon design, so you only need to export once.")
+  private let appearanceHelp = localized("PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.")
 
   private struct AppleRequest: Equatable {
     let project: IconProject
@@ -140,18 +139,21 @@ private struct EditorView: View {
 
   var body: some View {
     let request = AppleRequest(
-      project: TemplateBrowser.composition(session.project), generation: generation,
-      appearance: appearance, documentID: session.documentID, attempt: renderAttempt)
+      project: TemplateBrowser.composition(session.project), generation: session.project.generation,
+      appearance: session.project.appearance, documentID: session.documentID, attempt: renderAttempt)
     let hasArtwork = !request.project.layers.isEmpty
     let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
     let current = renderedRequest == request
+    let requiresAppleImage = session.project.template == .application && !session.format.layered
+    let canExport = session.ready && (!requiresAppleImage || current)
+    let export = { session.export(applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
     return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = session.format.layered ? apple?.png : session.preview,
+            if let data = session.project.template == .application ? apple?.png : session.preview,
               let image = NSImage(data: data)
             {
               GeometryReader { geometry in
@@ -184,14 +186,14 @@ private struct EditorView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
             } else if !session.project.layers.isEmpty {
-              if session.format.layered, failure != nil {
+              if session.project.template == .application, failure != nil {
                 Label(localized("Apple preview unavailable"), systemImage: "photo")
               } else {
-                ProgressView(session.format.layered ? localized("Generating Apple preview…") : localized("Generating preview…"))
+                ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
               }
             } else {
               VStack(spacing: 10) {
-                if let icon = session.format.layered ? SystemIcon.application : session.project.template.systemIcon,
+                if let icon = session.project.template.systemIcon,
                   let image = icon.image
                 {
                   Image(decorative: image, scale: 1).resizable().scaledToFit()
@@ -214,19 +216,19 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
-          if session.format.layered && hasArtwork {
+          if session.project.template == .application && hasArtwork {
             VStack(spacing: 6) {
               HStack {
                 if let failure {
                   Text((apple == nil ? "" : localized("Showing the previous preview. ")) + failure)
                   Button(localized("Retry")) { renderAttempt += 1 }
                 } else if current, let apple {
-                  Text(localized("Apple render · ictool \(apple.version) · macOS \(String(generation))"))
+                  Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
                 } else if apple != nil {
                   Text(localized("Updating. Showing the previous Apple preview…"))
                 }
               }.font(.caption)
-              Picker(localized("Preview Appearance"), selection: $appearance) {
+              Picker(localized("Preview Appearance"), selection: setting(\.appearance)) {
                 ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
               }
               .pickerStyle(.segmented)
@@ -292,20 +294,20 @@ private struct EditorView: View {
           .font(.callout).foregroundStyle(.secondary).lineLimit(2)
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
-          ForEach(ExportFormat.allCases, id: \.self) { Text($0.title).tag($0) }
+          ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
         }.fixedSize()
         if session.format == .png {
           Picker(localized("Size"), selection: setting(\.size)) {
             ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
           }.fixedSize()
         }
-        Button(localized("Export…")) { session.export() }.buttonStyle(.borderedProminent)
-          .disabled(!session.ready)
+        Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+          .disabled(!canExport)
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
-      addText: { editText(nil) }, openBatch: { batchSheet = true }))
+      addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration())
     .task(id: request) {
       failedRequest = nil
@@ -409,8 +411,8 @@ private struct EditorView: View {
   @ViewBuilder private var inspector: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(localized("Canvas")).font(.headline)
-      if session.format.layered {
-        Picker(localized("Style"), selection: $generation) {
+      if session.project.template == .application {
+        Picker(localized("Style"), selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
@@ -472,7 +474,7 @@ private struct EditorView: View {
           Button(localized("Edit Text…")) { editText(text) }
           ColorPicker(localized("Text Color"), selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
-          if session.format.layered
+          if session.project.template == .application
             || ![.finderCover, .documentCover].contains(session.project.template)
           {
             let available = session.cropAvailability[layer.id]
@@ -486,7 +488,7 @@ private struct EditorView: View {
           }
           Toggle(localized("Remove Top-Left Color"), isOn: layerSetting(\.removeBackground, layer))
         }
-        if session.format.layered {
+        if session.project.template == .application {
           Toggle(
             localized("Tint Icon Layer"),
             isOn: Binding(

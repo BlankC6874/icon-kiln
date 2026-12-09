@@ -12,11 +12,12 @@ public enum EditorError: LocalizedError {
 }
 
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
-  case original, tile, folder, document
+  case application, original, tile, folder, document
   case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
   case systemDocument, systemDisk, systemRemovable
   public var title: String {
     switch self {
+    case .application: return localized("App Icon")
     case .original: return localized("Original")
     case .tile: return localized("Base Plate")
     case .folder: return localized("Folder")
@@ -100,6 +101,21 @@ public struct IconProject: Codable, Equatable, Sendable {
   public private(set) var version = 1
   public var template: IconTemplate = .finderBadge
   public var exportFormat: ExportFormat?
+  private var designGeneration: Int?
+  private var previewAppearance: AppleIconPreview.Appearance?
+  public var generation: Int {
+    get { designGeneration ?? 27 }
+    set { designGeneration = newValue }
+  }
+  public var appearance: AppleIconPreview.Appearance {
+    get { previewAppearance ?? .standard }
+    set { previewAppearance = newValue }
+  }
+
+  public var availableFormats: [ExportFormat] {
+    ExportFormat.allCases.filter { template == .application || !$0.layered }
+  }
+
   public var background = Ink(79, 142, 190)
   public var transparent = true
   public var padding = 0.0
@@ -110,7 +126,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   public func validated(checkImages: Bool = false) throws {
     guard version == 1 else { throw EditorError.message(localized("This project version is not supported.")) }
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
-      PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
+      [26, 27].contains(generation), PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
     else {
       throw EditorError.message(localized("Invalid project dimensions, padding, or layer count (maximum 16 layers)."))
     }
@@ -145,8 +161,10 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static func open(_ url: URL) throws -> Self {
     let data = try boundedRead(url, limit: assetLimit + 1024 * 1024)
     guard data.starts(with: Data("bplist00".utf8)),
-      let project = try? PropertyListDecoder().decode(Self.self, from: data)
+      var project = try? PropertyListDecoder().decode(Self.self, from: data)
     else { throw EditorError.message(localized("Could not read the Icon Kiln project.")) }
+    // Earlier projects identified the app canvas by its layered export format.
+    if project.exportFormat?.layered == true { project.template = .application }
     try project.validated(checkImages: true)
     return project
   }

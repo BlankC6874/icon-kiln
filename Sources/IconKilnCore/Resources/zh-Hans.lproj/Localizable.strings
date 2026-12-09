@@ -50,7 +50,7 @@
 "Cover" = "封面";
 "Dark" = "深色";
 "Default" = "默认";
-"Default and Dark change the preview. Both export the same .icon design, so you only need to export once." = "在 Icon Kiln 里选「默认」，只决定你现在看到哪种预览。选「默认」和选「深色」导出的 .icon 相同，不需要分别导出两次。";
+"PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances." = "PNG、ICNS 和 iconset 会保存当前预览的外观。「应用图标 ZIP」内的一份 .icon 适用于所有外观。";
 "Delete Layer" = "删除图层";
 "Delete Selected Layer" = "删除所选图层";
 "Document" = "文档";

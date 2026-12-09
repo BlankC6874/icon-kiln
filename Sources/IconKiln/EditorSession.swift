@@ -29,13 +29,13 @@ final class EditorSession: ObservableObject {
     set { edit { $0.exportFormat = newValue } }
   }
 
-  func selectTemplate(_ template: IconTemplate?) {
+  func selectTemplate(_ template: IconTemplate) {
     edit { state in
-      if let template {
-        state.template = template
-        if format.layered { state.exportFormat = classicFormat }
-      } else if !format.layered {
+      state.template = template
+      if template == .application && state.exportFormat == nil {
         state.exportFormat = .composer
+      } else if !state.availableFormats.contains(format) {
+        state.exportFormat = classicFormat
       }
     }
   }
@@ -105,9 +105,8 @@ final class EditorSession: ObservableObject {
   }
 
   private func apply(_ state: IconProject) {
-    let formatChanged = format.layered != (state.exportFormat ?? .png).layered
-    if formatChanged { preview = nil }
-    if formatChanged || state.template != project.template
+    if state.template != project.template { preview = nil }
+    if state.template != project.template
       || state.layers.map(\.content) != project.layers.map(\.content)
     {
       cropAvailability = [:]
@@ -128,7 +127,7 @@ final class EditorSession: ObservableObject {
     status = localized("Generating preview…")
     rendering = Task {
       do {
-        let result = try await renderer.render(state, layered: format.layered)
+        let result = try await renderer.render(state, layered: state.template == .application)
         guard revision == request else { return }
         cropAvailability = result.crop
         preview = result.png
@@ -242,8 +241,9 @@ final class EditorSession: ObservableObject {
     write(to: url, onSaved: onSaved) { try snapshot.save(to: url) }
   }
 
-  func export() {
+  func export(applePreview: AppleIconPreview?) {
     guard !busy, ready, let preview else { return }
+    guard project.template != .application || format.layered || applePreview != nil else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
     panel.nameFieldStringValue =
@@ -253,7 +253,7 @@ final class EditorSession: ObservableObject {
     guard panel.runModal() == .OK, let url = panel.url else { return }
     let snapshot = project
     let format = format
-    write(to: url) { try format.write(project: snapshot, preview: preview, to: url) }
+    write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 
   private func write(to url: URL, onSaved: ((URL) -> Void)? = nil, operation: @escaping @Sendable () throws -> Void) {

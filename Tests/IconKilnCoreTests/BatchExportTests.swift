@@ -13,7 +13,7 @@ final class BatchExportTests: XCTestCase {
       try BatchInput.plan(Array(repeating: plan[0].source, count: 33), format: .png))
   }
 
-  func testFailedItemCanRetryWithoutChangingSuccessfulItem() throws {
+  func testFailedItemCanRetryWithoutChangingSuccessfulItem() async throws {
     let files = try BatchFiles()
     let root = files.directory.deletingLastPathComponent()
     let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -26,13 +26,16 @@ final class BatchExportTests: XCTestCase {
     var slot = try IconLayer.importing(fixture)
     slot.x = 0.125
     template.layers = [slot, IconLayer(name: "K", content: .text("K"))]
-    XCTAssertThrowsError(try plans[1].write(template: template, format: .png, to: files.directory))
-    _ = try plans[0].write(template: template, format: .png, to: files.directory)
+    do {
+      _ = try await plans[1].write(template: template, format: .png, to: files.directory)
+      XCTFail("Expected invalid input to fail")
+    } catch { XCTAssertTrue(error is PNGError) }
+    _ = try await plans[0].write(template: template, format: .png, to: files.directory)
     let expected = try template.render(edge: template.size)
     XCTAssertEqual(
       try Data(contentsOf: files.directory.appendingPathComponent(plans[0].filename)), expected)
     try Data(contentsOf: fixture).write(to: invalid)
-    _ = try plans[1].write(template: template, format: .png, to: files.directory)
+    _ = try await plans[1].write(template: template, format: .png, to: files.directory)
     XCTAssertEqual(
       try Data(contentsOf: files.directory.appendingPathComponent(plans[1].filename)), expected)
     let archive = root.appendingPathComponent("result.zip")

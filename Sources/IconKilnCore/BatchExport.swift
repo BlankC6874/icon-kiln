@@ -25,7 +25,7 @@ public struct BatchInput: Identifiable, Sendable {
     }
   }
 
-  public func write(template: IconProject, format: ExportFormat, to directory: URL) throws -> Int {
+  public func write(template: IconProject, format: ExportFormat, to directory: URL) async throws -> Int {
     let imported = try IconLayer.importing(source)
     var project = template
     if let index = project.layers.firstIndex(where: {
@@ -39,9 +39,18 @@ public struct BatchInput: Identifiable, Sendable {
     }
     try project.validated()
     try Task.checkCancellation()
-    let preview = try format.layered ? Data() : project.render(edge: project.size)
+    var preview = Data()
+    var applePreview: AppleIconPreview?
+    if !format.layered {
+      if project.template == .application {
+        applePreview = try await AppleIconPreview.render(
+          project, generation: project.generation, appearance: project.appearance)
+      } else {
+        preview = try project.render(edge: project.size)
+      }
+    }
     let output = directory.appendingPathComponent(filename)
-    try format.write(project: project, preview: preview, to: output)
+    try format.write(project: project, preview: preview, applePreview: applePreview, to: output)
     return try output.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   }
 }

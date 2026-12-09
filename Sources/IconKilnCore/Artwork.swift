@@ -265,6 +265,8 @@ extension IconProject {
       ctx.fillPath()
     }
     switch template {
+    case .application:
+      throw PNGError.renderFailed // App icon exports use the Apple-rendered image.
     case .original:
       if !transparent { ctx.fill(canvas) }
       return canvas

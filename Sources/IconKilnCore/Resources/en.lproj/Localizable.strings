@@ -50,7 +50,7 @@
 "Cover" = "Cover";
 "Dark" = "Dark";
 "Default" = "Default";
-"Default and Dark change the preview. Both export the same .icon design, so you only need to export once." = "Default and Dark change the preview. Both export the same .icon design, so you only need to export once.";
+"PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances." = "PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.";
 "Delete Layer" = "Delete Layer";
 "Delete Selected Layer" = "Delete Selected Layer";
 "Document" = "Document";

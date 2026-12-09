@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 
 public struct AppleIconPreview: Sendable {
-  public enum Appearance: String, CaseIterable, Sendable {
+  public enum Appearance: String, CaseIterable, Codable, Sendable {
     case standard = "Default"
     case dark = "Dark"
     case mono = "Mono"
@@ -15,6 +15,7 @@ public struct AppleIconPreview: Sendable {
     }
   }
 
+  static let edge = 1024
   public let png: Data
   public let version: String
 
@@ -47,14 +48,14 @@ public struct AppleIconPreview: Sendable {
       tool,
       arguments: [
         document.path, "--export-image", "--output-file", output.path,
-        "--platform", "macOS", "--rendition", appearance.rawValue, "--width", "512", "--height",
-        "512",
+        "--platform", "macOS", "--rendition", appearance.rawValue, "--width", String(edge), "--height",
+        String(edge),
         "--scale", "1", "--design-generation", String(generation),
       ])
     let data = try Data(contentsOf: output)
     let source = try Artwork.rasterSource(data)
-    guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == 512,
-      image.height == 512
+    guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == edge,
+      image.height == edge
     else { throw PNGError.renderFailed }
     return Self(png: data, version: "\(version.release) (\(version.build))")
   }

@@ -84,7 +84,7 @@ final class BatchSession: ObservableObject {
         rows[i].state = .working
         let input = rows[i].input
         let worker = Task.detached { [template, format] in
-          try input.write(template: template, format: format, to: files.directory)
+          try await input.write(template: template, format: format, to: files.directory)
         }
         let output = files.directory.appendingPathComponent(input.filename)
         do {

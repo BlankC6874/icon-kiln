@@ -26,7 +26,7 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     }
   }
 
-  public func write(project: IconProject, preview: Data, to url: URL) throws {
+  public func write(project: IconProject, preview: Data, applePreview: AppleIconPreview? = nil, to url: URL) throws {
     if layered {
       try LayeredExport.write(project, materials: self == .materials, to: url)
       return
@@ -34,7 +34,12 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     guard let classic = ClassicExport(rawValue: rawValue) else {
       throw EditorError.message(localized("Unrecognized export format."))
     }
-    try classic.write(project: project, preview: preview, to: url)
+    if project.template == .application {
+      guard let applePreview else { throw PNGError.renderFailed }
+      try classic.write(applePreview: applePreview, size: project.size, to: url)
+    } else {
+      try classic.write(project: project, preview: preview, to: url)
+    }
   }
 
   static func archive(_ directory: URL, to url: URL) throws {
