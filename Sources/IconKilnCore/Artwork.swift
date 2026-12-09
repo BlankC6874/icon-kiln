@@ -40,6 +40,35 @@ enum Artwork {
     return image
   }
 
+  static func applicationIcon(at url: URL) throws -> Data {
+    let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
+    guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
+      Bundle(url: url)?.executableURL != nil
+    else { throw EditorError.message("请选择有效的 Mac 应用（.app）。") }
+
+    // Ask Finder's icon provider for the selected file, including custom icons.
+    // Only the rendered pixels enter the project, so it can reopen independently.
+    let icon = NSWorkspace.shared.icon(forFile: url.path)
+    let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let ctx = try bitmap(1024, 1024)
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+    icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
+    guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
+    return try png(result)
+  }
+
+  static func png(_ image: CGImage) throws -> Data {
+    let bytes = NSMutableData()
+    guard
+      let dest = CGImageDestinationCreateWithData(bytes, UTType.png.identifier as CFString, 1, nil)
+    else { throw PNGError.renderFailed }
+    CGImageDestinationAddImage(dest, image, nil)
+    guard CGImageDestinationFinalize(dest) else { throw PNGError.renderFailed }
+    return bytes as Data
+  }
+
   static func rasterSource(_ data: Data) throws -> CGImageSource {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
       CGImageSourceGetCount(source) > 0, CGImageSourceGetStatus(source) == .statusComplete
@@ -147,13 +176,8 @@ extension IconProject {
       }
       ctx.restoreGState()
     }
-    let bytes = NSMutableData()
-    guard let image = ctx.makeImage(),
-      let dest = CGImageDestinationCreateWithData(bytes, UTType.png.identifier as CFString, 1, nil)
-    else { throw PNGError.renderFailed }
-    CGImageDestinationAddImage(dest, image, nil)
-    guard CGImageDestinationFinalize(dest) else { throw PNGError.renderFailed }
-    return bytes as Data
+    guard let image = ctx.makeImage() else { throw PNGError.renderFailed }
+    return try Artwork.png(image)
   }
 
   private func drawTemplate(in ctx: CGContext) throws -> CGRect {

@@ -108,7 +108,7 @@ private struct EditorView: View {
                     .frame(maxWidth: 140, maxHeight: 140)
                 }
                 Button("导入素材…", action: session.choose)
-                Text("拖入 PNG、JPEG、静态 SVG 或已有项目。").font(.callout).foregroundStyle(.secondary)
+                Text("拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。").font(.callout).foregroundStyle(.secondary)
               }
             }
           }

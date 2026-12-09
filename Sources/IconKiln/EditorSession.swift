@@ -131,7 +131,7 @@ final class EditorSession: ObservableObject {
   func choose() {
     guard !busy else { return }
     let panel = NSOpenPanel()
-    panel.allowedContentTypes = [.png, .jpeg, .svg, Self.projectType]
+    panel.allowedContentTypes = IconLayer.importTypes + [Self.projectType]
     panel.allowsMultipleSelection = true
     if panel.runModal() == .OK { load(panel.urls) }
   }

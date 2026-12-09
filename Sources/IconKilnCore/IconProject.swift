@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import UniformTypeIdentifiers
 
 public enum EditorError: LocalizedError {
   case message(String)
@@ -69,7 +70,13 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     self.name = name
     self.content = content
   }
+  public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
+
   public static func importing(_ url: URL) throws -> Self {
+    if url.pathExtension.lowercased() == "app" {
+      return Self(
+        name: url.lastPathComponent, content: .image(try Artwork.applicationIcon(at: url)))
+    }
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
     _ = try Artwork.image(bytes, maximum: 256)
     return Self(name: url.lastPathComponent, content: .image(bytes))

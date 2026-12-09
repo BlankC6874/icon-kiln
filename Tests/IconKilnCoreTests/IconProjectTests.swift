@@ -73,6 +73,24 @@ final class IconProjectTests: XCTestCase {
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
   }
 
+  func testApplicationIconImportsAsAPortablePNGAndRejectsAnEmptyPackage() throws {
+    let finder = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let layer = try IconLayer.importing(finder)
+    XCTAssertEqual(layer.name, "Finder.app")
+    guard case .image(let data) = layer.content else { return XCTFail("Expected an image layer") }
+    let source = try Artwork.rasterSource(data)
+    XCTAssertEqual(CGImageSourceGetType(source) as String?, UTType.png.identifier)
+    let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    XCTAssertEqual(image.width, 1024)
+    XCTAssertEqual(image.height, 1024)
+
+    let invalid = FileManager.default.temporaryDirectory.appendingPathComponent(
+      UUID().uuidString + ".app")
+    try FileManager.default.createDirectory(at: invalid, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: invalid) }
+    XCTAssertThrowsError(try IconLayer.importing(invalid))
+  }
+
   func testRasterAndStaticVectorImport() throws {
     let svg = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
     let layer = try IconLayer.importing(svg)

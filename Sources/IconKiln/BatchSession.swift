@@ -49,7 +49,7 @@ final class BatchSession: ObservableObject {
 
   func choose() {
     let panel = NSOpenPanel()
-    panel.allowedContentTypes = [.png, .jpeg, .svg]
+    panel.allowedContentTypes = IconLayer.importTypes
     panel.allowsMultipleSelection = true
     guard panel.runModal() == .OK else { return }
     do {
