@@ -2,6 +2,36 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Group undo and redo in one capsule · 049b68b
+
+### Changes
+
+The two arrows in the [toolbar](Sources/IconKiln/IconKilnApp.swift) share one glass background and remain individually actionable.
+
+### Verification
+
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1. The left arrow removed the imported layer and the right arrow restored it. A screenshot confirmed the shared capsule and center divider. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Label the import button according to canvas contents · 049b68b
+
+### Changes
+
+The [import button](Sources/IconKiln/IconKilnApp.swift) reads 打开… (Open) on an empty canvas and 添加图层… (Add Layers) when it contains layers.
+
+### Verification
+
+Opened a transparent PNG in the packaged app, undid and redid the import, then cleared the canvas. The label followed the layer state at each step.
+
+## 2026-12-09 · Add Finder icon instructions to the export footer · 049b68b
+
+### Changes
+
+A question mark at the lower left of the [editor](Sources/IconKiln/IconKilnApp.swift) and [batch export sheet](Sources/IconKiln/BatchView.swift) opens instructions for applying exported artwork to an app, file or folder.
+
+### Verification
+
+Opened the help in both views and checked the steps. A PNG exported from the editor independently decoded as 256 × 256 RGBA.
+
 ## 2026-12-09 · Align the empty canvas across all five templates · bac03c9
 
 ### Changes
