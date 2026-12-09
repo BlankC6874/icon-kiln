@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Show layer scope in the padding and scale slider labels · 1dd065e
+
+### Changes
+
+The [inspector](Sources/IconKiln/IconKilnApp.swift) labels padding as applying to all layers and scale as applying only to the selected layer. Both sliders use the same wording for accessibility.
+
+### Verification
+
+Imported FMOD Studio.app in the unzipped build on arm64 macOS 27.2.1. Both labels and their percentages were fully visible in a 650-point-wide window. Set padding to 10% and the selected layer’s scale to 80%, then exported an app icon ZIP. The archive passed an integrity check and contained a 1024 × 1024 foreground PNG.
+
 ## 2026-12-09 · Move preview appearance below the canvas and explain its export behavior · c93db6d
 
 ### Changes
