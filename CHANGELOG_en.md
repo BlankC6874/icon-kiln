@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Import the current Finder icon of a Mac app · 7e6c5ba
+
+### Changes
+
+Choose a `.app` in the open panel or drop it onto the canvas. The [importer](Sources/IconKilnCore/IconProject.swift) captures its current Finder icon as one 1024 × 1024 PNG layer stored in the project. The [batch panel](Sources/IconKiln/BatchSession.swift) accepts apps as well. Edited artwork uses the existing export formats and save panel.
+
+### Verification
+
+Used the open panel in the unpacked arm64 app on macOS 27.2.1 to import a sample app with a custom Finder icon. Independently decoded the stored PNG and matched the assigned image pixel for pixel. After editing, reopening and exporting, the source app’s file contents, FinderInfo and resource fork fingerprints matched the originals. `node Scripts/CheckClassicExports.mjs <run-directory>` verified PNG restoration and all ten multi-size representations. A batch import of Finder.app produced a 256 × 256 Finder.png. All 13 Swift tests passed, including rejection of an invalid app directory. Cross-window dragging was not separately exercised by hand in this run.
+
+## 2026-12-09 · Shorten the template heading to 模版 · 7e6c5ba
+
+### Changes
+
+The [template panel](Sources/IconKiln/TemplateBrowser.swift) uses the two-character heading. Both READMEs follow the label shown in the app.
+
+### Verification
+
+Checked the heading in the unpacked app before and after importing an application icon.
+
 ## 2026-12-09 · Show five native macOS icons on the empty canvas · b39f9c6
 
 ### Changes

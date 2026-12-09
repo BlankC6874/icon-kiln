@@ -2,6 +2,26 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 导入 Mac 应用当前的 Finder 图标 · 7e6c5ba
+
+### 工作内容
+
+从打开面板或画布拖放选取 `.app`，[素材导入](Sources/IconKilnCore/IconProject.swift)把 Finder 为该应用显示的图标读成一张 1024 × 1024 PNG 图层，随项目保存。[批量面板](Sources/IconKiln/BatchSession.swift)也可选择应用。编辑后的成品仍通过原有格式和保存面板导出。
+
+### 验证
+
+在 arm64 macOS 27.2.1 从解压的应用通过打开面板导入带自定义图标的测试应用。独立解码项目内的 PNG，与设置的图标逐像素相同。编辑、重开并导出后，测试应用的文件内容、FinderInfo 和资源叉指纹与导入前相同。`node Scripts/CheckClassicExports.mjs <验收目录>` 确认恢复后的 PNG 与全部十个多尺寸成员一致。批量导入 Finder.app，归档中的 Finder.png 解码为 256 × 256。13 个 Swift 测试通过，含无效应用目录的拒绝用例。本次未单独手动走查跨窗口拖放。
+
+## 2026-12-09 · 将右栏标题缩短为「模版」 · 7e6c5ba
+
+### 工作内容
+
+[模版面板](Sources/IconKiln/TemplateBrowser.swift)使用两字标题。两版 README 同步更新操作名称。
+
+### 验证
+
+在本次解压启动的应用中核对空画布与导入后的工作台，右栏均显示「模版」。
+
 ## 2026-12-09 · 在空画布展示五种 macOS 系统原图 · b39f9c6
 
 ### 工作内容
