@@ -2,6 +2,26 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 移除经典导出器中闲置的扩展名与枚举遍历接口 · 742f544
+
+### 工作内容
+
+[经典导出器](Sources/IconKilnCore/ClassicExport.swift)移除未使用的 `suffix` 属性和 `CaseIterable` 遵循。编辑器保存面板和批量文件命名继续从[导出格式](Sources/IconKilnCore/ExportFormat.swift)读取扩展名。
+
+### 验证
+
+在 macOS 27.2.1 arm64 运行 `swift test`，23 项通过。从实际打包的应用打开旧项目并导出 128 px PNG，与 1.0.1 发行验收基线逐字节一致，透明度采样为 0、0、128、255。导入照片、添加文字、撤销和重做，保存项目并重新打开。`Scripts/CheckClassicExports.mjs` 独立解码确认重开前后 256 px PNG 像素一致，ICNS 和 iconset ZIP 的十个槽位名称、尺寸和像素全部匹配。
+
+## 2026-12-09 · 在设计说明中区分图层排序与画布内移动 · 742f544
+
+### 工作内容
+
+[工作台设计说明](DESIGN.md#原生操作)明确「上移」「下移」用于调整图层前后顺序，在画布内拖动用于调整选中图层的位置。后续若引入拖动排序，应保留这两个键盘可操作的按钮。
+
+### 验证
+
+对照[工作台](Sources/IconKiln/IconKilnApp.swift)的图层按钮、画布拖动手势和[图层移动逻辑](Sources/IconKiln/EditorSession.swift)，确认按钮交换相邻图层，画布拖动更新所选图层的坐标。`git diff --check` 通过。
+
 ## 2026-12-09 · 统一 GitHub Release 标题与双语正文格式 · 9d0fa2b
 
 ### 工作内容

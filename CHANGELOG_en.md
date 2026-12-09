@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Remove unused suffix and enumeration APIs from classic exports · 742f544
+
+### Changes
+
+Removed the unused `suffix` property and `CaseIterable` conformance from the [classic exporter](Sources/IconKilnCore/ClassicExport.swift). The editor save panel and batch filename builder continue to get extensions from [ExportFormat](Sources/IconKilnCore/ExportFormat.swift).
+
+### Verification
+
+All 23 Swift tests passed on macOS 27.2.1 arm64. Opened a legacy project in the packaged app and exported a 128 px PNG. It was byte-identical to the 1.0.1 release baseline, with alpha samples of 0, 0, 128 and 255. Imported a photo, added text, used undo and redo, saved the project and reopened it. Independent decoding with `Scripts/CheckClassicExports.mjs` found identical pixels in the 256 px PNG before and after reopening, and matching names, sizes and pixels across all ten ICNS and iconset ZIP slots.
+
+## 2026-12-09 · Clarify layer ordering and canvas movement in the design guide · 742f544
+
+### Changes
+
+The [design guide](DESIGN.md#原生操作) describes Move Up and Move Down as the controls for changing stacking order. Dragging on the canvas repositions the selected layer. The guide retains keyboard-accessible buttons as a requirement for any future list reordering by drag.
+
+### Verification
+
+Checked the layer buttons and drag gesture in the [editor](Sources/IconKiln/IconKilnApp.swift) against the [session implementation](Sources/IconKiln/EditorSession.swift). The buttons swap adjacent layers and the gesture updates coordinates on the selected layer. `git diff --check` passed.
+
 ## 2026-12-09 · Standardize GitHub release titles and bilingual notes · 9d0fa2b
 
 ### Changes
