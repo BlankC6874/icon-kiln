@@ -126,6 +126,8 @@ private struct EditorView: View {
   @State private var applePreview: AppleIconPreview?
   @State private var failedRequest: AppleRequest?
   @State private var appleFailure = ""
+  @State private var resizedPNG: (request: PNGRequest, data: Data)?
+  @State private var resizeFailure: (request: PNGRequest, message: String)?
 
   private let appearanceHelp = localized("PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.")
 
@@ -137,6 +139,16 @@ private struct EditorView: View {
     let attempt: Int
   }
 
+  private struct PNGRequest: Equatable {
+    let master: AppleRequest
+    let edge: Int
+  }
+
+  private static nonisolated func resize(_ master: AppleIconPreview, to edge: Int) async throws -> Data {
+    try Task.checkCancellation()
+    return try master.png(at: edge)
+  }
+
   var body: some View {
     let request = AppleRequest(
       project: TemplateBrowser.composition(session.project), generation: session.project.generation,
@@ -145,15 +157,22 @@ private struct EditorView: View {
     let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
     let current = renderedRequest == request
     let requiresAppleImage = session.project.template == .application && !session.format.layered
-    let canExport = session.ready && (!requiresAppleImage || current)
+    let edge = session.format.previewEdge(pngSize: session.project.size)
+    let pngRequest = requiresAppleImage && edge < IconProject.canvasEdge && apple != nil
+      ? renderedRequest.map { PNGRequest(master: $0, edge: edge) } : nil
+    let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
+    let retainedPNG = resizedPNG?.request.master.documentID == request.documentID ? resizedPNG?.data : nil
+    let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
+    let canExport = session.ready && (!requiresAppleImage || (current && sizeReady))
     let export = { session.export(applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
+    let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
     return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = session.project.template == .application ? apple?.png : session.preview,
+            if let data = session.project.template == .application ? appleCanvas : session.preview,
               let image = NSImage(data: data)
             {
               GeometryReader { geometry in
@@ -186,7 +205,7 @@ private struct EditorView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
             } else if !session.project.layers.isEmpty {
-              if session.project.template == .application, failure != nil {
+              if session.project.template == .application, canvasFailure != nil {
                 Label(localized("Apple preview unavailable"), systemImage: "photo")
               } else {
                 ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
@@ -219,10 +238,10 @@ private struct EditorView: View {
           if session.project.template == .application && hasArtwork {
             VStack(spacing: 6) {
               HStack {
-                if let failure {
-                  Text((apple == nil ? "" : localized("Showing the previous preview. ")) + failure)
+                if let canvasFailure {
+                  Text((apple == nil ? "" : localized("Showing the previous preview. ")) + canvasFailure)
                   Button(localized("Retry")) { renderAttempt += 1 }
-                } else if current, let apple {
+                } else if current && sizeReady, let apple {
                   Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
                 } else if apple != nil {
                   Text(localized("Updating. Showing the previous Apple preview…"))
@@ -309,6 +328,21 @@ private struct EditorView: View {
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
       addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration())
+    .task(id: pngRequest) {
+      resizeFailure = nil
+      guard let pngRequest, let apple else {
+        resizedPNG = nil
+        return
+      }
+      guard resizedPNG?.request != pngRequest else { return }
+      do {
+        let data = try await Self.resize(apple, to: pngRequest.edge)
+        try Task.checkCancellation()
+        resizedPNG = (pngRequest, data)
+      } catch {
+        if !Task.isCancelled { resizeFailure = (pngRequest, error.localizedDescription) }
+      }
+    }
     .task(id: request) {
       failedRequest = nil
       if !hasArtwork || renderedRequest?.documentID != request.documentID {

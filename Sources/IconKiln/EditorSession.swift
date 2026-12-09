@@ -4,10 +4,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private actor PreviewRenderer {
-  func render(_ project: IconProject, layered: Bool) throws -> (png: Data, crop: [UUID: Bool]) {
+  func render(_ project: IconProject, edge: Int) throws -> (png: Data, crop: [UUID: Bool]) {
     try Task.checkCancellation()
     var crop: [UUID: Bool] = [:]
-    let png = try project.render(edge: project.size, layeredPreview: layered) { crop[$0] = $1 }
+    let png = try project.render(edge: edge, layeredPreview: project.template == .application) { crop[$0] = $1 }
     return (png, crop)
   }
 }
@@ -125,9 +125,10 @@ final class EditorSession: ObservableObject {
       return
     }
     status = localized("Generating preview…")
+    let edge = format.previewEdge(pngSize: state.size)
     rendering = Task {
       do {
-        let result = try await renderer.render(state, layered: state.template == .application)
+        let result = try await renderer.render(state, edge: edge)
         guard revision == request else { return }
         cropAvailability = result.crop
         preview = result.png
@@ -244,15 +245,18 @@ final class EditorSession: ObservableObject {
   func export(applePreview: AppleIconPreview?) {
     guard !busy, ready, let preview else { return }
     guard project.template != .application || format.layered || applePreview != nil else { return }
-    let panel = NSSavePanel()
-    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
-    panel.nameFieldStringValue =
-      format.layered
-      ? (format == .composer ? "app-icon.zip" : "icon-layers.zip")
-      : "icon-\(project.size)." + format.suffix
-    guard panel.runModal() == .OK, let url = panel.url else { return }
     let snapshot = project
     let format = format
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
+    switch format {
+    case .png: panel.nameFieldStringValue = "icon-\(snapshot.size).png"
+    case .icns: panel.nameFieldStringValue = "icon.icns"
+    case .iconset: panel.nameFieldStringValue = "iconset.zip"
+    case .composer: panel.nameFieldStringValue = "app-icon.zip"
+    case .materials: panel.nameFieldStringValue = "icon-layers.zip"
+    }
+    guard panel.runModal() == .OK, let url = panel.url else { return }
     write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 

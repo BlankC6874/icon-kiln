@@ -39,18 +39,13 @@ public struct BatchInput: Identifiable, Sendable {
     }
     try project.validated()
     try Task.checkCancellation()
-    var preview = Data()
     var applePreview: AppleIconPreview?
-    if !format.layered {
-      if project.template == .application {
-        applePreview = try await AppleIconPreview.render(
-          project, generation: project.generation, appearance: project.appearance)
-      } else {
-        preview = try project.render(edge: project.size)
-      }
+    if project.template == .application && !format.layered {
+      applePreview = try await AppleIconPreview.render(
+        project, generation: project.generation, appearance: project.appearance)
     }
     let output = directory.appendingPathComponent(filename)
-    try format.write(project: project, preview: preview, applePreview: applePreview, to: output)
+    try format.write(project: project, applePreview: applePreview, to: output)
     return try output.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   }
 }

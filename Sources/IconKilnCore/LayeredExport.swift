@@ -62,7 +62,7 @@ enum LayeredExport {
     let manifest: [String: Any]
     if materials {
       manifest = [
-        "version": 1, "canvas": [1024, 1024], "order": "front-to-back",
+        "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
         "coordinates": "x right, y down; offsets are fractions of the canvas",
         "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
         "backgroundAutomaticGradient": background, "padding": project.padding, "layers": parameters,
@@ -91,12 +91,14 @@ enum LayeredExport {
       !data.starts(with: [0x89, 0x50]), !data.starts(with: [0xff, 0xd8])
     {
       let svg = try StaticSVG.sanitized(data)
-      if NSImage(data: svg)?.size == CGSize(width: 1024, height: 1024) { return (svg, "svg") }
+      if NSImage(data: svg)?.size == CGSize(width: IconProject.canvasEdge, height: IconProject.canvasEdge) {
+        return (svg, "svg")
+      }
     }
     var canvas = project
     canvas.layers = [layer]
     canvas.template = .original
     canvas.transparent = true
-    return (try canvas.render(edge: 1024), "png")
+    return (try canvas.render(edge: IconProject.canvasEdge), "png")
   }
 }

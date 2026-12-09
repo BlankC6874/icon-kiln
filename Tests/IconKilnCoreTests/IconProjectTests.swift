@@ -148,6 +148,59 @@ final class IconProjectTests: XCTestCase {
     }
   }
 
+  func testOnlyPNGUsesTheSelectedPreviewSize() throws {
+    var project = IconProject()
+    for template in IconTemplate.allCases {
+      project.template = template
+      for format in project.availableFormats {
+        for size in PNGIcon.sizes {
+          XCTAssertEqual(format.previewEdge(pngSize: size), format == .png ? size : 1024,
+                         "\(template) / \(format)")
+        }
+      }
+    }
+
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    project.template = .original
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let master = try AppleIconPreview(png: project.render(edge: 1024), version: "fixture")
+    project.template = .application
+    for size in PNGIcon.sizes {
+      project.size = size
+      let preview = try master.png(at: ExportFormat.png.previewEdge(pngSize: size))
+      try ExportFormat.png.write(project: project, applePreview: master, to: file)
+      let data = try Data(contentsOf: file)
+      XCTAssertEqual(data, preview)
+      let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
+      XCTAssertEqual(image.width, size)
+      XCTAssertEqual(image.height, size)
+    }
+  }
+
+  func testIconsetRendersTheHiddenPNGSizeSlotFromTheComposition() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    var project = IconProject()
+    project.size = 64
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let archive = dir.appendingPathComponent("icons.zip")
+    let preview = try project.render(edge: ExportFormat.iconset.previewEdge(pngSize: project.size))
+    try ExportFormat.iconset.write(project: project, preview: preview, to: archive)
+
+    let unzip = Process()
+    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+    unzip.arguments = ["-q", archive.path, "-d", dir.path]
+    try unzip.run()
+    unzip.waitUntilExit()
+    XCTAssertEqual(unzip.terminationStatus, 0)
+    let set = dir.appendingPathComponent("Icon.iconset")
+    XCTAssertEqual(try Data(contentsOf: set.appendingPathComponent("icon_32x32@2x.png")),
+                   try project.render(edge: 64))
+    XCTAssertEqual(try Data(contentsOf: set.appendingPathComponent("icon_512x512@2x.png")), preview)
+  }
+
   func testApplicationIconImportsAsAPortablePNGAndRejectsAnEmptyPackage() throws {
     let finder = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
     let layer = try IconLayer.importing(finder)
@@ -251,8 +304,7 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.template = .folder
     let icon = dir.appendingPathComponent("sample.icns")
-    try ClassicExport.icns.write(
-      project: project, preview: project.render(edge: project.size), to: icon)
+    try ClassicExport.icns.write(project: project, preview: project.render(edge: 1024), to: icon)
     let output = dir.appendingPathComponent("decoded.iconset")
     let tool = Process()
     tool.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
@@ -260,6 +312,10 @@ final class IconProjectTests: XCTestCase {
     try tool.run()
     tool.waitUntilExit()
     XCTAssertEqual(tool.terminationStatus, 0)
+    let slot = try Data(contentsOf: output.appendingPathComponent("icon_256x256.png"))
+    let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(slot), 0, nil))
+    XCTAssertEqual(image.width, 256)
+    XCTAssertEqual(image.height, 256)
     for edge in [16, 32] {
       func pixels(_ data: Data) throws -> Data {
         let image = try Artwork.image(data, maximum: edge)

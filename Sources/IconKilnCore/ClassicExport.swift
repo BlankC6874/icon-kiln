@@ -21,17 +21,17 @@ public enum ClassicExport: String, CaseIterable, Sendable {
     (256, "ic08", "ic14"), (512, "ic09", "ic10"),
   ]
 
-  public func write(project: IconProject, preview: Data, to url: URL) throws {
+  public func write(project: IconProject, preview: Data? = nil, to url: URL) throws {
     try write(size: project.size, to: url) { edge in
-      return edge == project.size ? preview : try project.render(edge: edge)
+      // The editor's PNG preview is already the exact single-image output.
+      // Each multi-size member is drawn from the composition at its own edge.
+      if self == .png, let preview { return preview }
+      return try project.render(edge: edge)
     }
   }
 
   func write(applePreview: AppleIconPreview, size: Int, to url: URL) throws {
-    try write(size: size, to: url) { edge in
-      if edge == AppleIconPreview.edge { return applePreview.png }
-      return try Artwork.png(Artwork.image(applePreview.png, maximum: edge))
-    }
+    try write(size: size, to: url, render: applePreview.png(at:))
   }
 
   private func write(size: Int, to url: URL, render: (Int) throws -> Data) throws {

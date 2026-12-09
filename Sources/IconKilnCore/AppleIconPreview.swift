@@ -15,9 +15,14 @@ public struct AppleIconPreview: Sendable {
     }
   }
 
-  static let edge = 1024
   public let png: Data
   public let version: String
+
+  public func png(at edge: Int) throws -> Data {
+    guard (1...IconProject.canvasEdge).contains(edge) else { throw PNGError.invalidSize }
+    if edge == IconProject.canvasEdge { return png }
+    return try Artwork.png(Artwork.image(png, maximum: edge))
+  }
 
   public static func render(_ project: IconProject, generation: Int, appearance: Appearance)
     async throws -> Self
@@ -44,6 +49,7 @@ public struct AppleIconPreview: Sendable {
       }
     }
     let version = try JSONDecoder().decode(Version.self, from: Data(contentsOf: metadata))
+    let edge = IconProject.canvasEdge
     try await run(
       tool,
       arguments: [

@@ -96,6 +96,7 @@ func boundedRead(_ url: URL, limit: Int) throws -> Data {
 }
 
 public struct IconProject: Codable, Equatable, Sendable {
+  public static let canvasEdge = 1024
   public static let layerLimit = 16
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1

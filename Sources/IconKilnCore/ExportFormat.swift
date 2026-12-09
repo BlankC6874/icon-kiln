@@ -18,6 +18,13 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
 
   public var layered: Bool { self == .composer || self == .materials }
 
+  public func previewEdge(pngSize: Int) -> Int {
+    switch self {
+    case .png: return pngSize
+    case .icns, .iconset, .composer, .materials: return IconProject.canvasEdge
+    }
+  }
+
   public var suffix: String {
     switch self {
     case .png: return "png"
@@ -26,7 +33,7 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     }
   }
 
-  public func write(project: IconProject, preview: Data, applePreview: AppleIconPreview? = nil, to url: URL) throws {
+  public func write(project: IconProject, preview: Data? = nil, applePreview: AppleIconPreview? = nil, to url: URL) throws {
     if layered {
       try LayeredExport.write(project, materials: self == .materials, to: url)
       return
