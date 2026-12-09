@@ -18,6 +18,7 @@ final class EditorSession: ObservableObject {
   @Published private(set) var ready = false
   @Published private(set) var busy = false
   @Published var status = ""
+  private(set) var folderMode = IconTemplate.finderBadge
   private var classicFormat = ExportFormat.png
   var format: ExportFormat {
     get { project.exportFormat ?? .png }
@@ -100,6 +101,7 @@ final class EditorSession: ObservableObject {
 
   private func apply(_ state: IconProject) {
     if format.layered != (state.exportFormat ?? .png).layered { preview = nil }
+    if state.template.systemIcon == .folder { folderMode = state.template }
     project = state
     if !format.layered { classicFormat = format }
     if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }

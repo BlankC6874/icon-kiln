@@ -19,7 +19,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 ## 编辑与保存
 
 1. 点工具栏的 **打开…**（⌘O）选择图片，或将文件拖入预览区。每张图片成为单独的图层，原图会随编辑保留。单张最多 8 MiB、1600 万像素。静态 SVG 限 1 MiB，支持基本几何、路径、组、变换和纯色填充；含脚本、外部资源或其他不支持内容的 SVG 请先导成 PNG。
-2. 滚动右侧「模板浏览器」，用当前图层直接比较效果。可选原图、底板、经典文件夹和文档、Finder 原色徽标、着色徽标、文件夹封面、满版文档、外置驱动器、U 盘、SD 卡及照片堆栈。按模板调整背景和留白。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
+2. 「模板浏览器」在空画布时展示本机 macOS 的应用图标、文件夹、文档、系统盘和可移动介质原图，导入后显示当前图层的效果。新建项目默认选中文件夹，在「文件夹构图」中切换徽标、着色或封面。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
 3. 用 ⌘Z 撤销、⇧⌘Z 重做，保留最近 12 步。⇧⌘S 保存 `.iconkiln` 项目，⌘O 或拖入项目可重新打开。项目 v1 在一个文件中保存原始素材、图层顺序、编辑参数和 PNG 尺寸，最多 16 层、素材合计 32 MiB。「清除画布」会清除当前作品和撤销记录，续作前请先保存项目。
 4. 在窗口底部选择格式并点「导出…」（⌘S）。PNG 取当前预览的 64、128、256、512 或 1024 像素。ICNS 和 iconset ZIP 均含 16、32、128、256、512 点的 1× 和 2× 表示。ZIP 内的 `Icon.iconset/` 使用标准文件名。
 
@@ -39,13 +39,13 @@ open "dist/macos/Icon Kiln.app"
 
 脚本为本机架构生成 .app 和 ZIP，并校验签名。独立验收需 Node.js 22.18+。先运行 `npm ci` 和 `npm test`，再从解压的 ZIP 启动应用。
 
-**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.1/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用原图模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.1/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/验收目录"
 ```
 
-**透明度基线。** 清除画布，打开 [256 × 128 透明色块](Tests/fixtures/alpha-bands.png)，以 128 px 导出。运行 `node Scripts/CheckNativePNG.mjs "/验收目录/alpha-128.png"`，应得到 128 × 128 和 Alpha 采样 0、0、128、255。
+**透明度与旧项目。** 从打包应用打开[旧版透明色块项目](Tests/fixtures/alpha-bands-v1.iconkiln)，以 128 px 导出。运行 `node Scripts/CheckNativePNG.mjs "/验收目录/alpha-128.png"`，应得到 128 × 128 和 Alpha 采样 0、0、128、255。
 
 ## 分层应用图标
 
@@ -133,9 +133,11 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
 │       ├── PNGIcon.swift                   # 检查 PNG 输入并按支持的尺寸渲染图标
 │       ├── StaticSVG.swift                 # 解析静态 SVG 并限制元素、属性与外部引用
-│       └── TemplateArtwork.swift           # 绘制 Finder 样式文件夹、设备与照片堆栈
+│       ├── SystemIcon.swift                # 从本机 macOS 读取各类模板的原始图标
+│       └── TemplateArtwork.swift           # 合成系统底图并还原旧项目的模板构图
 ├── Tests/                                  # 原生回归测试及其固定输入
 │   ├── fixtures/                           # 用于可重复测试的固定素材
+│   │   ├── alpha-bands-v1.iconkiln         # 用于原图构图兼容性验收的旧版项目
 │   │   └── alpha-bands.png                 # 含全透明、半透明与不透明区域的 PNG 色块
 │   └── IconKilnCoreTests/                  # 共享图像模块的 XCTest 测试集
 │       ├── BatchExportTests.swift          # 验证批量排序、重名、数量限制与部分重试

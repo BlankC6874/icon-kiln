@@ -99,9 +99,17 @@ private struct EditorView: View {
             } else if !session.project.layers.isEmpty {
               ProgressView("正在生成预览…")
             } else {
-              ContentUnavailableView(
-                "导入素材", systemImage: "photo.on.rectangle",
-                description: Text("拖入 PNG、JPEG、静态 SVG 或已有项目。"))
+              VStack(spacing: 10) {
+                if let image =
+                  (session.format.layered
+                  ? SystemIcon.application : session.project.template.systemIcon)?.image
+                {
+                  Image(decorative: image, scale: 1).resizable().scaledToFit()
+                    .frame(maxWidth: 140, maxHeight: 140)
+                }
+                Button("导入素材…", action: session.choose)
+                Text("拖入 PNG、JPEG、静态 SVG 或已有项目。").font(.callout).foregroundStyle(.secondary)
+              }
             }
           }
           .padding(24)
@@ -133,7 +141,7 @@ private struct EditorView: View {
           }
         }.frame(minWidth: 290)
         VStack(spacing: 0) {
-          TemplateBrowser(session: session, appImage: apple?.png, appleRendered: apple != nil)
+          TemplateBrowser(session: session, appImage: apple?.png)
             .padding(10)
           Divider()
           ScrollView { inspector.padding(16) }
@@ -256,6 +264,13 @@ private struct EditorView: View {
         }.pickerStyle(.segmented).disabled(!useApple)
         ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
       } else {
+        if session.project.template.systemIcon == .folder {
+          Picker("文件夹构图", selection: setting(\.template)) {
+            Text("徽标").tag(IconTemplate.finderBadge)
+            Text("着色").tag(IconTemplate.finderTinted)
+            Text("封面").tag(IconTemplate.finderCover)
+          }.pickerStyle(.segmented)
+        }
         if session.project.template == .original {
           Toggle("透明背景", isOn: setting(\.transparent))
         }

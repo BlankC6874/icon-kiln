@@ -19,7 +19,7 @@ The first binary targets Apple Silicon (arm64), with a macOS 14 minimum deployme
 ## Edit and save
 
 1. Click **打开…** (⌘O) or drop files onto the preview. Each image becomes a layer and retains its original artwork. PNGs and JPEGs may be up to 8 MiB and 16 million pixels each. Static SVGs have a 1 MiB limit and support basic shapes, paths, groups, transforms, and solid colors. Convert SVGs that use scripts, external resources, or unsupported features to PNG first.
-2. Scroll the **模板浏览器** (template browser) to compare the current layers on each template. Choose the original or tile, a classic folder or document, a Finder-style badge, tinted badge or cover, a full-page document, an external drive, USB stick, SD card or photo stack. Adjust the available background and padding controls. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
+2. The **模板浏览器** (template browser) starts with unmodified macOS artwork for an application, folder, document, system disk and removable media. After import the cards show your layers. New projects start with the folder. Use **文件夹构图** to switch its badge, tinted badge or cover. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
 3. Undo with ⌘Z and redo with ⇧⌘Z. The editor keeps up to 12 undo steps. Save a project with ⇧⌘S and reopen it with ⌘O or drag it onto the preview. The version 1 `.iconkiln` file stores original assets, layer order, composition settings, and PNG size. A project holds up to 16 layers and 32 MiB of source images. **清除画布** clears the canvas and its undo history. Save the project first if you want to resume later.
 4. Choose a format and click **导出…** (⌘S). PNG saves the current preview at 64, 128, 256, 512, or 1024 pixels. ICNS and iconset ZIP both include 1× and 2× representations for 16, 32, 128, 256, and 512 points. The ZIP contains the standard filenames in `Icon.iconset/`.
 
@@ -39,13 +39,13 @@ open "dist/macos/Icon Kiln.app"
 
 The script builds the app for the host architecture, verifies its signature, and creates a ZIP. For independent checks, install Node.js 22.18 or later, run `npm ci` and `npm test`, then launch the app from the extracted ZIP.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the original template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 ```
 
-**Verify PNG transparency.** Clear the canvas, open the [256 × 128 transparency fixture](Tests/fixtures/alpha-bands.png), and export it at 128 px. Run `node Scripts/CheckNativePNG.mjs "/path/to/output-directory/alpha-128.png"`. Expect a 128 × 128 image with alpha values of 0, 0, 128, and 255.
+**Transparency and legacy projects.** Open the [archived transparent bands project](Tests/fixtures/alpha-bands-v1.iconkiln) in the packaged app and export at 128 px. Run `node Scripts/CheckNativePNG.mjs "/path/to/exports/alpha-128.png"` to verify 128 × 128 pixels and alpha samples of 0, 0, 128 and 255.
 
 ## Layered app icons
 
@@ -133,9 +133,11 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
 │       ├── PNGIcon.swift                   # Validates PNG input and renders icons at supported sizes
 │       ├── StaticSVG.swift                 # Parses static SVGs and restricts elements, attributes and external references
-│       └── TemplateArtwork.swift           # Draws Finder-style folders, devices and photo stacks
+│       ├── SystemIcon.swift                # Loads unmodified macOS template artwork
+│       └── TemplateArtwork.swift           # Composites system icons and restores legacy template artwork
 ├── Tests/                                  # Native regression tests and their fixtures
 │   ├── fixtures/                           # Fixed inputs for reproducible tests
+│   │   ├── alpha-bands-v1.iconkiln         # Archived project for original-template compatibility
 │   │   └── alpha-bands.png                 # PNG bands with transparent, translucent and opaque regions
 │   └── IconKilnCoreTests/                  # XCTest suite for the shared image module
 │       ├── BatchExportTests.swift          # Tests batch ordering, naming collisions, limits and partial retry

@@ -55,6 +55,24 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(try project.render(edge: 128), red)
   }
 
+  func testNativeCatalogAndLegacyOriginalProject() throws {
+    XCTAssertEqual(SystemIcon.allCases, [.application, .folder, .document, .disk, .removable])
+    XCTAssertEqual(IconProject().template, .finderBadge)
+    for family in SystemIcon.allCases {
+      XCTAssertNotNil(family.image, family.title)
+    }
+    for mode in [IconTemplate.finderBadge, .finderTinted, .finderCover] {
+      XCTAssertEqual(mode.systemIcon, .folder)
+      XCTAssertEqual(SystemIcon.folder.template(folderMode: mode), mode)
+    }
+    let legacy = try IconProject.open(
+      root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
+    XCTAssertEqual(legacy.template, .original)
+    XCTAssertNil(legacy.template.systemIcon)
+    let source = try PNGIcon(file: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
+  }
+
   func testRasterAndStaticVectorImport() throws {
     let svg = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
     let layer = try IconLayer.importing(svg)

@@ -37,6 +37,7 @@ public struct PNGIcon: Sendable {
   public func render(size: Int) throws -> Data {
     guard Self.sizes.contains(size) else { throw PNGError.invalidSize }
     var project = IconProject()
+    project.template = .original
     project.layers = [IconLayer(name: "PNG", content: .image(original))]
     return try project.render(edge: size)
   }

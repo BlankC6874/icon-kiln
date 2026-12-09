@@ -47,6 +47,8 @@
 
 从当前里程碑开始，优先交付能够操作并独立验收的一条完整路径。在变更说明中列出运行命令、观察结果和未覆盖环境。发布与平台支持声明以实测结果为准。改 UI 前阅读同目录的 DESIGN.md，采用原生 macOS 控件及系统交互。项目设计约定随仓库提供，贡献者可自行选择编辑器。
 
+模板浏览器收录新类别前，须在打包应用的空画布核对本机系统原图，并在导入、清除后复核。以系统提供的实际素材确定类别；同一系统文件夹的不同构图合并在一张卡片内。
+
 ### 文件归属与兼容性
 
 - 界面在 [Sources/IconKiln](Sources/IconKiln)，图像代码在 [Sources/IconKilnCore](Sources/IconKilnCore)，测试在 [Tests](Tests)。生产入口和测试共用图像模块。可复现样本随仓库提供，构建和单次验收输出使用已忽略的 dist/ 与 test-results/。
@@ -83,7 +85,7 @@
 
 ### 按改动范围验收
 
-- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 基线使用[透明色块](Tests/fixtures/alpha-bands.png)和[独立检查](Scripts/CheckNativePNG.mjs)。新增导出格式使用能读取该格式的工具复核。
+- 改动导入、处理或导出时，运行 `swift test`，从打包应用实际打开样本并导出，用独立工具解码成品。PNG 透明度基线从应用打开包含[透明色块](Tests/fixtures/alpha-bands.png)的[旧版项目](Tests/fixtures/alpha-bands-v1.iconkiln)，按 128 px 导出并运行[独立检查](Scripts/CheckNativePNG.mjs)。新增导出格式使用能读取该格式的工具复核。
 - 改动经典格式或项目读写时，从解压后的应用导入照片、编辑并保存项目，清除后重开并导出。按 [README 的经典格式验收](README.md#从源码构建和检查)用独立解码器核对 PNG、ICNS 和 iconset 的尺寸、透明度及还原后的构图。
 - 改动构建、启动或打包时，照 README 从干净源码构建并解压启动。只改说明文字时，核对涉及的文件、链接和命令，运行 `git diff --check`。PR 记录复跑命令、观察结果和待验环境。
 

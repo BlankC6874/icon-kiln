@@ -4,7 +4,6 @@ import SwiftUI
 struct TemplateBrowser: View {
   @ObservedObject var session: EditorSession
   let appImage: Data?
-  let appleRendered: Bool
   @State private var thumbnails: [IconTemplate: Data] = [:]
   @State private var approximate: Data?
   @State private var renderedProject: IconProject?
@@ -27,16 +26,18 @@ struct TemplateBrowser: View {
       Text("模板浏览器").font(.headline)
       ScrollView {
         LazyVGrid(columns: columns, spacing: 7) {
-          card(
-            nil, "应用图标", appImage ?? (current ? approximate : nil), symbol: "app.dashed",
-            caption: appleRendered ? "Apple 渲染" : "近似预览")
-          ForEach(
-            [
-              IconTemplate.finderBadge, .finderTinted, .finderCover, .documentCover, .document,
-              .drive, .usb, .sdCard, .photoStack, .original, .tile, .folder,
-            ], id: \.self
-          ) { template in
-            card(template, template.title, current ? thumbnails[template] : nil, symbol: "photo")
+          ForEach(SystemIcon.allCases, id: \.self) { icon in
+            if let original = icon.image {
+              let template = icon.template(folderMode: session.folderMode)
+              let data = template.flatMap { current ? thumbnails[$0] : nil }
+              let app = snapshot.layers.isEmpty ? nil : appImage
+              let layered = app ?? (current ? approximate : nil)
+              let caption = app != nil ? "Apple 渲染" : layered != nil ? "近似预览" : nil
+              card(
+                icon, template: template, original: original,
+                data: icon == .application ? layered : data,
+                caption: icon == .application ? caption : nil)
+            }
           }
         }.padding(3)
       }.frame(height: 175)
@@ -65,7 +66,10 @@ struct TemplateBrowser: View {
     var project = snapshot
     let layered = try project.render(edge: 128, layeredPreview: true)
     var tiles: [IconTemplate: Data] = [:]
-    for template in IconTemplate.allCases {
+    for template in [
+      IconTemplate.finderBadge, .finderTinted, .finderCover, .systemDocument, .systemDisk,
+      .systemRemovable,
+    ] {
       try Task.checkCancellation()
       project.template = template
       tiles[template] = try? project.render(edge: 128)
@@ -74,10 +78,11 @@ struct TemplateBrowser: View {
   }
 
   private func card(
-    _ template: IconTemplate?, _ name: String, _ data: Data?, symbol: String,
+    _ icon: SystemIcon, template: IconTemplate?, original: CGImage, data: Data?,
     caption: String? = nil
   ) -> some View {
-    let selected = session.format.layered ? template == nil : template == session.project.template
+    let selected =
+      session.format.layered ? icon == .application : icon == session.project.template.systemIcon
     return Button {
       session.selectTemplate(template)
     } label: {
@@ -86,10 +91,10 @@ struct TemplateBrowser: View {
           if let data, let image = NSImage(data: data) {
             Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
           } else {
-            Image(systemName: symbol).foregroundStyle(.secondary)
+            Image(decorative: original, scale: 1).resizable().interpolation(.high).scaledToFit()
           }
         }.frame(width: 44, height: 44)
-        Text(name).font(.caption)
+        Text(icon.title).font(.caption)
         if let caption { Text(caption).font(.caption2).foregroundStyle(.secondary) }
       }
       .frame(maxWidth: .infinity, minHeight: 78)
@@ -104,7 +109,7 @@ struct TemplateBrowser: View {
       }
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(name)
+    .accessibilityLabel(icon.title)
     .accessibilityValue(caption ?? "")
     .accessibilityAddTraits(selected ? .isSelected : [])
   }

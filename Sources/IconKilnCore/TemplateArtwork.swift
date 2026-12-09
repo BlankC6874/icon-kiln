@@ -1,22 +1,22 @@
 import AppKit
 import UniformTypeIdentifiers
 
-// Take the folder silhouette and material from the running system. The composited
-// badge and cover are static artwork, including when exported at another size.
-private let systemFolder: CGImage? = {
-  let image = NSWorkspace.shared.icon(for: .folder)
-  var bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-  return image.cgImage(forProposedRect: &bounds, context: nil, hints: nil)
-}()
-
 extension IconProject {
-  func finderFolder(in ctx: CGContext) throws -> CGRect {
-    guard let folder = systemFolder else { throw PNGError.renderFailed }
+  func systemArtwork(in ctx: CGContext) throws -> CGRect {
+    guard let icon = template.systemIcon, let image = icon.image else {
+      throw PNGError.renderFailed
+    }
     let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-    ctx.draw(folder, in: bounds)
+    ctx.draw(image, in: bounds)
+    switch icon {
+    case .document: return CGRect(x: 292, y: 232, width: 440, height: 480)
+    case .disk, .removable: return CGRect(x: 325, y: 332, width: 374, height: 374)
+    case .folder: break
+    case .application: throw PNGError.renderFailed
+    }
     if template == .finderTinted {
       ctx.saveGState()
-      ctx.clip(to: bounds, mask: folder)
+      ctx.clip(to: bounds, mask: image)
       ctx.setBlendMode(.color)
       ctx.setFillColor(background.cg)
       ctx.fill(bounds)

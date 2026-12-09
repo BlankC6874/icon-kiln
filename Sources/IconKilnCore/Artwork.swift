@@ -184,8 +184,8 @@ extension IconProject {
       ctx.setFillColor(CGColor(gray: 1, alpha: 0.23))
       rounded(CGRect(x: 58, y: 160, width: 908, height: 540), 62)
       return CGRect(x: 144, y: 214, width: 736, height: 430)
-    case .finderBadge, .finderTinted, .finderCover:
-      return try finderFolder(in: ctx)
+    case .finderBadge, .finderTinted, .finderCover, .systemDocument, .systemDisk, .systemRemovable:
+      return try systemArtwork(in: ctx)
     case .drive, .usb, .sdCard:
       return storageDevice(in: ctx)
     case .photoStack:
