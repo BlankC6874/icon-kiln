@@ -4,8 +4,8 @@ import SwiftUI
 struct TemplateBrowser: View {
   @ObservedObject var session: EditorSession
   let appImage: Data?
+  let appCaption: String?
   @State private var thumbnails: [IconTemplate: Data] = [:]
-  @State private var approximate: Data?
   @State private var renderedProject: IconProject?
   private let columns = [GridItem(.adaptive(minimum: 72), spacing: 6)]
 
@@ -30,13 +30,10 @@ struct TemplateBrowser: View {
             if let original = icon.image {
               let template = icon.template(folderMode: session.folderMode)
               let data = template.flatMap { current ? thumbnails[$0] : nil }
-              let app = snapshot.layers.isEmpty ? nil : appImage
-              let layered = app ?? (current ? approximate : nil)
-              let caption = app != nil ? "Apple 渲染" : layered != nil ? "近似预览" : nil
               card(
                 icon, template: template, original: original,
-                data: icon == .application ? layered : data,
-                caption: icon == .application ? caption : nil)
+                data: icon == .application ? appImage : data,
+                caption: icon == .application ? appCaption : nil)
             }
           }
         }.padding(3)
@@ -46,25 +43,20 @@ struct TemplateBrowser: View {
       guard !snapshot.layers.isEmpty else {
         renderedProject = nil
         thumbnails = [:]
-        approximate = nil
         return
       }
       do {
         try await Task.sleep(for: .milliseconds(100))
-        let (tiles, layered) = try await Self.renderThumbnails(snapshot)
+        let tiles = try await Self.renderThumbnails(snapshot)
         try Task.checkCancellation()
         thumbnails = tiles
-        approximate = layered
         renderedProject = snapshot
       } catch { /* A newer composition supersedes this pass. */  }
     }
   }
 
-  private static nonisolated func renderThumbnails(_ snapshot: IconProject) async throws -> (
-    [IconTemplate: Data], Data
-  ) {
+  private static nonisolated func renderThumbnails(_ snapshot: IconProject) async throws -> [IconTemplate: Data] {
     var project = snapshot
-    let layered = try project.render(edge: 128, layeredPreview: true)
     var tiles: [IconTemplate: Data] = [:]
     for template in [
       IconTemplate.finderBadge, .finderTinted, .finderCover, .systemDocument, .systemDisk,
@@ -74,7 +66,7 @@ struct TemplateBrowser: View {
       project.template = template
       tiles[template] = try? project.render(edge: 128)
     }
-    return (tiles, layered)
+    return tiles
   }
 
   private func card(

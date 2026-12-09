@@ -72,29 +72,37 @@ private struct EditorView: View {
 
   @State private var generation = 27
   @State private var appearance = AppleIconPreview.Appearance.standard
-  @State private var useApple = true
+  @State private var renderAttempt = 0
+  @State private var hoveringAppearance = false
   @State private var renderedRequest: AppleRequest?
   @State private var applePreview: AppleIconPreview?
-  @State private var appleFailure: String?
+  @State private var failedRequest: AppleRequest?
+  @State private var appleFailure = ""
+
+  private let appearanceHelp = "在 Icon Kiln 里选「默认」，只决定你现在看到哪种预览。选「默认」和选「深色」导出的 .icon 相同，不需要分别导出两次。"
 
   private struct AppleRequest: Equatable {
     let project: IconProject
     let generation: Int
     let appearance: AppleIconPreview.Appearance
-    let enabled: Bool
+    let documentID: UUID
+    let attempt: Int
   }
 
   var body: some View {
     let request = AppleRequest(
       project: TemplateBrowser.composition(session.project), generation: generation,
-      appearance: appearance, enabled: useApple)
-    let apple = renderedRequest == request ? applePreview : nil
-    let failure = renderedRequest == request ? appleFailure : nil
+      appearance: appearance, documentID: session.documentID, attempt: renderAttempt)
+    let hasArtwork = !request.project.layers.isEmpty
+    let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
+    let current = renderedRequest == request
+    let failure = failedRequest == request ? appleFailure : nil
+    let caption = !hasArtwork ? nil : current ? "Apple 渲染" : failure == nil ? "正在更新…" : "预览未更新"
     return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = (session.format.layered ? apple?.png : nil) ?? session.preview,
+            if let data = session.format.layered ? apple?.png : session.preview,
               let image = NSImage(data: data)
             {
               GeometryReader { geometry in
@@ -127,7 +135,11 @@ private struct EditorView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
             } else if !session.project.layers.isEmpty {
-              ProgressView("正在生成预览…")
+              if session.format.layered, failure != nil {
+                Label("Apple 预览暂不可用", systemImage: "photo")
+              } else {
+                ProgressView(session.format.layered ? "正在生成 Apple 预览…" : "正在生成预览…")
+              }
             } else {
               VStack(spacing: 10) {
                 if let image =
@@ -152,26 +164,51 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
-          if !session.project.layers.isEmpty {
-            if session.format.layered {
-              HStack {
-                if let apple, let image = NSImage(data: apple.png) {
-                  Image(nsImage: image).resizable().frame(width: 32, height: 32)
-                  Text(
-                    "Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)"
-                  )
-                } else {
-                  Text("近似预览 · " + (failure ?? (useApple ? "正在生成 Apple 渲染…" : "本地构图")))
+          if session.format.layered {
+            VStack(spacing: 6) {
+              if hasArtwork {
+                HStack {
+                  if let apple, let image = NSImage(data: apple.png) {
+                    Image(nsImage: image).resizable().frame(width: 32, height: 32)
+                  }
+                  if let failure {
+                    Text((apple == nil ? "" : "仍显示上次预览。") + failure)
+                    Button("重试") { renderAttempt += 1 }
+                  } else if current, let apple {
+                    Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
+                  } else if apple != nil {
+                    Text("正在更新，当前显示上次的 Apple 预览…")
+                  }
+                }.font(.caption).frame(minHeight: 32)
+              }
+              Picker("预览外观", selection: $appearance) {
+                ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+              }
+              .pickerStyle(.segmented)
+              .accessibilityHint(appearanceHelp)
+              .contentShape(Rectangle())
+              .onHover { hoveringAppearance = $0 }
+              .overlay(alignment: .top) {
+                if hoveringAppearance {
+                  Text(appearanceHelp).font(.callout)
+                    .padding(8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                    .shadow(radius: 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .visualEffect { content, geometry in
+                      content.offset(y: -geometry.size.height - 4)
+                    }
+                    .allowsHitTesting(false).accessibilityHidden(true)
                 }
-              }.font(.caption).padding(.bottom, 6)
-            } else if [.finderBadge, .finderTinted, .finderCover].contains(session.project.template)
-            {
-              Text("Finder 样式 · 本机文件夹底图 · 静态合成").font(.caption).padding(.bottom, 6)
-            }
+              }
+              .onDisappear { hoveringAppearance = false }
+            }.padding(.horizontal, 12).padding(.bottom, 6)
+          } else if hasArtwork && session.project.template.systemIcon == .folder {
+            Text("Finder 样式 · 本机文件夹底图 · 静态合成").font(.caption).padding(.bottom, 6)
           }
         }.frame(minWidth: 290)
         VStack(spacing: 0) {
-          TemplateBrowser(session: session, appImage: apple?.png)
+          TemplateBrowser(session: session, appImage: apple?.png, appCaption: caption)
             .padding(10)
           Divider()
           ScrollView { inspector.padding(16) }
@@ -219,10 +256,12 @@ private struct EditorView: View {
     .frame(minWidth: 650, minHeight: 470)
     .background(ToolbarCaptions())
     .task(id: request) {
-      applePreview = nil
-      appleFailure = nil
-      renderedRequest = nil
-      guard request.enabled, !request.project.layers.isEmpty else { return }
+      failedRequest = nil
+      if !hasArtwork || renderedRequest?.documentID != request.documentID {
+        applePreview = nil
+        renderedRequest = nil
+      }
+      guard hasArtwork, renderedRequest != request else { return }
       do {
         try await Task.sleep(for: .milliseconds(250))
         let result = try await AppleIconPreview.render(
@@ -230,11 +269,12 @@ private struct EditorView: View {
           appearance: request.appearance)
         try Task.checkCancellation()
         applePreview = result
+        renderedRequest = request
       } catch {
         guard !Task.isCancelled else { return }
         appleFailure = error.localizedDescription
+        failedRequest = request
       }
-      renderedRequest = request
     }
     .toolbar {
       ToolbarItem {
@@ -306,14 +346,10 @@ private struct EditorView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("画布").font(.headline)
       if session.format.layered {
-        Toggle("使用 Apple 渲染", isOn: $useApple)
         Picker("设计世代", selection: $generation) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
-        }.pickerStyle(.segmented).disabled(!useApple)
-        Picker("外观", selection: $appearance) {
-          ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
-        }.pickerStyle(.segmented).disabled(!useApple)
+        }.pickerStyle(.segmented)
         ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
       } else {
         if session.project.template.systemIcon == .folder {

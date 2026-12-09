@@ -15,6 +15,7 @@ private actor PreviewRenderer {
 @MainActor
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
+  private(set) var documentID = UUID()
   @Published var selected: UUID?
   @Published private(set) var preview: Data?
   @Published private(set) var cropAvailability: [UUID: Bool] = [:]
@@ -86,6 +87,7 @@ final class EditorSession: ObservableObject {
     previous.removeAll()
     next.removeAll()
     gestureStart = nil
+    documentID = UUID()
     apply(IconProject())
     status = "已清除画布与撤销记录。"
   }
@@ -174,6 +176,7 @@ final class EditorSession: ObservableObject {
           }
           return result
         }.value
+        if openingProject { documentID = UUID() }
         edit { $0 = result }
         selected = result.layers.last?.id
       } catch { status = error.localizedDescription }
