@@ -2,6 +2,36 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Move preview appearance below the canvas and explain its export behavior · c93db6d
+
+### Changes
+
+The [appearance selector](Sources/IconKiln/IconKilnApp.swift) sits below the main app icon preview. Hovering explains that Default and Dark export the same design. The same text is available to accessibility tools.
+
+### Verification
+
+Imported FMOD Studio.app into the unzipped build on arm64 macOS 27.2.1. The entire explanation was visible in the narrow window and disappeared when the pointer left. Exported one ZIP each from Default and Dark. The extracted icon.json and foreground PNG were byte-identical across exports. The foreground decoded as a 1024 × 1024 image with alpha.
+
+## 2026-12-09 · Retain the last Apple render while editing an app icon · c93db6d
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) requests Apple rendering automatically. The canvas and [template card](Sources/IconKiln/TemplateBrowser.swift) retain the previous image and indicate when an update is pending. The first render shows progress. Failures explain the issue and offer a retry.
+
+### Verification
+
+Changed padding from 0% to 10% on the dark FMOD icon in the unzipped build. A 528 × 528 region of the canvas matched the preceding frame pixel for pixel while updating. After completion, 179,874 pixels differed. A separate instance with ictool execution restricted showed the tool requirement and a retry button. Export remained available. All 16 Swift and 12 script tests passed. This walkthrough used macOS 27.2.1.
+
+## 2026-12-09 · Check that first-time users can tell what controls affect · c93db6d
+
+### Changes
+
+The [contributor guide](AGENTS.md) and [design guidance](DESIGN.md) call for controls next to the content they affect and clear distinctions between preview and export settings. Both READMEs describe the app icon workflow.
+
+### Verification
+
+Checked the labels, placement and export behavior in the packaged app against both READMEs. The README tree check and git diff --check passed.
+
 ## 2026-12-09 · Show hover help beside the disabled crop option · f75bc40
 
 ### Changes
