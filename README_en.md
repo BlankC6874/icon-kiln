@@ -19,9 +19,11 @@ The first binary targets Apple Silicon (arm64), with a macOS 14 minimum deployme
 ## Edit and save
 
 1. Click **打开…** (⌘O) or drop files onto the preview. Each image becomes a layer and retains its original artwork. PNGs and JPEGs may be up to 8 MiB and 16 million pixels each. Static SVGs have a 1 MiB limit and support basic shapes, paths, groups, transforms, and solid colors. Convert SVGs that use scripts, external resources, or unsupported features to PNG first.
-2. Choose a template in the inspector: original, tile, folder, or document. Set the background and padding. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
+2. Scroll the **模板浏览器** (template browser) to compare the current layers on each template. Choose the original or tile, a classic folder or document, a Finder-style badge, tinted badge or cover, a full-page document, an external drive, USB stick, SD card or photo stack. Adjust the available background and padding controls. Select a layer to drag it on the canvas or adjust position, scale, and opacity with the sliders. **填满并裁切** fills the frame and crops the overflow. **移除左上角纯色** removes opaque pixels matching the fully opaque top-left pixel. Use **添加文字…** to add text or emoji. The top row in the layer list is the frontmost layer.
 3. Undo with ⌘Z and redo with ⇧⌘Z. The editor keeps up to 12 undo steps. Save a project with ⇧⌘S and reopen it with ⌘O or drag it onto the preview. The version 1 `.iconkiln` file stores original assets, layer order, composition settings, and PNG size. A project holds up to 16 layers and 32 MiB of source images. **清除画布** clears the canvas and its undo history. Save the project first if you want to resume later.
 4. Choose a format and click **导出…** (⌘S). PNG saves the current preview at 64, 128, 256, 512, or 1024 pixels. ICNS and iconset ZIP both include 1× and 2× representations for 16, 32, 128, 256, and 512 points. The ZIP contains the standard filenames in `Icon.iconset/`.
+
+**Application and folder previews.** Select **应用图标** to enter layered export. With a compatible Icon Composer in `/Applications`, compare macOS 26 and 27 in Default, Dark or Mono. The main canvas and app thumbnail use the same Apple render. The canvas shows the tool version and a 32-point preview. Turning off **使用 Apple 渲染**, a missing tool or a rendering error shows the local approximate composition. Generation and appearance affect the preview only. Finder-style folders combine the current system’s folder image with your layers into a static export. A text or emoji layer works as a badge. Cover templates crop images to the frame. Old projects still open. Use this build to reopen projects saved with new template names.
 
 To apply an icon manually in Finder, open the exported PNG in Preview, select and copy the image, then select the target file or folder in Finder. Press ⌘I, select the small icon at the top left of the Get Info window, and paste.
 
@@ -47,7 +49,7 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 ## Layered app icons
 
-Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered preview approximates the composition against the app icon background. The system renders its gradient and derives Dark and Mono appearances.
+Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The Apple preview shows the system gradient and derived appearances. The approximate preview shows layer composition.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 
@@ -119,8 +121,10 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
-│   │   └── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
+│   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
+│   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests
+│       ├── AppleIconPreview.swift          # Renders the current layered artwork with Icon Composer
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
 │       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
@@ -128,7 +132,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── IconProject.swift               # Defines canvas and layers and validates, saves and restores projects
 │       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
 │       ├── PNGIcon.swift                   # Validates PNG input and renders icons at supported sizes
-│       └── StaticSVG.swift                 # Parses static SVGs and restricts elements, attributes and external references
+│       ├── StaticSVG.swift                 # Parses static SVGs and restricts elements, attributes and external references
+│       └── TemplateArtwork.swift           # Draws Finder-style folders, devices and photo stacks
 ├── Tests/                                  # Native regression tests and their fixtures
 │   ├── fixtures/                           # Fixed inputs for reproducible tests
 │   │   └── alpha-bands.png                 # PNG bands with transparent, translucent and opaque regions

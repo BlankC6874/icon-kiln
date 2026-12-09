@@ -32,6 +32,29 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(edited, try project.render(edge: 128))
   }
 
+  func testGalleryTemplatesKeepSourceAndProduceDistinctTransparentIcons() throws {
+    let photo = try IconLayer.importing(
+      root.appendingPathComponent("Experiments/AppleIcon/Samples/photo.png"))
+    var project = IconProject()
+    project.layers = [photo]
+    var previews = Set<Data>()
+    for template in IconTemplate.allCases {
+      project.template = template
+      let data = try project.render(edge: 128)
+      XCTAssertTrue(previews.insert(data).inserted, template.title)
+      XCTAssertEqual(try Artwork.image(data, maximum: 128).height, 128)
+      XCTAssertEqual(project.layers, [photo])
+    }
+    project.template = .finderBadge
+    let badge = try project.render(edge: 128)
+    project.background = Ink(175, 66, 55)
+    XCTAssertEqual(try project.render(edge: 128), badge)
+    project.template = .finderTinted
+    let red = try project.render(edge: 128)
+    project.background = Ink(58, 106, 200)
+    XCTAssertNotEqual(try project.render(edge: 128), red)
+  }
+
   func testRasterAndStaticVectorImport() throws {
     let svg = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
     let layer = try IconLayer.importing(svg)

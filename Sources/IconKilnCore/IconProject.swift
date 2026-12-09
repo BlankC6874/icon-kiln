@@ -12,12 +12,21 @@ public enum EditorError: LocalizedError {
 
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
   case original, tile, folder, document
+  case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
   public var title: String {
     switch self {
     case .original: return "原图"
     case .tile: return "底板"
     case .folder: return "文件夹"
     case .document: return "文档"
+    case .finderBadge: return "原色徽标"
+    case .finderTinted: return "着色徽标"
+    case .finderCover: return "文件夹封面"
+    case .documentCover: return "满版文档"
+    case .drive: return "外置驱动器"
+    case .usb: return "U 盘"
+    case .sdCard: return "SD 卡"
+    case .photoStack: return "照片堆栈"
     }
   }
 }
@@ -79,6 +88,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1
   public var template: IconTemplate = .original
+  public var exportFormat: ExportFormat?
   public var background = Ink(79, 142, 190)
   public var transparent = true
   public var padding = 0.0

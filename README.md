@@ -19,9 +19,11 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 ## 编辑与保存
 
 1. 点工具栏的 **打开…**（⌘O）选择图片，或将文件拖入预览区。每张图片成为单独的图层，原图会随编辑保留。单张最多 8 MiB、1600 万像素。静态 SVG 限 1 MiB，支持基本几何、路径、组、变换和纯色填充；含脚本、外部资源或其他不支持内容的 SVG 请先导成 PNG。
-2. 在右侧选择原图、底板、文件夹或文档模板，调整背景和留白。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
+2. 滚动右侧「模板浏览器」，用当前图层直接比较效果。可选原图、底板、经典文件夹和文档、Finder 原色徽标、着色徽标、文件夹封面、满版文档、外置驱动器、U 盘、SD 卡及照片堆栈。按模板调整背景和留白。选择图层后可在预览中拖动，也可用滑块调整位置、缩放和不透明度。「填满并裁切」按画框裁切；「移除左上角纯色」移除与左上角不透明像素颜色相同的不透明像素。「添加文字…」支持文字和 Emoji。图层列表顶部对应最前层。
 3. 用 ⌘Z 撤销、⇧⌘Z 重做，保留最近 12 步。⇧⌘S 保存 `.iconkiln` 项目，⌘O 或拖入项目可重新打开。项目 v1 在一个文件中保存原始素材、图层顺序、编辑参数和 PNG 尺寸，最多 16 层、素材合计 32 MiB。「清除画布」会清除当前作品和撤销记录，续作前请先保存项目。
 4. 在窗口底部选择格式并点「导出…」（⌘S）。PNG 取当前预览的 64、128、256、512 或 1024 像素。ICNS 和 iconset ZIP 均含 16、32、128、256、512 点的 1× 和 2× 表示。ZIP 内的 `Icon.iconset/` 使用标准文件名。
+
+**应用图标与文件夹预览。** 点「应用图标」进入分层导出。在「应用程序」安装兼容的 Icon Composer 后，可对照 macOS 26、27 的默认、深色和单色外观。画布和应用图标缩略图显示同一张 Apple 渲染图，画布下方附工具版本和 32 点小图。关闭「使用 Apple 渲染」、缺少工具或渲染失败时，显示本地构图并标注「近似预览」。世代与外观只影响预览。Finder 样式取本机系统文件夹底图，与当前图层静态合成；添加文字或 Emoji 图层即可制作徽标。封面模板按画框裁切图片。旧项目可直接打开，使用新模板保存的项目需用新版重新打开。
 
 要在 Finder 中手动应用图标，可用「预览」打开导出的 PNG，选中并复制图像。选取目标文件或文件夹，按 ⌘I，在「显示简介」窗口点选左上角小图标再粘贴。
 
@@ -47,7 +49,7 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 
 ## 分层应用图标
 
-依次导入[后景](Experiments/AppleIcon/Samples/back.svg)与[前景](Experiments/AppleIcon/Samples/front.svg)，在底部选择「应用图标 ZIP」。检查器切换到应用图标背景和图层填色。为前景打开「图标图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。经典模板和透明背景用于静态格式。分层画布有独立的系统渐变背景，深色和单色外观由系统派生，窗口展示构图的近似预览。
+依次导入[后景](Experiments/AppleIcon/Samples/back.svg)与[前景](Experiments/AppleIcon/Samples/front.svg)，在底部选择「应用图标 ZIP」。检查器切换到应用图标背景和图层填色。为前景打开「图标图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。经典模板和透明背景用于静态格式。分层画布有独立的系统渐变背景，深色和单色外观由系统派生，窗口可切换 Apple 渲染和本地构图预览。
 
 解压第一份得到可在 Icon Composer 编辑的 `AppIcon.icon`。一组内按前到后排列图层。未变换的 1024 方形 SVG 保留为矢量；位移、缩放、裁切、透明度、文字及其他尺寸的素材分别绘入独立的 1024 像素透明 PNG。图层填色和背景保留为 Composer 参数。第二份 ZIP 含相同顺序的素材、原始输入及记录变换的 `layers.json`。
 
@@ -119,8 +121,10 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── BatchSession.swift              # 管理批量队列、取消、重试和结果保存
 │   │   ├── BatchView.swift                 # 批量素材选择、逐项状态和保存界面
 │   │   ├── EditorSession.swift             # 管理导入、图层编辑、预览、撤销及保存
-│   │   └── IconKilnApp.swift               # 应用入口、菜单、工作台画布和检查器
+│   │   ├── IconKilnApp.swift               # 应用入口、菜单、工作台画布和检查器
+│   │   └── TemplateBrowser.swift           # 显示可选择的当前素材模板缩略图
 │   └── IconKilnCore/                       # 供应用和测试共用的项目、渲染及导出模块
+│       ├── AppleIconPreview.swift          # 调用 Icon Composer 渲染当前分层作品
 │       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
 │       ├── BatchExport.swift               # 规划批量文件名、替换模板素材并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
@@ -128,7 +132,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── IconProject.swift               # 定义画布和图层，校验、保存及恢复项目
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
 │       ├── PNGIcon.swift                   # 检查 PNG 输入并按支持的尺寸渲染图标
-│       └── StaticSVG.swift                 # 解析静态 SVG 并限制元素、属性与外部引用
+│       ├── StaticSVG.swift                 # 解析静态 SVG 并限制元素、属性与外部引用
+│       └── TemplateArtwork.swift           # 绘制 Finder 样式文件夹、设备与照片堆栈
 ├── Tests/                                  # 原生回归测试及其固定输入
 │   ├── fixtures/                           # 用于可重复测试的固定素材
 │   │   └── alpha-bands.png                 # 含全透明、半透明与不透明区域的 PNG 色块

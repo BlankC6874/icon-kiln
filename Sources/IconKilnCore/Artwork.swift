@@ -98,7 +98,7 @@ extension IconProject {
       ctx.setFillColor(background.cg)
       ctx.fill(frame)
     } else {
-      frame = drawTemplate(in: ctx)
+      frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
     for layer in layers {
@@ -116,7 +116,8 @@ extension IconProject {
         if layer.removeBackground { image = try Artwork.clearingCornerColor(image) }
         let sx = area.width / CGFloat(image.width)
         let sy = area.height / CGFloat(image.height)
-        let ratio = (layer.fillFrame ? max(sx, sy) : min(sx, sy)) * layer.scale
+        let cover = !layeredPreview && (template == .documentCover || template == .finderCover)
+        let ratio = (layer.fillFrame || cover ? max(sx, sy) : min(sx, sy)) * layer.scale
         let w = CGFloat(image.width) * ratio
         let h = CGFloat(image.height) * ratio
         ctx.draw(image, in: CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h))
@@ -155,7 +156,7 @@ extension IconProject {
     return bytes as Data
   }
 
-  private func drawTemplate(in ctx: CGContext) -> CGRect {
+  private func drawTemplate(in ctx: CGContext) throws -> CGRect {
     let canvas = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     ctx.setFillColor(background.cg)
     func rounded(_ rect: CGRect, _ radius: CGFloat) {
@@ -183,13 +184,29 @@ extension IconProject {
       ctx.setFillColor(CGColor(gray: 1, alpha: 0.23))
       rounded(CGRect(x: 58, y: 160, width: 908, height: 540), 62)
       return CGRect(x: 144, y: 214, width: 736, height: 430)
-    case .document:
+    case .finderBadge, .finderTinted, .finderCover:
+      return try finderFolder(in: ctx)
+    case .drive, .usb, .sdCard:
+      return storageDevice(in: ctx)
+    case .photoStack:
+      return photoStack(in: ctx)
+    case .document, .documentCover:
       polygon([
         .init(x: 176, y: 56), .init(x: 848, y: 56), .init(x: 848, y: 738),
         .init(x: 624, y: 968), .init(x: 176, y: 968),
       ])
       ctx.setFillColor(CGColor(gray: 1, alpha: 0.5))
       polygon([.init(x: 624, y: 968), .init(x: 624, y: 738), .init(x: 848, y: 738)])
+      if template == .documentCover {
+        ctx.addLines(between: [
+          .init(x: 176, y: 56), .init(x: 848, y: 56),
+          .init(x: 848, y: 738), .init(x: 624, y: 738), .init(x: 624, y: 968),
+          .init(x: 176, y: 968),
+        ])
+        ctx.closePath()
+        ctx.clip()
+        return CGRect(x: 176, y: 56, width: 672, height: 912)
+      }
       return CGRect(x: 240, y: 156, width: 544, height: 548)
     }
   }

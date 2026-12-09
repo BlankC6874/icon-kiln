@@ -40,12 +40,33 @@ private struct EditorView: View {
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
 
+  @State private var generation = 27
+  @State private var appearance = AppleIconPreview.Appearance.standard
+  @State private var useApple = true
+  @State private var renderedRequest: AppleRequest?
+  @State private var applePreview: AppleIconPreview?
+  @State private var appleFailure: String?
+
+  private struct AppleRequest: Equatable {
+    let project: IconProject
+    let generation: Int
+    let appearance: AppleIconPreview.Appearance
+    let enabled: Bool
+  }
+
   var body: some View {
-    VStack(spacing: 0) {
+    let request = AppleRequest(
+      project: TemplateBrowser.composition(session.project), generation: generation,
+      appearance: appearance, enabled: useApple)
+    let apple = renderedRequest == request ? applePreview : nil
+    let failure = renderedRequest == request ? appleFailure : nil
+    return VStack(spacing: 0) {
       HSplitView {
         VStack(spacing: 16) {
           ZStack {
-            if let data = session.preview, let image = NSImage(data: data) {
+            if let data = (session.format.layered ? apple?.png : nil) ?? session.preview,
+              let image = NSImage(data: data)
+            {
               GeometryReader { geometry in
                 let edge = min(geometry.size.width, geometry.size.height)
                 ZStack {
@@ -75,6 +96,8 @@ private struct EditorView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
               }
+            } else if !session.project.layers.isEmpty {
+              ProgressView("正在生成预览…")
             } else {
               ContentUnavailableView(
                 "导入素材", systemImage: "photo.on.rectangle",
@@ -91,14 +114,30 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
-          if session.format.layered {
-            Text("近似预览 · 系统生成高光及深色、单色外观").font(.caption).foregroundStyle(.secondary)
-              .padding(.bottom, 6)
+          if !session.project.layers.isEmpty {
+            if session.format.layered {
+              HStack {
+                if let apple, let image = NSImage(data: apple.png) {
+                  Image(nsImage: image).resizable().frame(width: 32, height: 32)
+                  Text(
+                    "Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)"
+                  )
+                } else {
+                  Text("近似预览 · " + (failure ?? (useApple ? "正在生成 Apple 渲染…" : "本地构图")))
+                }
+              }.font(.caption).padding(.bottom, 6)
+            } else if [.finderBadge, .finderTinted, .finderCover].contains(session.project.template)
+            {
+              Text("Finder 样式 · 本机文件夹底图 · 静态合成").font(.caption).padding(.bottom, 6)
+            }
           }
         }.frame(minWidth: 290)
-        ScrollView {
-          inspector.padding(16)
-        }.frame(minWidth: 248, idealWidth: 278, maxWidth: 340)
+        VStack(spacing: 0) {
+          TemplateBrowser(session: session, appImage: apple?.png, appleRendered: apple != nil)
+            .padding(10)
+          Divider()
+          ScrollView { inspector.padding(16) }
+        }.frame(minWidth: 248, idealWidth: 294, maxWidth: 340)
       }
       Divider()
       HStack {
@@ -119,6 +158,24 @@ private struct EditorView: View {
     }
     .frame(minWidth: 650, minHeight: 470)
     .background(ToolbarCaptions())
+    .task(id: request) {
+      applePreview = nil
+      appleFailure = nil
+      renderedRequest = nil
+      guard request.enabled, !request.project.layers.isEmpty else { return }
+      do {
+        try await Task.sleep(for: .milliseconds(250))
+        let result = try await AppleIconPreview.render(
+          request.project, generation: request.generation,
+          appearance: request.appearance)
+        try Task.checkCancellation()
+        applePreview = result
+      } catch {
+        guard !Task.isCancelled else { return }
+        appleFailure = error.localizedDescription
+      }
+      renderedRequest = request
+    }
     .toolbar {
       ToolbarItem {
         Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
@@ -189,15 +246,23 @@ private struct EditorView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("画布").font(.headline)
       if session.format.layered {
+        Toggle("使用 Apple 渲染", isOn: $useApple)
+        Picker("设计世代", selection: $generation) {
+          Text("macOS 26").tag(26)
+          Text("macOS 27").tag(27)
+        }.pickerStyle(.segmented).disabled(!useApple)
+        Picker("外观", selection: $appearance) {
+          ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+        }.pickerStyle(.segmented).disabled(!useApple)
         ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
       } else {
-        Picker("模板", selection: setting(\.template)) {
-          ForEach(IconTemplate.allCases, id: \.self) { Text($0.title).tag($0) }
-        }
         if session.project.template == .original {
           Toggle("透明背景", isOn: setting(\.transparent))
         }
-        if session.project.template != .original || !session.project.transparent {
+        if [.tile, .folder, .document, .documentCover, .finderTinted, .usb, .sdCard].contains(
+          session.project.template)
+          || (session.project.template == .original && !session.project.transparent)
+        {
           ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
@@ -240,7 +305,11 @@ private struct EditorView: View {
           Button("编辑文字…") { editText(text) }
           ColorPicker("文字颜色", selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
-          Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+          if session.format.layered
+            || ![.finderCover, .documentCover].contains(session.project.template)
+          {
+            Toggle("填满并裁切", isOn: layerSetting(\.fillFrame, layer))
+          }
           Toggle("移除左上角纯色", isOn: layerSetting(\.removeBackground, layer))
         }
         if session.format.layered {

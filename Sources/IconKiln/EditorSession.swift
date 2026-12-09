@@ -18,8 +18,21 @@ final class EditorSession: ObservableObject {
   @Published private(set) var ready = false
   @Published private(set) var busy = false
   @Published var status = ""
-  @Published var format = ExportFormat.png {
-    didSet { if format.layered != oldValue.layered { apply(project) } }
+  private var classicFormat = ExportFormat.png
+  var format: ExportFormat {
+    get { project.exportFormat ?? .png }
+    set { edit { $0.exportFormat = newValue } }
+  }
+
+  func selectTemplate(_ template: IconTemplate?) {
+    edit { state in
+      if let template {
+        state.template = template
+        if format.layered { state.exportFormat = classicFormat }
+      } else if !format.layered {
+        state.exportFormat = .composer
+      }
+    }
   }
   @Published private(set) var revision = 0
   private var previous: [IconProject] = []
@@ -86,7 +99,9 @@ final class EditorSession: ObservableObject {
   }
 
   private func apply(_ state: IconProject) {
+    if format.layered != (state.exportFormat ?? .png).layered { preview = nil }
     project = state
+    if !format.layered { classicFormat = format }
     if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }
     revision += 1
     let request = revision

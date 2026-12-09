@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ExportFormat: String, CaseIterable, Sendable {
+public enum ExportFormat: String, Codable, CaseIterable, Sendable {
   case png = "PNG"
   case icns = "ICNS"
   case iconset = "iconset ZIP"
