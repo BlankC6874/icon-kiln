@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Search offline icon-making instructions from the Help menu · fbf64fb
+
+### Changes
+
+Help → Icon Kiln Help opens six [task guides](Sources/IconKiln/HelpTopic.swift). The first compares Badge, Tinted and Cover using [the same landscape](Sources/IconKiln/FolderLayoutExamples.swift), then walks through exporting a PNG and saving an editable project. The other guides cover layers and cropping, formats and sizes, layered app icons, batch export and changing an icon in Finder. Both the [system Help menu search](Sources/IconKiln/HelpMenuSearch.swift) and the guide sidebar search titles and instructions. Select a result to see the matching steps, or choose Read Entire Topic to see them in context.
+
+### Verification
+
+In the previous unpacked arm64 app on macOS 27.2.1, choosing Icon Kiln Help displayed the system’s missing-help alert. Built with `bash Scripts/PackageMacOS.sh` and launched the unpacked app in Chinese and English. All six menu entries led to the corresponding topic in a single help window. Searching the system Help menu for “左上角纯色” or “top-left pixel” opened the background removal instructions. Searching for “1024” and choosing Show All Help Topics listed three matching topics. The first guide displayed three distinct folder layouts with an accessible label and description for each. Using the arrow keys in the sidebar changed the displayed topic. All 19 Swift tests and 12 Node tests passed. Physical macOS 14, macOS 26 and Intel systems and spoken VoiceOver output remain untested.
+
+## 2026-12-09 · Return to the current project when closing Help · fbf64fb
+
+### Changes
+
+The [File menu](Sources/IconKiln/IconKilnApp.swift) provides Close Window (⌘W). Editor commands such as Export and Delete Selected Layer are disabled while the help window has focus. Closing Help returns to the canvas.
+
+### Verification
+
+Opened the archived transparent bands project in the unpacked arm64 app on macOS 27.2.1. Closing Help using File → Close Window or ⌘W returned to the selected image layer with PNG still set to 128 px. Reopening Help allowed another search. Closing Settings with ⌘W also returned to the same canvas.
+
 ## 2026-12-09 · Preview icons at the resolution used by each export format · cc093b0
 
 ### Changes
