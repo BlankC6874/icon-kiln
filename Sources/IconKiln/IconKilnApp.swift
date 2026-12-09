@@ -369,7 +369,7 @@ private struct EditorView: View {
           ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
-      adjustment("留白", setting(\.padding), 0...0.4)
+      adjustment("留白（适用所有图层）", setting(\.padding), 0...0.4)
       Divider()
       HStack {
         Text("图层").font(.headline)
@@ -440,7 +440,7 @@ private struct EditorView: View {
               supportsOpacity: false)
           }
         }
-        adjustment("缩放", layerSetting(\.scale, layer), 0.1...4)
+        adjustment("缩放（仅适用当前选中图层）", layerSetting(\.scale, layer), 0.1...4)
         adjustment("水平位置", layerSetting(\.x, layer), -1...1)
         adjustment("垂直位置", layerSetting(\.y, layer), -1...1)
         adjustment("不透明度", layerSetting(\.opacity, layer), 0...1)
