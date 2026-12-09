@@ -1,6 +1,7 @@
 import AppKit
 import CoreGraphics
 import CoreText
+import Darwin
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -47,20 +48,74 @@ enum Artwork {
   static func applicationIcon(at url: URL) throws -> Data {
     let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
     guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
-      Bundle(url: url)?.executableURL != nil
+      let bundle = Bundle(url: url), bundle.executableURL != nil
     else { throw EditorError.message("请选择有效的 Mac 应用（.app）。") }
 
-    // Ask Finder's icon provider for the selected file, including custom icons.
-    // Only the rendered pixels enter the project, so it can reopen independently.
-    let icon = NSWorkspace.shared.icon(forFile: url.path)
     let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     let ctx = try bitmap(1024, 1024)
-    NSGraphicsContext.saveGraphicsState()
-    defer { NSGraphicsContext.restoreGraphicsState() }
-    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
-    icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
+    if let image = originalApplicationIcon(in: bundle) {
+      let scale = bounds.width / CGFloat(max(image.width, image.height))
+      let width = CGFloat(image.width) * scale, height = CGFloat(image.height) * scale
+      ctx.draw(image, in: CGRect(x: (bounds.width - width) / 2, y: (bounds.height - height) / 2,
+                                 width: width, height: height))
+    } else {
+      let icon = NSWorkspace.shared.icon(forFile: url.path)
+      NSGraphicsContext.saveGraphicsState()
+      defer { NSGraphicsContext.restoreGraphicsState() }
+      NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+      icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
+    }
     guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
     return try png(result)
+  }
+
+  private static func originalApplicationIcon(in bundle: Bundle) -> CGImage? {
+    // Finder overrides and named asset-catalog icons take precedence over a legacy ICNS.
+    guard let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+      !name.isEmpty, name == (name as NSString).lastPathComponent,
+      let resources = bundle.resourceURL
+    else { return nil }
+
+    if let asset = bundle.object(forInfoDictionaryKey: "CFBundleIconName") as? String,
+      !asset.isEmpty, bundle.url(forResource: "Assets", withExtension: "car") != nil {
+      return nil
+    }
+
+    // NSURLCustomIconKey is unimplemented. The Finder flags live at bytes 8–9,
+    // in big-endian order, with kHasCustomIcon at 0x0400.
+    var finderInfo = [UInt8](repeating: 0, count: 32)
+    let length = getxattr(bundle.bundleURL.path, XATTR_FINDERINFO_NAME, &finderInfo, 32, 0, 0)
+    if length < 0 {
+      guard errno == ENOATTR || errno == ENOTSUP else { return nil }
+    } else if length != finderInfo.count || finderInfo[8] & 0x04 != 0 {
+      return nil
+    }
+
+    let filename = (name as NSString).pathExtension.isEmpty ? name + ".icns" : name
+    let file = resources.appendingPathComponent(filename).resolvingSymlinksInPath()
+    let root = bundle.bundleURL.resolvingSymlinksInPath()
+    guard file.path.hasPrefix(root.path + "/"),
+      let bytes = try? boundedRead(file, limit: PNGIcon.maxBytes),
+      bytes.starts(with: Data("icns".utf8)) || bytes.starts(with: [0x89, 0x50, 0x4e, 0x47]),
+      let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+      CGImageSourceGetStatus(source) == .statusComplete
+    else { return nil }
+
+    // ICNS can contain several point sizes and Retina representations.
+    // Compare pixel dimensions instead of relying on their order in the file.
+    var bestIndex: Int?
+    var bestWidth = 0
+    for index in 0..<CGImageSourceGetCount(source) {
+      guard let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+        let width = props[kCGImagePropertyPixelWidth] as? Int,
+        let height = props[kCGImagePropertyPixelHeight] as? Int,
+        width > bestWidth, height > 0, width <= 16_000_000 / height
+      else { continue }
+      bestIndex = index
+      bestWidth = width
+    }
+    guard let bestIndex else { return nil }
+    return CGImageSourceCreateImageAtIndex(source, bestIndex, nil)
   }
 
   static func png(_ image: CGImage) throws -> Data {

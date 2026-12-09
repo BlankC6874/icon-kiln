@@ -138,6 +138,44 @@ final class IconProjectTests: XCTestCase {
     XCTAssertThrowsError(try IconLayer.importing(invalid))
   }
 
+  func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
+    let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".app")
+    let contents = app.appendingPathComponent("Contents")
+    let resources = contents.appendingPathComponent("Resources")
+    let bin = contents.appendingPathComponent("MacOS")
+    defer { try? FileManager.default.removeItem(at: app) }
+    for dir in [resources, bin] {
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+    try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"),
+                                     to: bin.appendingPathComponent("Sample"))
+    let info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
+                "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": "Legacy"]
+    try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+      .write(to: contents.appendingPathComponent("Info.plist"))
+    var source = IconProject()
+    source.template = .original
+    let mark = try Artwork.bitmap(1024, 1024)
+    mark.setFillColor(CGColor(gray: 0.5, alpha: 0.5))
+    mark.fill(CGRect(x: 200, y: 300, width: 450, height: 350))
+    let gray = try Artwork.png(XCTUnwrap(mark.makeImage()))
+    source.layers = [IconLayer(name: "Gray", content: .image(gray))]
+    try ClassicExport.icns.write(project: source, preview: source.render(edge: source.size),
+                                 to: resources.appendingPathComponent("Legacy.icns"))
+
+    let layer = try IconLayer.importing(app)
+    guard case .image(let png) = layer.content else { return XCTFail("Expected image") }
+    let expected = try source.render(edge: 1024)
+    let actual = try Artwork.image(png, maximum: 1024)
+    XCTAssertEqual(actual.width, 1024)
+    func samples(_ data: Data) throws -> Data {
+      let ctx = try Artwork.bitmap(1024, 1024)
+      ctx.draw(try Artwork.image(data, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+      return Data(bytes: try XCTUnwrap(ctx.data), count: 1024 * 1024 * 4)
+    }
+    XCTAssertTrue(try samples(png) == samples(expected))
+  }
+
   func testRasterAndStaticVectorImport() throws {
     let svg = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
     let layer = try IconLayer.importing(svg)
