@@ -346,11 +346,11 @@ private struct EditorView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("画布").font(.headline)
       if session.format.layered {
-        Picker("设计世代", selection: $generation) {
+        Picker("样式", selection: $generation) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
-        ColorPicker("图标背景", selection: color(setting(\.background)), supportsOpacity: false)
+        ColorPicker("背景", selection: color(setting(\.background)), supportsOpacity: false)
       } else {
         if session.project.template.systemIcon == .folder {
           Picker("文件夹构图", selection: setting(\.template)) {
@@ -369,7 +369,7 @@ private struct EditorView: View {
           ColorPicker("背景色", selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
-      adjustment("留白（适用所有图层）", setting(\.padding), 0...0.4)
+      adjustment("边缘留白（适用所有图层）", setting(\.padding), 0...0.4)
       Divider()
       HStack {
         Text("图层").font(.headline)

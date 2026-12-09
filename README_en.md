@@ -49,7 +49,7 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 ## Layered app icons
 
-Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon), enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The Apple preview shows the system gradient and derived appearances. Switch **预览外观** below the canvas to compare appearances.
+Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Choose **应用图标 ZIP** (app icon). In the inspector, **样式** selects the macOS 26 or 27 preview style, **背景** sets the background color, and **边缘留白（适用所有图层）** sets the margin on all sides for every layer. Enable **图标图层着色** (layer tint) on the front layer, and save as `app-icon.zip`. Switch to **分层素材 ZIP** (layer assets) and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The Apple preview shows the system gradient and derived appearances. Switch **预览外观** below the canvas to compare appearances.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 
