@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Rename the removable device template to External Drive · c9e57b5
+
+### Changes
+
+The orange device card uses the [English label](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) External Drive.
+
+### Verification
+
+Checked the template browser in the unpacked arm64 app on macOS 27.2.1. The card read External Drive in English and 可移动介质 in Simplified Chinese.
+
+## 2026-12-09 · Shorten the settings window title · c9e57b5
+
+### Changes
+
+The [settings window](Sources/IconKiln/AppSettings.swift) uses the title Settings or 设置.
+
+### Verification
+
+Launched the same packaged app in English and Simplified Chinese and pressed ⌘, to verify each window title.
+
 ## 2026-12-09 · Add Chinese and English settings for the editor and system menus · feded1f
 
 ### Changes

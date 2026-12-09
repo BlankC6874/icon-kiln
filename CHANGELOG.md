@@ -2,6 +2,26 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 设备模版英文名称改为 External Drive · c9e57b5
+
+### 工作内容
+
+橙色设备卡片的[英文名称](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings)改为 External Drive。
+
+### 验证
+
+在 macOS 27.2.1 的 arm64 解压应用中检查中英文模版浏览器，卡片分别显示「可移动介质」和 External Drive。
+
+## 2026-12-09 · 简化设置窗口标题 · c9e57b5
+
+### 工作内容
+
+[设置窗口](Sources/IconKiln/AppSettings.swift)使用标题「设置」或 Settings。
+
+### 验证
+
+分别以简体中文和英文启动同一打包应用，按 ⌘, 核对窗口标题为「设置」和 Settings。
+
 ## 2026-12-09 · 为工作台与系统菜单增加中英文设置 · feded1f
 
 ### 工作内容
