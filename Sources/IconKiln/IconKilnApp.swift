@@ -142,12 +142,13 @@ private struct EditorView: View {
               }
             } else {
               VStack(spacing: 10) {
-                if let image =
-                  (session.format.layered
-                  ? SystemIcon.application : session.project.template.systemIcon)?.image
+                if let icon = session.format.layered ? SystemIcon.application : session.project.template.systemIcon,
+                  let image = icon.image
                 {
                   Image(decorative: image, scale: 1).resizable().scaledToFit()
-                    .frame(maxWidth: 140, maxHeight: 140)
+                    // Compensate for the transparent inset in Finder's application artwork.
+                    .scaleEffect(icon == .application ? 1.1 : 1)
+                    .frame(width: 140, height: 140)
                 }
                 Button("导入素材…", action: session.choose)
                 Text("拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。").font(.callout).foregroundStyle(.secondary)
@@ -164,23 +165,21 @@ private struct EditorView: View {
           } isTargeted: {
             isTargeted = $0
           }
-          if session.format.layered {
+          if session.format.layered && hasArtwork {
             VStack(spacing: 6) {
-              if hasArtwork {
-                HStack {
-                  if let apple, let image = NSImage(data: apple.png) {
-                    Image(nsImage: image).resizable().frame(width: 32, height: 32)
-                  }
-                  if let failure {
-                    Text((apple == nil ? "" : "仍显示上次预览。") + failure)
-                    Button("重试") { renderAttempt += 1 }
-                  } else if current, let apple {
-                    Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
-                  } else if apple != nil {
-                    Text("正在更新，当前显示上次的 Apple 预览…")
-                  }
-                }.font(.caption).frame(minHeight: 32)
-              }
+              HStack {
+                if let apple, let image = NSImage(data: apple.png) {
+                  Image(nsImage: image).resizable().frame(width: 32, height: 32)
+                }
+                if let failure {
+                  Text((apple == nil ? "" : "仍显示上次预览。") + failure)
+                  Button("重试") { renderAttempt += 1 }
+                } else if current, let apple {
+                  Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
+                } else if apple != nil {
+                  Text("正在更新，当前显示上次的 Apple 预览…")
+                }
+              }.font(.caption).frame(minHeight: 32)
               Picker("预览外观", selection: $appearance) {
                 ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
               }
