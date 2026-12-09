@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Collect new acceptance runs under 1.0.2 · 90735a5
+
+### Changes
+
+Following the 1.0.1 release, the [directory script](Scripts/NewTestRun.mjs) now creates an independent directory for each new run under `test-results/test-results-1.0.2/`. The 1.0.1 package, screenshots and upgrade and rollback records remain in their original archive.
+
+### Verification
+
+Ran `node Scripts/NewTestRun.mjs cycle-start` on macOS 27.2.1 and verified the new directory under `test-results-1.0.2`. The 1.0.1 release ZIP in the earlier archive and the copy downloaded from the public release still had matching SHA-256 digests.
+
 ## 2026-12-09 · Save canvas changes before clearing the undo history · d8b0ce8
 
 ### Changes
