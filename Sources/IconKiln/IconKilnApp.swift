@@ -6,6 +6,7 @@ struct IconKilnApp: App {
   @StateObject private var session = EditorSession()
   var body: some Scene {
     Window("Icon Kiln", id: "editor") { EditorView(session: session) }
+      .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
       .commands {
         CommandMenu("图层") {
@@ -168,18 +169,15 @@ private struct EditorView: View {
           if session.format.layered && hasArtwork {
             VStack(spacing: 6) {
               HStack {
-                if let apple, let image = NSImage(data: apple.png) {
-                  Image(nsImage: image).resizable().frame(width: 32, height: 32)
-                }
                 if let failure {
                   Text((apple == nil ? "" : "仍显示上次预览。") + failure)
                   Button("重试") { renderAttempt += 1 }
                 } else if current, let apple {
-                  Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation)) · \(appearance.title)")
+                  Text("Apple 渲染 · ictool \(apple.version) · macOS \(String(generation))")
                 } else if apple != nil {
                   Text("正在更新，当前显示上次的 Apple 预览…")
                 }
-              }.font(.caption).frame(minHeight: 32)
+              }.font(.caption)
               Picker("预览外观", selection: $appearance) {
                 ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
               }
@@ -254,7 +252,7 @@ private struct EditorView: View {
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
-    .background(ToolbarCaptions())
+    .background(EditorToolbarConfiguration())
     .task(id: request) {
       failedRequest = nil
       if !hasArtwork || renderedRequest?.documentID != request.documentID {
@@ -277,30 +275,31 @@ private struct EditorView: View {
       }
     }
     .toolbar {
-      ToolbarItem {
-        Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
-          .keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
+      ToolbarItem(id: EditorToolbarConfiguration.historyID, placement: .navigation) {
+        ControlGroup {
+          HStack(spacing: 0) {
+            historyButton("撤销", symbol: "arrow.uturn.backward", enabled: session.canUndo, action: session.undo)
+            Divider().frame(height: 16)
+            historyButton("重做", symbol: "arrow.uturn.forward", enabled: session.canRedo, action: session.redo)
+          }
+        } label: {
+          Text("撤销/重做")
+        }
       }
-      toolbarGap
-      ToolbarItem {
+      ToolbarItem(placement: .primaryAction) {
         Button(session.project.layers.isEmpty ? "打开…" : "添加图层…", systemImage: "plus", action: session.choose)
           .keyboardShortcut("o").help("添加图层或打开项目")
       }
       toolbarGap
-      ToolbarItem {
+      ToolbarItem(placement: .primaryAction) {
+        Button("批量导出…", systemImage: "square.stack.3d.down.right") { batchSheet = true }
+          .keyboardShortcut("b", modifiers: [.command, .shift]).help("将当前模板应用到一批素材")
+      }
+      toolbarGap
+      ToolbarItem(placement: .primaryAction) {
         Button("保存项目…", systemImage: "square.and.arrow.down", action: session.saveProject)
           .keyboardShortcut("s", modifiers: [.command, .shift])
           .disabled(session.project.layers.isEmpty)
-      }
-      toolbarGap
-      ToolbarItemGroup {
-        HStack(spacing: 0) {
-          historyButton("撤销", symbol: "arrow.uturn.backward", enabled: session.canUndo, action: session.undo)
-          Divider().frame(height: 16)
-          historyButton("重做", symbol: "arrow.uturn.forward", enabled: session.canRedo, action: session.redo)
-        }
-      } label: {
-        Text("撤销/重做")
       }
     }
     .disabled(session.busy)
@@ -518,18 +517,46 @@ private struct EditorView: View {
   }
 }
 
-// NSToolbar supports icon-and-label mode across the full deployment range, including macOS 14.
-private struct ToolbarCaptions: NSViewRepresentable {
-  func makeNSView(context: Context) -> CaptionView { CaptionView() }
-  func updateNSView(_ view: CaptionView, context: Context) {}
+private struct EditorToolbarConfiguration: NSViewRepresentable {
+  static let historyID = "edit-history"
 
-  final class CaptionView: NSView {
+  func makeNSView(context: Context) -> ToolbarView { ToolbarView() }
+  func updateNSView(_ view: ToolbarView, context: Context) {}
+
+  final class ToolbarView: NSView {
     private var observation: NSKeyValueObservation?
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
-      observation = window?.observe(\.toolbar, options: [.initial, .new]) { window, _ in
-        window.toolbar?.displayMode = .iconAndLabel
+      guard let window else {
+        observation = nil
+        configure(nil)
+        return
+      }
+      observation = window.observe(\.toolbar, options: [.initial, .new]) { [weak self] window, _ in
+        self?.configure(window.toolbar)
+      }
+    }
+
+    private func configure(_ toolbar: NSToolbar?) {
+      let center = NotificationCenter.default
+      center.removeObserver(self, name: NSToolbar.willAddItemNotification, object: nil)
+      guard let toolbar else { return }
+      toolbar.displayMode = .iconAndLabel
+      toolbar.items.forEach(configureItem)
+      center.addObserver(self, selector: #selector(willAddItem), name: NSToolbar.willAddItemNotification, object: toolbar)
+    }
+
+    @objc private func willAddItem(_ notification: Notification) {
+      if let item = notification.userInfo?[NSToolbarUserInfoKey.itemKey.rawValue] as? NSToolbarItem {
+        configureItem(item)
+      }
+    }
+
+    private func configureItem(_ item: NSToolbarItem) {
+      // SwiftUI's labeled ControlGroup needs the AppKit flag to precede the window title.
+      if item.itemIdentifier.rawValue == EditorToolbarConfiguration.historyID {
+        item.isNavigational = true
       }
     }
   }
