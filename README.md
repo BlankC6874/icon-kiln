@@ -73,6 +73,8 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 
 **透明度与旧项目。** 从打包应用打开[旧版透明色块项目](Tests/fixtures/alpha-bands-v1.iconkiln)，以 128 px 导出。运行 `node Scripts/CheckNativePNG.mjs "/验收目录/alpha-128.png"`，应得到 128 × 128 和 Alpha 采样 0、0、128、255。
 
+### M1 分层图标实验
+
 依次导入[后景](Experiments/AppleIcon/Samples/back.svg)与[前景](Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，再在底部选择「应用图标 ZIP」。在检查器中用「样式」选择 macOS 26 或 27 的预览，点「背景」设置底色，用「边缘留白（适用所有图层）」调整四周留白。为前景打开「图标图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。经典模板和透明背景用于静态格式。分层画布有独立的系统渐变背景，深色和单色外观由系统派生，可在画布下方切换「预览外观」查看效果。
 
 解压第一份得到可在 Icon Composer 编辑的 `AppIcon.icon`。一组内按前到后排列图层。未变换的 1024 方形 SVG 保留为矢量；位移、缩放、裁切、透明度、文字及其他尺寸的素材分别绘入独立的 1024 像素透明 PNG。图层填色和背景保留为 Composer 参数。第二份 ZIP 含相同顺序的素材、原始输入及记录变换的 `layers.json`。
@@ -80,6 +82,10 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 从仓库根目录运行 `bash Scripts/CheckLayeredExports.sh "/验收目录"`，核对两份示例导出、六张渲染图和 Xcode 编译。在生成的示例工程中用 Icon Composer 打开图标，将前景填充从 Solid 切回 Automatic，保存、重开并按 [Apple 工具链实验](Experiments/AppleIcon/README.md#原生编辑与编译)重新编译。26/27 渲染世代与真实系统的覆盖范围见[兼容矩阵](Experiments/AppleIcon/README.md#观察矩阵)。
 
 **复核部分失败和重试。** 使用 256 px PNG、文件夹模板。把仓库透明色块另存为 `logo.png`，把前景 SVG 另存为 `logo.svg`，再创建内容为纯文本的 `repair.png`。三项一起处理，将成功项保存为 `partial.zip`。用透明色块替换损坏文件并重试，将结果保存为 `complete.zip`。运行 `node Scripts/CheckBatchExports.mjs "/验收目录"` 验证重名处理、尺寸和重试前后的像素。
+
+### 从 Web 原型迁移
+
+在本机应用中选择原 PNG 文件即可继续制作。旧网页的临时预览、下载链接和会话凭据已失效。
 
 </details>
 

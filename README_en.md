@@ -73,6 +73,8 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 **Transparency and legacy projects.** Open the [archived transparent bands project](Tests/fixtures/alpha-bands-v1.iconkiln) in the packaged app and export at 128 px. Run `node Scripts/CheckNativePNG.mjs "/path/to/exports/alpha-128.png"` to verify 128 × 128 pixels and alpha samples of 0, 0, 128 and 255.
 
+### M1 layered icon experiments
+
 Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. In the inspector, **Style** selects the macOS 26 or 27 preview style, **Background** sets the background color, and **Edge Padding (All Layers)** sets the margin on all sides for every layer. Enable **Tint Icon Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The Apple preview shows the system gradient and derived appearances. Switch **Preview Appearance** below the canvas to compare appearances.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
@@ -80,6 +82,10 @@ Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single gro
 Run `bash Scripts/CheckLayeredExports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](Experiments/AppleIcon/README.md#原生编辑与编译). See the [compatibility matrix](Experiments/AppleIcon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
 **Check partial failure and retry.** Select 256 px PNG and the folder template. Copy the transparent bands fixture to `logo.png`, the front SVG to `logo.svg`, and create a plain text file named `repair.png`. Process all three and save the successes as `partial.zip`. Replace the broken file with the bands fixture, retry and save `complete.zip`. Run `node Scripts/CheckBatchExports.mjs "/path/to/exports"` to verify filenames, dimensions and pixel stability across retry.
+
+### Moving from the web prototype
+
+Open your original PNG in the Mac app to continue working. Temporary previews, download links and session credentials from the web prototype have expired.
 
 </details>
 
