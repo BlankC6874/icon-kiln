@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Move undo and redo before the title and reorder trailing actions · 5697421
+
+### Changes
+
+The [editor toolbar](Sources/IconKiln/IconKilnApp.swift) places the history capsule between the window controls and title. Its trailing actions are Open (Add Layers when populated), Batch Export and Save Project, in that order.
+
+### Verification
+
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1 and used the capsule to undo and redo. Checked the title position, action order and import label in a 650-point-wide window. macOS 14, macOS 26 and Intel hardware remain untested.
+
+## 2026-12-09 · Simplify the app icon render caption · 5697421
+
+### Changes
+
+The [preview canvas](Sources/IconKiln/IconKilnApp.swift) drops the small image and repeated appearance name from the caption. It shows the Apple tool version and macOS style, with the appearance indicated by the segmented control.
+
+### Verification
+
+Selected the macOS 26 style and Mono appearance in the unpacked app. The caption showed ictool 27.0 (129) and macOS 26 with Mono selected below. The app icon ZIP exported from the app passed an integrity check.
+
 ## 2026-12-09 · Group undo and redo in one capsule · 049b68b
 
 ### Changes
