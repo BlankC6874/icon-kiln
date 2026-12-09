@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Preserve transparent edges when importing legacy app icons · d5fd4a6
+
+### Changes
+
+[App icon import](Sources/IconKilnCore/Artwork.swift) reads the largest available representation in the app’s declared legacy icon file and fits it onto a transparent layer. This omits the gray plate the system adds to icons such as REAPER’s. Finder custom icons take precedence. Apps with named asset catalog icons or no readable standalone artwork keep their Finder appearance.
+
+### Verification
+
+Opened REAPER.app in the unzipped application on arm64 macOS 27.2.1, saved a project and exported a folder PNG and an app icon ZIP. Independent decoding found opaque gray (190, 190, 190) at (145, 785) in the 1024 × 1024 Finder snapshot and full transparency there in both the imported layer and the ZIP foreground. The ZIP foreground matched the imported pixels, and the folder PNG matched after reopening the project. A custom Finder icon matched its previous snapshot pixel for pixel. All 16 Swift tests passed, including a regression case for transparent edges and semitransparent gray artwork. This run used macOS 27.2.1.
+
+### Compatibility and migration
+
+Existing projects retain their saved pixels. To replace an older gray-backed layer, reimport the source app, position the new layer and remove the old one.
+
 ## 2026-12-09 · Disable fill and crop for matching aspect ratios · 1246bf6
 
 ### Changes
