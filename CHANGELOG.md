@@ -2,6 +2,40 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-09 · 在模板浏览器中比较当前作品 · 2d5b519
+
+### 工作内容
+
+[模板浏览器](Sources/IconKiln/TemplateBrowser.swift)用当前图层生成可滚动的缩略图。选择应用图标进入分层导出，选择静态模板返回经典格式。版本 1 项目可保存所选模板和导出格式。
+
+### 验证
+
+在 arm64 macOS 27.2.1 运行 `swift test`，11 个测试通过。用 `bash Scripts/PackageMacOS.sh` 打包，解压 ZIP 后在应用中打开满幅照片，逐张选择卡片并导出。清除再打开着色徽标项目，PNG 像素与保存前一致。打开 M2 归档项目，导出的 PNG 与历史成品像素一致。
+
+### 兼容与迁移
+
+原有四款模板保留各自的构图。未记录格式的旧项目打开时使用 PNG；使用新模板的项目需在新版继续编辑。
+
+## 2026-12-09 · 比较两个世代的 Liquid Glass 应用图标 · 2d5b519
+
+### 工作内容
+
+[Apple 预览](Sources/IconKilnCore/AppleIconPreview.swift)与[分层导出](Sources/IconKilnCore/LayeredExport.swift)共用作品生成逻辑。兼容的本机 Icon Composer 可为当前作品生成 macOS 26 和 27 的默认、深色和单色图。画布注明工具版本并显示 32 点小图。关闭或无法使用工具时显示近似构图。
+
+### 验证
+
+从解压的应用中查看全部六种组合，画布显示 ictool 27.0 (129)、对应世代与外观。关闭再开启 Apple 渲染，画布和模板卡同时更新标识。用后景和前景 SVG 编辑前景填色并导出两份 ZIP，运行 `bash Scripts/CheckLayeredExports.sh <验收目录>`，六张 Apple 渲染和 Xcode 编译通过。macOS 26 的 Finder 与 Dock 实机表现仍待验证。
+
+## 2026-12-09 · 增加 Finder 文件夹及文档、设备和照片模板 · 2d5b519
+
+### 工作内容
+
+[模板绘制](Sources/IconKilnCore/TemplateArtwork.swift)使用当前系统文件夹底图，提供原色徽标、着色徽标、文件夹封面，以及外置驱动器、U 盘、SD 卡和照片堆栈。[满版文档](Sources/IconKilnCore/Artwork.swift)保留折角并裁切画面。文件夹预览和静态导出共用同一次合成规则。
+
+### 验证
+
+从打包应用导出三种 Finder 文件夹、两种文档、三种存储设备及照片堆栈。独立解码得到九份不同的 256 × 256 PNG，角点均透明。在 macOS 27.2.1 的 Finder 图标视图中核对三个测试文件夹上的实际徽标和封面。`node Scripts/CheckClassicExports.mjs <验收目录>` 核实 PNG 还原结果，以及 ICNS 和 iconset 中十个尺寸的名称、透明度与像素。
+
 ## 2026-12-09 · 在 CI 检查双语 README 结构树 · 1456b4c
 
 ### 工作内容

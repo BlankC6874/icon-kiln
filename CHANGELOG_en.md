@@ -2,6 +2,40 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Compare current artwork in the template browser · 2d5b519
+
+### Changes
+
+The [template browser](Sources/IconKiln/TemplateBrowser.swift) builds scrollable thumbnails from the current layers. Selecting the app icon enters layered export. A static template restores the classic format. Version 1 projects can store the selected template and export format.
+
+### Verification
+
+Ran `swift test` on arm64 macOS 27.2.1. All 11 tests passed. Built with `bash Scripts/PackageMacOS.sh`, unpacked the ZIP, opened the full-bleed photo in the app and exported individual templates. After clearing and reopening the tinted badge project, the PNG pixels matched. Opening an archived M2 project reproduced the historical PNG pixel for pixel.
+
+### Compatibility and migration
+
+All four original templates retain their compositions. Older projects without a stored format open in PNG mode. Continue editing projects that use the new templates with this build or later.
+
+## 2026-12-09 · Compare two generations of Liquid Glass app icons · 2d5b519
+
+### Changes
+
+The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) and [layered exports](Sources/IconKilnCore/LayeredExport.swift) use the same document builder. A compatible local Icon Composer renders current artwork for macOS design generations 26 and 27 in Default, Dark and Mono. The canvas includes the tool version and a 32-point preview. Disabling the tool or a rendering failure displays an approximate composition.
+
+### Verification
+
+Viewed all six combinations in the unpacked app. Each displayed ictool 27.0 (129), the selected generation and appearance. Switching Apple rendering off and on updated both the canvas and thumbnail labels. Edited the front layer tint of a two-SVG composition and saved both ZIP formats. Running `bash Scripts/CheckLayeredExports.sh <run-directory>` verified six Apple renders and the Xcode build. Finder and Dock on a physical macOS 26 system remain untested.
+
+## 2026-12-09 · Add Finder folder, document, storage and photo templates · 2d5b519
+
+### Changes
+
+The [template renderer](Sources/IconKilnCore/TemplateArtwork.swift) uses the current system folder image for a plain badge, tinted badge or cover. Additional templates include an external drive, USB stick, SD card and photo stack. The [full-page document](Sources/IconKilnCore/Artwork.swift) crops artwork around its folded corner. Folder previews and static exports use the same compositing rules.
+
+### Verification
+
+Exported three Finder-style folders, two documents, three devices and a photo stack from the packaged app. Independent decoding found nine distinct 256 × 256 PNGs with transparent corners. Checked all three custom folder icons in Finder icon view on macOS 27.2.1. Ran `node Scripts/CheckClassicExports.mjs <run-directory>` to verify PNG restoration and the names, dimensions, transparency and matching pixels of all ten ICNS and iconset representations.
+
 ## 2026-12-09 · Check both README trees in CI · 1456b4c
 
 ### Changes
