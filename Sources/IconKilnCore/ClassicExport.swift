@@ -2,18 +2,10 @@ import Accelerate
 import Foundation
 import ImageIO
 
-public enum ClassicExport: String, CaseIterable, Sendable {
+public enum ClassicExport: String, Sendable {
   case png = "PNG"
   case icns = "ICNS"
   case iconset = "iconset ZIP"
-
-  public var suffix: String {
-    switch self {
-    case .png: return "png"
-    case .icns: return "icns"
-    case .iconset: return "zip"
-    }
-  }
 
   // The two small 1× slots use planar RGB and a separate 8-bit mask.
   private static let slots = [
