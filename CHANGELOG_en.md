@@ -2,6 +2,34 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Add Chinese and English settings for the editor and system menus · feded1f
+
+### Changes
+
+Open [language settings](Sources/IconKiln/AppSettings.swift) from Icon Kiln → Settings… (⌘,). Choose System Default, Simplified Chinese or English. After relaunch, the system menus, file panels, editor, batch sheet and help use the selected language. The [packaging script](Scripts/PackageMacOS.sh) includes both translations in the application bundle.
+
+### Verification
+
+Checked the Chinese system menus, application menu and settings in the unpacked arm64 app on macOS 27.2.1. Selected English and relaunched, then verified the editor, File menu, batch sheet, app icon export label and Settings shortcut. Returning to System Default restored Chinese on the test Mac. All 16 native and 12 Node tests passed. macOS 14, macOS 26 and Intel hardware remain untested.
+
+### Compatibility and migration
+
+Saved projects retain their export identifiers and user-provided layer names. Opening the repository’s v1 project in English and exporting it produced a 128 × 128 PNG. Independent alpha samples were 0, 0, 128 and 255.
+
+## 2026-12-09 · Check for official releases manually or at launch · feded1f
+
+### Changes
+
+[Update settings](Sources/IconKiln/AppSettings.swift) show the installed version. Check Now queries the latest official release. Users can also enable checking at launch. When an update is available, the editor and settings link to its release page for download.
+
+### Verification
+
+A manual check in the packaged app reported that the installed 1.0.0 was current. A separate local test copy reporting version 0.9.9 with launch checking enabled displayed the official v1.0.0 release link in both the editor and settings.
+
+### Compatibility and migration
+
+Launch checking is off by default. Editing and exporting continue to work offline.
+
 ## 2026-12-09 · Manage layers, saving and export from the File menu · 240ec8e
 
 ### Changes
