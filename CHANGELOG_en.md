@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-09 · Disable fill and crop for matching aspect ratios · 1246bf6
+
+### Changes
+
+The [layer inspector](Sources/IconKiln/IconKilnApp.swift) dims **填满并裁切** when an image and its template frame share an aspect ratio. Hover and accessibility help explain why. Switching back to a frame with a different ratio restores the layer’s previous choice. The [renderer](Sources/IconKilnCore/Artwork.swift) uses the oriented source dimensions for layout so thumbnail rounding cannot change crop availability.
+
+### Verification
+
+On arm64 macOS 27.2.1, imported REAPER.app in the unzipped application. The app icon template dimmed the checkbox and its accessibility help explained the matching ratios. The document template enabled the control and restored its checked state after switching away and back. Exported the wide color-band project with each setting. Independent decoding found 11,712 differing pixels in the two 128 × 128 PNGs. All 15 Swift tests passed, including an oriented JPEG and a nearly square SVG. The system hover tooltip was not captured separately.
+
 ## 2026-12-09 · Import the current Finder icon of a Mac app · 7e6c5ba
 
 ### Changes
