@@ -103,7 +103,8 @@ final class IconProjectTests: XCTestCase {
   }
 
   func testNativeCatalogAndLegacyOriginalProject() throws {
-    XCTAssertEqual(SystemIcon.allCases, [.application, .folder, .document, .disk, .removable])
+    XCTAssertEqual(SystemIcon.browserChoices, [.application, .folder, .document, .removable])
+    XCTAssertEqual(IconTemplate(rawValue: "systemDisk")?.systemIcon, .disk)
     XCTAssertEqual(IconProject().template, .finderBadge)
     for family in SystemIcon.allCases {
       XCTAssertNotNil(family.image, family.title)

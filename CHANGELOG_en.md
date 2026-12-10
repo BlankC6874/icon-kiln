@@ -2,6 +2,50 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-10 · Move Preview Appearance into Canvas and align the render caption · f35b8c9
+
+### Changes
+
+Select App Icon and add a layer to switch between Default, Dark and Mono in the [Canvas inspector](Sources/IconKiln/IconKilnApp.swift), between Style and Background. When the inspector is narrow, the full label appears above the three segments. The Apple render status shares its position at the bottom of the preview pane with the Finder caption for Folder. Hover over the control or read the [guide](README_en.md#layered-app-icons) for how appearance affects static exports and layered icons.
+
+### Verification
+
+Switched all three appearances on one two-layer project in the packaged app and observed distinct Apple renders. The App Icon and Folder captions shared the same vertical position. Triggered a render timeout and used Retry at the bottom to restore the preview at the same size and position. In the 248-point English inspector, the full label fit on its own line and all three segments responded. In a wider inspector the label and segments shared one row. The accessibility tree exposed one Preview Appearance radio group with three options.
+
+## 2026-12-10 · Let the editor divider reach the window midpoint · f35b8c9
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) constrains its native divider using the current window width. Drag left to expand the inspector to half the window, or right to give the preview more space. The square follows the middle of the left pane and keeps its side length as the divider moves.
+
+### Verification
+
+In the unpacked app on macOS 27.2.1 arm64, dragged past the midpoint in windows 650, 864 and 1080 points wide. The divider stopped at 325, 432 and 540 points. Dragging back to the right reached 401, 615 and 831 points respectively, with the same preview size as at the midpoint of each window.
+
+## 2026-12-10 · Keep the preview square centered and equally sized across templates · f35b8c9
+
+### Changes
+
+The [preview](Sources/IconKiln/IconKilnApp.swift) centers the square in the entire left pane. Render status, Retry and the folder caption use a separate bottom margin. Switching template or appearance preserves the square’s space. Both READMEs show the updated editor. [Design conventions](DESIGN.md#原生操作)
+
+### Verification
+
+With the same bowl photo in an 864 × 536 point window in 1.0.1, the Document, Folder and App Icon previews measured 374, 339 and 309 points. In the new build all four templates measured 370 points and shared the pane center. At the narrow and wide window sizes the four templates measured 278 and 493 points respectively. Switched between Default, Dark and Mono, and dragged a layer on the canvas. Tested on macOS 27.2.1 arm64. Physical macOS 14, macOS 26 and Intel machines remain untested.
+
+## 2026-12-10 · Show four template choices without an inner scroll bar · f35b8c9
+
+### Changes
+
+The [template chooser](Sources/IconKiln/TemplateBrowser.swift) shows App Icon, Folder, Document and External Drive. Cards wrap to the available width and the section fits its rows. Removed the fixed-height scroll area and System Drive thumbnail generation. Updated the first-use guide in both languages.
+
+### Verification
+
+Checked all four template buttons in the packaged app and its accessibility tree, including a narrow inspector. Opened a two-layer System Drive project saved with 1.0.1 and exported a 512 px PNG that matched the earlier output byte for byte. All 23 Swift tests and 12 Node tests passed. Both localization files passed `plutil -lint`.
+
+### Compatibility and migration
+
+Existing projects using the [`systemDisk` template](Sources/IconKilnCore/SystemIcon.swift) can be opened, edited and exported with their saved composition. No conversion is required.
+
 ## 2026-12-09 · Remove unused suffix and enumeration APIs from classic exports · 742f544
 
 ### Changes
