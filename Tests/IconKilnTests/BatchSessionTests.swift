@@ -30,6 +30,11 @@ final class BatchSessionTests: XCTestCase {
     XCTAssertEqual(png.replacementDescription, "Original Photo")
     XCTAssertEqual(png.templateDescription, localized("Folder") + " · " + localized("Cover"))
     XCTAssertTrue(png.formatDescription.contains("128 px"))
+    for style in IconTemplate.storageStyles {
+      template.template = style
+      let batch = BatchSession(template: template, format: .png)
+      XCTAssertEqual(batch.templateDescription, TemplateFamily.storage.title + " · " + style.title)
+    }
     for format in [ExportFormat.icns, .iconset] {
       let description = BatchSession(template: template, format: format).formatDescription
       XCTAssertTrue(description.contains("10"))

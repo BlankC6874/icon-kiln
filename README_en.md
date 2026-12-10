@@ -22,9 +22,11 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## Edit and save
 
-The four templates in the current source build are App Icon, Folder, Document and External Drive. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates. System Drive projects saved with 1.0.1 still open for editing and export.
+The four templates in the current source build are App Icon, Folder, Document and Storage Media. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates.
 
 **Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. **Tinted** keeps the badge and lets you recolor the folder behind it.
+
+**Make an icon for a disk image or drive.** Select **Storage Media** and choose a **Media Style** under **Canvas**. The default, **DMG Installer**, places your artwork on the small drive pictured on a Finder `.dmg` file icon. **System Drive** and **Removable Media** place it on the face of the corresponding drive. Switching to another template and back recalls your choice on the same canvas. Opening a System Drive or External Drive project from 1.0.1 restores its original style.
 
 | What you want | How to make it |
 | --- | --- |
@@ -182,7 +184,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── Localization.swift              # Loads translations from the app or SwiftPM resources
 │       ├── PNGIcon.swift                   # Validates PNG input and renders icons at supported sizes
 │       ├── StaticSVG.swift                 # Parses static SVGs and restricts elements, attributes and external references
-│       ├── SystemIcon.swift                # Loads unmodified macOS template artwork
+│       ├── SystemIcon.swift                # Groups template styles and loads their Finder artwork
 │       └── TemplateArtwork.swift           # Composites system icons and restores legacy template artwork
 ├── Tests/                                  # Native regression tests and their fixtures
 │   ├── fixtures/                           # Fixed inputs for reproducible tests

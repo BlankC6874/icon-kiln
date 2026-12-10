@@ -1,29 +1,38 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// The unmodified Finder artwork for each template family. Ask the running OS
-/// for a declared type instead of shipping copies of its icon resources.
-public enum SystemIcon: CaseIterable, Sendable {
-  case application, folder, document, disk, removable
-
-  // The system drive artwork remains available to projects that already use it.
-  public static let browserChoices: [Self] = [.application, .folder, .document, .removable]
+public enum TemplateFamily: CaseIterable, Sendable {
+  case application, folder, document, storage
 
   public var title: String {
     switch self {
     case .application: return localized("App Icon")
     case .folder: return localized("Folder")
     case .document: return localized("Document")
-    case .disk: return localized("System Drive")
-    case .removable: return localized("Removable Media")
+    case .storage: return localized("Storage Media")
     }
   }
+
+  public func template(folderMode: IconTemplate, storageMode: IconTemplate) -> IconTemplate {
+    switch self {
+    case .application: return .application
+    case .folder: return folderMode.family == .folder ? folderMode : .finderBadge
+    case .document: return .systemDocument
+    case .storage: return storageMode.family == .storage ? storageMode : .systemDiskImage
+    }
+  }
+}
+
+/// The unmodified Finder artwork for a concrete template style.
+public enum SystemIcon: CaseIterable, Sendable {
+  case application, folder, document, diskImage, disk, removable
 
   private var type: UTType? {
     switch self {
     case .application: return .applicationBundle
     case .folder: return .folder
     case .document: return .data
+    case .diskImage: return UTType(filenameExtension: "dmg")
     // Finder's standard hard-disk and removable-media icon type codes.
     case .disk:
       return UTType(
@@ -46,24 +55,27 @@ public enum SystemIcon: CaseIterable, Sendable {
   }()
 
   public var image: CGImage? { Self.images[self] }
-
-  public func template(folderMode: IconTemplate) -> IconTemplate {
-    switch self {
-    case .application: return .application
-    case .folder: return folderMode.systemIcon == .folder ? folderMode : .finderBadge
-    case .document: return .systemDocument
-    case .disk: return .systemDisk
-    case .removable: return .systemRemovable
-    }
-  }
 }
 
 extension IconTemplate {
+  public static let storageStyles: [Self] = [.systemDiskImage, .systemDisk, .systemRemovable]
+
+  public var family: TemplateFamily? {
+    switch systemIcon {
+    case .application: return .application
+    case .folder: return .folder
+    case .document: return .document
+    case .diskImage, .disk, .removable: return .storage
+    case nil: return nil
+    }
+  }
+
   public var systemIcon: SystemIcon? {
     switch self {
     case .application: return .application
     case .finderBadge, .finderTinted, .finderCover: return .folder
     case .systemDocument: return .document
+    case .systemDiskImage: return .diskImage
     case .systemDisk: return .disk
     case .systemRemovable: return .removable
     default: return nil  // Saved compositions from earlier builds.

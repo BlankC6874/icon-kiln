@@ -14,7 +14,7 @@ public enum EditorError: LocalizedError {
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
   case application, original, tile, folder, document
   case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
-  case systemDocument, systemDisk, systemRemovable
+  case systemDocument, systemDisk, systemRemovable, systemDiskImage
   public var title: String {
     switch self {
     case .application: return localized("App Icon")
@@ -31,6 +31,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .sdCard: return localized("SD Card")
     case .photoStack: return localized("Photo Stack")
     case .systemDocument: return localized("Document")
+    case .systemDiskImage: return localized("DMG Installer")
     case .systemDisk: return localized("System Drive")
     case .systemRemovable: return localized("Removable Media")
     }

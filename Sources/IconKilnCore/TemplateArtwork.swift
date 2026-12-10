@@ -10,6 +10,8 @@ extension IconProject {
     ctx.draw(image, in: bounds)
     switch icon {
     case .document: return CGRect(x: 292, y: 232, width: 440, height: 480)
+    // Place artwork on the small drive printed on the disk-image document.
+    case .diskImage: return CGRect(x: 352, y: 384, width: 320, height: 320)
     case .disk, .removable: return CGRect(x: 325, y: 332, width: 374, height: 374)
     case .folder: break
     case .application: throw PNGError.renderFailed

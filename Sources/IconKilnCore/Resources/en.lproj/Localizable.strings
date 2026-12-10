@@ -53,6 +53,7 @@
 "PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances." = "PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.";
 "Delete Layer" = "Delete Layer";
 "Delete Selected Layer" = "Delete Selected Layer";
+"DMG Installer" = "DMG Installer";
 "Document" = "Document";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "Each image is limited to 8 MiB, with a total of 32 MiB per project.";
@@ -88,6 +89,7 @@
 "Layer Fill" = "Layer Fill";
 "Layer text" = "Layer text";
 "Layers" = "Layers";
+"Media Style" = "Media Style";
 "Mono" = "Mono";
 "Move Down" = "Move Down";
 "Move Up" = "Move Up";
@@ -103,7 +105,7 @@
 "Processing" = "Processing";
 "Processing…" = "Processing…";
 "Redo" = "Redo";
-"Removable Media" = "External Drive";
+"Removable Media" = "Removable Media";
 "Remove Top-Left Color" = "Remove Top-Left Color";
 "Retry" = "Retry";
 "Retry " = "Retry ";
@@ -123,6 +125,7 @@
 "Size" = "Size";
 "Style" = "Style";
 "System Default" = "System Default";
+"Storage Media" = "Storage Media";
 "System Drive" = "System Drive";
 "Templates" = "Templates";
 "Text Color" = "Text Color";
@@ -189,7 +192,7 @@
 "Export a PNG for Finder" = "Export a PNG for Finder";
 "Copy the image and paste it in Get Info" = "Copy the image and paste it in Get Info";
 "Start from an App Icon ZIP" = "Start from an App Icon ZIP";
-"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. A new canvas uses the Folder template. Your image appears as a badge on the front. Try Document or External Drive to see the same image on another base. Dragging in a Mac app adds its icon as a layer.";
+"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. A new canvas uses the Folder template. Your image appears as a badge on the front. To put the same image on a drive, select Storage Media. Under Canvas, use Media Style to switch between DMG Installer, System Drive and Removable Media. The choice also applies to the exported icon. Dragging in a Mac app adds its icon as a layer.";
 "help.start.layouts" = "Under Folder Layout, choose Badge for a small picture on the system folder. Choose Tinted, then Background Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
 "help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Open the PNG in Preview to see your finished 256 × 256 icon.";
 "Save your changes before clearing the canvas?" = "Save your changes before clearing the canvas?";

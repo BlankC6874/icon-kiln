@@ -103,15 +103,14 @@ final class IconProjectTests: XCTestCase {
   }
 
   func testNativeCatalogAndLegacyOriginalProject() throws {
-    XCTAssertEqual(SystemIcon.browserChoices, [.application, .folder, .document, .removable])
-    XCTAssertEqual(IconTemplate(rawValue: "systemDisk")?.systemIcon, .disk)
+    XCTAssertEqual(TemplateFamily.allCases, [.application, .folder, .document, .storage])
     XCTAssertEqual(IconProject().template, .finderBadge)
-    for family in SystemIcon.allCases {
-      XCTAssertNotNil(family.image, family.title)
+    for icon in SystemIcon.allCases {
+      XCTAssertNotNil(icon.image, String(describing: icon))
     }
     for mode in [IconTemplate.finderBadge, .finderTinted, .finderCover] {
       XCTAssertEqual(mode.systemIcon, .folder)
-      XCTAssertEqual(SystemIcon.folder.template(folderMode: mode), mode)
+      XCTAssertEqual(TemplateFamily.folder.template(folderMode: mode, storageMode: .systemDisk), mode)
     }
     let legacy = try IconProject.open(
       root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
@@ -119,6 +118,30 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNil(legacy.template.systemIcon)
     let source = try PNGIcon(file: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
+  }
+
+  func testStorageStylesRestoreTheirOwnArtworkAndProjectIdentifiers() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
+    let styles: [(String, SystemIcon)] = [
+      ("systemDiskImage", .diskImage), ("systemDisk", .disk), ("systemRemovable", .removable),
+    ]
+    XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: .finderBadge), .systemDiskImage)
+    XCTAssertEqual(IconTemplate.storageStyles.map(\.rawValue), styles.map { $0.0 })
+    for (identifier, icon) in styles {
+      let style = try XCTUnwrap(IconTemplate(rawValue: identifier))
+      XCTAssertEqual(style.family, .storage)
+      XCTAssertEqual(style.systemIcon, icon)
+      XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: style), style)
+      project.template = style
+      try project.save(to: file)
+      let reopened = try IconProject.open(file)
+      XCTAssertEqual(reopened.template, style)
+      XCTAssertEqual(reopened.availableFormats, [.png, .icns, .iconset])
+      XCTAssertEqual(try reopened.render(edge: 128), try project.render(edge: 128))
+    }
   }
 
   func testAppIconFormatAndAppearanceSurviveReopening() throws {
