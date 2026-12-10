@@ -6,6 +6,9 @@ import UniformTypeIdentifiers
 public enum SystemIcon: CaseIterable, Sendable {
   case application, folder, document, disk, removable
 
+  // The system drive artwork remains available to projects that already use it.
+  public static let browserChoices: [Self] = [.application, .folder, .document, .removable]
+
   public var title: String {
     switch self {
     case .application: return localized("App Icon")

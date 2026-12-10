@@ -22,6 +22,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## Edit and save
 
+The four templates in the current source build are App Icon, Folder, Document and External Drive. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates. System Drive projects saved with 1.0.1 still open for editing and export.
+
 **Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. **Tinted** keeps the badge and lets you recolor the folder behind it.
 
 | What you want | How to make it |
@@ -41,7 +43,7 @@ Press ⇧⌘B to check the template, output size and replacement layer before se
 
 ### Layered app icons
 
-Install a compatible Icon Composer in Applications to preview macOS 26 and 27 in Default, Dark and Mono. PNG, ICNS and iconset capture the current Apple render. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
+Install a compatible Icon Composer in Applications, select **App Icon** and add a layer. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Preview Appearance** to switch between Default, Dark and Mono. The render status appears at the bottom of the preview pane. PNG, ICNS and iconset capture the current Apple render. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
 
 ### Inputs, language and help
 
@@ -75,7 +77,7 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 ### M1 layered icon experiments
 
-Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. In the inspector, **Style** selects the macOS 26 or 27 preview style, **Background** sets the background color, and **Edge Padding (All Layers)** sets the margin on all sides for every layer. Enable **Tint Icon Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The Apple preview shows the system gradient and derived appearances. Switch **Preview Appearance** below the canvas to compare appearances.
+Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Preview Appearance** directly below it to compare Default, Dark and Mono. Use **Background** to set the color and **Edge Padding (All Layers)** to adjust the margin on all sides. Enable **Tint Icon Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered canvas uses a system gradient background. The system derives Dark and Mono from the same design.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 

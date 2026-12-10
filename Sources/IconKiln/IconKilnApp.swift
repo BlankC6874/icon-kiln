@@ -105,7 +105,7 @@ private extension FocusedValues {
   }
 }
 
-private struct CropHelp: PreferenceKey {
+private struct InspectorHelp: PreferenceKey {
   struct Tip {
     let anchor: Anchor<CGRect>
     let reason: String
@@ -129,8 +129,8 @@ private struct DisabledCropToggle: View {
     }
     .contentShape(Rectangle())
     .onHover { hovering = $0 }
-    .anchorPreference(key: CropHelp.self, value: .bounds) {
-      hovering ? CropHelp.Tip(anchor: $0, reason: reason) : nil
+    .anchorPreference(key: InspectorHelp.self, value: .bounds) {
+      hovering ? InspectorHelp.Tip(anchor: $0, reason: reason) : nil
     }
   }
 }
@@ -195,138 +195,18 @@ private struct EditorView: View {
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
     return VStack(spacing: 0) {
-      HSplitView {
-        VStack(spacing: 16) {
-          ZStack {
-            if let data = session.project.template == .application ? appleCanvas : session.preview,
-              let image = NSImage(data: data)
-            {
-              GeometryReader { geometry in
-                let edge = min(geometry.size.width, geometry.size.height)
-                ZStack {
-                  Checkerboard()
-                  Image(nsImage: image).resizable().interpolation(.high)
-                }
-                .frame(width: edge, height: edge)
-                .overlay(Rectangle().stroke(.separator, lineWidth: 1))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(localized("Icon Preview"))
-                .gesture(
-                  DragGesture().onChanged { drag in
-                    guard let layer = session.layer, edge > 0, !session.busy else { return }
-                    if dragOrigin == nil {
-                      dragOrigin = CGPoint(x: layer.x, y: layer.y)
-                      session.groupEdits(true)
-                    }
-                    guard let start = dragOrigin else { return }
-                    session.editLayer {
-                      $0.x = max(-1, min(1, start.x + drag.translation.width / edge))
-                      $0.y = max(-1, min(1, start.y + drag.translation.height / edge))
-                    }
-                  }.onEnded { _ in
-                    dragOrigin = nil
-                    session.groupEdits(false)
-                  }
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-              }
-            } else if !session.project.layers.isEmpty {
-              if session.project.template == .application, canvasFailure != nil {
-                Label(localized("Apple preview unavailable"), systemImage: "photo")
-              } else {
-                ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
-              }
-            } else {
-              VStack(spacing: 10) {
-                if let icon = session.project.template.systemIcon,
-                  let image = icon.image
-                {
-                  Image(decorative: image, scale: 1).resizable().scaledToFit()
-                    // Compensate for the transparent inset in Finder's application artwork.
-                    .scaleEffect(icon == .application ? 1.1 : 1)
-                    .frame(width: 140, height: 140)
-                }
-                Button(localized("Import Artwork…"), action: session.choose)
-                Text(localized("Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.")).font(.callout).foregroundStyle(.secondary)
-              }
-            }
-          }
-          .padding(24)
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
-          .dropDestination(for: URL.self) { urls, _ in
-            guard !session.busy, !urls.isEmpty else { return false }
-            session.load(urls)
-            return true
-          } isTargeted: {
-            isTargeted = $0
-          }
-          if session.project.template == .application && hasArtwork {
-            VStack(spacing: 6) {
-              HStack {
-                if let canvasFailure {
-                  Text((apple == nil ? "" : localized("Showing the previous preview. ")) + canvasFailure)
-                  Button(localized("Retry")) { renderAttempt += 1 }
-                } else if current && sizeReady, let apple {
-                  Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
-                } else if apple != nil {
-                  Text(localized("Updating. Showing the previous Apple preview…"))
-                }
-              }.font(.caption)
-              Picker(localized("Preview Appearance"), selection: setting(\.appearance)) {
-                ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
-              }
-              .pickerStyle(.segmented)
-              .accessibilityHint(appearanceHelp)
-              .contentShape(Rectangle())
-              .onHover { hoveringAppearance = $0 }
-              .overlay(alignment: .top) {
-                if hoveringAppearance {
-                  Text(appearanceHelp).font(.callout)
-                    .padding(8)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
-                    .shadow(radius: 2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .visualEffect { content, geometry in
-                      content.offset(y: -geometry.size.height - 4)
-                    }
-                    .allowsHitTesting(false).accessibilityHidden(true)
-                }
-              }
-              .onDisappear { hoveringAppearance = false }
-            }.padding(.horizontal, 12).padding(.bottom, 6)
-          } else if hasArtwork && session.project.template.systemIcon == .folder {
-            Text(localized("Finder style · System folder artwork · Static composition")).font(.caption).padding(.bottom, 6)
-          }
-        }.frame(minWidth: 290)
-        VStack(spacing: 0) {
-          TemplateBrowser(session: session, appImage: apple?.png, appCaption: caption)
-            .padding(10)
-          Divider()
-          ScrollView { inspector.padding(16) }
-            .overlayPreferenceValue(CropHelp.self) { tip in
-              if let tip {
-                GeometryReader { geometry in
-                  let row = geometry[tip.anchor]
-                  let above = row.midY > geometry.size.height / 2
-                  if row.maxY > 0 && row.minY < geometry.size.height {
-                    Text(tip.reason)
-                      .font(.callout)
-                      .padding(.horizontal, 10).padding(.vertical, 6)
-                      .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
-                      .shadow(color: .black.opacity(0.16), radius: 3, y: 1)
-                      .padding(.horizontal, 12)
-                      .padding(above ? .bottom : .top,
-                               above ? geometry.size.height - row.minY + 4 : row.maxY + 4)
-                      .frame(maxWidth: .infinity, maxHeight: .infinity,
-                             alignment: above ? .bottomLeading : .topLeading)
-                  }
-                }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-              }
-            }
-        }.frame(minWidth: 248, idealWidth: 294, maxWidth: 340)
+      GeometryReader { geometry in
+        let halfWidth = geometry.size.width / 2
+        HSplitView {
+          previewPane(
+            canvasWidth: halfWidth,
+            imageData: session.project.template == .application ? appleCanvas : session.preview,
+            apple: apple, isCurrent: current && sizeReady, failure: canvasFailure
+          )
+          .frame(minWidth: halfWidth)
+          inspectorPane(appImage: apple?.png, appCaption: caption)
+            .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
+        }
       }
       Divider()
       HStack {
@@ -448,6 +328,162 @@ private struct EditorView: View {
     }
   }
 
+  // Both margins belong to the pane, so changing templates or render status
+  // cannot resize the square or move its center.
+  private static let previewMargin: CGFloat = 26
+
+  private func previewPane(
+    canvasWidth: CGFloat, imageData: Data?, apple: AppleIconPreview?, isCurrent: Bool, failure: String?
+  ) -> some View {
+    let hasArtwork = !session.project.layers.isEmpty
+    let showsAppleStatus = hasArtwork && session.project.template == .application
+    return ZStack {
+      if let imageData, let image = NSImage(data: imageData) {
+        GeometryReader { geometry in
+          let edge = min(geometry.size.width, geometry.size.height)
+          ZStack {
+            Checkerboard()
+            Image(nsImage: image).resizable().interpolation(.high)
+          }
+          .frame(width: edge, height: edge)
+          .overlay(Rectangle().stroke(.separator, lineWidth: 1))
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(localized("Icon Preview"))
+          .gesture(
+            DragGesture().onChanged { drag in
+              guard let layer = session.layer, edge > 0, !session.busy else { return }
+              if dragOrigin == nil {
+                dragOrigin = CGPoint(x: layer.x, y: layer.y)
+                session.groupEdits(true)
+              }
+              guard let start = dragOrigin else { return }
+              session.editLayer {
+                $0.x = max(-1, min(1, start.x + drag.translation.width / edge))
+                $0.y = max(-1, min(1, start.y + drag.translation.height / edge))
+              }
+            }.onEnded { _ in
+              dragOrigin = nil
+              session.groupEdits(false)
+            }
+          )
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+      } else if hasArtwork {
+        if showsAppleStatus, failure != nil {
+          Label(localized("Apple preview unavailable"), systemImage: "photo")
+        } else {
+          ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
+        }
+      } else {
+        VStack(spacing: 10) {
+          if let icon = session.project.template.systemIcon,
+            let image = icon.image
+          {
+            Image(decorative: image, scale: 1).resizable().scaledToFit()
+              // Compensate for the transparent inset in Finder's application artwork.
+              .scaleEffect(icon == .application ? 1.1 : 1)
+              .frame(width: 140, height: 140)
+          }
+          Button(localized("Import Artwork…"), action: session.choose)
+          Text(localized("Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.")).font(.callout).foregroundStyle(.secondary)
+        }
+      }
+    }
+    .padding(.horizontal, 24)
+    .padding(.vertical, Self.previewMargin)
+    .frame(maxWidth: canvasWidth)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
+    .dropDestination(for: URL.self) { urls, _ in
+      guard !session.busy, !urls.isEmpty else { return false }
+      session.load(urls)
+      return true
+    } isTargeted: {
+      isTargeted = $0
+    }
+    .overlay(alignment: .bottom) {
+      Group {
+        if showsAppleStatus {
+          appleRenderStatus(apple: apple, isCurrent: isCurrent, failure: failure)
+        } else if hasArtwork && session.project.template.systemIcon == .folder {
+          Text(localized("Finder style · System folder artwork · Static composition"))
+            .font(.caption)
+            .allowsHitTesting(false)
+        }
+      }
+      .padding(.horizontal, 12)
+      .frame(height: Self.previewMargin)
+    }
+  }
+
+  @ViewBuilder private func appleRenderStatus(apple: AppleIconPreview?, isCurrent: Bool, failure: String?) -> some View {
+    if let failure {
+      let message = (apple == nil ? "" : localized("Showing the previous preview. ")) + failure
+      HStack {
+        Text(message).lineLimit(2).help(message)
+        Button(localized("Retry")) { renderAttempt += 1 }
+      }.font(.caption)
+    } else if isCurrent, let apple {
+      Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
+        .font(.caption)
+    } else if apple != nil {
+      Text(localized("Updating. Showing the previous Apple preview…")).font(.caption)
+    }
+  }
+
+  private var appearancePicker: some View {
+    let title = localized("Preview Appearance")
+    let picker = Picker(title, selection: setting(\.appearance)) {
+      ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+    }
+    .pickerStyle(.segmented)
+    .accessibilityHint(appearanceHelp)
+    return ViewThatFits(in: .horizontal) {
+      picker.fixedSize()
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title).accessibilityHidden(true)
+        picker.labelsHidden()
+      }
+    }
+    .contentShape(Rectangle())
+    .onHover { hoveringAppearance = $0 }
+    .anchorPreference(key: InspectorHelp.self, value: .bounds) {
+      hoveringAppearance ? InspectorHelp.Tip(anchor: $0, reason: appearanceHelp) : nil
+    }
+    .onDisappear { hoveringAppearance = false }
+  }
+
+  private func inspectorPane(appImage: Data?, appCaption: String?) -> some View {
+    VStack(spacing: 0) {
+      TemplateBrowser(session: session, appImage: appImage, appCaption: appCaption)
+        .padding(10)
+      Divider()
+      ScrollView { inspector.padding(16) }
+        .overlayPreferenceValue(InspectorHelp.self) { tip in
+          if let tip {
+            GeometryReader { geometry in
+              let row = geometry[tip.anchor]
+              let above = row.midY > geometry.size.height / 2
+              if row.maxY > 0 && row.minY < geometry.size.height {
+                Text(tip.reason)
+                  .font(.callout)
+                  .padding(.horizontal, 10).padding(.vertical, 6)
+                  .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                  .shadow(color: .black.opacity(0.16), radius: 3, y: 1)
+                  .padding(.horizontal, 12)
+                  .padding(above ? .bottom : .top,
+                           above ? geometry.size.height - row.minY + 4 : row.maxY + 4)
+                  .frame(maxWidth: .infinity, maxHeight: .infinity,
+                         alignment: above ? .bottomLeading : .topLeading)
+              }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+          }
+        }
+    }
+  }
+
   private func historyButton(_ title: String, symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       Image(systemName: symbol)
@@ -476,6 +512,9 @@ private struct EditorView: View {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
+        if !session.project.layers.isEmpty {
+          appearancePicker
+        }
         ColorPicker(localized("Background"), selection: color(setting(\.background)), supportsOpacity: false)
       } else {
         if session.project.template.systemIcon == .folder {

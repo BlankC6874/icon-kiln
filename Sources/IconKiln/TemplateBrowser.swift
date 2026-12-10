@@ -26,20 +26,18 @@ struct TemplateBrowser: View {
     let current = renderedProject == snapshot
     VStack(alignment: .leading, spacing: 6) {
       Text(localized("Templates")).font(.headline)
-      ScrollView {
-        LazyVGrid(columns: columns, spacing: 7) {
-          ForEach(SystemIcon.allCases, id: \.self) { icon in
-            if let original = icon.image {
-              let template = icon.template(folderMode: session.folderMode)
-              let data = current ? thumbnails[template] : nil
-              card(
-                icon, template: template, original: original,
-                data: icon == .application ? appImage : data,
-                caption: icon == .application ? appCaption : nil)
-            }
+      LazyVGrid(columns: columns, spacing: 7) {
+        ForEach(SystemIcon.browserChoices, id: \.self) { icon in
+          if let original = icon.image {
+            let template = icon.template(folderMode: session.folderMode)
+            let data = current ? thumbnails[template] : nil
+            card(
+              icon, template: template, original: original,
+              data: icon == .application ? appImage : data,
+              caption: icon == .application ? appCaption : nil)
           }
-        }.padding(3)
-      }.frame(height: 175)
+        }
+      }.padding(3)
     }
     .task(id: snapshot) {
       guard !snapshot.layers.isEmpty else {
@@ -61,8 +59,7 @@ struct TemplateBrowser: View {
     var project = snapshot
     var tiles: [IconTemplate: Data] = [:]
     for template in [
-      IconTemplate.finderBadge, .finderTinted, .finderCover, .systemDocument, .systemDisk,
-      .systemRemovable,
+      IconTemplate.finderBadge, .finderTinted, .finderCover, .systemDocument, .systemRemovable,
     ] {
       try Task.checkCancellation()
       project.template = template
