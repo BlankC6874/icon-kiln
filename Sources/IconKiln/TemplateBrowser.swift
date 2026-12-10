@@ -7,7 +7,6 @@ struct TemplateBrowser: View {
   let appCaption: String?
   @State private var thumbnails: [IconTemplate: Data] = [:]
   @State private var renderedProject: IconProject?
-  private let columns = [GridItem(.adaptive(minimum: 72), spacing: 6)]
 
   // Only composition edits invalidate the gallery. Selection and export size
   // do not change what the same source looks like at thumbnail size.
@@ -26,18 +25,30 @@ struct TemplateBrowser: View {
     let current = renderedProject == snapshot
     VStack(alignment: .leading, spacing: 6) {
       Text(localized("Templates")).font(.headline)
-      LazyVGrid(columns: columns, spacing: 7) {
-        ForEach(TemplateFamily.allCases, id: \.self) { family in
-          let template = family.template(folderMode: session.folderMode, storageMode: session.storageMode)
-          if let original = template.systemIcon?.image {
-            let data = current ? thumbnails[template] : nil
-            card(
-              family, template: template, original: original,
-              data: family == .application ? appImage : data,
-              caption: family == .application ? appCaption : nil)
+      ScrollViewReader { proxy in
+        ScrollView(.horizontal) {
+          HStack(spacing: 6) {
+            ForEach(TemplateFamily.allCases, id: \.self) { family in
+              let template = family.template(folderMode: session.folderMode, storageMode: session.storageMode)
+              if let original = template.systemIcon?.image {
+                let data = current ? thumbnails[template] : nil
+                card(
+                  family, template: template, original: original,
+                  data: family == .application ? appImage : data,
+                  caption: family == .application ? appCaption : nil)
+                  .frame(width: 80)
+                  .id(family)
+              }
+            }
           }
+          .padding(3)
         }
-      }.padding(3)
+        .scrollIndicators(.visible, axes: .horizontal)
+        .fixedSize(horizontal: false, vertical: true)
+        .onChange(of: session.project.template.family, initial: true) { _, family in
+          if let family { proxy.scrollTo(family) }
+        }
+      }
     }
     .task(id: snapshot) {
       guard !snapshot.layers.isEmpty else {

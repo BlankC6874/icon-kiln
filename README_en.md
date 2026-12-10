@@ -22,7 +22,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## Edit and save
 
-The four templates in the current source build are App Icon, Folder, Document and Storage Media. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates.
+The four templates in the current source build are App Icon, Folder, Document and Storage Media. In a narrow window, scroll the template row horizontally to reach the remaining cards. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates.
 
 **Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. **Tinted** keeps the badge and lets you recolor the folder behind it.
 
