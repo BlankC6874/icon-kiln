@@ -523,6 +523,12 @@ private struct EditorView: View {
             Text(localized("Tinted")).tag(IconTemplate.finderTinted)
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented)
+        } else if session.project.template.family == .storage {
+          Picker(localized("Media Style"), selection: setting(\.template)) {
+            ForEach(IconTemplate.storageStyles, id: \.self) { style in
+              Text(style.title).tag(style)
+            }
+          }.pickerStyle(.menu)
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))

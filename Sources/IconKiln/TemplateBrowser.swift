@@ -7,7 +7,6 @@ struct TemplateBrowser: View {
   let appCaption: String?
   @State private var thumbnails: [IconTemplate: Data] = [:]
   @State private var renderedProject: IconProject?
-  private let columns = [GridItem(.adaptive(minimum: 72), spacing: 6)]
 
   // Only composition edits invalidate the gallery. Selection and export size
   // do not change what the same source looks like at thumbnail size.
@@ -26,18 +25,30 @@ struct TemplateBrowser: View {
     let current = renderedProject == snapshot
     VStack(alignment: .leading, spacing: 6) {
       Text(localized("Templates")).font(.headline)
-      LazyVGrid(columns: columns, spacing: 7) {
-        ForEach(SystemIcon.browserChoices, id: \.self) { icon in
-          if let original = icon.image {
-            let template = icon.template(folderMode: session.folderMode)
-            let data = current ? thumbnails[template] : nil
-            card(
-              icon, template: template, original: original,
-              data: icon == .application ? appImage : data,
-              caption: icon == .application ? appCaption : nil)
+      ScrollViewReader { proxy in
+        ScrollView(.horizontal) {
+          HStack(spacing: 6) {
+            ForEach(TemplateFamily.allCases, id: \.self) { family in
+              let template = family.template(folderMode: session.folderMode, storageMode: session.storageMode)
+              if let original = template.systemIcon?.image {
+                let data = current ? thumbnails[template] : nil
+                card(
+                  family, template: template, original: original,
+                  data: family == .application ? appImage : data,
+                  caption: family == .application ? appCaption : nil)
+                  .frame(width: 80)
+                  .id(family)
+              }
+            }
           }
+          .padding(3)
         }
-      }.padding(3)
+        .scrollIndicators(.visible, axes: .horizontal)
+        .fixedSize(horizontal: false, vertical: true)
+        .onChange(of: session.project.template.family, initial: true) { _, family in
+          if let family { proxy.scrollTo(family) }
+        }
+      }
     }
     .task(id: snapshot) {
       guard !snapshot.layers.isEmpty else {
@@ -58,9 +69,8 @@ struct TemplateBrowser: View {
   private static nonisolated func renderThumbnails(_ snapshot: IconProject) async throws -> [IconTemplate: Data] {
     var project = snapshot
     var tiles: [IconTemplate: Data] = [:]
-    for template in [
-      IconTemplate.finderBadge, .finderTinted, .finderCover, .systemDocument, .systemRemovable,
-    ] {
+    let templates: [IconTemplate] = [.finderBadge, .finderTinted, .finderCover, .systemDocument]
+    for template in templates + IconTemplate.storageStyles {
       try Task.checkCancellation()
       project.template = template
       tiles[template] = try? project.render(edge: 128)
@@ -69,7 +79,7 @@ struct TemplateBrowser: View {
   }
 
   private func card(
-    _ icon: SystemIcon, template: IconTemplate, original: CGImage, data: Data?,
+    _ family: TemplateFamily, template: IconTemplate, original: CGImage, data: Data?,
     caption: String? = nil
   ) -> some View {
     let selected = session.project.template == template
@@ -84,7 +94,7 @@ struct TemplateBrowser: View {
             Image(decorative: original, scale: 1).resizable().interpolation(.high).scaledToFit()
           }
         }.frame(width: 44, height: 44)
-        Text(icon.title).font(.caption)
+        Text(family.title).font(.caption)
         if let caption { Text(caption).font(.caption2).foregroundStyle(.secondary) }
       }
       .frame(maxWidth: .infinity, minHeight: 78)
@@ -99,7 +109,7 @@ struct TemplateBrowser: View {
       }
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(icon.title)
+    .accessibilityLabel(family.title)
     .accessibilityValue(caption ?? "")
     .accessibilityAddTraits(selected ? .isSelected : [])
   }

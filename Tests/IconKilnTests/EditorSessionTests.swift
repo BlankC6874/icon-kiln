@@ -14,6 +14,28 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testStorageStyleFollowsTheCurrentProject() async throws {
+    let session = EditorSession()
+    XCTAssertEqual(session.storageMode, .systemDiskImage)
+    session.selectTemplate(.systemDisk)
+    session.selectTemplate(.systemRemovable)
+    session.undo()
+    XCTAssertEqual(session.storageMode, .systemDisk)
+    session.redo()
+    session.selectTemplate(.systemDocument)
+    XCTAssertEqual(session.storageMode, .systemRemovable)
+
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands-v1.iconkiln")
+    session.load([fixture])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.storageMode, .systemDiskImage)
+    session.selectTemplate(.systemDisk)
+    session.clear()
+    XCTAssertEqual(session.storageMode, .systemDiskImage)
+  }
+
+  @MainActor
   func testSaveAndReopenTrackUnsavedEditsAcrossUndoAndRedo() async throws {
     let url = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString).appendingPathExtension("iconkiln")

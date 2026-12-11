@@ -53,6 +53,7 @@
 "PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances." = "PNG、ICNS 和 iconset 会保存当前预览的外观。「应用图标 ZIP」内的一份 .icon 适用于所有外观。";
 "Delete Layer" = "删除图层";
 "Delete Selected Layer" = "删除所选图层";
+"DMG Installer" = "DMG 安装包";
 "Document" = "文档";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "单张图片限 8 MiB，项目素材合计限 32 MiB。";
@@ -88,6 +89,7 @@
 "Layer Fill" = "图层填色";
 "Layer text" = "图层文字";
 "Layers" = "图层";
+"Media Style" = "介质样式";
 "Mono" = "单色";
 "Move Down" = "下移";
 "Move Up" = "上移";
@@ -123,6 +125,7 @@
 "Size" = "尺寸";
 "Style" = "样式";
 "System Default" = "跟随系统";
+"Storage Media" = "存储介质";
 "System Drive" = "系统盘";
 "Templates" = "模版";
 "Text Color" = "文字颜色";
@@ -189,7 +192,7 @@
 "Export a PNG for Finder" = "为 Finder 导出一张 PNG";
 "Copy the image and paste it in Get Info" = "拷贝图像，粘贴到「显示简介」";
 "Start from an App Icon ZIP" = "手头已有「应用图标 ZIP」";
-"help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。新画布默认使用「文件夹」模版，图片会变成文件夹正面的徽标。试试「文档」或「可移动介质」，看看同一张图放在不同底图上的效果。拖入 Mac 应用则会添加它的图标。";
+"help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。新画布默认使用「文件夹」模版，图片会变成文件夹正面的徽标。想把同一张图放到磁盘上，在「模版」里选「存储介质」，再到「画布」的「介质样式」中切换「DMG 安装包」「系统盘」或「可移动介质」。导出的图标也会使用选中的底图。拖入 Mac 应用则会添加它的图标。";
 "help.start.layouts" = "在「文件夹构图」选「徽标」，图片会贴在系统文件夹正面。选「着色」再改「背景色」，变色的是徽标后面的文件夹。选「封面」，照片就会自动裁成横幅，铺在文件夹正面。";
 "help.start.export" = "在窗口底部选 PNG 和 256 px，点「导出…」（⌘S），选好位置后保存。用「预览」打开这张 PNG，就能看到做好的 256 × 256 像素图标。";
 "Save your changes before clearing the canvas?" = "清除画布前保存更改？";

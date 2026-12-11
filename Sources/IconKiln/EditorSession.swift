@@ -25,6 +25,7 @@ final class EditorSession: ObservableObject {
   @Published private(set) var busy = false
   @Published var status = ""
   private(set) var folderMode = IconTemplate.finderBadge
+  private(set) var storageMode = IconTemplate.systemDiskImage
   private var classicFormat = ExportFormat.png
   var format: ExportFormat {
     get { project.exportFormat ?? .png }
@@ -91,6 +92,7 @@ final class EditorSession: ObservableObject {
     gestureStart = nil
     documentID = UUID()
     savedProject = IconProject()
+    storageMode = .systemDiskImage
     apply(savedProject)
     status = localized("Cleared the canvas and undo history.")
   }
@@ -114,7 +116,8 @@ final class EditorSession: ObservableObject {
     {
       cropAvailability = [:]
     }
-    if state.template.systemIcon == .folder { folderMode = state.template }
+    if state.template.family == .folder { folderMode = state.template }
+    if state.template.family == .storage { storageMode = state.template }
     project = state
     if !format.layered { classicFormat = format }
     if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }
@@ -183,6 +186,7 @@ final class EditorSession: ObservableObject {
         if openingProject {
           documentID = UUID()
           savedProject = result
+          storageMode = result.template.family == .storage ? result.template : .systemDiskImage
         }
         edit { $0 = result }
         selected = result.layers.last?.id
