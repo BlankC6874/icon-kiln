@@ -2,6 +2,40 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-10 · Scroll through one row of template cards · 07286b2
+
+### Changes
+
+The [template row](Sources/IconKiln/TemplateBrowser.swift) keeps all four cards on a single line. In a narrow inspector, scroll horizontally with a trackpad or drag the native scrollbar. When opening a project or using Undo changes the selected category, its card scrolls into view. The [README](README_en.md#edit-and-save) shows the updated editor.
+
+### Verification
+
+In the unpacked app on Apple Silicon running macOS 27.2.1, narrowed the window to 650 points. Scrolled the 228-point template row to either end and dragged the thumb to reveal Storage Media. With automatic scrollbars, the thumb faded after scrolling stopped. With the test process using the system’s Always setting, the thumb was visible and draggable at rest. Opening a legacy System Drive project and undoing a switch away from Storage Media both brought the selected card into view. At a window width of 1080 points, all four cards were visible. Arrow keys and Return worked in the media style menu. Tab traversal of gallery cards with system keyboard navigation enabled remains unverified.
+
+## 2026-12-10 · Choose DMG Installer, System Drive or Removable Media in Storage Media · 4e407a4
+
+### Changes
+
+Select Storage Media, then choose a [Media Style under Canvas](Sources/IconKiln/IconKilnApp.swift). The card starts with the [standard Finder icon for a .dmg file](Sources/IconKilnCore/SystemIcon.swift). System Drive and Removable Media use their original drive faces. The chosen style is reflected in the card, preview and static exports. The editor remembers it when switching categories on the same canvas. The batch panel names the style it will apply. [Editing guide](README_en.md#edit-and-save)
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1, created a regular DMG with hdiutil. Its Finder icon matched the template’s 1024 px source byte for byte. Checked all three empty canvases in the unpacked app and imported the same photo on each to compare their compositions. Clearing the canvas restored the default card artwork. Saved and reopened an edited DMG project and compared its 256 px PNG pixel for pixel. The batch and single PNGs also matched. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare all ten ICNS and iconset slots and [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) to verify the 128 px transparency fixture. All 25 Swift tests passed. Physical macOS 14, macOS 26 and Intel machines remain untested.
+
+### Compatibility and migration
+
+System Drive and External Drive projects saved in 1.0.1 reopen with the corresponding style selected in Storage Media. The 512 px PNG from each two-layer legacy project matched its 1.0.1 export byte for byte. Projects saved with DMG Installer need a version that supports the new style.
+
+## 2026-12-10 · Commit each completed change locally · 5ed4206
+
+### Changes
+
+The [local Git convention](AGENTS.md#本地-git-提交) calls for a local commit after each independently verifiable change, before starting the next. Push the commits together and open a PR once all changes requested in the session are complete and verified locally.
+
+### Verification
+
+Reviewed the branch history. The Git convention, storage styles and horizontal template row each have their own local commit, and each changelog entry references the corresponding implementation.
+
 ## 2026-12-10 · Move Preview Appearance into Canvas and align the render caption · f35b8c9
 
 ### Changes
