@@ -37,7 +37,7 @@ The four templates in the current source build are App Icon, Folder, Document an
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
 | A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the bottom image layer while keeping the text, overlays and composition. |
 
-**⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. When clearing a canvas with unsaved edits, **Save Project and Clear…** waits for a successful save. Cancel keeps your work on the canvas.
+**⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
 **Use an icon in Finder.** Open the exported PNG in Preview, press ⌘A and then ⌘C. Select the destination file, folder or app in Finder, press ⌘I, click the small icon at the top left of Get Info and press ⌘V.
 

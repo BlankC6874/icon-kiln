@@ -174,6 +174,10 @@ struct AppSettings: View {
   }
 
   private func restart(opening project: URL? = nil) {
+    guard !NSApp.windows.contains(where: { $0.attachedSheet != nil }) else {
+      restartError = localized("Close the open sheet before restarting.")
+      return
+    }
     session.relaunch(opening: project) { error in
       restartError = error.localizedDescription
     }

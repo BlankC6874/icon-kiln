@@ -65,9 +65,66 @@ final class EditorSessionTests: XCTestCase {
     session.redo()
     XCTAssertTrue(session.hasUnsavedChanges)
     session.load([url])
+    XCTAssertEqual(session.pendingProject?.url, url)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
     try await waitForFileOperation(session)
     XCTAssertFalse(session.hasUnsavedChanges)
     XCTAssertEqual(try IconProject.open(url), session.project)
+    XCTAssertFalse(session.canUndo)
+    XCTAssertFalse(session.canRedo)
+  }
+
+  @MainActor
+  func testCancelProtectsWorkAndOpeningOnlyReplacesHistoryAfterDecoding() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let file = fixtures.appendingPathComponent("alpha-bands-v1.iconkiln")
+    var decisions = [EditorSession.Departure]()
+    let session = EditorSession { decisions.append($0); return .cancel }
+    session.selectTemplate(.systemDocument)
+    XCTAssertTrue(session.canLeave(.quit) { XCTFail() })
+    session.edit { $0.layers = [IconLayer(name: "A", content: .text("A"))] }
+    let original = session.project
+    let id = session.documentID
+    XCTAssertFalse(session.canLeave(.close) { XCTFail() })
+    XCTAssertFalse(session.canLeave(.quit) { XCTFail() })
+    session.load([file])
+    XCTAssertEqual(decisions, [.close, .quit])
+    XCTAssertEqual(session.pendingProject?.url, file)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .cancel)
+    XCTAssertNil(session.pendingProject)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project, original)
+    session.load([file])
+    let stale = try XCTUnwrap(session.pendingProject)
+    session.edit { $0.padding = 0.1 }
+    XCTAssertNil(session.pendingProject)
+    session.confirmOpen(stale, decision: .discard)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project.padding, 0.1)
+    session.undo()
+    let missing = fixtures.appendingPathComponent("missing.iconkiln")
+    session.load([missing])
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    XCTAssertFalse(session.canLeave(.quit) { XCTFail() })
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.documentID, id)
+    XCTAssertEqual(session.project, original)
+    XCTAssertTrue(session.canUndo)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.load([file])
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertNotEqual(session.documentID, id)
+    XCTAssertFalse(session.canUndo)
+    XCTAssertFalse(session.canRedo)
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.deleteSelectedLayer()
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.clear()
+    XCTAssertFalse(session.canUndo)
   }
 
   @MainActor
