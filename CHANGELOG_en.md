@@ -2,6 +2,54 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Refresh the default drive card in both editor screenshots · 0d3f3c9
+
+### Changes
+
+The editor screenshots in the [English README](README_en.md) and [Chinese README](README.md) now show System Drive as the default Storage Media artwork.
+
+### Verification
+
+Opened the same bowl photo project in both languages in the packaged app. Verified all four cards, the folder cover and the default drive artwork in the two 2040 × 1300 captures. Both README trees passed validation.
+
+## 2026-12-14 · Show full style names in narrow inspectors · 92cbe15
+
+### Changes
+
+The [inspector](Sources/IconKiln/IconKilnApp.swift) places the Document Style and Media Style labels above their menus when space is tight and beside them in wider panes.
+
+### Verification
+
+At the minimum inspector width of 248 points in the packaged English app, DMG Installer and Removable Media both fit in full where they were previously truncated. In a wider inspector the labels and menus shared one row. Default, Dark and Mono were all selectable in App Icon. All 12 tests passed with `npm test`. Both `npm run check:readme` and `plutil -lint` on the two localization files passed.
+
+## 2026-12-14 · Center artwork on the faces of both drive styles · e9bf811
+
+### Changes
+
+The [drive frame](Sources/IconKilnCore/TemplateArtwork.swift) centers artwork on the face above the thick bottom edge. The 374 × 374 frame moves up 47 px on a 1024 × 1024 canvas. The clipping region moves with the artwork, and layers remain draggable in the preview.
+
+### Verification
+
+On both Finder icons the top of the face was 73 px from the top of the image. The lower seam was 843–844 px down. Exported the same square SVG on both drive styles from the packaged app. Independent decoding of the 1024 px PNGs placed the artwork center at (512, 458), up from (512, 505). Every pixel within the frame matched after compensating for the 47 px shift. The background outside the combined frames also matched. After saving, clearing and reopening each project, the PNGs matched byte for byte. All 26 tests passed with `swift test`, including a legacy project with manual offsets, cropping and padding.
+
+### Compatibility and migration
+
+The [project reader](Sources/IconKilnCore/IconProject.swift) preserves the frame used by existing drive compositions. The 512 px PNG exports from System Drive and External Drive projects saved in 1.0.1 each matched the original byte for byte. New projects use the face center.
+
+## 2026-12-14 · Move DMG Installer into Document Style · 3a04fee
+
+### Changes
+
+[Document](Sources/IconKilnCore/SystemIcon.swift) offers Plain Document and DMG Installer. Storage Media offers System Drive and Removable Media. The cards default to Plain Document and System Drive. The [editor](Sources/IconKiln/EditorSession.swift) remembers both selections independently on the same canvas. Batch summaries and the bilingual guide reflect the new categories.
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1, tested the empty canvas, photo import, category switching, undo, redo and clear in the unpacked app. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare 256 px PNGs before and after reopening a DMG project and verify all ten ICNS and iconset slots. Batch and single PNGs matched pixel for pixel. Checked the 128 px transparency fixture with [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs). Physical macOS 14, macOS 26 and Intel systems remain untested.
+
+### Compatibility and migration
+
+Existing DMG projects reopen with DMG Installer selected under Document. A project saved by the previous source build produced the same 256 px PNG byte for byte.
+
 ## 2026-12-10 · Scroll through one row of template cards · 07286b2
 
 ### Changes
