@@ -160,6 +160,7 @@ private struct DisabledCropToggle: View {
 }
 
 private struct EditorView: View {
+  @Environment(\.colorSchemeContrast) private var contrast
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   @State private var isTargeted = false
@@ -260,6 +261,13 @@ private struct EditorView: View {
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
       addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration(session: session))
+    .onChange(of: session.status) { _, message in
+      guard message != localized("Generating preview…") else { return }
+      announce(message)
+    }
+    .onChange(of: canvasFailure) { _, failure in
+      if let failure, session.project.template == .application { announce(failure) }
+    }
     .task(id: pngRequest) {
       resizeFailure = nil
       guard let pngRequest, let apple else {
@@ -364,6 +372,20 @@ private struct EditorView: View {
     }
   }
 
+  private func announce(_ message: String) {
+    guard !message.isEmpty, NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow else { return }
+    NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
+      .announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+    ])
+  }
+
+  private var previewDescription: String {
+    var parts = [session.project.template.title, session.format.title]
+    if session.format == .png { parts.append("\(session.project.size) px") }
+    if session.project.template == .application { parts.append(session.project.appearance.title) }
+    return parts.joined(separator: " · ")
+  }
+
   // Both margins belong to the pane, so changing templates or render status
   // cannot resize the square or move its center.
   private static let previewMargin: CGFloat = 26
@@ -384,7 +406,9 @@ private struct EditorView: View {
           .frame(width: edge, height: edge)
           .overlay(Rectangle().stroke(.separator, lineWidth: 1))
           .accessibilityElement(children: .ignore)
+          .accessibilityAddTraits(.isImage)
           .accessibilityLabel(localized("Icon Preview"))
+          .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           .gesture(
             DragGesture().onChanged { drag in
               guard let layer = session.layer, edge > 0, !session.busy else { return }
@@ -631,6 +655,11 @@ private struct EditorView: View {
           .background(
             session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
             in: RoundedRectangle(cornerRadius: 5))
+          .overlay {
+            if session.selected == layer.id && contrast == .increased {
+              RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
+            }
+          }
         }.buttonStyle(.plain).accessibilityAddTraits(
           session.selected == layer.id ? .isSelected : [])
       }
