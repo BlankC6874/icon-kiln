@@ -2,6 +2,46 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 修复窄栏中预览外观和背景标签被遮挡的问题 · 9a03cd9
+
+### 工作内容
+
+[应用图标画布](Sources/IconKiln/IconKilnApp.swift)将悬停提示绑定到分段按钮。检查器较窄时，标签显示在上方，背景色块与选项保持同行。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上打开中英文打包应用，分别检查 940 × 690 和 700 × 536 点窗口。将检查器收至 248 点后，标签和按钮不再重叠。点击切换两种背景和三种预览外观，悬停可见说明。再次拖入样本导出的 1024 px PNG 与调整布局前逐字节一致。
+
+## 2026-12-14 · 新导入的 Mac 应用图标默认贴合边框 · 9b5b56c
+
+### 工作内容
+
+把 Mac 应用拖进「应用图标」画布，图标主体会[排除透明外边距和浅投影后等比居中](Sources/IconKilnCore/Artwork.swift)，背景默认为「无色」。先导入再切换模版也能贴合。选「设置…」→「导入」可关闭默认勾选的[自动贴合应用图标](Sources/IconKiln/AppSettings.swift)。打开面板和[批量导入](Sources/IconKilnCore/BatchExport.swift)沿用同一设置。其他模版继续使用完整快照。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上从解压的应用拖入两个 .app。1024 px 快照的主体分别为 824 和 768 px，贴合后图层均铺至 1024 px。保存重开后 PNG 逐字节一致。关闭贴合后在新画布导入、打开旧项目、切换到文件夹模版，三项 PNG 分别与改动前一致。英文版关闭开关，重启中文版仍为关闭。实测普通 PNG 和手选底色不受影响。
+
+用 iconutil 和 pngjs 核对 ICNS 与 iconset 的十个尺寸档位。两个旧式小图档位在统一到 sRGB 后的预乘颜色和透明度一致，其余八个档位 RGBA 完全相同。运行 `node Scripts/CheckNativePNG.mjs` 核对旧项目的 128 px PNG，透明度采样为 0、0、128、255。`swift test` 通过 30 项，含半透明偏心图标、异常快照与批量替换。`npm test` 通过 12 项。macOS 14、26 和 Intel 实机待验。
+
+### 兼容与迁移
+
+[项目](Sources/IconKilnCore/IconProject.swift)保留完整 PNG 和贴合范围。开关只影响后续导入。旧图层不自动裁边，想让旧图标贴合，可在开启选项后重新导入。
+
+## 2026-12-14 · 应用图标可选择无色背景 · 76fd00e
+
+### 工作内容
+
+在[画布](Sources/IconKiln/IconKilnApp.swift)中将「背景」切到「无色」，或选「颜色」再点色块设置底色。选择可撤销、重做并随项目保存。无色时，[应用图标 ZIP 和分层素材 ZIP](Sources/IconKilnCore/LayeredExport.swift)都省略自定义背景色，Apple 渲染仍可能显示系统底板。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上切换背景并撤销、重做。检查两份 ZIP，切到无色后 `icon.json` 和 `layers.json` 均省略背景填色，切回颜色后均有渐变参数。用 Icon Composer 的 ictool 27.0 (129) 在 26、27 两代分别渲染默认、深色和单色。27 默认图与应用导出的 1024 px PNG 逐字节一致。Xcode 27.2 的 actool 成功编译导出的 `.icon`。两代渲染均在同一台 Mac 上完成。
+
+### 兼容与迁移
+
+旧项目保留原有底色。静态原图模版的透明背景选项仍单独保存。
+
 ## 2026-12-14 · 在帮助菜单中加入导入素材建议 · 04a7550
 
 ### 工作内容
