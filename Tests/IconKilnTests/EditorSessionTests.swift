@@ -14,25 +14,31 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
-  func testStorageStyleFollowsTheCurrentProject() async throws {
+  func testDocumentAndStorageStylesAreIndependentWithinAProject() async throws {
     let session = EditorSession()
-    XCTAssertEqual(session.storageMode, .systemDiskImage)
+    XCTAssertEqual(session.template(for: .document), .systemDocument)
+    XCTAssertEqual(session.template(for: .storage), .systemDisk)
+    session.selectTemplate(.systemDiskImage)
     session.selectTemplate(.systemDisk)
     session.selectTemplate(.systemRemovable)
     session.undo()
-    XCTAssertEqual(session.storageMode, .systemDisk)
+    XCTAssertEqual(session.template(for: .storage), .systemDisk)
     session.redo()
-    session.selectTemplate(.systemDocument)
-    XCTAssertEqual(session.storageMode, .systemRemovable)
+    session.selectTemplate(session.template(for: .document))
+    XCTAssertEqual(session.project.template, .systemDiskImage)
+    XCTAssertEqual(session.template(for: .storage), .systemRemovable)
 
     let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands-v1.iconkiln")
     session.load([fixture])
     try await waitForFileOperation(session)
-    XCTAssertEqual(session.storageMode, .systemDiskImage)
-    session.selectTemplate(.systemDisk)
+    XCTAssertEqual(session.template(for: .document), .systemDocument)
+    XCTAssertEqual(session.template(for: .storage), .systemDisk)
+    session.selectTemplate(.systemDiskImage)
+    session.selectTemplate(.systemRemovable)
     session.clear()
-    XCTAssertEqual(session.storageMode, .systemDiskImage)
+    XCTAssertEqual(session.template(for: .document), .systemDocument)
+    XCTAssertEqual(session.template(for: .storage), .systemDisk)
   }
 
   @MainActor

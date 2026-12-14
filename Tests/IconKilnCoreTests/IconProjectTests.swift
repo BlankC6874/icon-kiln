@@ -108,9 +108,10 @@ final class IconProjectTests: XCTestCase {
     for icon in SystemIcon.allCases {
       XCTAssertNotNil(icon.image, String(describing: icon))
     }
-    for mode in [IconTemplate.finderBadge, .finderTinted, .finderCover] {
-      XCTAssertEqual(mode.systemIcon, .folder)
-      XCTAssertEqual(TemplateFamily.folder.template(folderMode: mode, storageMode: .systemDisk), mode)
+    XCTAssertEqual(TemplateFamily.folder.styles, [.finderBadge, .finderTinted, .finderCover])
+    for family in TemplateFamily.allCases {
+      XCTAssertFalse(family.styles.isEmpty)
+      for style in family.styles { XCTAssertEqual(style.family, family) }
     }
     let legacy = try IconProject.open(
       root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
@@ -120,27 +121,64 @@ final class IconProjectTests: XCTestCase {
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
   }
 
-  func testStorageStylesRestoreTheirOwnArtworkAndProjectIdentifiers() throws {
+  func testDocumentAndStorageStylesRestoreTheirArtworkAndIdentifiers() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
     var project = IconProject()
     project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
     let styles: [(String, SystemIcon)] = [
-      ("systemDiskImage", .diskImage), ("systemDisk", .disk), ("systemRemovable", .removable),
+      ("systemDocument", .document), ("systemDiskImage", .diskImage),
+      ("systemDisk", .disk), ("systemRemovable", .removable),
     ]
-    XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: .finderBadge), .systemDiskImage)
-    XCTAssertEqual(IconTemplate.storageStyles.map(\.rawValue), styles.map { $0.0 })
+    XCTAssertEqual(TemplateFamily.document.styles, [.systemDocument, .systemDiskImage])
+    XCTAssertEqual(TemplateFamily.storage.styles, [.systemDisk, .systemRemovable])
     for (identifier, icon) in styles {
       let style = try XCTUnwrap(IconTemplate(rawValue: identifier))
-      XCTAssertEqual(style.family, .storage)
       XCTAssertEqual(style.systemIcon, icon)
-      XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: style), style)
       project.template = style
       try project.save(to: file)
       let reopened = try IconProject.open(file)
       XCTAssertEqual(reopened.template, style)
       XCTAssertEqual(reopened.availableFormats, [.png, .icns, .iconset])
       XCTAssertEqual(try reopened.render(edge: 128), try project.render(edge: 128))
+    }
+  }
+
+  func testDriveFrameCentersOnTheFaceAndKeepsExistingCompositions() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let context = try Artwork.bitmap(1024, 1024)
+    var project = IconProject()
+    var photo = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    photo.y = -0.04
+    photo.fillFrame = true
+    project.layers = [photo, IconLayer(name: "A", content: .text("A"))]
+    project.padding = 0.08
+
+    for style in TemplateFamily.storage.styles {
+      project.template = style
+      let frame = try project.systemArtwork(in: context)
+      XCTAssertEqual(frame.midX, 512)
+      XCTAssertEqual(1024 - frame.midY, 458)
+      try project.save(to: file)
+      let current = try IconProject.open(file)
+      XCTAssertEqual(try current.systemArtwork(in: context), frame)
+
+      // Remove the alignment field to reproduce the previous project format.
+      var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+        from: Data(contentsOf: file), format: nil) as? [String: Any])
+      fields.removeValue(forKey: "centersOnDriveFace")
+      try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: file)
+      var legacy = try IconProject.open(file)
+      XCTAssertEqual(legacy.layers, project.layers)
+      XCTAssertEqual(try legacy.systemArtwork(in: context), frame.offsetBy(dx: 0, dy: -47))
+      let original = try legacy.render(edge: 256)
+      XCTAssertNotEqual(original, try current.render(edge: 256))
+      legacy.template = .systemDocument
+      try legacy.save(to: file)
+      var reopened = try IconProject.open(file)
+      reopened.template = style
+      XCTAssertEqual(try reopened.render(edge: 256), original)
     }
   }
 

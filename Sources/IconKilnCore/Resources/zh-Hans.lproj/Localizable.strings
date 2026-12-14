@@ -55,6 +55,7 @@
 "Delete Selected Layer" = "删除所选图层";
 "DMG Installer" = "DMG 安装包";
 "Document" = "文档";
+"Document Style" = "文档样式";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "拖入 PNG、JPEG、静态 SVG、Mac 应用（.app）或已有项目。";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "单张图片限 8 MiB，项目素材合计限 32 MiB。";
 "Edge Padding (All Layers)" = "边缘留白（适用所有图层）";
@@ -100,6 +101,7 @@
 "Open…" = "打开…";
 "Original" = "原图";
 "Photo Stack" = "照片堆栈";
+"Plain Document" = "普通文档";
 "Preview Appearance" = "预览外观";
 "Preview Out of Date" = "预览未更新";
 "Processing" = "正在处理";
@@ -192,7 +194,7 @@
 "Export a PNG for Finder" = "为 Finder 导出一张 PNG";
 "Copy the image and paste it in Get Info" = "拷贝图像，粘贴到「显示简介」";
 "Start from an App Icon ZIP" = "手头已有「应用图标 ZIP」";
-"help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。新画布默认使用「文件夹」模版，图片会变成文件夹正面的徽标。想把同一张图放到磁盘上，在「模版」里选「存储介质」，再到「画布」的「介质样式」中切换「DMG 安装包」「系统盘」或「可移动介质」。导出的图标也会使用选中的底图。拖入 Mac 应用则会添加它的图标。";
+"help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。拖入 Mac 应用会添加它的图标。新画布默认使用「文件夹」，图片会变成文件夹正面的徽标。要制作 DMG 图标，选「文档」，在「画布」的「文档样式」中把「普通文档」切换为「DMG 安装包」。要制作驱动器图标，选「存储介质」，再用「介质样式」选择「系统盘」或「可移动介质」。";
 "help.start.layouts" = "在「文件夹构图」选「徽标」，图片会贴在系统文件夹正面。选「着色」再改「背景色」，变色的是徽标后面的文件夹。选「封面」，照片就会自动裁成横幅，铺在文件夹正面。";
 "help.start.export" = "在窗口底部选 PNG 和 256 px，点「导出…」（⌘S），选好位置后保存。用「预览」打开这张 PNG，就能看到做好的 256 × 256 像素图标。";
 "Save your changes before clearing the canvas?" = "清除画布前保存更改？";

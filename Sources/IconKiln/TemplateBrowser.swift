@@ -29,7 +29,7 @@ struct TemplateBrowser: View {
         ScrollView(.horizontal) {
           HStack(spacing: 6) {
             ForEach(TemplateFamily.allCases, id: \.self) { family in
-              let template = family.template(folderMode: session.folderMode, storageMode: session.storageMode)
+              let template = session.template(for: family)
               if let original = template.systemIcon?.image {
                 let data = current ? thumbnails[template] : nil
                 card(
@@ -69,8 +69,7 @@ struct TemplateBrowser: View {
   private static nonisolated func renderThumbnails(_ snapshot: IconProject) async throws -> [IconTemplate: Data] {
     var project = snapshot
     var tiles: [IconTemplate: Data] = [:]
-    let templates: [IconTemplate] = [.finderBadge, .finderTinted, .finderCover, .systemDocument]
-    for template in templates + IconTemplate.storageStyles {
+    for template in TemplateFamily.allCases.flatMap(\.styles) where template != .application {
       try Task.checkCancellation()
       project.template = template
       tiles[template] = try? project.render(edge: 128)

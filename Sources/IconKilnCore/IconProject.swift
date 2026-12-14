@@ -30,7 +30,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .usb: return localized("USB Drive")
     case .sdCard: return localized("SD Card")
     case .photoStack: return localized("Photo Stack")
-    case .systemDocument: return localized("Document")
+    case .systemDocument: return localized("Plain Document")
     case .systemDiskImage: return localized("DMG Installer")
     case .systemDisk: return localized("System Drive")
     case .systemRemovable: return localized("Removable Media")
@@ -102,6 +102,8 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1
   public var template: IconTemplate = .finderBadge
+  // A missing value identifies projects saved before drive-face alignment.
+  private(set) var centersOnDriveFace: Bool? = true
   public var exportFormat: ExportFormat?
   private var designGeneration: Int?
   private var previewAppearance: AppleIconPreview.Appearance?
@@ -167,6 +169,9 @@ public struct IconProject: Codable, Equatable, Sendable {
     else { throw EditorError.message(localized("Could not read the Icon Kiln project.")) }
     // Earlier projects identified the app canvas by its layered export format.
     if project.exportFormat?.layered == true { project.template = .application }
+    if project.centersOnDriveFace == nil {
+      project.centersOnDriveFace = project.template.family != .storage || project.layers.isEmpty
+    }
     try project.validated(checkImages: true)
     return project
   }

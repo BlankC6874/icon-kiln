@@ -24,12 +24,15 @@ final class EditorSession: ObservableObject {
   @Published private(set) var ready = false
   @Published private(set) var busy = false
   @Published var status = ""
-  private(set) var folderMode = IconTemplate.finderBadge
-  private(set) var storageMode = IconTemplate.systemDiskImage
+  private var selectedStyles: [TemplateFamily: IconTemplate] = [:]
   private var classicFormat = ExportFormat.png
   var format: ExportFormat {
     get { project.exportFormat ?? .png }
     set { edit { $0.exportFormat = newValue } }
+  }
+
+  func template(for family: TemplateFamily) -> IconTemplate {
+    selectedStyles[family] ?? family.styles[0]
   }
 
   func selectTemplate(_ template: IconTemplate) {
@@ -92,7 +95,7 @@ final class EditorSession: ObservableObject {
     gestureStart = nil
     documentID = UUID()
     savedProject = IconProject()
-    storageMode = .systemDiskImage
+    selectedStyles.removeAll()
     apply(savedProject)
     status = localized("Cleared the canvas and undo history.")
   }
@@ -116,8 +119,7 @@ final class EditorSession: ObservableObject {
     {
       cropAvailability = [:]
     }
-    if state.template.family == .folder { folderMode = state.template }
-    if state.template.family == .storage { storageMode = state.template }
+    if let family = state.template.family { selectedStyles[family] = state.template }
     project = state
     if !format.layered { classicFormat = format }
     if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }
@@ -186,7 +188,8 @@ final class EditorSession: ObservableObject {
         if openingProject {
           documentID = UUID()
           savedProject = result
-          storageMode = result.template.family == .storage ? result.template : .systemDiskImage
+          // Reopening the same file can leave edit() with no change to apply.
+          selectedStyles = result.template.family.map { [$0: result.template] } ?? [:]
         }
         edit { $0 = result }
         selected = result.layers.last?.id

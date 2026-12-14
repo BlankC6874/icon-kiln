@@ -13,12 +13,13 @@ public enum TemplateFamily: CaseIterable, Sendable {
     }
   }
 
-  public func template(folderMode: IconTemplate, storageMode: IconTemplate) -> IconTemplate {
+  /// The first style is the default artwork for a new canvas.
+  public var styles: [IconTemplate] {
     switch self {
-    case .application: return .application
-    case .folder: return folderMode.family == .folder ? folderMode : .finderBadge
-    case .document: return .systemDocument
-    case .storage: return storageMode.family == .storage ? storageMode : .systemDiskImage
+    case .application: return [.application]
+    case .folder: return [.finderBadge, .finderTinted, .finderCover]
+    case .document: return [.systemDocument, .systemDiskImage]
+    case .storage: return [.systemDisk, .systemRemovable]
     }
   }
 }
@@ -58,14 +59,12 @@ public enum SystemIcon: CaseIterable, Sendable {
 }
 
 extension IconTemplate {
-  public static let storageStyles: [Self] = [.systemDiskImage, .systemDisk, .systemRemovable]
-
   public var family: TemplateFamily? {
     switch systemIcon {
     case .application: return .application
     case .folder: return .folder
-    case .document: return .document
-    case .diskImage, .disk, .removable: return .storage
+    case .document, .diskImage: return .document
+    case .disk, .removable: return .storage
     case nil: return nil
     }
   }

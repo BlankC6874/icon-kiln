@@ -46,8 +46,8 @@ final class BatchSession: ObservableObject {
   var hasUnsavedResults: Bool { successes > savedSuccesses }
 
   var templateDescription: String {
-    if template.template.family == .storage {
-      return TemplateFamily.storage.title + " · " + template.template.title
+    if let family = template.template.family, family == .document || family == .storage {
+      return family.title + " · " + template.template.title
     }
     let layout: String
     switch template.template {
