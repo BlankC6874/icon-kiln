@@ -27,7 +27,8 @@ public struct BatchInput: Identifiable, Sendable {
       if stem.isEmpty || stem.hasPrefix(".") { stem = "icon" }
       var index = 1
       var name = stem + "." + format.suffix
-      while !names.insert(name.precomposedStringWithCanonicalMapping.lowercased()).inserted {
+      // Full case folding also catches APFS aliases such as µ and μ.
+      while !names.insert(name.folding(options: .caseInsensitive, locale: nil)).inserted {
         index += 1
         name = "\(stem)-\(index).\(format.suffix)"
       }
@@ -35,7 +36,11 @@ public struct BatchInput: Identifiable, Sendable {
     }
   }
 
-  public func write(template: IconProject, format: ExportFormat, to directory: URL, fitAppIcons: Bool = true) async throws -> Int {
+  public func write(
+    template: IconProject, format: ExportFormat, to directory: URL, fitAppIcons: Bool = true,
+    remainingBytes: Int = BatchFiles.byteLimit
+  ) async throws -> Int {
+    try Task.checkCancellation()
     let imported = try IconLayer.importing(source, fitAppIcons: fitAppIcons)
     var project = template
     if let index = project.batchImageIndex {
@@ -52,9 +57,20 @@ public struct BatchInput: Identifiable, Sendable {
       applePreview = try await AppleIconPreview.render(
         project, generation: project.generation, appearance: project.appearance)
     }
-    let output = directory.appendingPathComponent(filename)
-    try format.write(project: project, applePreview: applePreview, to: output)
-    return try output.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+    try Task.checkCancellation()
+    // Only finished, in-budget files belong in the directory archived by Save ZIP.
+    // A failed retry must never overwrite or remove a previous success.
+    let pending = directory.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: pending) }
+    try format.write(project: project, applePreview: applePreview, to: pending)
+    guard let size = try pending.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0
+    else { throw PNGError.renderFailed }
+    guard size <= remainingBytes else {
+      throw EditorError.message(localized("Batch output is limited to 256 MiB. Try a smaller batch."))
+    }
+    try Task.checkCancellation()
+    try FileManager.default.moveItem(at: pending, to: directory.appendingPathComponent(filename))
+    return size
   }
 }
 

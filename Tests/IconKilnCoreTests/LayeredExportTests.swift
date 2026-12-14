@@ -5,6 +5,93 @@ import XCTest
 @testable import IconKilnCore
 
 final class LayeredExportTests: XCTestCase {
+  private func extract(_ archive: URL, to root: URL) throws {
+    let unzip = Process()
+    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+    unzip.arguments = ["-q", archive.path, "-d", root.path]
+    try unzip.run()
+    unzip.waitUntilExit()
+    XCTAssertEqual(unzip.terminationStatus, 0)
+  }
+
+  func testComposerFailuresBlockStaticExportsButKeepBothLayeredArchivesAndRetry() async throws {
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try manager.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? manager.removeItem(at: root) }
+    var project = IconProject()
+    project.template = .application
+    project.hasAppBackground = false
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let approximate = try project.render(edge: project.size, layeredPreview: true)
+
+    // Run a local stand-in. The real installation and its permissions stay intact.
+    let tool = root.appendingPathComponent("ictool")
+    let probe = """
+      if [ "$1" = "--version" ]; then
+        echo '{"short-bundle-version":"27","bundle-version":"42"}'
+        exit 0
+      fi
+
+      """
+    func install(_ body: String) throws {
+      try Data(("#!/bin/sh\n" + body + "\n").utf8).write(to: tool, options: .atomic)
+      try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: tool.path)
+    }
+    func expectFailure(_ message: String, timeout: Duration = .seconds(5)) async {
+      do {
+        _ = try await AppleIconPreview.render(project, generation: 27, appearance: .mono,
+                                              tool: tool, timeout: timeout)
+        XCTFail("Unexpected render")
+      } catch {
+        XCTAssertEqual(error.localizedDescription, message)
+      }
+    }
+
+    let incompatible = localized("Install a compatible version of Icon Composer in Applications.")
+    let failed = localized("Icon Composer could not render the selected style or appearance.")
+    await expectFailure(incompatible)
+    try install("echo 'unknown version'")
+    await expectFailure(incompatible)
+    try install(probe + "exit 1")
+    await expectFailure(failed)
+    try install(probe + "echo invalid > \"$4\"")
+    await expectFailure(failed)
+    try install("exec /bin/sleep 10")
+    await expectFailure(localized("Apple rendering timed out."), timeout: .milliseconds(100))
+    let stale = Task { [project] in
+      try await AppleIconPreview.render(project, generation: 26, appearance: .dark, tool: tool)
+    }
+    try await Task.sleep(for: .milliseconds(100))
+    stale.cancel()
+    do {
+      _ = try await stale.value
+      XCTFail("Cancelled render returned a result")
+    } catch is CancellationError {}
+
+    for format in ExportFormat.allCases {
+      let target = root.appendingPathComponent(UUID().uuidString + "." + format.suffix)
+      if format.layered {
+        try format.write(project: project, to: target)
+        try extract(target, to: root)
+        let manifest = format == .composer ? "AppIcon.icon/icon.json" : "Icon-Layers/layers.json"
+        let data = try Data(contentsOf: root.appendingPathComponent(manifest))
+        XCTAssertTrue(try JSONSerialization.jsonObject(with: data) is [String: Any])
+      } else {
+        let original = Data("existing icon".utf8)
+        try original.write(to: target)
+        XCTAssertThrowsError(try format.write(project: project, preview: approximate, to: target))
+        XCTAssertEqual(try Data(contentsOf: target), original)
+      }
+    }
+    try install(probe + #"/bin/cp "$1/Assets/layer-01.png" "$4""#)
+    let retry = try await AppleIconPreview.render(project, generation: 27, appearance: .mono, tool: tool)
+    XCTAssertEqual(retry.version, "27 (42)")
+    let png = root.appendingPathComponent("retry.png")
+    try ExportFormat.png.write(project: project, applePreview: retry, to: png)
+    XCTAssertEqual(try Data(contentsOf: png), try retry.png(at: project.size))
+  }
+
   func testAppBackgroundCanBeOmittedAndRestoredIndependentlyOfStaticTransparency() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -58,12 +145,7 @@ final class LayeredExportTests: XCTestCase {
     project.layers = [back, front]
     let archive = root.appendingPathComponent("layers.zip")
     try ExportFormat.materials.write(project: project, preview: Data(), to: archive)
-    let unzip = Process()
-    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-    unzip.arguments = ["-q", archive.path, "-d", root.path]
-    try unzip.run()
-    unzip.waitUntilExit()
-    XCTAssertEqual(unzip.terminationStatus, 0)
+    try extract(archive, to: root)
     let contents = root.appendingPathComponent("Icon-Layers")
     XCTAssertEqual(
       try Data(contentsOf: contents.appendingPathComponent("Sources/layer-01.svg")), input)

@@ -17,6 +17,53 @@ final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   private var savedProject = IconProject()
   var hasUnsavedChanges: Bool { project != savedProject }
+  // Choosing a template on a new canvas does not create a document. Deleting
+  // the last layer of a real document still leaves work the user can recover.
+  var needsSaveConfirmation: Bool {
+    hasUnsavedChanges && (!project.layers.isEmpty || !savedProject.layers.isEmpty
+      || previous.contains { !$0.layers.isEmpty })
+  }
+  private(set) var restarting = false
+  struct ProjectRequest {
+    let url: URL
+    let revision: Int
+  }
+  @Published var pendingProject: ProjectRequest?
+  enum Departure { case close, quit }
+  enum Decision { case save, discard, cancel }
+
+  private let decision: (Departure) -> Decision
+
+  private static func askBeforeLeaving(_ reason: Departure) -> Decision {
+    let alert = NSAlert()
+    switch reason {
+    case .close: alert.messageText = localized("Save your changes before closing the window?")
+    case .quit: alert.messageText = localized("Save your changes before quitting Icon Kiln?")
+    }
+    alert.informativeText = localized("Save a project to keep your layers and settings. Unsaved changes will be lost.")
+    alert.addButton(withTitle: localized("Save Project…"))
+    alert.addButton(withTitle: localized("Discard Changes")).hasDestructiveAction = true
+    alert.addButton(withTitle: localized("Cancel")).keyEquivalent = "\u{1b}"
+    switch alert.runModal() {
+    case .alertFirstButtonReturn: return .save
+    case .alertSecondButtonReturn: return .discard
+    default: return .cancel
+    }
+  }
+
+  // AppKit must cancel the original close/quit while the asynchronous write
+  // runs. Retry only after a successful save of this exact document snapshot.
+  func canLeave(_ reason: Departure, afterSave: @escaping () -> Void) -> Bool {
+    guard !busy else { return false }
+    guard needsSaveConfirmation else { return true }
+    switch decision(reason) {
+    case .cancel: return false
+    case .discard: return true
+    case .save:
+      saveProjectThen { _ in afterSave() }
+      return false
+    }
+  }
   private(set) var documentID = UUID()
   @Published var selected: UUID?
   @Published private(set) var preview: Data?
@@ -90,14 +137,22 @@ final class EditorSession: ObservableObject {
 
   func clear() {
     guard !busy else { return }
+    replaceDocument(with: IconProject())
+    status = localized("Cleared the canvas and undo history.")
+  }
+
+  private func replaceDocument(with document: IconProject) {
     previous.removeAll()
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
-    savedProject = IconProject()
-    selectedStyles.removeAll()
-    apply(savedProject)
-    status = localized("Cleared the canvas and undo history.")
+    savedProject = document
+    selectedStyles = [:]
+    classicFormat = .png
+    preview = nil
+    cropAvailability = [:]
+    selected = document.layers.last?.id
+    apply(document)
   }
 
   func undo() {
@@ -120,6 +175,7 @@ final class EditorSession: ObservableObject {
       cropAvailability = [:]
     }
     if let family = state.template.family { selectedStyles[family] = state.template }
+    pendingProject = nil
     project = state
     if !format.layered { classicFormat = format }
     if !state.layers.contains(where: { $0.id == selected }) { selected = state.layers.last?.id }
@@ -171,7 +227,29 @@ final class EditorSession: ObservableObject {
       status = localized("A project can contain up to 16 layers.")
       return
     }
+    // Return control to Finder before presenting the project replacement sheet.
+    if openingProject && needsSaveConfirmation {
+      pendingProject = ProjectRequest(url: urls[0], revision: revision)
+      return
+    }
+    importFiles(urls, openingProject: openingProject)
+  }
+
+  func confirmOpen(_ request: ProjectRequest, decision: Decision) {
+    guard !busy, request.revision == revision else { return }
+    pendingProject = nil
+    let url = request.url
+    switch decision {
+    case .cancel: return
+    case .discard: importFiles([url], openingProject: true)
+    case .save: saveProjectThen { _ in self.load([url]) }
+    }
+  }
+
+  private func importFiles(_ urls: [URL], openingProject: Bool) {
     let original = project
+    let sourceID = documentID
+    let sourceRevision = revision
     let fitAppIcons = AppIconImport.fitEnabled
     busy = true
     Task {
@@ -186,14 +264,13 @@ final class EditorSession: ObservableObject {
           }
           return result
         }.value
+        guard documentID == sourceID, revision == sourceRevision else { return }
         if openingProject {
-          documentID = UUID()
-          savedProject = result
-          // Reopening the same file can leave edit() with no change to apply.
-          selectedStyles = result.template.family.map { [$0: result.template] } ?? [:]
+          replaceDocument(with: result)
+        } else {
+          edit { $0 = result }
+          selected = result.layers.last?.id
         }
-        edit { $0 = result }
-        selected = result.layers.last?.id
       } catch { status = error.localizedDescription }
     }
   }
@@ -218,7 +295,8 @@ final class EditorSession: ObservableObject {
 
   private static let resumeArgument = "--resume-saved-project"
 
-  init() {
+  init(decision: ((Departure) -> Decision)? = nil) {
+    self.decision = decision ?? Self.askBeforeLeaving
     let arguments = CommandLine.arguments.dropFirst()
     if arguments.count == 2, arguments.first == Self.resumeArgument, let path = arguments.last,
       URL(fileURLWithPath: path).pathExtension.lowercased() == "iconkiln" {
@@ -235,6 +313,7 @@ final class EditorSession: ObservableObject {
     Task {
       do {
         _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+        restarting = true
         NSApp.terminate(nil)
       } catch {
         busy = false
@@ -267,9 +346,14 @@ final class EditorSession: ObservableObject {
     }) { try snapshot.save(to: url) }
   }
 
-  func export(applePreview: AppleIconPreview?) {
-    guard !busy, ready, let preview else { return }
-    guard project.template != .application || format.layered || applePreview != nil else { return }
+  // A focused menu command can outlive the SwiftUI view that created it.
+  func canExport(revision expected: Int, appleReady: Bool) -> Bool {
+    !busy && ready && revision == expected && preview != nil
+      && (project.template != .application || format.layered || appleReady)
+  }
+
+  func export(revision expected: Int, applePreview: AppleIconPreview?) {
+    guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
     let snapshot = project
     let format = format
     let panel = NSSavePanel()
@@ -281,7 +365,7 @@ final class EditorSession: ObservableObject {
     case .composer: panel.nameFieldStringValue = "app-icon.zip"
     case .materials: panel.nameFieldStringValue = "icon-layers.zip"
     }
-    guard panel.runModal() == .OK, let url = panel.url else { return }
+    guard panel.runModal() == .OK, let url = panel.url, expected == revision, !busy else { return }
     write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 

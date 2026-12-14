@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct IconKilnApp: App {
+  @NSApplicationDelegateAdaptor(EditorLifecycle.self) private var lifecycle
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
   @State private var helpLocation = HelpLocation()
@@ -15,7 +16,10 @@ struct IconKilnApp: App {
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
       EditorView(session: session, updates: updates)
-        .onAppear(perform: registerHelpSearch)
+        .onAppear {
+          lifecycle.session = session
+          registerHelpSearch()
+        }
         .task { await updates.checkAtLaunch() }
     }
       .windowToolbarStyle(.unified)
@@ -91,6 +95,26 @@ struct IconKilnApp: App {
   }
 }
 
+@MainActor
+private final class EditorLifecycle: NSObject, NSApplicationDelegate {
+  weak var session: EditorSession?
+
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    guard let session, !session.restarting else { return .terminateNow }
+    if sender.modalWindow != nil { return .terminateCancel }
+    // A batch or text sheet owns its own pending edits and save workflow.
+    if let sheet = sender.windows.compactMap(\.attachedSheet).first {
+      sheet.makeKeyAndOrderFront(nil)
+      let alert = NSAlert()
+      alert.messageText = localized("Finish or close the open sheet before quitting.")
+      alert.informativeText = localized("Return to the sheet to finish editing or save completed icons.")
+      alert.runModal()
+      return .terminateCancel
+    }
+    return session.canLeave(.quit, afterSave: { sender.terminate(nil) }) ? .terminateNow : .terminateCancel
+  }
+}
+
 private struct EditorActions: FocusedValueKey {
   typealias Value = EditorActions
   let addText: () -> Void
@@ -136,6 +160,7 @@ private struct DisabledCropToggle: View {
 }
 
 private struct EditorView: View {
+  @Environment(\.colorSchemeContrast) private var contrast
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   @State private var isTargeted = false
@@ -189,8 +214,10 @@ private struct EditorView: View {
     let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
     let retainedPNG = resizedPNG?.request.master.documentID == request.documentID ? resizedPNG?.data : nil
     let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
-    let canExport = session.ready && (!requiresAppleImage || (current && sizeReady))
-    let export = { session.export(applePreview: current ? apple : nil) }
+    let revision = session.revision
+    let exportImage = current && sizeReady ? apple : nil
+    let canExport = session.canExport(revision: revision, appleReady: exportImage != nil)
+    let export = { session.export(revision: revision, applePreview: exportImage) }
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
@@ -233,7 +260,14 @@ private struct EditorView: View {
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
       addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
-    .background(EditorToolbarConfiguration())
+    .background(EditorToolbarConfiguration(session: session))
+    .onChange(of: session.status) { _, message in
+      guard message != localized("Generating preview…") else { return }
+      announce(message)
+    }
+    .onChange(of: canvasFailure) { _, failure in
+      if let failure, session.project.template == .application { announce(failure) }
+    }
     .task(id: pngRequest) {
       resizeFailure = nil
       guard let pngRequest, let apple else {
@@ -298,6 +332,16 @@ private struct EditorView: View {
       }
     }
     .disabled(session.busy)
+    .alert(localized("Save your changes before opening another project?"), isPresented: Binding(
+      get: { session.pendingProject != nil }, set: { if !$0 { session.pendingProject = nil } }
+    ), presenting: session.pendingProject) { request in
+      Button(localized("Save Project…")) { session.confirmOpen(request, decision: .save) }
+        .keyboardShortcut(.defaultAction)
+      Button(localized("Discard Changes"), role: .destructive) { session.confirmOpen(request, decision: .discard) }
+      Button(localized("Cancel"), role: .cancel) { session.confirmOpen(request, decision: .cancel) }
+    } message: { _ in
+      Text(localized("Save a project to keep your layers and settings. Unsaved changes will be lost."))
+    }
     .sheet(isPresented: $batchSheet) {
       BatchView(batch: BatchSession(template: session.project, format: session.format))
     }
@@ -328,6 +372,20 @@ private struct EditorView: View {
     }
   }
 
+  private func announce(_ message: String) {
+    guard !message.isEmpty, NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow else { return }
+    NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
+      .announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+    ])
+  }
+
+  private var previewDescription: String {
+    var parts = [session.project.template.title, session.format.title]
+    if session.format == .png { parts.append("\(session.project.size) px") }
+    if session.project.template == .application { parts.append(session.project.appearance.title) }
+    return parts.joined(separator: " · ")
+  }
+
   // Both margins belong to the pane, so changing templates or render status
   // cannot resize the square or move its center.
   private static let previewMargin: CGFloat = 26
@@ -348,7 +406,9 @@ private struct EditorView: View {
           .frame(width: edge, height: edge)
           .overlay(Rectangle().stroke(.separator, lineWidth: 1))
           .accessibilityElement(children: .ignore)
+          .accessibilityAddTraits(.isImage)
           .accessibilityLabel(localized("Icon Preview"))
+          .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           .gesture(
             DragGesture().onChanged { drag in
               guard let layer = session.layer, edge > 0, !session.busy else { return }
@@ -595,6 +655,11 @@ private struct EditorView: View {
           .background(
             session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
             in: RoundedRectangle(cornerRadius: 5))
+          .overlay {
+            if session.selected == layer.id && contrast == .increased {
+              RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
+            }
+          }
         }.buttonStyle(.plain).accessibilityAddTraits(
           session.selected == layer.id ? .isSelected : [])
       }
@@ -722,14 +787,48 @@ private struct EditorView: View {
   }
 }
 
+// Keep SwiftUI's existing window delegate in charge of everything except the
+// extra save check. Closing Help or Settings never enters the editor guard.
+private final class EditorCloseGuard: NSObject, NSWindowDelegate {
+  weak var original: NSWindowDelegate?
+  weak var session: EditorSession?
+
+  override func responds(to selector: Selector!) -> Bool {
+    super.responds(to: selector) || original?.responds(to: selector) == true
+  }
+
+  override func forwardingTarget(for selector: Selector!) -> Any? {
+    original?.responds(to: selector) == true ? original : super.forwardingTarget(for: selector)
+  }
+
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    guard sender.attachedSheet == nil, original?.windowShouldClose?(sender) != false else { return false }
+    guard let session else { return true }
+    guard session.canLeave(.close, afterSave: { [weak sender] in sender?.performClose(nil) }) else { return false }
+    if session.needsSaveConfirmation { session.clear() }
+    return true
+  }
+}
+
 private struct EditorToolbarConfiguration: NSViewRepresentable {
+  let session: EditorSession
   static let historyID = "edit-history"
 
-  func makeNSView(context: Context) -> ToolbarView { ToolbarView() }
+  func makeNSView(context: Context) -> ToolbarView {
+    let view = ToolbarView()
+    view.closeGuard.session = session
+    return view
+  }
   func updateNSView(_ view: ToolbarView, context: Context) {}
 
   final class ToolbarView: NSView {
+    let closeGuard = EditorCloseGuard()
     private var observation: NSKeyValueObservation?
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+      if let window, window.delegate === closeGuard { window.delegate = closeGuard.original }
+      super.viewWillMove(toWindow: newWindow)
+    }
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
@@ -737,6 +836,10 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
         observation = nil
         configure(nil)
         return
+      }
+      if window.delegate !== closeGuard {
+        closeGuard.original = window.delegate
+        window.delegate = closeGuard
       }
       observation = window.observe(\.toolbar, options: [.initial, .new]) { [weak self] window, _ in
         self?.configure(window.toolbar)

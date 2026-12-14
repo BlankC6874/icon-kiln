@@ -2,6 +2,166 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Scope Intel runner compatibility to the icon agent · b5a22fd
+
+### Changes
+
+The [hosted job](.github/workflows/macos.yml) uses a temporary copy of the system configuration on the disposable Intel VM. Metal logging applies only to the icon agent. Tests still use system artwork and all assertions remain active. The app ships without this configuration.
+
+### Verification
+
+The earlier direct restart timed out. Compared the temporary configuration with the original using plutil and a field-by-field check. Only one environment key was added. A command stub checked service sequencing without restarting local services.
+
+## 2026-12-14 · Restore system icon lookups on hosted Intel runners · 9b5902c
+
+### Changes
+
+The [CI workflow](.github/workflows/macos.yml) addresses a [macOS 26 Intel VM graphics issue](https://github.com/actions/runner-images/issues/14751). Metal logging applies while starting IconServices on the hosted Intel VM. The step removes the environment variable before tests and packaging.
+
+### Verification
+
+A process sample showed the batch import test waiting for a synchronous IconServices reply when drawing the Finder icon. Local command stubs confirmed cleanup on both success and startup failure. Checked workflow and shell syntax.
+
+## 2026-12-14 · Keep diagnostics for stalled Intel tests · 85610aa
+
+### Changes
+
+The [native workflow](.github/workflows/macos.yml) builds the tests before running them. If one Intel test process runs longer than 150 seconds, the job reports its command and stack and fails.
+
+### Verification
+
+The first isolated run timed out after logging two case names. On a local Apple silicon Mac the same script detected separate XCTest processes and completed all 43 tests. Checked the YAML and Bash syntax.
+
+## 2026-12-14 · Run each Intel XCTest in a separate process · dad1e07
+
+### Changes
+
+The [Intel CI job](.github/workflows/macos.yml) runs every test in a separate process with two workers and prints each case name. The Apple silicon jobs retain the full sequential run. A failure in any job still blocks release.
+
+### Verification
+
+The first hosted Intel build completed compilation, then timed out with XCTest still running and no case names in the log. On macOS 27.2.1, all 43 cases passed with `swift test --parallel --num-workers 2`. Both x86_64 XCTest bundles passed under Rosetta, with 10 editor and 33 core tests. Validated the YAML and both shell branches. Hosted results are recorded in the PR.
+
+## 2026-12-14 · Prepare 1.0.2 build 4 and document upgrades · bd75f39
+
+### Changes
+
+Set the [app version](macos/Info.plist) to 1.0.2 (build 4). Update the [install and rollback guide](README_en.md), [project format rules](AGENTS.md) and [editor feedback](DESIGN.md). The [Apple icon experiment](Experiments/AppleIcon/README.md) covers no-fill designs, Mono contrast and an Icon Composer round trip.
+
+### Verification
+
+Ran `swift test` and `bash Scripts/PackageMacOS.sh` from a clean copy on Apple silicon with macOS 27.2.1 and Xcode 27.2. All 43 tests passed. Verified the version, arm64 executable, signature, icon, both localizations and license in the extracted app. All 12 tests passed with `npm test` and both trees passed `npm run check:readme`.
+
+Installed 1.0.1, upgraded to 1.0.2 and restored 1.0.1 at the same test location using the production bundle identifier. The legacy transparency and drive projects each produced byte-identical PNGs across all three installs. The 128 px transparency sample yielded alpha values of 0, 0, 128 and 255.
+
+Imported a photo into the packaged app, added text, tested undo and redo, then saved, cleared and reopened the project. The restored PNG matched pixel for pixel and all ten ICNS and iconset slots agreed. Manually exporting an imported app to all three static formats produced an 824 px icon face at 1024 px. Sixteen 4000 × 4000 layers rendered successfully. Inputs over the layer, pixel and byte limits were rejected.
+
+After changing a fill in Icon Composer, saving and reopening preserved the three original assets and the no-fill background. Xcode built the sample app and its running icon matched Finder.
+
+### Compatibility and migration
+
+Back up projects before upgrading. Format v2 projects require 1.0.2 or later. The arm64 build targets macOS 14, is ad hoc signed and has not been notarized. Physical macOS 14, macOS 26 and Intel machines remain untested.
+
+## 2026-12-14 · Describe previews for VoiceOver and outline selected items · 4414533
+
+### Changes
+
+The [preview](Sources/IconKiln/IconKilnApp.swift) exposes an image role with its template, format and applicable size or appearance. Save status and render errors can trigger VoiceOver announcements. Increased contrast adds outlines to selected [templates](Sources/IconKiln/TemplateBrowser.swift) and layers.
+
+### Verification
+
+On macOS 27.2.1, dragged a cutout into a 700 × 536 window. The accessibility tree reported an image with App Icon, App Icon ZIP and Default. Checked horizontal scrolling controls, background selection, undo and redo. Both the system Help menu and the Help window found artwork tips in Chinese and English. Pressing ⌘W returned to the editor. Offscreen light, dark and increased-contrast renders measured at least 10.08∶1 for solid text pixels against selected backgrounds and 13.45∶1 for increased-contrast outlines. Spoken VoiceOver remains untested.
+
+## 2026-12-14 · Verify update preferences and recovery after going offline · b1d7e1d
+
+### Changes
+
+Added [offline regression tests](Tests/IconKilnTests/AppSettingsTests.swift) for [update checks](Sources/IconKiln/AppSettings.swift), covering manual checks, opt-in checks at launch and recognition of stable releases.
+
+### Verification
+
+Both tests passed with `swift test --filter AppSettingsTests` on Apple silicon running macOS 27.2.1. After a simulated outage, retrying correctly identified 1.0.10 as newer than 1.0.2. The app made no request at launch by default and checked once per launch when enabled. Prereleases, unexpected destinations and invalid responses produced no update prompts.
+
+## 2026-12-14 · Reject stale export commands after rapid edits · 7d74a61
+
+### Changes
+
+Each [export command](Sources/IconKiln/IconKilnApp.swift) records the canvas revision. The [editor](Sources/IconKiln/EditorSession.swift) checks the revision and preview before opening the save panel so a keyboard shortcut cannot export an earlier size or appearance.
+
+### Verification
+
+Ran [EditorSessionTests](Tests/IconKilnTests/EditorSessionTests.swift) on Apple silicon running macOS 27.2.1. After 60 changes to size and padding and 20 undo and redo cycles, the final preview matched a direct 128 px render byte for byte. Switching to Dark invalidated the previous ICNS command. The new command waited for the Apple render while both layered ZIPs remained available.
+
+## 2026-12-14 · Protect unsaved work when closing, quitting or switching projects · 18f9b5a
+
+### Changes
+
+The [main window](Sources/IconKiln/IconKilnApp.swift) offers to save, discard or cancel when closing, quitting or opening another project. The [editor](Sources/IconKiln/EditorSession.swift) resets undo history only after the new project opens successfully. Finish or close open batch and text sheets before quitting.
+
+### Verification
+
+Tested the close button, ⌘W, ⌘Q and dragging in another project in the packaged app on Apple silicon running macOS 27.2.1. Cancelling kept the canvas intact. Discarding opened the new project with a fresh undo history. A project saved on quit reopened successfully. [Session tests](Tests/IconKilnTests/EditorSessionTests.swift) confirmed that failed writes and missing files preserved the canvas and that a stale confirmation could not overwrite newer edits.
+
+## 2026-12-14 · Distinguish incompatible Icon Composer tools from render failures · 63d8215
+
+### Changes
+
+The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) identifies missing or incompatible tools, failed renders and timeouts separately. The version check and render share a 20-second limit. Static app icon exports require a valid Apple render. Both layered ZIPs can be saved independently.
+
+### Verification
+
+All three [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift) passed on Apple silicon running macOS 27.2.1. Tests simulated a missing tool, malformed version data, process failure, invalid image output, timeout and cancellation. PNG, ICNS and iconset exports left existing files intact. Both layered ZIPs extracted with readable manifests. After a successful retry the PNG matched the preview.
+
+## 2026-12-14 · Expand native build checks to Apple silicon and Intel · 49d8d8b
+
+### Changes
+
+The [macOS workflow](.github/workflows/macos.yml) runs tests and verifies packages on `macos-15`, `macos-26` and `macos-26-intel`. Each job reports the OS, architecture and toolchain versions. A failure in one environment leaves the other jobs running.
+
+### Verification
+
+Checked the YAML, job matrix and shell syntax locally on Apple silicon with macOS 27.2.1 and Xcode 27.2. All 43 tests passed with `swift test`. Running `bash Scripts/PackageMacOS.sh` verified the arm64 package. GitHub Actions records the three hosted job results for each commit.
+
+## 2026-12-14 · Preserve holes and translucent artwork in nearly square app icons · 3645680
+
+### Changes
+
+The [app icon importer](Sources/IconKilnCore/Artwork.swift) uses gaps in the silhouette, aspect ratio and opacity to recognize nearly square artwork and prevent Finder’s backplate from filling its holes. Standard rounded squares retain their Finder appearance.
+
+### Verification
+
+Tested [compiled asset catalogs](Tests/IconKilnCoreTests/IconProjectTests.swift) with automatic fitting on and off on Apple silicon running macOS 27.2.1. The near-square, cutout, narrow and translucent samples retained the same source pixels with either setting. The center of a 44 × 44 px hole had an alpha value of 0, the 40% opacity sample measured 102 and the narrow icon kept its 768 px width.
+
+### Compatibility and migration
+
+Saved projects keep their original snapshots. To remove a system backplate from an older layer, import the app again and replace that layer.
+
+## 2026-12-14 · Preserve batch results across name collisions, cancellation and retries · dc067e3
+
+### Changes
+
+[Batch naming](Sources/IconKilnCore/BatchExport.swift) adds a number to Unicode names the file system treats as identical. The [queue](Sources/IconKiln/BatchSession.swift) moves a file into the ZIP folder only after rendering and checking cancellation and the output limit. Failed attempts and retries leave earlier results intact.
+
+### Verification
+
+Seven tests passed with `swift test --filter Batch` on Apple silicon running macOS 27.2.1. An [independent check](Scripts/CheckBatchExports.mjs) confirmed that two 256 px icons from a PNG and SVG sharing a base name stayed pixel-identical after fixing and retrying a third input. Cancelled a batch of 32 PNGs, JPEGs, SVGs and apps after five successes. Retrying completed all 32 with the first five unchanged byte for byte.
+
+Eight styles produced 52 exports. Across 160 pairs of ICNS and iconset images, iconutil, pngjs and sips confirmed matching alpha and premultiplied colors in a common color space.
+
+## 2026-12-14 · Version projects by feature to preserve layouts on rollback · 50d6fb9
+
+### Changes
+
+[Project files](Sources/IconKilnCore/IconProject.swift) use format version 2 for the DMG style, new drive face alignment, fitted app icons or an explicit choice of no background color. Other projects retain format version 1.
+
+### Verification
+
+Ran [project tests](Tests/IconKilnCoreTests/IconProjectTests.swift) and exchanged files between the 1.0.1 and current source builds on Apple silicon running macOS 27.2.1. Five older projects covering a plain document, folder, system drive, removable media and app icon rendered identically at 256 px after saving in the new build and reopening in 1.0.1. Before the fix, 1.0.1 changed the layout or background of four samples. It now rejects all six samples that require new features.
+
+### Compatibility and migration
+
+1.0.2 opens older projects directly. Format version 2 requires 1.0.2 or later. Keep a backup before upgrading and use that copy if you return to 1.0.1.
+
 ## 2026-12-14 · Preserve the folder silhouette and shadow opacity when tinting · eb7b880
 
 ### Changes

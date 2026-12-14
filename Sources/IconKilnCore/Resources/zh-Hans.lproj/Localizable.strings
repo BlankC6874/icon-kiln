@@ -214,7 +214,7 @@
 "Save Project and Clear…" = "保存项目并清除…";
 "Clear Without Saving" = "直接清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除当前图层和撤销记录。保存为项目后，可以重新打开这一版继续编辑。";
-"help.start.save" = "点「保存项目…」（⇧⌘S），把原图、图层和设置存入 .iconkiln 文件。下次按 ⌘O 打开它就能继续编辑。画布有未保存的更改时，点「清除画布」后可选「保存项目并清除…」保留这一版，也可点「取消」接着做。";
+"help.start.save" = "点「保存项目…」（⇧⌘S）把素材、图层和设置存入 .iconkiln 文件。按 ⌘O 可重新打开。清除画布、打开另一个项目、关闭窗口或退出前，可保存改动，或选「取消」继续编辑。导出图标不会保存项目。";
 "help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入前把多余的空边裁掉，沿轮廓留一小圈就好。";
 "help.artwork.photo" = "「文件夹」的「封面」会自动裁成接近 16∶9 的横幅。比如给宠物相册做封面，选一张猫脸靠中间、耳朵上方留有空间的 JPEG 或 PNG 原图。耳朵被裁掉了？在预览里拖动照片调整取景。";
 "help.artwork.badge" = "文件夹「徽标」、文档、DMG 和存储介质上的图案都比较小。选接近正方形、主体单一、与底图明暗对比明显的素材。比如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";
@@ -266,3 +266,10 @@
 "Close Without Saving" = "不保存并关闭";
 "Choose Inputs Without Saving…" = "不保存并选择新素材…";
 "This batch has completed icons that have not been saved to a ZIP." = "本批有尚未保存到 ZIP 的图标。";
+"Save your changes before opening another project?" = "打开另一个项目前要保存当前改动吗？";
+"Save your changes before closing the window?" = "关闭窗口前要保存当前改动吗？";
+"Save your changes before quitting Icon Kiln?" = "退出 Icon Kiln 前要保存当前改动吗？";
+"Save a project to keep your layers and settings. Unsaved changes will be lost." = "保存项目可以保留图层和设置。未保存的改动会丢失。";
+"Discard Changes" = "放弃改动";
+"Finish or close the open sheet before quitting." = "请先完成或关闭当前面板，再退出。";
+"Return to the sheet to finish editing or save completed icons." = "请回到面板完成编辑，或将已完成的图标保存为 ZIP。";

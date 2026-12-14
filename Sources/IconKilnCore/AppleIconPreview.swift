@@ -57,11 +57,23 @@ public struct AppleIconPreview: Sendable {
   public static func render(_ project: IconProject, generation: Int, appearance: Appearance)
     async throws -> Self
   {
-    let manager = FileManager.default
     let tool = URL(fileURLWithPath: "/Applications/Icon Composer.app/Contents/Executables/ictool")
-    guard manager.isExecutableFile(atPath: tool.path) else {
-      throw EditorError.message(localized("Install a compatible version of Icon Composer in Applications."))
-    }
+    return try await render(project, generation: generation, appearance: appearance, tool: tool)
+  }
+
+  private static var incompatibleTool: EditorError {
+    .message(localized("Install a compatible version of Icon Composer in Applications."))
+  }
+
+  private static var failedRender: EditorError {
+    .message(localized("Icon Composer could not render the selected style or appearance."))
+  }
+
+  static func render(_ project: IconProject, generation: Int, appearance: Appearance,
+                     tool: URL, timeout: Duration = .seconds(20)) async throws -> Self {
+    try Task.checkCancellation()
+    let manager = FileManager.default
+    guard manager.isExecutableFile(atPath: tool.path) else { throw incompatibleTool }
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try manager.createDirectory(at: scratch, withIntermediateDirectories: true)
     defer { try? manager.removeItem(at: scratch) }
@@ -69,7 +81,9 @@ public struct AppleIconPreview: Sendable {
     try LayeredExport.writeDirectory(project, materials: false, to: document)
     let metadata = scratch.appendingPathComponent("version.json")
     let output = scratch.appendingPathComponent("preview.png")
-    try await run(tool, arguments: ["--version"], stdout: metadata)
+    // The version probe and the export share one time budget.
+    let deadline = ContinuousClock.now + timeout
+    try await run(tool, arguments: ["--version"], deadline: deadline, stdout: metadata)
     struct Version: Decodable {
       let release: String
       let build: String
@@ -78,7 +92,10 @@ public struct AppleIconPreview: Sendable {
         case build = "bundle-version"
       }
     }
-    let version = try JSONDecoder().decode(Version.self, from: Data(contentsOf: metadata))
+    guard let data = try? boundedRead(metadata, limit: 64 * 1024),
+      let version = try? JSONDecoder().decode(Version.self, from: data),
+      !version.release.isEmpty, !version.build.isEmpty
+    else { throw incompatibleTool }
     let edge = IconProject.canvasEdge
     try await run(
       tool,
@@ -87,11 +104,16 @@ public struct AppleIconPreview: Sendable {
         "--platform", "macOS", "--rendition", appearance.rawValue, "--width", String(edge), "--height",
         String(edge),
         "--scale", "1", "--design-generation", String(generation),
-      ])
-    return try Self(png: Data(contentsOf: output), version: "\(version.release) (\(version.build))")
+      ], deadline: deadline)
+    guard let png = try? boundedRead(output, limit: PNGIcon.maxBytes),
+      png.starts(with: [0x89, 0x50, 0x4e, 0x47]),
+      let preview = try? Self(png: png, version: "\(version.release) (\(version.build))")
+    else { throw failedRender }
+    return preview
   }
 
-  private static func run(_ executable: URL, arguments: [String], stdout: URL? = nil) async throws {
+  private static func run(_ executable: URL, arguments: [String], deadline: ContinuousClock.Instant,
+                          stdout: URL? = nil) async throws {
     try Task.checkCancellation()
     let task = Process()
     task.executableURL = executable
@@ -104,15 +126,15 @@ public struct AppleIconPreview: Sendable {
     defer { try? handle?.close() }
     task.standardOutput = handle ?? .nullDevice
     task.standardError = FileHandle.nullDevice
-    try task.run()
+    do { try task.run() } catch { throw incompatibleTool }
     defer { if task.isRunning { task.terminate() } }
-    let deadline = ContinuousClock.now + .seconds(20)
     while task.isRunning {
       guard ContinuousClock.now < deadline else { throw EditorError.message(localized("Apple rendering timed out.")) }
       try await Task.sleep(for: .milliseconds(40))
     }
+    try Task.checkCancellation()
     guard task.terminationStatus == 0 else {
-      throw EditorError.message(localized("Icon Composer could not render the selected style or appearance."))
+      throw stdout == nil ? failedRender : incompatibleTool
     }
   }
 }

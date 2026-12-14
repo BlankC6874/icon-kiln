@@ -105,7 +105,9 @@ public struct IconProject: Codable, Equatable, Sendable {
   public static let layerLimit = 16
   public static let assetLimit = 32 * 1024 * 1024
   public private(set) var version = 1
-  public var template: IconTemplate = .finderBadge
+  public var template: IconTemplate = .finderBadge {
+    didSet { updateFileVersion() }
+  }
   // A missing value identifies projects saved before drive-face alignment.
   private(set) var centersOnDriveFace: Bool? = true
   public var exportFormat: ExportFormat?
@@ -126,7 +128,9 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   private static let defaultBackground = Ink(79, 142, 190)
   public var background = IconProject.defaultBackground
-  private var appBackgroundChoice: Bool?
+  private var appBackgroundChoice: Bool? {
+    didSet { updateFileVersion() }
+  }
   public var hasAppBackground: Bool {
     get { appBackgroundChoice ?? !layers.contains { $0.appIconBounds != nil } }
     set { appBackgroundChoice = newValue }
@@ -141,11 +145,26 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var transparent = true
   public var padding = 0.0
   public var size = 256
-  public var layers: [IconLayer] = []
+  public var layers: [IconLayer] = [] {
+    didSet { updateFileVersion() }
+  }
   public init() {}
 
+  // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
+  // fitted layer or an explicit no-fill choice is hidden by another template.
+  private static let fileVersions = 1...2
+  private mutating func updateFileVersion() {
+    guard Self.fileVersions.contains(version) else { return }
+    let needsNewTemplate = template == .systemDiskImage ||
+      (template.family == .storage && centersOnDriveFace == true)
+    let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
+    version = needsNewTemplate || needsAppSettings ? 2 : 1
+  }
+
   public func validated(checkImages: Bool = false) throws {
-    guard version == 1 else { throw EditorError.message(localized("This project version is not supported.")) }
+    guard Self.fileVersions.contains(version) else {
+      throw EditorError.message(localized("This project version is not supported."))
+    }
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
       [26, 27].contains(generation), PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
     else {
@@ -208,6 +227,9 @@ public struct IconProject: Codable, Equatable, Sendable {
       project.centersOnDriveFace = project.template.family != .storage || project.layers.isEmpty
     }
     try project.validated(checkImages: true)
+    // Synthesized decoding skips property observers. Early builds wrote new
+    // settings under v1, so protect them on the next save too.
+    project.updateFileVersion()
     return project
   }
 }

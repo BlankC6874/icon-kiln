@@ -5,6 +5,50 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
+  private func waitForPreview(_ session: EditorSession) async throws {
+    let deadline = ContinuousClock.now + .seconds(10)
+    while !session.ready && ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(session.ready, session.status)
+  }
+
+  @MainActor
+  func testRapidEditsCannotExportStaleCanvasOrAppleAppearance() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .original
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    }
+    try await waitForPreview(session)
+    let original = session.revision
+    XCTAssertTrue(session.canExport(revision: original, appleReady: false))
+    for index in 0..<60 {
+      session.edit {
+        $0.size = index.isMultiple(of: 2) ? 64 : 128
+        $0.padding = Double(index % 15) / 100
+      }
+      if index.isMultiple(of: 3) { session.undo(); session.redo() }
+    }
+    XCTAssertFalse(session.canExport(revision: original, appleReady: true))
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, try session.project.render(edge: 128))
+    session.selectTemplate(.application)
+    session.format = .icns
+    let oldAppearance = session.revision
+    session.edit { $0.appearance = .dark }
+    try await waitForPreview(session)
+    XCTAssertFalse(session.canExport(revision: oldAppearance, appleReady: true))
+    XCTAssertFalse(session.canExport(revision: session.revision, appleReady: false))
+    XCTAssertTrue(session.canExport(revision: session.revision, appleReady: true))
+    for format in [ExportFormat.composer, .materials] {
+      session.format = format
+      try await waitForPreview(session)
+      XCTAssertTrue(session.canExport(revision: session.revision, appleReady: false))
+    }
+  }
+
+  @MainActor
   private func waitForFileOperation(_ session: EditorSession) async throws {
     let deadline = ContinuousClock.now + .seconds(10)
     while session.busy && ContinuousClock.now < deadline {
@@ -65,9 +109,66 @@ final class EditorSessionTests: XCTestCase {
     session.redo()
     XCTAssertTrue(session.hasUnsavedChanges)
     session.load([url])
+    XCTAssertEqual(session.pendingProject?.url, url)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
     try await waitForFileOperation(session)
     XCTAssertFalse(session.hasUnsavedChanges)
     XCTAssertEqual(try IconProject.open(url), session.project)
+    XCTAssertFalse(session.canUndo)
+    XCTAssertFalse(session.canRedo)
+  }
+
+  @MainActor
+  func testCancelProtectsWorkAndOpeningOnlyReplacesHistoryAfterDecoding() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let file = fixtures.appendingPathComponent("alpha-bands-v1.iconkiln")
+    var decisions = [EditorSession.Departure]()
+    let session = EditorSession { decisions.append($0); return .cancel }
+    session.selectTemplate(.systemDocument)
+    XCTAssertTrue(session.canLeave(.quit) { XCTFail() })
+    session.edit { $0.layers = [IconLayer(name: "A", content: .text("A"))] }
+    let original = session.project
+    let id = session.documentID
+    XCTAssertFalse(session.canLeave(.close) { XCTFail() })
+    XCTAssertFalse(session.canLeave(.quit) { XCTFail() })
+    session.load([file])
+    XCTAssertEqual(decisions, [.close, .quit])
+    XCTAssertEqual(session.pendingProject?.url, file)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .cancel)
+    XCTAssertNil(session.pendingProject)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project, original)
+    session.load([file])
+    let stale = try XCTUnwrap(session.pendingProject)
+    session.edit { $0.padding = 0.1 }
+    XCTAssertNil(session.pendingProject)
+    session.confirmOpen(stale, decision: .discard)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project.padding, 0.1)
+    session.undo()
+    let missing = fixtures.appendingPathComponent("missing.iconkiln")
+    session.load([missing])
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    XCTAssertFalse(session.canLeave(.quit) { XCTFail() })
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.documentID, id)
+    XCTAssertEqual(session.project, original)
+    XCTAssertTrue(session.canUndo)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.load([file])
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertNotEqual(session.documentID, id)
+    XCTAssertFalse(session.canUndo)
+    XCTAssertFalse(session.canRedo)
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.deleteSelectedLayer()
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.clear()
+    XCTAssertFalse(session.canUndo)
   }
 
   @MainActor

@@ -6,7 +6,7 @@
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是原生 macOS 编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
-**[下载 1.0.1 · Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.1/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1)
+**[下载 1.0.2 · Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.2/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)
 
 ![在 Icon Kiln 中用陶碗照片制作文件夹封面](docs/images/editor-zh.jpg)
 
@@ -14,7 +14,9 @@
 
 1. 在发布页下载应用 ZIP 和同名的 `.sha256` 文件。在下载目录运行下方命令，看到 `OK` 后解压，将 **Icon Kiln.app** 拖入「应用程序」。
 2. **正式包为 arm64，使用临时签名，未经 Apple 公证。** 最低部署目标为 macOS 14，本次在 Apple Silicon、macOS 27.2.1 实机验收。macOS 14、26 和 Intel 实机待验。若 macOS 阻止首次启动，核对来源和校验值后，可按系统说明在「隐私与安全性」中确认打开。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
-3. 从 1.0.0 升级前，先保存 `.iconkiln` 项目并保留旧版 ZIP 和项目备份。退出应用后替换安装，1.0.1 会读取已有项目。需要回退时，退出后换回旧包并打开升级前的备份。
+3. 升级前，先备份项目和旧版 ZIP。退出应用后替换为 1.0.2，旧项目会保留原有构图。需要回退时，请换回旧版并打开升级前的项目备份。
+
+**项目兼容性。** 使用 DMG 安装包、新的盘面对齐方式、自动贴合的应用图层或手选「无色」背景时，项目会存为 v2 格式，需要 1.0.2 或更新版本才能打开，避免旧版悄悄改变构图。其他项目仍使用 v1 格式。
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -37,19 +39,19 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 | 可在 Xcode 使用的分层图标 | 选「应用图标」，按从底到顶的顺序添加图层，导出「应用图标 ZIP」。解压后在 Icon Composer 打开 `AppIcon.icon`，也可将它加入 Xcode。 |
 | 一套样式相同的图标 | 先摆好一张照片和文字或 Emoji，再点「批量导出…」。新素材会替换最底部的图像层，文字、上层图案和构图随整批保留。 |
 
-**导出成品用 ⌘S，保存可续作的项目用 ⇧⌘S。** 项目保留原始素材、图层顺序和编辑参数。⌘O 可以打开素材或已有项目，⇧⌘Z 和 ⌘Z 分别重做和撤销，最多保留 12 步。清除有未保存改动的画布时，选「保存项目并清除…」会在写入成功后再清空。取消会保留当前作品。
+**导出成品用 ⌘S，保存可续作的项目用 ⇧⌘S。** 项目保留原始素材、图层顺序和编辑参数。⌘O 可以打开素材或已有项目，⇧⌘Z 和 ⌘Z 分别重做和撤销，最多保留 12 步。清除画布、打开另一个项目、关闭窗口或退出前，应用会提醒你保存改动。取消或保存失败时保留当前作品。打开另一个项目后，撤销记录从新项目开始。退出前请先在批量面板保存成品并关闭面板。
 
 **把图标用到 Finder。** 用「预览」打开导出的 PNG，按 ⌘A、⌘C。在 Finder 选中文件、文件夹或应用，按 ⌘I，点选「显示简介」左上角的小图标，再按 ⌘V。
 
 ### 批量导出
 
-按 ⇧⌘B 可以在选材前核对模版、输出尺寸和将被替换的图像层。选择 1–32 项后，队列逐项处理，重名自动追加 `-2`、`-3`。可先把成功项保存为 ZIP，修正失败的原文件后在同一窗口重试。离开或换一批前若还有未保存的成功项，可先保存 ZIP 再继续。整批成品最多 256 MiB。
+按 ⇧⌘B 可以在选材前核对模版、输出尺寸和将被替换的图像层。选择 1–32 项后，队列逐项处理，重名自动追加 `-2`、`-3`。磁盘视为同名的文件也会分别保留。取消剩余任务后，已完成的成品仍可保存为 ZIP。修正原文件后可在同一窗口重试，重试沿用选材时的自动贴合设置。离开或换一批前若还有未保存的成功项，可先保存 ZIP 再继续。整批成品最多 256 MiB。
 
 ### 分层应用图标
 
 **从现有应用开始。** 把 Mac 应用（`.app`）拖到画布上，选「应用图标」。图标主体会等比放大到画框边缘，背景默认选「无色」。在「画布」里选「颜色」可自行设置底色。Apple 渲染仍可能在透明处显示系统底板。若想保留原始外边距，在「设置…」→「导入」中关闭「自动贴合应用图标」，再把应用拖到新画布上。开关默认开启，已保存的项目沿用原构图。
 
-将兼容的 Icon Composer 放在「应用程序」，选「应用图标」并添加图层。在右侧「画布」中，用「样式」选择 macOS 26 或 27，再用「预览外观」切换默认、深色或单色。左侧预览底部显示渲染状态。PNG、ICNS 和 iconset 保存当前外观，图标外侧自动留出与 Mac 系统应用一致的透明边距。以 1024 px 成品为例，图标主体为 824 × 824 px，四边各留 100 px。「边缘留白」调节图标内部的构图。「应用图标 ZIP」保留一份供所有外观使用的设计。「分层素材 ZIP」包含 1024 × 1024 画布上的图层素材、原始输入和 `layers.json`。仅需两种分层 ZIP 时，Apple 预览不可用也可导出。
+将兼容的 Icon Composer 放在「应用程序」，选「应用图标」并添加图层。在右侧「画布」中，用「样式」选择 macOS 26 或 27，再用「预览外观」切换默认、深色或单色。左侧预览底部显示渲染状态。如果半透明图案在「单色」外观里太淡，先提高前景图层的不透明度，再用 64 px PNG 检查轮廓。PNG、ICNS 和 iconset 保存当前外观，图标外侧自动留出与 Mac 系统应用一致的透明边距。以 1024 px 成品为例，图标主体为 824 × 824 px，四边各留 100 px。「边缘留白」调节图标内部的构图。「应用图标 ZIP」保留一份供所有外观使用的设计。「分层素材 ZIP」包含 1024 × 1024 画布上的图层素材、原始输入和 `layers.json`。仅需两种分层 ZIP 时，Apple 预览不可用也可导出。
 
 ### 素材、语言与帮助
 
@@ -73,7 +75,7 @@ open "dist/macos/Icon Kiln.app"
 
 先运行 `npm ci` 和 `npm test`，再从解压后的分发包走查以下操作。
 
-**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.1/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.2/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/验收目录"
@@ -109,7 +111,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .github/                                # GitHub 自动化配置
 │   └── workflows/                          # PR 和主分支的持续集成任务
 │       ├── changelog.yml                   # 校验变更日志及 PR 中的条目链接
-│       ├── macos.yml                       # 在 macOS 上运行原生测试并构建分发包
+│       ├── macos.yml                       # 在 Apple Silicon 和 Intel 上运行原生测试并校验打包结果
 │       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
 ├── docs/                                   # 面向用户的说明素材
 │   └── images/                             # 发行首页所用的工作台截图
@@ -197,11 +199,12 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── IconKilnCoreTests/                  # 共享图像模块的 XCTest 测试集
 │   │   ├── BatchExportTests.swift          # 验证批量排序、重名、数量限制与部分重试
 │   │   ├── IconProjectTests.swift          # 验证项目往返、素材导入、编辑与小尺寸图标
-│   │   ├── LayeredExportTests.swift        # 核对分层包中的变换素材与原图
+│   │   ├── LayeredExportTests.swift        # 核对分层素材与 Apple 渲染异常恢复
 │   │   └── PNGIconTests.swift              # 检查各尺寸的透明度及非法或超限输入
 │   └── IconKilnTests/                      # 工作台会话和保存流程的回归测试
+│       ├── AppSettingsTests.swift          # 检查启动更新开关、离线重试和正式版本识别
 │       ├── BatchSessionTests.swift         # 核对批量摘要、部分成功、重试与 ZIP 保存状态
-│       └── EditorSessionTests.swift        # 核对画布保存、重开、撤销及写入失败后的保留行为
+│       └── EditorSessionTests.swift        # 核对保存保护、项目撤销记录和预览更新
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录
 ├── AGENTS.md                               # 开发规范、里程碑和验收要求
 ├── CHANGELOG.md                            # 中文版变更、验证与迁移记录

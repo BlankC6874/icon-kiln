@@ -2,6 +2,166 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 将 Intel 托管环境的渲染设置限定到图标代理 · b5a22fd
+
+### 工作内容
+
+[托管任务](.github/workflows/macos.yml)在一次性 Intel 虚拟机中从系统原配置生成临时副本，只为图标代理指定 Metal 日志模式。保留系统提供的图标和测试断言，应用包不含该配置。
+
+### 验证
+
+先前直接重启图标服务的步骤超时。本机对配置副本运行 plutil 和逐字段比较，确认仅新增一项环境变量。使用替身检查服务命令顺序，本机未重启服务。
+
+## 2026-12-14 · 在托管 Intel 机上恢复系统图标读取 · 9b5902c
+
+### 工作内容
+
+[工作流](.github/workflows/macos.yml)针对 [macOS 26 Intel 虚拟显卡的已知问题](https://github.com/actions/runner-images/issues/14751)，仅在 GitHub 托管 Intel 机启动图标服务时让 Metal 记录错误。结束该步骤即移除环境变量，不改变应用和测试的环境。
+
+### 验证
+
+[进程采样](https://github.com/BlankC6874/icon-kiln/actions/runs/49265108104/job/151568703710)定位到批量读取 Finder 图标时同步等待 IconServices。在本地以模拟命令验证正常完成和启动失败时均清理环境变量，复核工作流语法。
+
+## 2026-12-14 · 为 Intel 测试超时保留诊断 · 85610aa
+
+### 工作内容
+
+[原生工作流](.github/workflows/macos.yml)先编译测试包，再逐项运行。单个 Intel 测试进程持续超过 150 秒时，记录用例和调用栈并报告失败。
+
+### 验证
+
+首次隔离运行仅输出两个用例名后超时。用本机 Apple Silicon Mac 演练同一段脚本，成功检测独立的 XCTest 进程并完成全部 43 项，核对 YAML 和 Bash 语法。
+
+## 2026-12-14 · 为 Intel 检查隔离测试进程并逐项记录进度 · dad1e07
+
+### 工作内容
+
+[Intel CI 任务](.github/workflows/macos.yml)用两个工作进程逐项运行全部测试，每项独立启动并记录用例名。Apple Silicon 任务保留完整的顺序测试。任一任务失败仍阻止发布。
+
+### 验证
+
+首次托管 Intel 任务完成编译后，XCTest 运行到超时，日志未输出具体用例名。在 macOS 27.2.1 运行 `swift test --parallel --num-workers 2`，43 项全部通过。用 Rosetta 分别运行两个 x86_64 XCTest 包，编辑器 10 项、核心 33 项通过。核对 YAML 和两条命令分支，远端结果见 PR 检查。
+
+## 2026-12-14 · 发布 1.0.2 的版本与升级说明 · bd75f39
+
+### 工作内容
+
+将[应用版本](macos/Info.plist)推进到 1.0.2（构建 4），同步[下载与回退步骤](README.md)、[项目格式约定](AGENTS.md)和[编辑器反馈](DESIGN.md)。[Apple 图标实验](Experiments/AppleIcon/README.md)记录无色背景、单色对比度和 Icon Composer 回读结果。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 上，从干净源码运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，43 项测试通过。解压后核对版本、arm64 架构、签名、图标、双语资源及许可。运行 `npm test` 通过 12 项，`npm run check:readme` 通过。
+
+使用正式应用标识在同一测试路径安装 1.0.1、升级到 1.0.2，再换回 1.0.1。三次从旧版透明色块和系统盘项目导出的 PNG 分别逐字节一致。128 px 色块的 Alpha 采样为 0、0、128、255。
+
+从打包应用导入照片并添加文字，撤销、重做后保存、清除并重开，PNG 与保存前逐像素一致，ICNS 和 iconset 十个档位一致。另将应用导入为图层并手动导出三种静态格式，1024 px 档的图标主体为 824 px。16 层 4000 × 4000 图片可渲染，超出图层、像素或字节上限的输入被拒绝。
+
+Icon Composer 改色后保存重开，三层原始素材及无色背景保留，Xcode 编译通过，Finder 与运行实例图标一致。
+
+### 兼容与迁移
+
+升级前备份项目。使用新特性的 v2 项目需要 1.0.2 或更新版本。正式包为 arm64，临时签名，未经 Apple 公证。最低部署目标为 macOS 14。macOS 14、26 与 Intel 实机待验。
+
+## 2026-12-14 · 为预览补充可朗读描述并加强选中标记 · 4414533
+
+### 工作内容
+
+[主预览](Sources/IconKiln/IconKilnApp.swift)提供图像角色、模版、格式、适用的尺寸或外观信息。VoiceOver 开启时，保存状态和渲染错误可触发播报。增强对比度下为选中的[模版](Sources/IconKiln/TemplateBrowser.swift)和图层加上轮廓。
+
+### 验证
+
+在 macOS 27.2.1 的 700 × 536 窗口拖入带孔图标，辅助功能树显示预览为图像，包含应用模版、ZIP 格式与默认外观。检查水平滚动条、背景选择、撤销和重做。中英文系统帮助菜单和帮助窗口均可搜索素材建议，⌘W 关闭帮助后返回编辑器。另在离屏环境对照浅色、深色和增强对比度，选中文字与背景的实色取样对比度至少 10.08∶1，增强模式的轮廓至少 13.45∶1。VoiceOver 实际语音待验。
+
+## 2026-12-14 · 验证更新偏好和断网后的重试 · b1d7e1d
+
+### 工作内容
+
+为[更新检查](Sources/IconKiln/AppSettings.swift)加入[离线回归测试](Tests/IconKilnTests/AppSettingsTests.swift)，覆盖默认手动检查、启动时自动检查和正式版识别。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test --filter AppSettingsTests`，两项通过。模拟断网后重试，1.0.2 能识别 1.0.10 为新版。默认启动不发请求，开启自动检查后每次启动只查一次。预发布版、错误地址和无效响应均不会触发升级提示。
+
+## 2026-12-14 · 快速编辑后拦截过期的导出命令 · 7d74a61
+
+### 工作内容
+
+[导出命令](Sources/IconKiln/IconKilnApp.swift)记录当前画布版本。[编辑器](Sources/IconKiln/EditorSession.swift)在打开保存面板前核对版本和预览状态，防止快捷键在快速切换尺寸或外观后导出上一张图。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 [EditorSessionTests](Tests/IconKilnTests/EditorSessionTests.swift)。连续调整 60 次尺寸和留白，穿插 20 组撤销和重做，最终预览与直接渲染的 128 px PNG 逐字节一致。切到深色后旧 ICNS 命令失效，当前命令等 Apple 渲染完成后才可用。两种分层 ZIP 仍可导出。
+
+## 2026-12-14 · 关闭窗口、退出和切换项目时保护未保存作品 · 18f9b5a
+
+### 工作内容
+
+[主窗口](Sources/IconKiln/IconKilnApp.swift)在关闭、退出和打开另一项目时提供保存、放弃或取消。[编辑器](Sources/IconKiln/EditorSession.swift)仅在新项目读取成功后重置撤销历史。退出前须先处理打开的批量或文字面板。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 的打包应用中检查关闭按钮、⌘W、⌘Q 和拖入另一项目。取消后原画布保留，明确放弃后可打开新项目，撤销不会回到旧项目。保存并退出后可重新打开作品。[会话测试](Tests/IconKilnTests/EditorSessionTests.swift)另确认写入失败或目标项目不存在时原画布保留，过期的确认操作也不会覆盖新编辑。
+
+## 2026-12-14 · 区分 Icon Composer 不兼容和渲染失败 · 63d8215
+
+### 工作内容
+
+[Apple 预览](Sources/IconKilnCore/AppleIconPreview.swift)分别提示工具缺失或不兼容、渲染失败和超时。版本查询与渲染共用 20 秒限时。应用图标的静态导出需要有效的 Apple 渲染，两种分层 ZIP 可独立保存。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift)，三项通过。用测试工具模拟缺失、版本异常、渲染进程报错、无效图片、超时和取消。失败后 PNG、ICNS 和 iconset 未覆盖已有文件，两种分层 ZIP 可解压并读取清单。重试成功后导出的 PNG 与预览一致。
+
+## 2026-12-14 · 扩展 Apple Silicon 和 Intel 的原生构建检查 · 49d8d8b
+
+### 工作内容
+
+[macOS 工作流](.github/workflows/macos.yml)分别在 `macos-15`、`macos-26` 和 `macos-26-intel` 上运行测试和打包检查，记录系统、架构及工具版本。单个环境失败时其余检查继续运行。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 上核对 YAML、任务矩阵和命令语法。`swift test` 通过 43 项，`bash Scripts/PackageMacOS.sh` 通过 arm64 包校验。三组远端环境的执行结果见对应提交的 GitHub Actions 记录。
+
+## 2026-12-14 · 导入近方形应用图标时保留孔洞和半透明区域 · 3645680
+
+### 工作内容
+
+[应用图标导入器](Sources/IconKilnCore/Artwork.swift)结合轮廓内的透明间隙、宽高比和不透明度识别近方形素材，避免 Finder 的底板填满孔洞。标准圆角图标继续沿用 Finder 外观。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上用[编译后的资源目录样本](Tests/IconKilnCoreTests/IconProjectTests.swift)分别开启和关闭贴合。接近方形、带孔、窄形和半透明样本保留相同原图。44 × 44 px 孔洞中心透明度通道为 0，40% 不透明度样本为 102，宽度为 768 px 的窄图未被补成正方形。
+
+### 兼容与迁移
+
+已保存的项目保留导入时的快照。若旧图层带有系统底板，可重新导入原应用并替换该图层。
+
+## 2026-12-14 · 批量导出时保护重名、取消和重试前的成品 · dc067e3
+
+### 工作内容
+
+[批量命名](Sources/IconKilnCore/BatchExport.swift)会为文件系统视为同名的 Unicode 名称追加序号。[队列](Sources/IconKiln/BatchSession.swift)仅将完成渲染、通过额度检查且未取消的文件移入 ZIP 目录，失败或重试不会覆盖已有成品。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test --filter Batch`，七项通过。[独立检查](Scripts/CheckBatchExports.mjs)确认同名 PNG 和 SVG 的 256 px 成品在修复第三项并重试后逐像素不变。混合 PNG、JPEG、SVG 和应用的 32 项队列在完成五项后取消，重试后 32 项全部成功，前五项逐字节不变。
+
+八种样式共导出 52 件成品。用 iconutil、pngjs 和 sips 核对 160 对 ICNS 和 iconset 档位，透明度及统一色彩空间后的预乘颜色一致。
+
+## 2026-12-14 · 按项目所需功能选择文件版本，避免回退时改变构图 · 50d6fb9
+
+### 工作内容
+
+[项目读写](Sources/IconKilnCore/IconProject.swift)对依赖 DMG 样式、新盘面定位、应用图标贴合或明确选择「无色」的项目使用格式版本 2。其余项目保留格式版本 1。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行[项目测试](Tests/IconKilnCoreTests/IconProjectTests.swift)，并用 1.0.1 和新版源码交叉读取项目。旧版的普通文档、文件夹、系统盘、可移动介质和应用图标项目经新版保存后，旧版回读的 256 px 渲染结果一致。修复前旧版会改变四个样本的构图或背景。修复后旧版拒绝打开使用新功能的六个样本。
+
+### 兼容与迁移
+
+1.0.2 可直接打开旧项目。格式版本 2 需要 1.0.2 或更新版本。升级前请保留项目备份，回退到 1.0.1 时打开升级前的副本。
+
 ## 2026-12-14 · 文件夹着色保留系统轮廓和投影浓度 · eb7b880
 
 ### 工作内容
