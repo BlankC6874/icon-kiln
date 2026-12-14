@@ -54,8 +54,12 @@ struct HelpGuide: View {
             Text(selected.topic.title)
               .font(.title.bold())
               .accessibilityAddTraits(.isHeader)
-            if selected.topic == .start && query.isEmpty {
-              FolderLayoutExamples()
+            if query.isEmpty {
+              switch selected.topic {
+              case .start: FolderLayoutExamples(comparison: .layouts)
+              case .artwork: FolderLayoutExamples(comparison: .logo)
+              default: EmptyView()
+              }
             }
             ForEach(selected.steps, id: \.title) { step in
               VStack(alignment: .leading, spacing: 5) {

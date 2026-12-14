@@ -166,6 +166,7 @@
 "Icon Kiln Help" = "Icon Kiln Help";
 "Search Help" = "Search Help";
 "Make Your First Folder Icon" = "Make Your First Folder Icon";
+"Choose Artwork to Import" = "Choose Artwork to Import";
 "Arrange and Crop Layers" = "Arrange and Crop Layers";
 "Choose a Format and Size" = "Choose a Format and Size";
 "Make a Layered App Icon" = "Make a Layered App Icon";
@@ -174,6 +175,11 @@
 "Try the three folder layouts" = "Try the three folder layouts";
 "Export your first PNG" = "Export your first PNG";
 "Keep a copy you can edit" = "Keep a copy you can edit";
+"Choose a transparent logo and trim the margins" = "Choose a transparent logo and trim the margins";
+"Use a landscape photo for a folder cover" = "Use a landscape photo for a folder cover";
+"Pick a bold shape for a small badge" = "Pick a bold shape for a small badge";
+"Keep app icon details away from the corners" = "Keep app icon details away from the corners";
+"Check the result at 64 px" = "Check the result at 64 px";
 "Put a name or emoji over a photo" = "Put a name or emoji over a photo";
 "Move one layer or give all layers more room" = "Move one layer or give all layers more room";
 "Fill the frame with a photo" = "Fill the frame with a photo";
@@ -202,6 +208,11 @@
 "Clear Without Saving" = "Clear Without Saving";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "Clearing removes the layers and undo history. Save a project to keep editing this version later.";
 "help.start.save" = "Click Save Project… (⇧⌘S) to keep your artwork, layers and settings in an .iconkiln file. Open it with ⌘O to continue editing. If you choose Clear Canvas with unsaved changes, choose Save Project and Clear… to save this version first, or Cancel to keep working.";
+"help.artwork.logo" = "Choose a transparent PNG or a simple static SVG with solid colors. A white background shows up as a box. Even transparent margins take up space, so crop close to the logo and leave a little room around its outline.";
+"help.artwork.photo" = "Folder Cover crops photos to a wide strip, close to 16∶9. For a pet album, try an original JPEG or PNG with the cat’s face near the center and some space above its ears. If the ears get cut off, drag the photo in the preview to reframe it.";
+"help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";
+"help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Preview Appearance.";
+"help.artwork.check" = "Drag in the artwork or open it with ⌘O. Export a 64 px PNG and view it at actual size in Preview. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
 "help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If another picture covers the text, select the text layer and click Move Up until it appears.";
 "help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";
@@ -220,6 +231,13 @@
 "help.batch.inputs" = "Open Batch Export… (⇧⌘B). Check the template, output size and replacement layer above the list, then click Choose Inputs… and select up to 32 items. Each input replaces the named bottom image layer and keeps its position and scale. If there is no image layer, each input becomes a new bottom layer.";
 "help.batch.retry" = "Click Save ZIP… to keep the completed icons. Duplicate names get -2, -3 and so on. Fix a failed source and click Retry, then save the ZIP again to include the recovered icon. If you close or choose new inputs with unsaved results, choose whether to save them, discard them or stay in this batch.";
 "help.finder.export" = "In the editor, choose PNG, select 1024 px and click Export…. Save the file somewhere easy to find. In the next steps, you will apply it to a file or folder in Finder.";
+"One camera logo, three source images" = "One camera logo, three source images";
+"White background" = "White background";
+"Wide margins" = "Wide margins";
+"Trimmed and transparent" = "Trimmed and transparent";
+"A white square surrounds the camera on the folder." = "A white square surrounds the camera on the folder.";
+"Wide transparent margins shrink the camera to a tiny badge." = "Wide transparent margins shrink the camera to a tiny badge.";
+"The camera fills the badge and the folder shows around its outline." = "The camera fills the badge and the folder shows around its outline.";
 "Layout examples using the same landscape" = "Layout examples using the same landscape";
 "The whole landscape sits in a small badge on the folder." = "The whole landscape sits in a small badge on the folder.";
 "The same badge sits on a purple folder." = "The same badge sits on a purple folder.";

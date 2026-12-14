@@ -53,7 +53,7 @@ Install a compatible Icon Composer in Applications, select **App Icon** and add 
 
 - Import PNG, JPEG, static SVG or a Mac app (`.app`). Raster images may be up to 8 MiB and 16 million pixels. Static SVGs may be up to 1 MiB and support basic shapes, paths, groups, transforms and solid fills. Dragging in an app adds a 1024 × 1024 PNG layer. Finder custom icons take priority and classic app icons can retain their original transparent edges. A project can hold 16 layers and 32 MiB of original artwork.
 - Edge Padding applies to all layers. Scale, position and opacity apply to the selected layer. **Fill and Crop** fills a frame of different proportions. Folder covers crop automatically. **Remove Top-Left Color** makes every matching pixel transparent when the top-left pixel is fully opaque.
-- Search the Help menu or guide window for a term such as “top-left pixel” or “ICNS” to find the relevant steps and their results. All six guides and the folder examples work offline.
+- Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All seven topics and their examples work offline.
 - In **Icon Kiln → Settings…** (⌘,), choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Release checks are manual by default, with an option to check at launch.
 
 ## Build from source
@@ -164,7 +164,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
-│   │   ├── FolderLayoutExamples.swift      # Renders three folder layouts for the guide using the local system icon
+│   │   ├── FolderLayoutExamples.swift      # Compares folder layouts, logo backgrounds and margins on the native folder icon
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
