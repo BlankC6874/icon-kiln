@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Preserve transparency in irregular app icons from asset catalogs · 28710be
+
+### Changes
+
+Some Mac apps ship both a standalone icon and a named asset. Importing the Finder rendition embedded the system’s gray backplate in the layer. The [importer](Sources/IconKilnCore/Artwork.swift) now uses the named image’s alpha silhouette to recognize circles and other cutouts, preserving gray artwork, shadows and transparent holes. Standard rounded squares retain their Finder appearance and custom Finder icons still take priority. Added [tests with compiled asset catalogs](Tests/IconKilnCoreTests/IconProjectTests.swift) and [app import checks](AGENTS.md).
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1, imported a circular icon into the packaged app by dragging and via the Open panel. Previously, 24,255 fully transparent pixels in the 1024 px original became opaque gray. That count fell to zero and every saved pixel matched the original. The fitted bounds were 900 × 900 and the folder badge revealed the blue folder around the icon. Checked 12 apps, including standalone ICNS, modern rounded icons and a custom Finder icon. Both layered ZIPs contained identical foregrounds. All three appearances rendered with ictool for generations 26 and 27. The generation 27 Default render matched the exported PNG byte for byte. The icon compiled with actool.
+
+A local test harness exported 52 files across eight styles with fitting both on and off. Checked sizes, alpha and premultiplied colors in a common color space for 160 ICNS and iconset pairs using iconutil, pngjs and sips. All 32 tests passed with `swift test`, all 12 passed with `npm test` and `npm run check:readme` passed. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+### Compatibility and migration
+
+Existing projects retain their saved pixels. If a layer already has a gray background, import the app again, check the new layer and remove the old one. Apple previews and static exports of app icons may still show a system backplate. Inspect the foreground in either layered ZIP to check transparency.
+
 ## 2026-12-14 · Keep appearance and background labels visible in narrow inspectors · 9a03cd9
 
 ### Changes
