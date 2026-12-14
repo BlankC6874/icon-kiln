@@ -40,7 +40,13 @@ bash Experiments/AppleIcon/Verify.sh "$run"
 | [透明 Logo 对照图](Reference/logo.png) | 两代均保留三角轮廓。26 中三角侧缘亮边更明显 | Xcode 编译通过 |
 | [满幅影像对照图](Reference/photo.png) | Default 和 Dark 中可辨陶碗与织物，Mono 中可辨碗缘与纹理 | Xcode 编译通过 |
 
-macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 26 生成的图只覆盖渲染器参数。Mono 的透明及着色底色组合另待验证。
+macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 26 生成的图只覆盖渲染器参数。
+
+### 1.0.2 的无色与着色背景
+
+2026-12-14 在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下，将带方孔、半透明图案和 SVG 的三层设计以无色背景导出。在 Icon Composer 将第一层从 Automatic 改为 Solid / Azure，保存并重新打开。根层仍无 fill，仅前景增加 fill.solid，三个素材的 SHA-256 保持不变。按下方示例工程命令重新编译，运行后 Dock 显示蓝圆与方孔。用 NSWorkspace 获取的 Finder 图标与运行应用的 256 px 图标逐字节相同，主体宽 206 px。
+
+用 ictool 27.0 (129) 对照无色和着色两种背景、26 与 27 两个设计世代、Default / Dark / Mono 三种外观，共 12 张 256 px 图。四种 Mono 组合均保留方孔和圆形。对同一蓝色圆形前景，将不透明度从 40% 提高到 100%，比较 (150,144) 与 (60,144) 处绿色通道的绝对差，四组由 7–13 增至 25–28（每通道 0–255）。这组取样用于比较该素材，实际作品应按目标尺寸复核。
 
 ## 原生编辑与编译
 

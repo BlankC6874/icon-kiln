@@ -6,7 +6,7 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on your Mac. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.1 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.1/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1)
+**[Download 1.0.2 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.2/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
@@ -14,7 +14,9 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release binary is arm64, ad hoc signed and has not been notarized by Apple.** It targets macOS 14 or later and was tested on Apple Silicon running macOS 27.2.1. Physical macOS 14, macOS 26 and Intel systems remain untested. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Before upgrading from 1.0.0, save your `.iconkiln` project and keep the previous ZIP and a project backup. Quit the app, replace it, and open your existing project in 1.0.1. To roll back, quit the app, restore the earlier build and open the backup.
+3. Save a copy of your projects and keep your previous app ZIP. Quit the app and replace it with 1.0.2. Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+
+**Project compatibility.** Projects using DMG Installer, the new drive alignment, fitted app layers or an explicit no-color background require 1.0.2 or later. Icon Kiln saves those projects as format v2 so an older app cannot silently change the design. Other projects keep format v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -43,13 +45,13 @@ The four templates in the current source build are App Icon, Folder, Document an
 
 ### Batch export
 
-Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. You can save the successful items, repair failed inputs and retry them in the same window. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
+Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
 
 ### Layered app icons
 
 **Start with an existing app.** Drag a Mac app (`.app`) onto the canvas and select **App Icon**. The icon fits the frame proportionally and **Background** defaults to **None**. Choose **Color** under **Canvas** to set a custom background. Apple may still render a system backplate in transparent areas. To keep the original margins, turn off **Automatically fit app icons** under **Settings → Import** and drag the app onto a fresh canvas. The option is on by default. Saved projects keep their composition.
 
-Install a compatible Icon Composer in Applications, select **App Icon** and add a layer. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Preview Appearance** to switch between Default, Dark and Mono. The render status appears at the bottom of the preview pane. PNG, ICNS and iconset capture the current appearance with a transparent outer margin that matches Mac system apps. A 1024 px file has an 824 × 824 px icon face with 100 px on each side. Edge Padding adjusts the artwork inside the icon. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
+Install a compatible Icon Composer in Applications, select **App Icon** and add a layer. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Preview Appearance** to switch between Default, Dark and Mono. The render status appears at the bottom of the preview pane. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check the silhouette in a 64 px PNG. PNG, ICNS and iconset capture the current appearance with a transparent outer margin that matches Mac system apps. A 1024 px file has an 824 × 824 px icon face with 100 px on each side. Edge Padding adjusts the artwork inside the icon. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
 
 ### Inputs, language and help
 
@@ -73,7 +75,7 @@ open "dist/macos/Icon Kiln.app"
 
 Run `npm ci` and `npm test`, then follow these steps in the unpacked app.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.1/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.2/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
@@ -109,7 +111,7 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── .github/                                # GitHub automation configuration
 │   └── workflows/                          # CI jobs for pull requests and main
 │       ├── changelog.yml                   # Checks changelog entries and their pull request links
-│       ├── macos.yml                       # Runs native tests and builds the macOS distribution
+│       ├── macos.yml                       # Tests and verifies macOS builds on Apple silicon and Intel
 │       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
 ├── docs/                                   # Assets used in the user guides
 │   └── images/                             # Editor screenshots for the release overview
@@ -197,12 +199,12 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── IconKilnCoreTests/                  # XCTest suite for the shared image module
 │   │   ├── BatchExportTests.swift          # Tests batch ordering, naming collisions, limits and partial retry
 │   │   ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
-│   │   ├── LayeredExportTests.swift        # Checks transformed layers and original sources in layered archives
+│   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs
 │   └── IconKilnTests/                      # Regression tests for editor sessions and saving
 │       ├── AppSettingsTests.swift          # Checks launch preferences, offline retry and release detection
-│       ├── BatchSessionTests.swift         # Verify batch summaries, partial success, retry and ZIP save state
-│       └── EditorSessionTests.swift        # Verify saved, reopened and undone canvas states and failed writes
+│       ├── BatchSessionTests.swift         # Checks batch summaries, partial success, retry and ZIP save state
+│       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
 ├── CHANGELOG.md                            # Changes, verification and migration notes in Chinese
