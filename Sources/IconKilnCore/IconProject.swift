@@ -121,6 +121,18 @@ public struct IconProject: Codable, Equatable, Sendable {
   }
 
   public var background = Ink(79, 142, 190)
+  private var appBackgroundChoice: Bool?
+  public var hasAppBackground: Bool {
+    get { appBackgroundChoice ?? true }
+    set { appBackgroundChoice = newValue }
+  }
+  public var appBackgroundColor: Ink {
+    get { background }
+    set {
+      background = newValue
+      hasAppBackground = true
+    }
+  }
   public var transparent = true
   public var padding = 0.0
   public var size = 256

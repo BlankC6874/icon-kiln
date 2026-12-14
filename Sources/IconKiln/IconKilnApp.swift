@@ -457,6 +457,25 @@ private struct EditorView: View {
     .onDisappear { hoveringAppearance = false }
   }
 
+  private var appBackgroundPicker: some View {
+    let label = localized("Background")
+    let hint = localized("None leaves the background to Apple. The system may still show a backplate.")
+    let picker = Picker(label, selection: setting(\.hasAppBackground)) {
+      Text(localized("None")).tag(false)
+      Text(localized("Color")).tag(true)
+    }
+    .pickerStyle(.segmented)
+    .accessibilityHint(hint)
+    return HStack {
+      adaptivePicker(label, picker: picker).help(hint)
+      if session.project.hasAppBackground {
+        ColorPicker(localized("Background Color"), selection: color(setting(\.appBackgroundColor)),
+                    supportsOpacity: false)
+          .labelsHidden()
+      }
+    }
+  }
+
   private func inspectorPane(appImage: Data?, appCaption: String?) -> some View {
     VStack(spacing: 0) {
       TemplateBrowser(session: session, appImage: appImage, appCaption: appCaption)
@@ -519,7 +538,7 @@ private struct EditorView: View {
         if !session.project.layers.isEmpty {
           appearancePicker
         }
-        ColorPicker(localized("Background"), selection: color(setting(\.background)), supportsOpacity: false)
+        appBackgroundPicker
       } else {
         if session.project.template.systemIcon == .folder {
           Picker(localized("Folder Layout"), selection: setting(\.template)) {

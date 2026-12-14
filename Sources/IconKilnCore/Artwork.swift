@@ -192,8 +192,10 @@ extension IconProject {
     let frame: CGRect
     if layeredPreview {
       frame = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-      ctx.setFillColor(background.cg)
-      ctx.fill(frame)
+      if hasAppBackground {
+        ctx.setFillColor(background.cg)
+        ctx.fill(frame)
+      }
     } else {
       frame = try drawTemplate(in: ctx)
     }
