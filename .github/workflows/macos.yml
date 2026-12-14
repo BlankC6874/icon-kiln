@@ -36,10 +36,20 @@ jobs:
         if: matrix.runner == 'macos-26-intel' && runner.environment == 'github-hosted'
         timeout-minutes: 1
         run: |
-          service="gui/$(id -u)/com.apple.iconservices.iconservicesagent"
-          launchctl setenv MTL_ERROR_MODE nslog
-          trap 'launchctl unsetenv MTL_ERROR_MODE' EXIT
-          launchctl kickstart -k "$service"
+          domain="gui/$(id -u)"
+          agent=com.apple.iconservices.iconservicesagent
+          job="$RUNNER_TEMP/$agent.plist"
+          plutil -convert xml1 -o "$job" "/System/Library/LaunchAgents/$agent.plist"
+          if ! plutil -extract EnvironmentVariables xml1 -o - "$job" >/dev/null 2>&1; then
+            plutil -insert EnvironmentVariables -json '{}' "$job"
+          fi
+          plutil -insert EnvironmentVariables.MTL_ERROR_MODE -string nslog "$job"
+          plutil -lint "$job"
+          if launchctl print "$domain/$agent" >/dev/null 2>&1; then
+            launchctl bootout "$domain/$agent"
+          fi
+          launchctl bootstrap "$domain" "$job"
+          launchctl print "$domain/$agent" >/dev/null
       - name: Run Swift tests
         run: |
           if [[ "$(uname -m)" == x86_64 ]]; then
