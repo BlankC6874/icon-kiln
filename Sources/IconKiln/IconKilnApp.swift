@@ -357,9 +357,13 @@ private struct EditorView: View {
                 session.groupEdits(true)
               }
               guard let start = dragOrigin else { return }
+              // Layer offsets are relative to the editable face, inside the Mac icon margin.
+              let pixels = session.format.previewEdge(pngSize: session.project.size)
+              let layerEdge = session.project.template == .application
+                ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
               session.editLayer {
-                $0.x = max(-1, min(1, start.x + drag.translation.width / edge))
-                $0.y = max(-1, min(1, start.y + drag.translation.height / edge))
+                $0.x = max(-1, min(1, start.x + drag.translation.width / layerEdge))
+                $0.y = max(-1, min(1, start.y + drag.translation.height / layerEdge))
               }
             }.onEnded { _ in
               dragOrigin = nil

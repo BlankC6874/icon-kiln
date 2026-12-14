@@ -22,10 +22,16 @@ extension IconProject {
     }
     if template == .finderTinted {
       ctx.saveGState()
-      ctx.clip(to: bounds, mask: image)
+      // Tint an opaque backing so the color blend cannot build up alpha in
+      // the shadow. Apply the original folder's transparency exactly once.
+      ctx.setBlendMode(.destinationOver)
+      ctx.setFillColor(CGColor(gray: 0, alpha: 1))
+      ctx.fill(bounds)
       ctx.setBlendMode(.color)
       ctx.setFillColor(background.cg)
       ctx.fill(bounds)
+      ctx.setBlendMode(.destinationIn)
+      ctx.draw(image, in: bounds)
       ctx.restoreGState()
     }
     let cover = template == .finderCover

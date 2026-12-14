@@ -2,6 +2,34 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Preserve the folder silhouette and shadow opacity when tinting · eb7b880
+
+### Changes
+
+Choosing Folder → Tinted used to build up opacity along translucent edges and shadows. [Folder rendering](Sources/IconKilnCore/TemplateArtwork.swift) now restores the system image’s alpha after tinting. Artwork placement and the tint in fully opaque areas remain unchanged.
+
+### Verification
+
+Independently decoded static exports on Apple Silicon running macOS 27.2.1. The number of pixels with different alpha values from the system folder at 1024 px fell from 99,645 to zero. All three folder layouts, both document styles and both drive styles matched their system backgrounds at seven sizes, including with enlarged and offset artwork. Exports of nine legacy styles were unchanged.
+
+[Regression tests](Tests/IconKilnCoreTests/IconProjectTests.swift) cover tinted folder transparency and app icon margins at every size. All 34 Swift tests and 12 Node tests passed. Both README trees passed `npm run check:readme` and both localization files passed `plutil -lint`. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+## 2026-12-14 · Match Finder margins in static app icon exports · 284c9f7
+
+### Changes
+
+The edge-to-edge ictool render used to fill PNG, ICNS and iconset files, making icons look oversized beside system apps. [Each output size now centers the icon face](Sources/IconKilnCore/AppleIconPreview.swift) with the same margins as Finder. A 1024 px file has an 824 × 824 px face and 100 px on each side. Preview, single export and batch export share this framing. [Canvas dragging](Sources/IconKiln/IconKilnApp.swift) uses the visible face for offsets. Both layered ZIPs retain the full design for Icon Composer and Xcode.
+
+### Verification
+
+On Apple Silicon running macOS 27.2.1, dragged two apps into the packaged editor and chose ICNS, PNG and iconset ZIP in the format menu. All ten ICNS slots previously filled the canvas. After decoding with iconutil, the 16, 32, 64, 128, 256, 512 and 1024 px slots had face widths of 14, 26, 52, 104, 206, 412 and 824 px, matching Finder and Calculator. Applied the icons to temporary folders to check the displayed bounds at 16–512 px. A 44 × 34 point drag on a 422 point canvas moved the artwork by 88 × 68 Retina pixels. Undo restored the preview.
+
+Checked an existing app and a layered design for all three appearances across generations 26 and 27. Verified 60 PNGs, 120 pairs of ICNS and iconset members and 24 layered ZIPs. Compiled an exported .icon with Xcode 27.2. The sample app matched Finder at all seven sizes. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+### Compatibility and migration
+
+Existing projects keep their layers, scale and edge padding. Export again to include the outer margin. If you previously scaled down artwork as a workaround, check the preview and adjust its scale as needed.
+
 ## 2026-12-14 · Preserve transparency in irregular app icons from asset catalogs · 28710be
 
 ### Changes

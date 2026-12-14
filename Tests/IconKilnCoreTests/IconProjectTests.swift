@@ -56,6 +56,27 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(try project.render(edge: 128), red)
   }
 
+  func testFolderTintPreservesTheSystemSilhouetteAndShadowAtEverySize() throws {
+    var project = IconProject()
+    project.background = Ink(185, 54, 90)
+    project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
+    for edge in [16, 32, 64, 128, 256, 512, 1024] {
+      func pixels(_ template: IconTemplate) throws -> Data {
+        project.template = template
+        let raster = try Artwork.rasterSource(project.render(edge: edge))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(raster, 0, nil))
+        let bitmap = try Artwork.bitmap(edge, edge)
+        bitmap.draw(image, in: CGRect(x: 0, y: 0, width: edge, height: edge))
+        return Data(bytes: try XCTUnwrap(bitmap.data), count: edge * bitmap.bytesPerRow)
+      }
+      let original = try pixels(.finderBadge)
+      let tinted = try pixels(.finderTinted)
+      XCTAssertNotEqual(tinted, original)
+      let difference = stride(from: 3, to: original.count, by: 4).first { original[$0] != tinted[$0] }
+      XCTAssertNil(difference, "Tint changed folder alpha at \(edge) px")
+    }
+  }
+
   func testCropAvailabilityFollowsImageAndFrame() throws {
     let square = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg"))
     let wide = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
@@ -238,6 +259,82 @@ final class IconProjectTests: XCTestCase {
       let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
       XCTAssertEqual(image.width, size)
       XCTAssertEqual(image.height, size)
+    }
+  }
+
+  func testAppIconsMatchFinderMarginsInEveryStaticExport() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let face = try Artwork.bitmap(1024, 1024)
+    face.setFillColor(Ink(30, 85, 190).cg)
+    face.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    let source = try Artwork.png(XCTUnwrap(face.makeImage()))
+    let master = try AppleIconPreview(png: source, version: "fixture")
+    var project = IconProject()
+    project.template = .application
+    project.layers = [IconLayer(name: "Face", content: .image(source))]
+
+    // Independent measurements from Finder, not the exporter's layout formula.
+    let margins = [16: 1, 32: 3, 64: 6, 128: 12, 256: 25, 512: 50, 1024: 100]
+    func check(_ data: Data, edge: Int) throws {
+      let raster = try Artwork.rasterSource(data)
+      let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(raster, 0, nil))
+      XCTAssertEqual(image.width, edge)
+      XCTAssertEqual(image.height, edge)
+      let pixels = try Artwork.bitmap(edge, edge)
+      pixels.draw(image, in: CGRect(x: 0, y: 0, width: edge, height: edge))
+      let rgba = try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))
+      let inset = try XCTUnwrap(margins[edge])
+      for i in 0..<edge {
+        let expected: UInt8 = (inset..<(edge - inset)).contains(i) ? 255 : 0
+        XCTAssertEqual(rgba[(edge / 2 * edge + i) * 4 + 3], expected, "width at \(edge) px")
+        XCTAssertEqual(rgba[(i * edge + edge / 2) * 4 + 3], expected, "height at \(edge) px")
+      }
+    }
+    try check(master.png, edge: 1024)
+    let file = dir.appendingPathComponent("icon.png")
+    for edge in PNGIcon.sizes {
+      project.size = edge
+      try ExportFormat.png.write(project: project, applePreview: master, to: file)
+      let data = try Data(contentsOf: file)
+      try check(data, edge: edge)
+      XCTAssertEqual(data, try master.png(at: edge))
+    }
+
+    project.size = 64
+    let icns = dir.appendingPathComponent("icon.icns")
+    let zip = dir.appendingPathComponent("icons.zip")
+    try ExportFormat.icns.write(project: project, applePreview: master, to: icns)
+    try ExportFormat.iconset.write(project: project, applePreview: master, to: zip)
+    let converted = dir.appendingPathComponent("Converted.iconset")
+    for (program, arguments) in [
+      ("/usr/bin/iconutil", ["-c", "iconset", icns.path, "-o", converted.path]),
+      ("/usr/bin/unzip", ["-q", zip.path, "-d", dir.path]),
+    ] {
+      let process = Process()
+      process.executableURL = URL(fileURLWithPath: program)
+      process.arguments = arguments
+      try process.run()
+      process.waitUntilExit()
+      XCTAssertEqual(process.terminationStatus, 0)
+    }
+    for base in [16, 32, 128, 256, 512] {
+      for scale in [1, 2] {
+        let file = "icon_\(base)x\(base)" + (scale == 2 ? "@2x" : "") + ".png"
+        let slot = try Data(contentsOf: dir.appendingPathComponent("Icon.iconset/" + file))
+        try check(slot, edge: base * scale)
+        try check(Data(contentsOf: converted.appendingPathComponent(file)), edge: base * scale)
+        XCTAssertEqual(slot, try master.png(at: base * scale))
+      }
+    }
+
+    // The frame is outside the editable design, including after a static export.
+    for materials in [false, true] {
+      let out = dir.appendingPathComponent(materials ? "Layers" : "AppIcon.icon")
+      try LayeredExport.writeDirectory(project, materials: materials, to: out)
+      let asset = try Data(contentsOf: out.appendingPathComponent("Assets/layer-01.png"))
+      XCTAssertEqual(asset, source)
     }
   }
 

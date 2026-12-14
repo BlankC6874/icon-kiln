@@ -205,8 +205,8 @@ enum Artwork {
     return (source, size)
   }
 
-  static func bitmap(_ width: Int, _ height: Int) throws -> CGContext {
-    guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+  static func bitmap(_ width: Int, _ height: Int, colorSpace: CGColorSpace? = nil) throws -> CGContext {
+    guard let space = colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB),
       let ctx = CGContext(
         data: nil, width: width, height: height, bitsPerComponent: 8,
         bytesPerRow: width * 4, space: space,
