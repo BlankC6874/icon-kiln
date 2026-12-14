@@ -96,10 +96,16 @@ enum Artwork {
     let divisor = catalog ? 3 : 4
     let threshold = UInt8((Int(peak) + divisor - 1) / divisor)
     var visible = 0
+    var hasGap = false
     var left = width, right = 0, top = height, bottom = 0
     for y in 0..<height {
       let row = pixels.advanced(by: y * context.bytesPerRow)
+      var lastVisible: Int?
       for x in 0..<width where row[4 * x + 3] >= threshold {
+        // A solid rounded square has one continuous span on each row.
+        // Even a small hole can otherwise be filled by Finder's backplate.
+        if let lastVisible, x > lastVisible + 1 { hasGap = true }
+        lastVisible = x
         visible += 1
         left = min(left, x)
         right = max(right, x)
@@ -109,10 +115,12 @@ enum Artwork {
     }
     guard right > left, bottom > top else { return (full, false) }
     let bounds = CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
-    // Measured system rounded squares occupy 94–96% of their tight square,
-    // circles about 79%. Only choose the source for clearly open silhouettes.
+    // System faces are opaque, nearly square and cover 94–96% of their
+    // tight square. Preserve transparent and narrow catalog artwork too.
     let side = max(bounds.width, bounds.height)
-    return (bounds, CGFloat(visible) < 0.90 * side * side)
+    let cutout = peak < 255 || hasGap || min(bounds.width, bounds.height) < 0.95 * side
+      || CGFloat(visible) < 0.93 * side * side
+    return (bounds, cutout)
   }
 
   private static func originalApplicationIcon(in bundle: Bundle) -> (image: CGImage, catalog: Bool)? {

@@ -544,6 +544,37 @@ final class IconProjectTests: XCTestCase {
     XCTAssertEqual(layer.content, .image(try Artwork.png(XCTUnwrap(reference.makeImage()))))
   }
 
+  func testNearlySquareCatalogArtworkKeepsOpeningsAndPartialAlpha() throws {
+    let face = CGRect(x: 100, y: 100, width: 824, height: 824)
+    func sample(width: CGFloat = 824, radius: CGFloat = 186, alpha: CGFloat = 1,
+                hole: Bool = false) throws -> IconLayer {
+      let icon = try Artwork.bitmap(1024, 1024)
+      let rect = CGRect(origin: face.origin, size: CGSize(width: width, height: face.height))
+      icon.setFillColor(CGColor(gray: 0.65, alpha: alpha))
+      icon.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+      icon.fillPath()
+      if hole { icon.clear(CGRect(x: 490, y: 490, width: 44, height: 44)) }
+      let app = try makeCatalogApplication(XCTUnwrap(icon.makeImage()))
+      let fitted = try IconLayer.importing(app)
+      XCTAssertEqual(fitted.appIconBounds, rect)
+      XCTAssertEqual(try IconLayer.importing(app, fitAppIcons: false).content, fitted.content)
+      return fitted
+    }
+
+    func alpha(_ layer: IconLayer, at point: Int) throws -> UInt8 {
+      guard case .image(let png) = layer.content else { throw PNGError.invalidFile }
+      let pixels = try Artwork.bitmap(1024, 1024)
+      pixels.draw(try Artwork.image(png, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+      return try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))[(point * 1024 + point) * 4 + 3]
+    }
+
+    // All four occupy more than 90% of their bounding square.
+    XCTAssertEqual(try alpha(sample(hole: true), at: 512), 0)
+    XCTAssertEqual(try alpha(sample(radius: 276), at: 170), 0)
+    XCTAssertEqual(try alpha(sample(width: 768, radius: 0), at: 880), 0)
+    XCTAssertEqual(try alpha(sample(alpha: 0.4), at: 512), 102, accuracy: 1)
+  }
+
   func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
     let app = try makeApplication(icon: "Legacy")
     let resources = app.appendingPathComponent("Contents/Resources")
