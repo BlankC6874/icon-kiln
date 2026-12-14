@@ -2,6 +2,46 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Keep appearance and background labels visible in narrow inspectors · 9a03cd9
+
+### Changes
+
+The [App Icon canvas](Sources/IconKiln/IconKilnApp.swift) attaches hover hints to the segmented controls. When the inspector narrows, the labels move above the controls and the color swatch stays beside the background options.
+
+### Verification
+
+Checked the packaged app in English and Simplified Chinese on Apple Silicon running macOS 27.2.1 at window sizes of 940 × 690 and 700 × 536 points. At an inspector width of 248 points, both labels remained clear of the controls. Clicked both background options and all three appearances and checked the hover hint. Dropped the sample again and exported a 1024 px PNG identical to the one from before the layout adjustment.
+
+## 2026-12-14 · Fit newly imported Mac app icons to the frame by default · 9b5b56c
+
+### Changes
+
+Drag a Mac app onto the App Icon canvas to [fit the artwork proportionally without its transparent margins or faint outer shadow](Sources/IconKilnCore/Artwork.swift). Background defaults to None. Selecting App Icon after importing works the same way. To keep the original margins, turn off [Automatically fit app icons](Sources/IconKiln/AppSettings.swift) in Settings → Import. The option is on by default. The Open panel and [batch imports](Sources/IconKilnCore/BatchExport.swift) use the same preference. Other templates keep the complete snapshot.
+
+### Verification
+
+Dragged two apps into the unpacked editor on Apple Silicon running macOS 27.2.1. The 824 px and 768 px faces in the 1024 px snapshots each filled the 1024 px layer. Saving and reopening reproduced the PNG byte for byte. With fitting off on a fresh canvas, on reopening a legacy project and after switching to Folder, each PNG matched its pre-change counterpart. Turned off fitting in English and verified that it stayed off after relaunching in Simplified Chinese. Ordinary PNG imports and manually selected colors were preserved.
+
+Checked all ten ICNS and iconset slots with iconutil and pngjs. The two legacy sizes had identical premultiplied colors and alpha after conversion to sRGB. The other eight matched in raw RGBA. Ran `node Scripts/CheckNativePNG.mjs` on a legacy project's 128 px PNG and sampled alpha values of 0, 0, 128 and 255. All 30 tests passed with `swift test`, including off-center translucent artwork, invalid snapshots and batch replacement. All 12 tests passed with `npm test`. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) store the complete PNG and its fitted bounds. The preference applies to future imports. Older layers retain their framing. Reimport an app with the setting enabled to fit its icon.
+
+## 2026-12-14 · Allow app icons without a custom background color · 76fd00e
+
+### Changes
+
+Under [Canvas](Sources/IconKiln/IconKilnApp.swift), set Background to None or choose Color and click the swatch. The choice supports undo and redo and persists in the project. With None selected, [App Icon ZIP and Layer Assets ZIP](Sources/IconKilnCore/LayeredExport.swift) both omit the custom background color. Apple may still render a system backplate.
+
+### Verification
+
+Switched backgrounds and checked undo and redo on Apple Silicon running macOS 27.2.1. Both exported manifests, `icon.json` and `layers.json`, omitted the background fill for None and restored the gradient for Color. Used Icon Composer's ictool 27.0 (129) to render Default, Dark and Mono for both generations 26 and 27. The generation 27 Default render matched the editor's 1024 px PNG byte for byte. Xcode 27.2 actool compiled the exported `.icon`. Both generations were rendered on the same Mac.
+
+### Compatibility and migration
+
+Older projects keep their background colors. The Original template still stores its transparency option separately.
+
 ## 2026-12-14 · Add visual advice on choosing artwork to import · 04a7550
 
 ### Changes

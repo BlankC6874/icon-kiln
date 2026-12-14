@@ -83,6 +83,13 @@ enum InterfaceLanguage: String, CaseIterable {
   }
 }
 
+enum AppIconImport {
+  static let fitKey = "fitImportedAppIcons"
+  static var fitEnabled: Bool {
+    UserDefaults.standard.object(forKey: fitKey) as? Bool ?? true
+  }
+}
+
 struct AppSettings: View {
   @ObservedObject var updates: ReleaseUpdates
   @ObservedObject var session: EditorSession
@@ -91,6 +98,7 @@ struct AppSettings: View {
   @State private var restartError: String?
   @State private var language = InterfaceLanguage.selection
   @AppStorage(ReleaseUpdates.automaticKey) private var automatic = false
+  @AppStorage(AppIconImport.fitKey) private var fitAppIcons = true
 
   var body: some View {
     Form {
@@ -128,6 +136,13 @@ struct AppSettings: View {
           }
           if let restartError { Text(restartError).font(.callout) }
         }
+      }
+      Section(localized("Import")) {
+        Toggle(localized("Automatically fit app icons"), isOn: $fitAppIcons)
+          .toggleStyle(.checkbox)
+        Text(localized("In App Icon, fit newly imported .app icons to the frame and use no background color by default."))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
       Section(localized("Updates")) {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)

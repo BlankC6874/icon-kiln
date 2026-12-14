@@ -35,12 +35,13 @@ public struct BatchInput: Identifiable, Sendable {
     }
   }
 
-  public func write(template: IconProject, format: ExportFormat, to directory: URL) async throws -> Int {
-    let imported = try IconLayer.importing(source)
+  public func write(template: IconProject, format: ExportFormat, to directory: URL, fitAppIcons: Bool = true) async throws -> Int {
+    let imported = try IconLayer.importing(source, fitAppIcons: fitAppIcons)
     var project = template
     if let index = project.batchImageIndex {
       project.layers[index].content = imported.content
       project.layers[index].name = imported.name
+      project.layers[index].appIconBounds = imported.appIconBounds
     } else {
       project.layers.insert(imported, at: 0)
     }

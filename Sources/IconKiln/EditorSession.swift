@@ -172,6 +172,7 @@ final class EditorSession: ObservableObject {
       return
     }
     let original = project
+    let fitAppIcons = AppIconImport.fitEnabled
     busy = true
     Task {
       defer { busy = false }
@@ -180,7 +181,7 @@ final class EditorSession: ObservableObject {
           if openingProject { return try IconProject.open(urls[0]) }
           var result = original
           for url in urls {
-            result.layers.append(try IconLayer.importing(url))
+            result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
             try result.validated()
           }
           return result

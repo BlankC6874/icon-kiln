@@ -5,6 +5,44 @@ import XCTest
 @testable import IconKilnCore
 
 final class LayeredExportTests: XCTestCase {
+  func testAppBackgroundCanBeOmittedAndRestoredIndependentlyOfStaticTransparency() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let file = root.appendingPathComponent("canvas.iconkiln")
+    var project = IconProject()
+    project.template = .application
+    project.transparent = false
+    project.layers = [IconLayer(name: "A", content: .text("A"))]
+    XCTAssertTrue(project.hasAppBackground)
+
+    for enabled in [false, true] {
+      project.hasAppBackground = enabled
+      try project.save(to: file)
+      let reopened = try IconProject.open(file)
+      XCTAssertEqual(reopened.hasAppBackground, enabled)
+      XCTAssertFalse(reopened.transparent)
+      let preview = try reopened.render(edge: 128, layeredPreview: true)
+      let pixels = try Artwork.bitmap(128, 128)
+      pixels.draw(try Artwork.image(preview, maximum: 128), in: CGRect(x: 0, y: 0, width: 128, height: 128))
+      XCTAssertEqual(try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))[3], enabled ? 255 : 0)
+      for materials in [false, true] {
+        let output = root.appendingPathComponent(UUID().uuidString)
+        try LayeredExport.writeDirectory(reopened, materials: materials, to: output)
+        let data = try Data(contentsOf: output.appendingPathComponent(materials ? "layers.json" : "icon.json"))
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        if materials {
+          XCTAssertEqual(manifest["backgroundAutomaticGradient"] as? String, enabled ? project.background.composerColor : nil)
+        } else {
+          XCTAssertEqual(manifest["fill"] as? [String: String], enabled ? ["automatic-gradient": project.background.composerColor] : nil)
+          let group = try XCTUnwrap((manifest["groups"] as? [[String: Any]])?.first)
+          let translucency = try XCTUnwrap(group["translucency"] as? [String: Any])
+          XCTAssertEqual(translucency["enabled"] as? Bool, enabled)
+        }
+      }
+    }
+  }
+
   func testSeparateTransformedAssetsAndOriginalSources() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

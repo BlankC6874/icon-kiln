@@ -17,6 +17,9 @@
 "Apply the current template to a batch of inputs" = "将当前模板应用到一批素材";
 "Background" = "背景";
 "Background Color" = "背景色";
+"None" = "无色";
+"Color" = "颜色";
+"None leaves the background to Apple. The system may still show a backplate." = "无色时不指定背景色。Apple 渲染仍可能显示系统底板。";
 "Badge" = "徽标";
 "Base Plate" = "底板";
 "Batch Export" = "批量导出";
@@ -80,6 +83,9 @@
 "Icon Kiln %@ is up to date." = "Icon Kiln %@ 已是最新版本。";
 "Icon Preview" = "图标预览";
 "Import Artwork…" = "导入素材…";
+"Import" = "导入";
+"Automatically fit app icons" = "自动贴合应用图标";
+"In App Icon, fit newly imported .app icons to the frame and use no background color by default." = "在「应用图标」模版中，新导入的 .app 图标会等比贴合边框，背景默认为无色。";
 "Install a compatible version of Icon Composer in Applications." = "需在「应用程序」中安装兼容的 Icon Composer。";
 "Installed version: %@" = "已安装版本：%@";
 "Invalid layer settings." = "图层参数无效。";
@@ -189,6 +195,7 @@
 "One Mac icon with several sizes" = "需要一个包含多种尺寸的 Mac 图标";
 "A folder of images at standard sizes" = "需要一组标准尺寸的图片";
 "A design you can edit again" = "需要保留图层继续编辑";
+"Fit an imported Mac app icon" = "让拖入的应用图标贴合边框";
 "Build the icon in layers" = "把图案分层放入画布";
 "Change the background or tint one layer" = "换背景色，或只给某一层着色";
 "See how the icon looks in Dark or Mono" = "查看深色和单色外观";
@@ -222,8 +229,9 @@
 "help.formats.icns" = "选 ICNS，导出后会得到一个 .icns 文件，里面有从 16 到 1024 像素的十个标准图标槽位。即使上一次 PNG 选的是 64 px，这时画布也会显示最大的那张。";
 "help.formats.iconset" = "需要逐张使用这些图片时，选「iconset ZIP」。解压后，Icon.iconset 文件夹里有十张按标准命名的 PNG。切回 PNG 格式会恢复上次选的 PNG 尺寸。";
 "help.formats.editable" = "要回到 Icon Kiln 调整图层，点「保存项目…」。要用 Icon Composer 继续编辑，先选「应用图标」模版，再导出「应用图标 ZIP」。同一模版下也可选「分层素材 ZIP」，把单独的素材交给他人。";
+"help.application.import" = "从 Finder 拖入一个 Mac 应用（.app），选择「应用图标」。图标主体会等比贴合画框，背景默认选「无色」。想保留图标原有的外边距，可在「设置…」→「导入」取消勾选「自动贴合应用图标」，再把应用拖到新画布上。更改设置会保留已有图层和手选的底色。";
 "help.application.layers" = "先打开一张背景图，再点「添加图层…」导入前景标志，标志会叠在上方。在「模版」中选「应用图标」。Apple 预览需要「应用程序」中装有兼容的 Icon Composer。如果渲染失败，安装或更新 Icon Composer，然后点左侧预览底部的「重试」。两种分层 ZIP 在 Apple 预览不可用时也能导出。";
-"help.application.colors" = "改「背景」可更换所有素材后面的底色。要做单色标志，选中标志层，打开「图标图层着色」，再选「图层填色」。这时只有该层可见的轮廓会着色。";
+"help.application.colors" = "在「画布」的「背景」选「无色」，应用图标就会交给 Apple 渲染底板。选「颜色」后点色块，可为图层添加底色。要做单色标志，选中标志层，打开「图标图层着色」，再选「图层填色」。这时只有该层可见的轮廓会着色。";
 "help.application.appearance" = "为「应用图标」添加图层后，在右侧「画布」中选择样式和外观。例如，要做深色的 macOS 27 图标，将「样式」设为 macOS 27，「预览外观」设为「深色」。等预览更新完成再导出 PNG，保存的就是这个深色图标。ICNS 和 iconset 也使用当前外观。";
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。无论预览时选了哪种外观，导出的 .icon 都是同一份设计，系统用它生成默认、深色和单色图标。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";

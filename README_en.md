@@ -47,6 +47,8 @@ Press ⇧⌘B to check the template, output size and replacement layer before se
 
 ### Layered app icons
 
+**Start with an existing app.** Drag a Mac app (`.app`) onto the canvas and select **App Icon**. The icon fits the frame proportionally and **Background** defaults to **None**. Choose **Color** under **Canvas** to set a custom background. Apple may still render a system backplate in transparent areas. To keep the original margins, turn off **Automatically fit app icons** under **Settings → Import** and drag the app onto a fresh canvas. The option is on by default. Saved projects keep their composition.
+
 Install a compatible Icon Composer in Applications, select **App Icon** and add a layer. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Preview Appearance** to switch between Default, Dark and Mono. The render status appears at the bottom of the preview pane. PNG, ICNS and iconset capture the current Apple render. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
 
 ### Inputs, language and help
@@ -81,7 +83,7 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 
 ### M1 layered icon experiments
 
-Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Preview Appearance** directly below it to compare Default, Dark and Mono. Use **Background** to set the color and **Edge Padding (All Layers)** to adjust the margin on all sides. Enable **Tint Icon Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. Classic templates and transparent backgrounds apply to static exports. The layered canvas uses a system gradient background. The system derives Dark and Mono from the same design.
+Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Preview Appearance** directly below it to compare Default, Dark and Mono. Choose **Color** under **Background** and click the swatch to set the color. Use **Edge Padding (All Layers)** to adjust the margin on all sides. Enable **Tint Icon Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. With **Background** set to **None**, both layered ZIPs omit the custom background. Apple may still show a system backplate in transparent areas and derives Dark and Mono from the same design.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
 

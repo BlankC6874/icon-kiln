@@ -45,7 +45,7 @@ enum Artwork {
     return (image, size)
   }
 
-  static func applicationIcon(at url: URL) throws -> Data {
+  static func applicationIcon(at url: URL, fitToFrame: Bool) throws -> (png: Data, bounds: CGRect?) {
     let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
     guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
       let bundle = Bundle(url: url), bundle.executableURL != nil
@@ -66,7 +66,35 @@ enum Artwork {
       icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
     }
     guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
-    return try png(result)
+    return (try png(result), fitToFrame ? iconBounds(in: ctx) : nil)
+  }
+
+  // Finder includes a faint, asymmetric shadow outside the icon face.
+  // Measure the snapshot once, relative to its strongest alpha so translucent
+  // artwork can also be fitted. CGImage cropping uses the same top-down rows.
+  private static func iconBounds(in context: CGContext) -> CGRect {
+    let width = context.width, height = context.height
+    let full = CGRect(x: 0, y: 0, width: width, height: height)
+    guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return full }
+    var peak: UInt8 = 0
+    for i in stride(from: 3, to: height * context.bytesPerRow, by: 4) {
+      peak = max(peak, pixels[i])
+      if peak == 255 { break }
+    }
+    guard peak > 0 else { return full }
+    let threshold = UInt8((Int(peak) + 3) / 4)
+    var left = width, right = 0, top = height, bottom = 0
+    for y in 0..<height {
+      let row = pixels.advanced(by: y * context.bytesPerRow)
+      for x in 0..<width where row[4 * x + 3] >= threshold {
+        left = min(left, x)
+        right = max(right, x)
+        top = min(top, y)
+        bottom = y
+      }
+    }
+    guard right > left, bottom > top else { return full }
+    return CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
   }
 
   private static func originalApplicationIcon(in bundle: Bundle) -> CGImage? {
@@ -192,8 +220,10 @@ extension IconProject {
     let frame: CGRect
     if layeredPreview {
       frame = CGRect(x: 0, y: 0, width: 1024, height: 1024)
-      ctx.setFillColor(background.cg)
-      ctx.fill(frame)
+      if hasAppBackground {
+        ctx.setFillColor(background.cg)
+        ctx.fill(frame)
+      }
     } else {
       frame = try drawTemplate(in: ctx)
     }
@@ -208,8 +238,17 @@ extension IconProject {
       let center = CGPoint(x: area.midX + layer.x * 1024, y: area.midY - layer.y * 1024)
       switch layer.content {
       case .image(let data):
-        let (pixels, size) = try Artwork.decodedImage(
-          data, maximum: min(4096, max(edge, Int(Double(edge) * layer.scale))))
+        let pixels: CGImage
+        let size: CGSize
+        if layeredPreview, let bounds = layer.appIconBounds {
+          let source = try Artwork.image(data, maximum: Self.canvasEdge)
+          guard let fitted = source.cropping(to: bounds) else { throw PNGError.renderFailed }
+          pixels = fitted
+          size = bounds.size
+        } else {
+          (pixels, size) = try Artwork.decodedImage(
+            data, maximum: min(4096, max(edge, Int(Double(edge) * layer.scale))))
+        }
         let image = layer.removeBackground ? try Artwork.clearingCornerColor(pixels) : pixels
         let sx = area.width / size.width
         let sy = area.height / size.height

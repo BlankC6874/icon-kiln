@@ -281,21 +281,27 @@ final class IconProjectTests: XCTestCase {
     XCTAssertThrowsError(try IconLayer.importing(invalid))
   }
 
-  func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
+  private func makeApplication(icon: String) throws -> URL {
     let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".app")
     let contents = app.appendingPathComponent("Contents")
     let resources = contents.appendingPathComponent("Resources")
     let bin = contents.appendingPathComponent("MacOS")
-    defer { try? FileManager.default.removeItem(at: app) }
+    addTeardownBlock { try? FileManager.default.removeItem(at: app) }
     for dir in [resources, bin] {
       try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     }
     try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"),
                                      to: bin.appendingPathComponent("Sample"))
     let info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
-                "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": "Legacy"]
+                "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": icon]
     try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
       .write(to: contents.appendingPathComponent("Info.plist"))
+    return app
+  }
+
+  func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
+    let app = try makeApplication(icon: "Legacy")
+    let resources = app.appendingPathComponent("Contents/Resources")
     var source = IconProject()
     source.template = .original
     let mark = try Artwork.bitmap(1024, 1024)
@@ -317,6 +323,88 @@ final class IconProjectTests: XCTestCase {
       return Data(bytes: try XCTUnwrap(ctx.data), count: 1024 * 1024 * 4)
     }
     XCTAssertTrue(try samples(png) == samples(expected))
+  }
+
+  func testAppIconFitsOffCenterTranslucentFaceOnlyOnAppCanvas() throws {
+    let app = try makeApplication(icon: "Face.png")
+    let mark = try Artwork.bitmap(1024, 1024)
+    mark.setBlendMode(.copy)
+    mark.setFillColor(CGColor(gray: 0, alpha: 0.025))
+    mark.fill(CGRect(x: 48, y: 128, width: 832, height: 832))
+    mark.setFillColor(CGColor(gray: 1, alpha: 0.2))
+    mark.fill(CGRect(x: 128, y: 256, width: 640, height: 640))
+    try Artwork.png(XCTUnwrap(mark.makeImage()))
+      .write(to: app.appendingPathComponent("Contents/Resources/Face.png"))
+
+    let fitted = try IconLayer.importing(app)
+    let original = try IconLayer.importing(app, fitAppIcons: false)
+    XCTAssertEqual(fitted.content, original.content)
+    XCTAssertEqual(fitted.appIconBounds, CGRect(x: 128, y: 128, width: 640, height: 640))
+    XCTAssertNil(original.appIconBounds)
+    var project = IconProject()
+    project.layers = [original]
+    XCTAssertTrue(project.hasAppBackground)
+    let folder = try project.render(edge: 128)
+    project.layers = [fitted]
+    XCTAssertEqual(try project.render(edge: 128), folder)
+    project.template = .application
+    XCTAssertFalse(project.hasAppBackground)
+    let file = app.appendingPathComponent("saved.iconkiln")
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+
+    func alpha(_ data: Data, x: Int, y: Int) throws -> UInt8 {
+      let pixels = try Artwork.bitmap(1024, 1024)
+      pixels.draw(try Artwork.image(data, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+      return try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))[(y * 1024 + x) * 4 + 3]
+    }
+    let preview = try project.render(edge: 1024, layeredPreview: true)
+    XCTAssertEqual(try alpha(preview, x: 0, y: 0), 51, accuracy: 1)
+    XCTAssertEqual(try alpha(preview, x: 1023, y: 1023), 51, accuracy: 1)
+    for materials in [false, true] {
+      let output = app.appendingPathComponent(materials ? "Layers" : "Test.icon")
+      try LayeredExport.writeDirectory(project, materials: materials, to: output)
+      XCTAssertEqual(try Data(contentsOf: output.appendingPathComponent("Assets/layer-01.png")), preview)
+      if materials {
+        let raw = try Data(contentsOf: output.appendingPathComponent("Sources/layer-01.png"))
+        XCTAssertEqual(.image(raw), original.content)
+        let data = try Data(contentsOf: output.appendingPathComponent("layers.json"))
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let layer = try XCTUnwrap((manifest["layers"] as? [[String: Any]])?.first)
+        XCTAssertEqual(layer["appIconBounds"] as? [String: Int],
+                       ["x": 128, "y": 128, "width": 640, "height": 640])
+      }
+    }
+    project.padding = 0.1
+    let padded = try project.render(edge: 1024, layeredPreview: true)
+    XCTAssertEqual(try alpha(padded, x: 0, y: 0), 0)
+    project.layers.removeAll()
+    XCTAssertTrue(project.hasAppBackground)
+    project.appBackgroundColor = Ink(12, 34, 56)
+    project.layers.append(fitted)
+    XCTAssertTrue(project.hasAppBackground)
+  }
+
+  func testLegacyAppColorSurvivesNewImportsAndInvalidSnapshotBoundsAreRejected() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: url) }
+    var legacy = IconProject()
+    legacy.template = .application
+    legacy.background = Ink(10, 20, 30)
+    legacy.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    try legacy.save(to: url)
+    var reopened = try IconProject.open(url)
+    let finder = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    reopened.layers.append(try IconLayer.importing(finder))
+    XCTAssertTrue(reopened.hasAppBackground)
+    XCTAssertEqual(reopened.appBackgroundColor, legacy.background)
+    for asset in ["Tests/fixtures/alpha-bands.png", "Experiments/AppleIcon/Samples/front.svg"] {
+      reopened.layers[1].content = try IconLayer.importing(root.appendingPathComponent(asset)).content
+      try reopened.save(to: url)
+      XCTAssertThrowsError(try IconProject.open(url))
+    }
+    reopened.layers[1].appIconBounds = CGRect(x: 1020, y: 0, width: 8, height: 12)
+    XCTAssertThrowsError(try reopened.validated())
   }
 
   func testRasterAndStaticVectorImport() throws {

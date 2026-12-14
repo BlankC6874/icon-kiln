@@ -60,6 +60,8 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public let id: UUID
   public var name: String
   public var content: Content
+  // Only the App Icon canvas uses this crop. Keep the complete PNG as the source.
+  var appIconBounds: CGRect?
   public var scale = 1.0
   public var x = 0.0, y = 0.0
   public var composerTint: Ink?
@@ -74,10 +76,12 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   }
   public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
 
-  public static func importing(_ url: URL) throws -> Self {
+  public static func importing(_ url: URL, fitAppIcons: Bool = true) throws -> Self {
     if url.pathExtension.lowercased() == "app" {
-      return Self(
-        name: url.lastPathComponent, content: .image(try Artwork.applicationIcon(at: url)))
+      let icon = try Artwork.applicationIcon(at: url, fitToFrame: fitAppIcons)
+      var layer = Self(name: url.lastPathComponent, content: .image(icon.png))
+      layer.appIconBounds = icon.bounds
+      return layer
     }
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
     _ = try Artwork.image(bytes, maximum: 256)
@@ -120,7 +124,20 @@ public struct IconProject: Codable, Equatable, Sendable {
     ExportFormat.allCases.filter { template == .application || !$0.layered }
   }
 
-  public var background = Ink(79, 142, 190)
+  private static let defaultBackground = Ink(79, 142, 190)
+  public var background = IconProject.defaultBackground
+  private var appBackgroundChoice: Bool?
+  public var hasAppBackground: Bool {
+    get { appBackgroundChoice ?? !layers.contains { $0.appIconBounds != nil } }
+    set { appBackgroundChoice = newValue }
+  }
+  public var appBackgroundColor: Ink {
+    get { background }
+    set {
+      background = newValue
+      hasAppBackground = true
+    }
+  }
   public var transparent = true
   public var padding = 0.0
   public var size = 256
@@ -136,6 +153,12 @@ public struct IconProject: Codable, Equatable, Sendable {
     }
     var total = 0
     for layer in layers {
+      if let bounds = layer.appIconBounds {
+        let canvas = CGRect(x: 0, y: 0, width: Self.canvasEdge, height: Self.canvasEdge)
+        guard case .image = layer.content, bounds.size.width > 0, bounds.size.height > 0,
+          bounds.integral == bounds, canvas.contains(bounds)
+        else { throw EditorError.message(localized("Invalid layer settings.")) }
+      }
       guard (0.1...4).contains(layer.scale), (-1...1).contains(layer.x),
         (-1...1).contains(layer.y), (0...1).contains(layer.opacity),
         layer.name.utf8.count <= 1024
@@ -150,7 +173,14 @@ public struct IconProject: Codable, Equatable, Sendable {
         guard data.count <= PNGIcon.maxBytes, total <= Self.assetLimit else {
           throw EditorError.message(localized("Each image is limited to 8 MiB, with a total of 32 MiB per project."))
         }
-        if checkImages { _ = try Artwork.image(data, maximum: 256) }
+        if checkImages {
+          let image = try Artwork.decodedImage(data, maximum: 256)
+          if layer.appIconBounds != nil {
+            guard data.starts(with: [0x89, 0x50, 0x4e, 0x47]),
+              image.size == CGSize(width: Self.canvasEdge, height: Self.canvasEdge)
+            else { throw EditorError.message(localized("Invalid layer settings.")) }
+          }
+        }
       }
     }
   }
@@ -169,6 +199,11 @@ public struct IconProject: Codable, Equatable, Sendable {
     else { throw EditorError.message(localized("Could not read the Icon Kiln project.")) }
     // Earlier projects identified the app canvas by its layered export format.
     if project.exportFormat?.layered == true { project.template = .application }
+    // Older app projects stored a chosen color without a separate fill setting.
+    if project.template == .application, project.appBackgroundChoice == nil,
+      project.background != defaultBackground, project.hasAppBackground {
+      project.hasAppBackground = true
+    }
     if project.centersOnDriveFace == nil {
       project.centersOnDriveFace = project.template.family != .storage || project.layers.isEmpty
     }

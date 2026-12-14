@@ -43,6 +43,9 @@ enum LayeredExport {
           "fillFrame": layer.fillFrame, "removeBackground": layer.removeBackground,
         ]
         if let tint = layer.composerTint { record["solid"] = tint.composerColor }
+        if let bounds = layer.appIconBounds {
+          record["appIconBounds"] = ["x": bounds.minX, "y": bounds.minY, "width": bounds.width, "height": bounds.height]
+        }
         switch layer.content {
         case .text(let value): record["text"] = value
         case .image(let data):
@@ -58,26 +61,33 @@ enum LayeredExport {
         parameters.append(record)
       }
     }
-    let background = project.background.composerColor
-    let manifest: [String: Any]
+    var manifest: [String: Any]
     if materials {
       manifest = [
         "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
         "coordinates": "x right, y down; offsets are fractions of the canvas",
         "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
-        "backgroundAutomaticGradient": background, "padding": project.padding, "layers": parameters,
+        "padding": project.padding, "layers": parameters,
       ]
     } else {
       manifest = [
-        "fill": ["automatic-gradient": background],
         "groups": [
           [
-            "layers": layers, "shadow": ["kind": "neutral", "opacity": 0.5],
-            "translucency": ["enabled": true, "value": 0.3],
+            "layers": layers,
+            "shadow": ["kind": "neutral", "opacity": project.hasAppBackground ? 0.5 : 0],
+            "translucency": ["enabled": project.hasAppBackground, "value": project.hasAppBackground ? 0.3 : 0],
           ]
         ],
         "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],
       ]
+    }
+    if project.hasAppBackground {
+      let background = project.background.composerColor
+      if materials {
+        manifest["backgroundAutomaticGradient"] = background
+      } else {
+        manifest["fill"] = ["automatic-gradient": background]
+      }
     }
     try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
       .write(to: root.appendingPathComponent(materials ? "layers.json" : "icon.json"))
@@ -97,8 +107,9 @@ enum LayeredExport {
     }
     var canvas = project
     canvas.layers = [layer]
-    canvas.template = .original
-    canvas.transparent = true
-    return (try canvas.render(edge: IconProject.canvasEdge), "png")
+    // Keep the same framing as the preview. Composer supplies the tint and fill.
+    canvas.layers[0].composerTint = nil
+    canvas.hasAppBackground = false
+    return (try canvas.render(edge: IconProject.canvasEdge, layeredPreview: true), "png")
   }
 }

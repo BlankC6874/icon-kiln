@@ -39,6 +39,7 @@ final class BatchSession: ObservableObject {
   @Published private(set) var saving = false
   private var task: Task<Void, Never>?
   private var files: BatchFiles?
+  private var fitAppIcons = true
   private var bytes = 0
   // A successful row stays in this batch through cancellation and retries.
   private var savedSuccesses = 0
@@ -91,6 +92,7 @@ final class BatchSession: ObservableObject {
     do {
       let entries = try BatchInput.plan(urls, format: format)
       files = try BatchFiles()
+      fitAppIcons = AppIconImport.fitEnabled
       rows = entries.map { Row(input: $0) }
       bytes = 0
       savedSuccesses = 0
@@ -120,8 +122,8 @@ final class BatchSession: ObservableObject {
         }
         rows[i].state = .working
         let input = rows[i].input
-        let worker = Task.detached { [template, format] in
-          try await input.write(template: template, format: format, to: files.directory)
+        let worker = Task.detached { [template, format, fitAppIcons] in
+          try await input.write(template: template, format: format, to: files.directory, fitAppIcons: fitAppIcons)
         }
         let output = files.directory.appendingPathComponent(input.filename)
         do {

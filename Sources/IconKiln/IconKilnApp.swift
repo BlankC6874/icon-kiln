@@ -448,13 +448,36 @@ private struct EditorView: View {
     }
     .pickerStyle(.segmented)
     .accessibilityHint(appearanceHelp)
-    return adaptivePicker(title, picker: picker)
+    // Apply hover feedback to the picker itself. A hit region around the stacked
+    // label and control can make AppKit draw the segments over the label.
     .contentShape(Rectangle())
     .onHover { hoveringAppearance = $0 }
     .anchorPreference(key: InspectorHelp.self, value: .bounds) {
       hoveringAppearance ? InspectorHelp.Tip(anchor: $0, reason: appearanceHelp) : nil
     }
     .onDisappear { hoveringAppearance = false }
+    return adaptivePicker(title, picker: picker)
+  }
+
+  private var appBackgroundPicker: some View {
+    let label = localized("Background")
+    let hint = localized("None leaves the background to Apple. The system may still show a backplate.")
+    let picker = Picker(label, selection: setting(\.hasAppBackground)) {
+      Text(localized("None")).tag(false)
+      Text(localized("Color")).tag(true)
+    }
+    .pickerStyle(.segmented)
+    .accessibilityHint(hint)
+    .help(hint)
+    let controls = HStack {
+      picker
+      if session.project.hasAppBackground {
+        ColorPicker(localized("Background Color"), selection: color(setting(\.appBackgroundColor)),
+                    supportsOpacity: false)
+          .labelsHidden()
+      }
+    }
+    return adaptivePicker(label, picker: controls)
   }
 
   private func inspectorPane(appImage: Data?, appCaption: String?) -> some View {
@@ -519,7 +542,7 @@ private struct EditorView: View {
         if !session.project.layers.isEmpty {
           appearancePicker
         }
-        ColorPicker(localized("Background"), selection: color(setting(\.background)), supportsOpacity: false)
+        appBackgroundPicker
       } else {
         if session.project.template.systemIcon == .folder {
           Picker(localized("Folder Layout"), selection: setting(\.template)) {
