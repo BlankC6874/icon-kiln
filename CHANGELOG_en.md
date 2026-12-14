@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Restore system icon lookups on hosted Intel runners · 9b5902c
+
+### Changes
+
+The [CI workflow](.github/workflows/macos.yml) addresses a [macOS 26 Intel VM graphics issue](https://github.com/actions/runner-images/issues/14751). Metal logging applies while starting IconServices on the hosted Intel VM. The step removes the environment variable before tests and packaging.
+
+### Verification
+
+A process sample showed the batch import test waiting for a synchronous IconServices reply when drawing the Finder icon. Local command stubs confirmed cleanup on both success and startup failure. Checked workflow and shell syntax.
+
 ## 2026-12-14 · Keep diagnostics for stalled Intel tests · 85610aa
 
 ### Changes

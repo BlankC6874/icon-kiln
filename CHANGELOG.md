@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 在托管 Intel 机上恢复系统图标读取 · 9b5902c
+
+### 工作内容
+
+[工作流](.github/workflows/macos.yml)针对 [macOS 26 Intel 虚拟显卡的已知问题](https://github.com/actions/runner-images/issues/14751)，仅在 GitHub 托管 Intel 机启动图标服务时让 Metal 记录错误。结束该步骤即移除环境变量，不改变应用和测试的环境。
+
+### 验证
+
+[进程采样](https://github.com/BlankC6874/icon-kiln/actions/runs/49265108104/job/151568703710)定位到批量读取 Finder 图标时同步等待 IconServices。在本地以模拟命令验证正常完成和启动失败时均清理环境变量，复核工作流语法。
+
 ## 2026-12-14 · 为 Intel 测试超时保留诊断 · 85610aa
 
 ### 工作内容
