@@ -33,7 +33,27 @@ jobs:
         run: |
           if [[ "$(uname -m)" == x86_64 ]]; then
             # Isolate each XCTest in its own process and log individual test names.
-            swift test --parallel --num-workers 2
+            swift build --build-tests
+            log="$RUNNER_TEMP/SwiftTests.log"
+            swift test --skip-build --parallel --num-workers 2 > "$log" 2>&1 &
+            runner=$!
+            while kill -0 "$runner" 2>/dev/null; do
+              sleep 5
+              for pid in $(pgrep -f '[x]ctest .*IconKiln.*xctest' || true); do
+                marker="$RUNNER_TEMP/SwiftTest-$pid"
+                if [[ ! -f "$marker" ]]; then touch "$marker"; fi
+                if (( $(date +%s) - $(stat -f %m "$marker") > 150 )); then
+                  cat "$log"
+                  echo "::error::An XCTest process stalled for over 150 seconds"
+                  ps -p "$pid" -o etime=,command=
+                  sample "$pid" 2 10 -file "$marker.sample"
+                  sed -n '/Call graph:/,/Total number in stack/p' "$marker.sample" | head -300 || true
+                  exit 1
+                fi
+              done
+            done
+            cat "$log"
+            wait "$runner"
           else
             swift test
           fi
