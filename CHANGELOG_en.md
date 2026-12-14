@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Run each Intel XCTest in a separate process · dad1e07
+
+### Changes
+
+The [Intel CI job](.github/workflows/macos.yml) runs every test in a separate process with two workers and prints each case name. The Apple silicon jobs retain the full sequential run. A failure in any job still blocks release.
+
+### Verification
+
+The first hosted Intel build completed compilation, then timed out with XCTest still running and no case names in the log. On macOS 27.2.1, all 43 cases passed with `swift test --parallel --num-workers 2`. Both x86_64 XCTest bundles passed under Rosetta, with 10 editor and 33 core tests. Validated the YAML and both shell branches. Hosted results are recorded in the PR.
+
 ## 2026-12-14 · Prepare 1.0.2 build 4 and document upgrades · bd75f39
 
 ### Changes

@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 为 Intel 检查隔离测试进程并逐项记录进度 · dad1e07
+
+### 工作内容
+
+[Intel CI 任务](.github/workflows/macos.yml)用两个工作进程逐项运行全部测试，每项独立启动并记录用例名。Apple Silicon 任务保留完整的顺序测试。任一任务失败仍阻止发布。
+
+### 验证
+
+首次托管 Intel 任务完成编译后，XCTest 运行到超时，日志未输出具体用例名。在 macOS 27.2.1 运行 `swift test --parallel --num-workers 2`，43 项全部通过。用 Rosetta 分别运行两个 x86_64 XCTest 包，编辑器 10 项、核心 33 项通过。核对 YAML 和两条命令分支，远端结果见 PR 检查。
+
 ## 2026-12-14 · 发布 1.0.2 的版本与升级说明 · bd75f39
 
 ### 工作内容
