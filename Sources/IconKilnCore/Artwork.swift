@@ -53,12 +53,20 @@ enum Artwork {
 
     let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     let ctx = try bitmap(1024, 1024)
-    if let image = originalApplicationIcon(in: bundle) {
+    var sourceBounds: CGRect?
+    if let source = originalApplicationIcon(in: bundle) {
+      let image = source.image
       let scale = bounds.width / CGFloat(max(image.width, image.height))
       let width = CGFloat(image.width) * scale, height = CGFloat(image.height) * scale
       ctx.draw(image, in: CGRect(x: (bounds.width - width) / 2, y: (bounds.height - height) / 2,
                                  width: width, height: height))
-    } else {
+      // A catalog can hold either a traditional cutout or a system-rendered app
+      // icon. Use the original cutout before Finder adds its own backplate.
+      let face = iconFace(in: ctx, catalog: source.catalog)
+      if !source.catalog || face.isCutout { sourceBounds = face.bounds }
+    }
+    if sourceBounds == nil {
+      ctx.clear(bounds)
       let icon = NSWorkspace.shared.icon(forFile: url.path)
       NSGraphicsContext.saveGraphicsState()
       defer { NSGraphicsContext.restoreGraphicsState() }
@@ -66,49 +74,48 @@ enum Artwork {
       icon.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1)
     }
     guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
-    return (try png(result), fitToFrame ? iconBounds(in: ctx) : nil)
+    let fitted = fitToFrame ? (sourceBounds ?? iconFace(in: ctx).bounds) : nil
+    return (try png(result), fitted)
   }
 
   // Finder includes a faint, asymmetric shadow outside the icon face.
   // Measure the snapshot once, relative to its strongest alpha so translucent
   // artwork can also be fitted. CGImage cropping uses the same top-down rows.
-  private static func iconBounds(in context: CGContext) -> CGRect {
+  private static func iconFace(in context: CGContext, catalog: Bool = false) -> (bounds: CGRect, isCutout: Bool) {
     let width = context.width, height = context.height
     let full = CGRect(x: 0, y: 0, width: width, height: height)
-    guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return full }
+    guard let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return (full, false) }
     var peak: UInt8 = 0
     for i in stride(from: 3, to: height * context.bytesPerRow, by: 4) {
       peak = max(peak, pixels[i])
       if peak == 255 { break }
     }
-    guard peak > 0 else { return full }
-    let threshold = UInt8((Int(peak) + 3) / 4)
+    guard peak > 0 else { return (full, false) }
+    // Named cutouts can include a stronger baked-in drop shadow. Keep the
+    // existing quarter-peak crop for Finder snapshots and standalone icons.
+    let divisor = catalog ? 3 : 4
+    let threshold = UInt8((Int(peak) + divisor - 1) / divisor)
+    var visible = 0
     var left = width, right = 0, top = height, bottom = 0
     for y in 0..<height {
       let row = pixels.advanced(by: y * context.bytesPerRow)
       for x in 0..<width where row[4 * x + 3] >= threshold {
+        visible += 1
         left = min(left, x)
         right = max(right, x)
         top = min(top, y)
         bottom = y
       }
     }
-    guard right > left, bottom > top else { return full }
-    return CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
+    guard right > left, bottom > top else { return (full, false) }
+    let bounds = CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
+    // Measured system rounded squares occupy 94–96% of their tight square,
+    // circles about 79%. Only choose the source for clearly open silhouettes.
+    let side = max(bounds.width, bounds.height)
+    return (bounds, CGFloat(visible) < 0.90 * side * side)
   }
 
-  private static func originalApplicationIcon(in bundle: Bundle) -> CGImage? {
-    // Finder overrides and named asset-catalog icons take precedence over a legacy ICNS.
-    guard let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
-      !name.isEmpty, name == (name as NSString).lastPathComponent,
-      let resources = bundle.resourceURL
-    else { return nil }
-
-    if let asset = bundle.object(forInfoDictionaryKey: "CFBundleIconName") as? String,
-      !asset.isEmpty, bundle.url(forResource: "Assets", withExtension: "car") != nil {
-      return nil
-    }
-
+  private static func originalApplicationIcon(in bundle: Bundle) -> (image: CGImage, catalog: Bool)? {
     // NSURLCustomIconKey is unimplemented. The Finder flags live at bytes 8–9,
     // in big-endian order, with kHasCustomIcon at 0x0400.
     var finderInfo = [UInt8](repeating: 0, count: 32)
@@ -119,9 +126,28 @@ enum Artwork {
       return nil
     }
 
+    let root = bundle.bundleURL.resolvingSymlinksInPath()
+    if let asset = bundle.object(forInfoDictionaryKey: "CFBundleIconName") as? String,
+      !asset.isEmpty, let catalog = bundle.url(forResource: "Assets", withExtension: "car") {
+      // Read the named rendition, never an unrelated or obsolete fallback ICNS.
+      guard asset == (asset as NSString).lastPathComponent, asset != ".", asset != "..",
+        catalog.resolvingSymlinksInPath().path.hasPrefix(root.path + "/"),
+        (try? catalog.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+        let icon = bundle.image(forResource: asset),
+        let rep = icon.representations.filter({
+          $0.pixelsHigh > 0 && $0.pixelsWide > 0 && $0.pixelsWide <= 16_000_000 / $0.pixelsHigh
+        }).max(by: { $0.pixelsWide < $1.pixelsWide }),
+        let image = rep.cgImage(forProposedRect: nil, context: nil, hints: nil),
+        image.height > 0, image.width <= 16_000_000 / image.height
+      else { return nil }
+      return (image, true)
+    }
+    guard let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+      !name.isEmpty, name == (name as NSString).lastPathComponent,
+      let resources = bundle.resourceURL
+    else { return nil }
     let filename = (name as NSString).pathExtension.isEmpty ? name + ".icns" : name
     let file = resources.appendingPathComponent(filename).resolvingSymlinksInPath()
-    let root = bundle.bundleURL.resolvingSymlinksInPath()
     guard file.path.hasPrefix(root.path + "/"),
       let bytes = try? boundedRead(file, limit: PNGIcon.maxBytes),
       bytes.starts(with: Data("icns".utf8)) || bytes.starts(with: [0x89, 0x50, 0x4e, 0x47]),
@@ -142,8 +168,9 @@ enum Artwork {
       bestIndex = index
       bestWidth = width
     }
-    guard let bestIndex else { return nil }
-    return CGImageSourceCreateImageAtIndex(source, bestIndex, nil)
+    guard let bestIndex, let image = CGImageSourceCreateImageAtIndex(source, bestIndex, nil)
+    else { return nil }
+    return (image, false)
   }
 
   static func png(_ image: CGImage) throws -> Data {
