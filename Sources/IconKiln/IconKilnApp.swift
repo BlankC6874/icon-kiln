@@ -431,6 +431,16 @@ private struct EditorView: View {
     }
   }
 
+  private func adaptivePicker(_ title: String, picker: some View) -> some View {
+    ViewThatFits(in: .horizontal) {
+      picker.fixedSize()
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title).accessibilityHidden(true)
+        picker.labelsHidden()
+      }
+    }
+  }
+
   private var appearancePicker: some View {
     let title = localized("Preview Appearance")
     let picker = Picker(title, selection: setting(\.appearance)) {
@@ -438,13 +448,7 @@ private struct EditorView: View {
     }
     .pickerStyle(.segmented)
     .accessibilityHint(appearanceHelp)
-    return ViewThatFits(in: .horizontal) {
-      picker.fixedSize()
-      VStack(alignment: .leading, spacing: 4) {
-        Text(title).accessibilityHidden(true)
-        picker.labelsHidden()
-      }
-    }
+    return adaptivePicker(title, picker: picker)
     .contentShape(Rectangle())
     .onHover { hoveringAppearance = $0 }
     .anchorPreference(key: InspectorHelp.self, value: .bounds) {
@@ -525,11 +529,12 @@ private struct EditorView: View {
           }.pickerStyle(.segmented)
         } else if let family = session.project.template.family, family == .document || family == .storage {
           let label = family == .document ? localized("Document Style") : localized("Media Style")
-          Picker(label, selection: setting(\.template)) {
+          let picker = Picker(label, selection: setting(\.template)) {
             ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)
+          adaptivePicker(label, picker: picker)
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))
