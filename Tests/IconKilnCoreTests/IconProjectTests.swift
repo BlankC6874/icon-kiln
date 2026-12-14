@@ -56,6 +56,27 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(try project.render(edge: 128), red)
   }
 
+  func testFolderTintPreservesTheSystemSilhouetteAndShadowAtEverySize() throws {
+    var project = IconProject()
+    project.background = Ink(185, 54, 90)
+    project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
+    for edge in [16, 32, 64, 128, 256, 512, 1024] {
+      func pixels(_ template: IconTemplate) throws -> Data {
+        project.template = template
+        let raster = try Artwork.rasterSource(project.render(edge: edge))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(raster, 0, nil))
+        let bitmap = try Artwork.bitmap(edge, edge)
+        bitmap.draw(image, in: CGRect(x: 0, y: 0, width: edge, height: edge))
+        return Data(bytes: try XCTUnwrap(bitmap.data), count: edge * bitmap.bytesPerRow)
+      }
+      let original = try pixels(.finderBadge)
+      let tinted = try pixels(.finderTinted)
+      XCTAssertNotEqual(tinted, original)
+      let difference = stride(from: 3, to: original.count, by: 4).first { original[$0] != tinted[$0] }
+      XCTAssertNil(difference, "Tint changed folder alpha at \(edge) px")
+    }
+  }
+
   func testCropAvailabilityFollowsImageAndFrame() throws {
     let square = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg"))
     let wide = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
