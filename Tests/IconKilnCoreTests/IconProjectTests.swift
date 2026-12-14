@@ -166,6 +166,51 @@ final class IconProjectTests: XCTestCase {
     }
   }
 
+  func testProjectFormatProtectsNewSettingsButAllowsCompatibleRollbacks() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    let bitmap = try Artwork.bitmap(1024, 1024)
+    let bounds = CGRect(x: 40, y: 40, width: 944, height: 944)
+    bitmap.setFillColor(Ink(123, 89, 45).cg)
+    bitmap.fillEllipse(in: bounds)
+    let image = try Artwork.png(XCTUnwrap(bitmap.makeImage()))
+    project.layers = [IconLayer(name: "Icon", content: .image(image))]
+
+    func checkVersion(_ version: Int) throws {
+      try project.save(to: file)
+      var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+        from: Data(contentsOf: file), format: nil) as? [String: Any])
+      XCTAssertEqual(fields["version"] as? Int, version)
+      XCTAssertEqual(try IconProject.open(file), project)
+      if version == 2 {
+        // Early 1.0.2 builds wrote these fields without a version bump.
+        fields["version"] = 1
+        try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0)
+          .write(to: file)
+        XCTAssertEqual(try IconProject.open(file), project)
+      }
+    }
+    for template in [IconTemplate.systemDiskImage, .systemDisk, .systemRemovable] {
+      project.template = template
+      try checkVersion(2)
+    }
+    project.template = .application
+    try checkVersion(1)
+    project.hasAppBackground = false
+    try checkVersion(2)
+    project.template = .finderBadge
+    try checkVersion(2)
+    project.hasAppBackground = true
+    try checkVersion(1)
+    project.layers[0].appIconBounds = bounds
+    try checkVersion(2)
+    project.template = .application
+    try checkVersion(2)
+    project.layers[0].appIconBounds = nil
+    try checkVersion(1)
+  }
+
   func testDriveFrameCentersOnTheFaceAndKeepsExistingCompositions() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
@@ -190,8 +235,10 @@ final class IconProjectTests: XCTestCase {
       var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
         from: Data(contentsOf: file), format: nil) as? [String: Any])
       fields.removeValue(forKey: "centersOnDriveFace")
+      fields["version"] = 1
       try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: file)
       var legacy = try IconProject.open(file)
+      XCTAssertEqual(legacy.version, 1)
       XCTAssertEqual(legacy.layers, project.layers)
       XCTAssertEqual(try legacy.systemArtwork(in: context), frame.offsetBy(dx: 0, dy: -47))
       let original = try legacy.render(edge: 256)
@@ -200,6 +247,7 @@ final class IconProjectTests: XCTestCase {
       try legacy.save(to: file)
       var reopened = try IconProject.open(file)
       reopened.template = style
+      XCTAssertEqual(reopened.version, 1)
       XCTAssertEqual(try reopened.render(edge: 256), original)
     }
   }
@@ -687,10 +735,12 @@ final class IconProjectTests: XCTestCase {
     defer { try? FileManager.default.removeItem(at: url) }
     let encoder = PropertyListEncoder()
     encoder.outputFormat = .binary
-    let data = try encoder.encode(IconProject())
+    var future = IconProject()
+    future.exportFormat = .composer // Template migration must not rewrite an unknown version.
+    let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 2
+    plist["version"] = 3
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))
