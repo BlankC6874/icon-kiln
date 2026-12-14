@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · English · [Changelog](CHANGELOG_en.md)
 
-Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on your Mac. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
+Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
 **[Download 1.0.2 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.2/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)
 
@@ -13,7 +13,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 ## Install, update and roll back
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
-2. **The release binary is arm64, ad hoc signed and has not been notarized by Apple.** It targets macOS 14 or later and was tested on Apple Silicon running macOS 27.2.1. Physical macOS 14, macOS 26 and Intel systems remain untested. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
+2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.2.1. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Quit the app and replace it with 1.0.2. Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
 **Project compatibility.** Projects using DMG Installer, the new drive alignment, fitted app layers or an explicit no-color background require 1.0.2 or later. Icon Kiln saves those projects as format v2 so an older app cannot silently change the design. Other projects keep format v1.
@@ -62,7 +62,7 @@ Install a compatible Icon Composer in Applications, select **App Icon** and add 
 
 ## Build from source
 
-Run the following commands from the repository root on a Mac with Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
+Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
 ```sh
 swift test
@@ -111,7 +111,7 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── .github/                                # GitHub automation configuration
 │   └── workflows/                          # CI jobs for pull requests and main
 │       ├── changelog.yml                   # Checks changelog entries and their pull request links
-│       ├── macos.yml                       # Tests and verifies macOS builds on Apple silicon and Intel
+│       ├── macos.yml                       # Runs tests and verifies app packages on Apple silicon with macOS 15 and 26
 │       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
 ├── docs/                                   # Assets used in the user guides
 │   └── images/                             # Editor screenshots for the release overview
@@ -223,4 +223,4 @@ icon-kiln/                                  # Icon Kiln repository root
 
 ## License and source
 
-Distributed under [GPL-3.0-only](LICENSE). Each release includes corresponding source and build scripts from the same tag. See [NOTICE.md](NOTICE.md) for artwork and dependency credits. The source-build commands produce the app, ZIP and checksum for your architecture. Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
+Distributed under [GPL-3.0-only](LICENSE). Each release includes corresponding source and build scripts from the same tag. See [NOTICE.md](NOTICE.md) for artwork and dependency credits. On Apple silicon, the build commands produce the arm64 app, ZIP and checksum. Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
