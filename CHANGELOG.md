@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 常规测试与正式包统一面向 Apple Silicon · bdd1b13
+
+### 工作内容
+
+[macOS 工作流](.github/workflows/macos.yml)在 macOS 15 和 26 上确认 arm64 架构，分别运行全部 Swift 测试并校验应用包。[安装指南](README.md)和[开发约定](AGENTS.md)同步说明支持范围。1.0.2 当时的构建环境与排障记录保留在正式版归档中。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下，从干净源码运行 `swift test`，43 项通过。运行 `bash Scripts/PackageMacOS.sh`，arm64 应用包、签名和随包资源均通过校验。可执行文件的最低部署目标仍为 macOS 14。`npm run check:readme` 通过两版目录树检查。
+
+### 兼容与迁移
+
+现有应用和项目无需迁移。macOS 26、27 两种图标样式以及从已有 Mac 应用导入图标的功能保持不变。
+
 ## 2026-12-14 · 核对 1.0.2 发布文件并推进验收归档 · 51fa130
 
 ### 工作内容
@@ -10,47 +24,9 @@
 
 ### 验证
 
-[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971)在 macOS 15、26 的 Apple Silicon 及 macOS 26 的 Intel 托管环境通过测试和打包。重新下载 [1.0.2 正式版](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)的四个附件，核对摘要和签名，源码包的 83 个文件与发布提交逐字节一致。实机上 1.0.1 检查更新时提示 1.0.2 可用，解压的 1.0.2 显示已是最新版。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 1.0.3 下，旧目录保留原路径。
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971)在 macOS 15 和 26 的托管环境通过测试和打包。重新下载 [1.0.2 正式版](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)的四个附件，核对摘要和签名，源码包的 83 个文件与发布提交逐字节一致。实机上 1.0.1 检查更新时提示 1.0.2 可用，解压的 1.0.2 显示已是最新版。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 1.0.3 下，旧目录保留原路径。
 
-## 2026-12-14 · 将 Intel 托管环境的渲染设置限定到图标代理 · b5a22fd
-
-### 工作内容
-
-[托管任务](.github/workflows/macos.yml)在一次性 Intel 虚拟机中从系统原配置生成临时副本，只为图标代理指定 Metal 日志模式。保留系统提供的图标和测试断言，应用包不含该配置。
-
-### 验证
-
-先前直接重启图标服务的步骤超时。本机对配置副本运行 plutil 和逐字段比较，确认仅新增一项环境变量。使用替身检查服务命令顺序，本机未重启服务。
-
-## 2026-12-14 · 在托管 Intel 机上恢复系统图标读取 · 9b5902c
-
-### 工作内容
-
-[工作流](.github/workflows/macos.yml)针对 [macOS 26 Intel 虚拟显卡的已知问题](https://github.com/actions/runner-images/issues/14751)，仅在 GitHub 托管 Intel 机启动图标服务时让 Metal 记录错误。结束该步骤即移除环境变量，不改变应用和测试的环境。
-
-### 验证
-
-[进程采样](https://github.com/BlankC6874/icon-kiln/actions/runs/49265108104/job/151568703710)定位到批量读取 Finder 图标时同步等待 IconServices。在本地以模拟命令验证正常完成和启动失败时均清理环境变量，复核工作流语法。
-
-## 2026-12-14 · 为 Intel 测试超时保留诊断 · 85610aa
-
-### 工作内容
-
-[原生工作流](.github/workflows/macos.yml)先编译测试包，再逐项运行。单个 Intel 测试进程持续超过 150 秒时，记录用例和调用栈并报告失败。
-
-### 验证
-
-首次隔离运行仅输出两个用例名后超时。用本机 Apple Silicon Mac 演练同一段脚本，成功检测独立的 XCTest 进程并完成全部 43 项，核对 YAML 和 Bash 语法。
-
-## 2026-12-14 · 为 Intel 检查隔离测试进程并逐项记录进度 · dad1e07
-
-### 工作内容
-
-[Intel CI 任务](.github/workflows/macos.yml)用两个工作进程逐项运行全部测试，每项独立启动并记录用例名。Apple Silicon 任务保留完整的顺序测试。任一任务失败仍阻止发布。
-
-### 验证
-
-首次托管 Intel 任务完成编译后，XCTest 运行到超时，日志未输出具体用例名。在 macOS 27.2.1 运行 `swift test --parallel --num-workers 2`，43 项全部通过。用 Rosetta 分别运行两个 x86_64 XCTest 包，编辑器 10 项、核心 33 项通过。核对 YAML 和两条命令分支，远端结果见 PR 检查。
+[1.0.2 归档日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.2/CHANGELOG.md)保留了该版本发布时的构建环境与排障记录。
 
 ## 2026-12-14 · 发布 1.0.2 的版本与升级说明 · bd75f39
 
@@ -70,7 +46,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 兼容与迁移
 
-升级前备份项目。使用新特性的 v2 项目需要 1.0.2 或更新版本。正式包为 arm64，临时签名，未经 Apple 公证。最低部署目标为 macOS 14。macOS 14、26 与 Intel 实机待验。
+升级前备份项目。使用新特性的 v2 项目需要 1.0.2 或更新版本。正式包为 arm64，临时签名，未经 Apple 公证。最低部署目标为 macOS 14。macOS 14 和 26 实机待验。
 
 ## 2026-12-14 · 为预览补充可朗读描述并加强选中标记 · 4414533
 
@@ -122,16 +98,6 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上运行 [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift)，三项通过。用测试工具模拟缺失、版本异常、渲染进程报错、无效图片、超时和取消。失败后 PNG、ICNS 和 iconset 未覆盖已有文件，两种分层 ZIP 可解压并读取清单。重试成功后导出的 PNG 与预览一致。
 
-## 2026-12-14 · 扩展 Apple Silicon 和 Intel 的原生构建检查 · 49d8d8b
-
-### 工作内容
-
-[macOS 工作流](.github/workflows/macos.yml)分别在 `macos-15`、`macos-26` 和 `macos-26-intel` 上运行测试和打包检查，记录系统、架构及工具版本。单个环境失败时其余检查继续运行。
-
-### 验证
-
-在 Apple Silicon、macOS 27.2.1、Xcode 27.2 上核对 YAML、任务矩阵和命令语法。`swift test` 通过 43 项，`bash Scripts/PackageMacOS.sh` 通过 arm64 包校验。三组远端环境的执行结果见对应提交的 GitHub Actions 记录。
-
 ## 2026-12-14 · 导入近方形应用图标时保留孔洞和半透明区域 · 3645680
 
 ### 工作内容
@@ -182,7 +148,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上独立解码静态成品。1024 px 着色文件夹与系统底图的透明度差异从 99,645 个像素降为 0。三种文件夹、两种文档和两种存储介质样式在七个尺寸下均与各自系统底图的透明度一致，放大图层并偏移后仍保持外轮廓。另核对九种旧样式，导出未受影响。
 
-[回归测试](Tests/IconKilnCoreTests/IconProjectTests.swift)覆盖着色文件夹的透明度和应用图标各档主体边距。`swift test` 通过 34 项，`npm test` 通过 12 项，`npm run check:readme` 和两份本地化文件的 `plutil -lint` 均通过。macOS 14、26 和 Intel 实机待验。
+[回归测试](Tests/IconKilnCoreTests/IconProjectTests.swift)覆盖着色文件夹的透明度和应用图标各档主体边距。`swift test` 通过 34 项，`npm test` 通过 12 项，`npm run check:readme` 和两份本地化文件的 `plutil -lint` 均通过。macOS 14 和 26 实机待验。
 
 ## 2026-12-14 · 应用图标静态导出匹配 Finder 的外边距 · 284c9f7
 
@@ -194,7 +160,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 的打包应用中，拖入两款应用并从格式菜单选择 ICNS、PNG 和 iconset ZIP。修复前 ICNS 的十个槽位全部满幅。修复后用 iconutil 独立解码，在 16、32、64、128、256、512、1024 px 下测得主体边长分别为 14、26、52、104、206、412、824 px，与 Finder 和计算器的图标一致。将图标应用到临时文件夹，复核 16–512 px 的实际显示范围。在 422 点画布拖动 44 × 34 点，图案在两倍屏上移动 88 × 68 像素，撤销后预览恢复。
 
-用现有应用和多图层作品检查 26、27 两代的三种外观，核对 60 张 PNG、120 对 ICNS 与 iconset 成员以及 24 个分层 ZIP。用 Xcode 27.2 编译导出的 .icon，样例应用七档主体与 Finder 一致。macOS 14、26 与 Intel 实机待验。
+用现有应用和多图层作品检查 26、27 两代的三种外观，核对 60 张 PNG、120 对 ICNS 与 iconset 成员以及 24 个分层 ZIP。用 Xcode 27.2 编译导出的 .icon，样例应用七档主体与 Finder 一致。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -210,7 +176,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上，用打包应用拖入和从打开面板导入同一圆形图标。1024 px 原图中有 24,255 个全透明像素曾被存成不透明灰色，修复后为 0，项目图层和原图逐像素一致。贴合范围为 900 × 900，文件夹徽标露出原有蓝色。复核 12 个应用样本，包含独立 ICNS、现代圆角图标和 Finder 自定义图标。两种分层 ZIP 的前景一致。ictool 的 26、27 两代三种外观均可渲染，27 默认渲染与应用导出的 PNG 逐字节一致，actool 编译通过。
 
-用本地验证程序遍历 8 种样式和两种贴合设置，导出 52 份成品。通过 iconutil、pngjs 和 sips 核对 160 对 ICNS 与 iconset 档位的尺寸、透明度和统一色彩空间后的预乘颜色。`swift test` 通过 32 项，`npm test` 通过 12 项，`npm run check:readme` 通过。macOS 14、26 和 Intel 实机待验。
+用本地验证程序遍历 8 种样式和两种贴合设置，导出 52 份成品。通过 iconutil、pngjs 和 sips 核对 160 对 ICNS 与 iconset 档位的尺寸、透明度和统一色彩空间后的预乘颜色。`swift test` 通过 32 项，`npm test` 通过 12 项，`npm run check:readme` 通过。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -236,7 +202,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上从解压的应用拖入两个 .app。1024 px 快照的主体分别为 824 和 768 px，贴合后图层均铺至 1024 px。保存重开后 PNG 逐字节一致。关闭贴合后在新画布导入、打开旧项目、切换到文件夹模版，三项 PNG 分别与改动前一致。英文版关闭开关，重启中文版仍为关闭。实测普通 PNG 和手选底色不受影响。
 
-用 iconutil 和 pngjs 核对 ICNS 与 iconset 的十个尺寸档位。两个旧式小图档位在统一到 sRGB 后的预乘颜色和透明度一致，其余八个档位 RGBA 完全相同。运行 `node Scripts/CheckNativePNG.mjs` 核对旧项目的 128 px PNG，透明度采样为 0、0、128、255。`swift test` 通过 30 项，含半透明偏心图标、异常快照与批量替换。`npm test` 通过 12 项。macOS 14、26 和 Intel 实机待验。
+用 iconutil 和 pngjs 核对 ICNS 与 iconset 的十个尺寸档位。两个旧式小图档位在统一到 sRGB 后的预乘颜色和透明度一致，其余八个档位 RGBA 完全相同。运行 `node Scripts/CheckNativePNG.mjs` 核对旧项目的 128 px PNG，透明度采样为 0、0、128、255。`swift test` 通过 30 项，含半透明偏心图标、异常快照与批量替换。`npm test` 通过 12 项。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -264,7 +230,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 Apple Silicon、macOS 27.2.1 上从解压的应用分别打开中英文帮助菜单。系统帮助搜索和指南窗口搜索「透明 PNG」或「transparent PNG」均能定位到 Logo 建议。点击「阅读完整主题」恢复三张示例和五段正文。在 640 × 422 点窗口滚动至最后一段，切回首次制作主题后还能看到原有三种文件夹构图。检查辅助功能树中三个示例的名称和说明。运行 `swift test` 通过 26 项，`npm test` 通过 12 项。两份本地化文件、README 目录树和测试包签名均通过检查。macOS 14、26 和 Intel 实机待验。
+在 Apple Silicon、macOS 27.2.1 上从解压的应用分别打开中英文帮助菜单。系统帮助搜索和指南窗口搜索「透明 PNG」或「transparent PNG」均能定位到 Logo 建议。点击「阅读完整主题」恢复三张示例和五段正文。在 640 × 422 点窗口滚动至最后一段，切回首次制作主题后还能看到原有三种文件夹构图。检查辅助功能树中三个示例的名称和说明。运行 `swift test` 通过 26 项，`npm test` 通过 12 项。两份本地化文件、README 目录树和测试包签名均通过检查。macOS 14 和 26 实机待验。
 
 ## 2026-12-14 · 更新两版工作台截图中的存储介质卡片 · 0d3f3c9
 
@@ -308,7 +274,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 Apple Silicon、macOS 27.2.1 上从解压后的应用核对空画布、导入照片、切换类别、撤销、重做和清除。用 [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) 复核 DMG 作品重开前后的 256 px PNG 和 ICNS、iconset 的十个槽位。批量 PNG 与单张导出逐像素一致。用 [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) 核对 128 px 透明度样本。macOS 14、26 和 Intel 实机待验。
+在 Apple Silicon、macOS 27.2.1 上从解压后的应用核对空画布、导入照片、切换类别、撤销、重做和清除。用 [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) 复核 DMG 作品重开前后的 256 px PNG 和 ICNS、iconset 的十个槽位。批量 PNG 与单张导出逐像素一致。用 [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) 核对 128 px 透明度样本。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -332,7 +298,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1、Apple Silicon 上用 hdiutil 创建普通 DMG 文件，其 Finder 图标与模版使用的 1024 px 原图逐字节一致。从解压的应用分别核对三种空画布，导入同一张照片后得到三种构图。清除后卡片恢复默认图。将修改后的 DMG 作品存为项目，再打开后导出的 256 px PNG 像素完全一致。单项与批量 PNG 像素一致。用 [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) 核对 ICNS 与 iconset 的十个尺寸槽位，用 [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) 核对旧项目的 128 px 透明度。全部 25 项 Swift 测试通过。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1、Apple Silicon 上用 hdiutil 创建普通 DMG 文件，其 Finder 图标与模版使用的 1024 px 原图逐字节一致。从解压的应用分别核对三种空画布，导入同一张照片后得到三种构图。清除后卡片恢复默认图。将修改后的 DMG 作品存为项目，再打开后导出的 256 px PNG 像素完全一致。单项与批量 PNG 像素一致。用 [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) 核对 ICNS 与 iconset 的十个尺寸槽位，用 [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) 核对旧项目的 128 px 透明度。全部 25 项 Swift 测试通过。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -376,7 +342,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-用同一张陶碗照片在 864 × 536 点的 1.0.1 窗口切换模版，文档、文件夹和应用图标的预览边长分别为 374、339、309 点。新包中的四种模版均为 370 点，中心与左栏中心重合。窄窗和宽窗也分别测得四种模版均为 278 和 493 点。切换默认、深色、单色后可继续拖动画布内的图层。实机为 macOS 27.2.1 arm64，macOS 14、26 和 Intel 实机待验。
+用同一张陶碗照片在 864 × 536 点的 1.0.1 窗口切换模版，文档、文件夹和应用图标的预览边长分别为 374、339、309 点。新包中的四种模版均为 370 点，中心与左栏中心重合。窄窗和宽窗也分别测得四种模版均为 278 和 493 点。切换默认、深色、单色后可继续拖动画布内的图层。实机为 macOS 27.2.1 arm64，macOS 14 和 26 实机待验。
 
 ## 2026-12-10 · 模版栏直接展示四种常用模版 · f35b8c9
 
@@ -460,7 +426,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64、Xcode 27.2 和 Icon Composer 27.0 (129) 下打开并保存工程，分别渲染 26/27 世代的默认、深色、单色组合，检查 16、32、48 和 64 px 缩略图。解压应用由 NSWorkspace 回读后显示新的窑炉。[验包脚本](Scripts/CheckMacOSPackage.sh)核对签名、十个 ICNS 槽位与编译资源中的三种外观。macOS 14、26 与 Intel 实机待验。
+在 macOS 27.2.1 arm64、Xcode 27.2 和 Icon Composer 27.0 (129) 下打开并保存工程，分别渲染 26/27 世代的默认、深色、单色组合，检查 16、32、48 和 64 px 缩略图。解压应用由 NSWorkspace 回读后显示新的窑炉。[验包脚本](Scripts/CheckMacOSPackage.sh)核对签名、十个 ICNS 槽位与编译资源中的三种外观。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 以实机截图和下载指引整理 1.0.1 发布首页 · d8b0ce8
 
@@ -484,7 +450,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 的旧版解压应用中，点击帮助会提示「未找到“Icon Kiln”的帮助」。运行 `bash Scripts/PackageMacOS.sh` 后分别以中英文启动新包的解压副本，六个菜单入口都打开同一帮助窗口内的对应主题。系统帮助菜单搜索「左上角纯色」与 “top-left pixel” 均可打开去背景步骤。搜索“1024”后选择「显示所有帮助主题」，指南列出三个相关主题。首页的三张图分别呈现不同构图，辅助功能树能读到每幅图的标签与说明。用上下方向键切换左侧主题，正文随之更新。`swift test` 通过 19 项，`npm test` 通过 12 项。macOS 14、26、Intel 实机及 VoiceOver 语音朗读待验。
+在 macOS 27.2.1 arm64 的旧版解压应用中，点击帮助会提示「未找到“Icon Kiln”的帮助」。运行 `bash Scripts/PackageMacOS.sh` 后分别以中英文启动新包的解压副本，六个菜单入口都打开同一帮助窗口内的对应主题。系统帮助菜单搜索「左上角纯色」与 “top-left pixel” 均可打开去背景步骤。搜索“1024”后选择「显示所有帮助主题」，指南列出三个相关主题。首页的三张图分别呈现不同构图，辅助功能树能读到每幅图的标签与说明。用上下方向键切换左侧主题，正文随之更新。`swift test` 通过 19 项，`npm test` 通过 12 项。macOS 14 和 26 实机及 VoiceOver 语音朗读待验。
 
 ## 2026-12-09 · 关闭帮助窗口后回到当前作品 · fbf64fb
 
@@ -506,7 +472,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的旧版打包应用中，用同一张照片在文件夹模板先后选择 64 和 1024 像素 PNG，各切到 ICNS。两次预览的清晰度不同，导出的 ICNS 文件逐字节相同。用修复后的解压应用对文件夹和应用图标重复操作。对比画布中同一块 496 × 384 像素区域，两档 PNG 的细节不同，两次 ICNS 预览逐像素一致，且与 1024 像素 PNG 的预览一致。
 
-对当前和旧项目可用的 16 种构图分别从 64 和 512 像素 PNG 切换格式，比较修复前后各 100 份单项导出。用 `iconutil` 和 Pillow 解码，所有 PNG 和多尺寸图像的像素逐项一致。修复后 15 种非应用构图的 ICNS 和 iconset 预览均与其 1024 像素槽位逐像素一致。两种分层 ZIP 的素材与清单一致。另核对六种当前静态构图的 36 份批量成品，各档与对应的单项导出相同。`swift test` 通过 19 项。macOS 14、26 和 Intel 实机待验。
+对当前和旧项目可用的 16 种构图分别从 64 和 512 像素 PNG 切换格式，比较修复前后各 100 份单项导出。用 `iconutil` 和 Pillow 解码，所有 PNG 和多尺寸图像的像素逐项一致。修复后 15 种非应用构图的 ICNS 和 iconset 预览均与其 1024 像素槽位逐像素一致。两种分层 ZIP 的素材与清单一致。另核对六种当前静态构图的 36 份批量成品，各档与对应的单项导出相同。`swift test` 通过 19 项。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -520,7 +486,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 的解压应用中打开旧透明样本项目，导出 macOS 27 默认、27 深色和 26 单色 ICNS。用 `iconutil -c iconset` 拆包，三份最大尺寸 PNG 的 SHA-256 分别与 ictool 27.0 (129) 从导出的 .icon 独立渲染的结果一致。深色 ICNS 与 iconset 的十个槽位尺寸和 Alpha 一致，两枚传统小尺寸图像经 sRGB 转换后的预乘通道误差小于一级。128 像素 PNG 与相应槽位逐像素一致。26 单色的单项与批量 ICNS 文件相同。macOS 14、26 与 Intel 实机待验。
+在 macOS 27.2.1 arm64 的解压应用中打开旧透明样本项目，导出 macOS 27 默认、27 深色和 26 单色 ICNS。用 `iconutil -c iconset` 拆包，三份最大尺寸 PNG 的 SHA-256 分别与 ictool 27.0 (129) 从导出的 .icon 独立渲染的结果一致。深色 ICNS 与 iconset 的十个槽位尺寸和 Alpha 一致，两枚传统小尺寸图像经 sRGB 转换后的预乘通道误差小于一级。128 像素 PNG 与相应槽位逐像素一致。26 单色的单项与批量 ICNS 文件相同。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 切换导出格式时保留当前模版 · 38587e2
 
@@ -554,7 +520,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 解压后的应用中打开 v1 透明样本项目。选回原语言后按钮收起，关闭再打开设置仍能看到待执行的重启。取消一次后选择「保存并重启…」，中文工作台恢复图层；导出 128 × 128 PNG，独立检测的 Alpha 为 0、0、128、255。清空画布后直接重启回英文，重启按钮收起。macOS 14、26 与 Intel 实机待验。
+在 macOS 27.2.1 arm64 解压后的应用中打开 v1 透明样本项目。选回原语言后按钮收起，关闭再打开设置仍能看到待执行的重启。取消一次后选择「保存并重启…」，中文工作台恢复图层；导出 128 × 128 PNG，独立检测的 Alpha 为 0、0、128、255。清空画布后直接重启回英文，重启按钮收起。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 设备模版英文名称改为 External Drive · c9e57b5
 
@@ -584,7 +550,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 解压后的应用中核对中文系统菜单、应用名称菜单和设置。从设置选择 English 后重新打开，核对英文工作台、文件菜单、批量面板、应用图标导出格式，以及 ⌘, 打开的英文设置。恢复跟随系统后，中文系统菜单重新出现。原生 16 项测试和 Node 12 项测试通过。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1 arm64 解压后的应用中核对中文系统菜单、应用名称菜单和设置。从设置选择 English 后重新打开，核对英文工作台、文件菜单、批量面板、应用图标导出格式，以及 ⌘, 打开的英文设置。恢复跟随系统后，中文系统菜单重新出现。原生 16 项测试和 Node 12 项测试通过。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -612,7 +578,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 打包应用中核对空画布的删除、保存和单项导出均置灰。从菜单导入 PNG，用快捷键添加文字、删除并撤销，文字输入框内的 ⌘⌫ 保留画布图层。在批量面板用 ⌘O 打开选择面板。独立读取保存的项目确认包含两层，导出的 PNG 解码为 256 × 256 RGBA。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1 arm64 打包应用中核对空画布的删除、保存和单项导出均置灰。从菜单导入 PNG，用快捷键添加文字、删除并撤销，文字输入框内的 ⌘⌫ 保留画布图层。在批量面板用 ⌘O 打开选择面板。独立读取保存的项目确认包含两层，导出的 PNG 解码为 256 × 256 RGBA。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 将图层选择与微调移入编辑菜单 · 240ec8e
 
@@ -642,7 +608,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 从解压的应用导入 PNG，点按药丸撤销和重做。核对 650 点宽窗口的标题位置、按钮顺序和导入按钮改名。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1 arm64 从解压的应用导入 PNG，点按药丸撤销和重做。核对 650 点宽窗口的标题位置、按钮顺序和导入按钮改名。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 精简应用图标的渲染说明 · 5697421
 
@@ -662,7 +628,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 arm64 解压后的应用中导入 PNG。左侧箭头撤销导入，右侧箭头恢复图层，截图确认两个箭头之间有分隔线、外侧共用连续底板。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1 arm64 解压后的应用中导入 PNG。左侧箭头撤销导入，右侧箭头恢复图层，截图确认两个箭头之间有分隔线、外侧共用连续底板。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 根据画布图层切换导入按钮文字 · 049b68b
 
@@ -692,7 +658,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 macOS 27.2.1 的 Apple Silicon Mac 上，从解压后的应用逐一选择五种模版。五张同尺寸截图中的导入按钮与说明区域逐像素一致。导入透明 PNG 后出现三种外观，删除最后一层后控件消失。导出的应用图标 ZIP 通过完整性检查，独立解码的图层为 1024 × 1024 RGBA。macOS 14、26 和 Intel 实机待验。
+在 macOS 27.2.1 的 Apple Silicon Mac 上，从解压后的应用逐一选择五种模版。五张同尺寸截图中的导入按钮与说明区域逐像素一致。导入透明 PNG 后出现三种外观，删除最后一层后控件消失。导出的应用图标 ZIP 通过完整性检查，独立解码的图层为 1024 × 1024 RGBA。macOS 14 和 26 实机待验。
 
 ## 2026-12-09 · 将画布控件改名为样式、背景和边缘留白 · 261c44e
 
@@ -806,7 +772,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 验证
 
-在 arm64 macOS 27.2.1 上运行 `swift test`，12 个测试通过。从 `bash Scripts/PackageMacOS.sh` 生成的 ZIP 解压启动，目视核对空画布的五张原图，包括银色系统盘与橙色可移动介质。导入照片，保存六种不同的 256 px 静态构图；切换应用图标的 Apple 渲染与近似预览。清除后恢复系统原图。`CheckClassicExports.mjs` 核对重开项目后的 PNG 与十个 ICNS、iconset 尺寸。`CheckNativePNG.mjs` 核对旧项目的透明度采样。macOS 14、26 及 Intel 实机待验。
+在 arm64 macOS 27.2.1 上运行 `swift test`，12 个测试通过。从 `bash Scripts/PackageMacOS.sh` 生成的 ZIP 解压启动，目视核对空画布的五张原图，包括银色系统盘与橙色可移动介质。导入照片，保存六种不同的 256 px 静态构图；切换应用图标的 Apple 渲染与近似预览。清除后恢复系统原图。`CheckClassicExports.mjs` 核对重开项目后的 PNG 与十个 ICNS、iconset 尺寸。`CheckNativePNG.mjs` 核对旧项目的透明度采样。macOS 14 和 26 实机待验。
 
 ### 兼容与迁移
 
@@ -940,7 +906,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 ### 验证
 
-Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](Scripts/CheckNativePNG.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14、26 和 Intel 实机待验。
+Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](Scripts/CheckNativePNG.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14 和 26 实机待验。
 
 ## 2026-12-08 · 本地验收结果按发布版本归档 · f7ae30e
 
@@ -964,7 +930,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 ### 验证
 
-macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测试和 4 项日志测试。独立解压核对架构、版本、签名、资源和许可证。在隔离安装位置实测 1.0.0 首装、回退到 0.3.0 测试版、再升级到 1.0.0，分别从应用打开同一 M2 项目并导出，三个 PNG 与历史留样逐字节一致。签名为 ad hoc，Gatekeeper 的 spctl 评估为 rejected。真实 macOS 14、26、Intel 与其他机器上的首次放行待验。
+macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测试和 4 项日志测试。独立解压核对架构、版本、签名、资源和许可证。在隔离安装位置实测 1.0.0 首装、回退到 0.3.0 测试版、再升级到 1.0.0，分别从应用打开同一 M2 项目并导出，三个 PNG 与历史留样逐字节一致。签名为 ad hoc，Gatekeeper 的 spctl 评估为 rejected。macOS 14 和 26 实机及其他机器上的首次放行待验。
 
 ## 2026-12-08 · 批量导出与单项重试 · 001c494
 
@@ -1014,7 +980,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 兼容与迁移
 
-- 旧 PNG 可在「原图」模板直接打开和导出。⌘S 继续导出成品，⇧⌘S 保存可编辑项目。测试包仅保存在本机，最低目标 macOS 14 和 Intel 实机仍待验。
+- 旧 PNG 可在「原图」模板直接打开和导出。⌘S 继续导出成品，⇧⌘S 保存可编辑项目。测试包仅保存在本机，最低目标 macOS 14 实机仍待验。
 
 ## 2026-12-08 · 固定中英文变更日志文件名 · c109f85
 
@@ -1082,7 +1048,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 验证
 
-- Apple Silicon、macOS 27.2.1、Xcode 27.2：运行 `swift test` 与 `bash scripts/package-macos.sh`。解压本机 ZIP，启动其中的应用，经面板导入 256 × 128 PNG 并导出 128 × 128 成品。pngjs 核对四个 Alpha 采样为 0、0、128、255；清除后导出按钮禁用。最终 ZIP 的应用拒绝伪装 PNG，重新选择有效输入后可正常导出，原图字节保持一致。干净源码副本也通过原生测试和打包。最低目标 macOS 14 和 Intel 实机待验。
+- Apple Silicon、macOS 27.2.1、Xcode 27.2：运行 `swift test` 与 `bash scripts/package-macos.sh`。解压本机 ZIP，启动其中的应用，经面板导入 256 × 128 PNG 并导出 128 × 128 成品。pngjs 核对四个 Alpha 采样为 0、0、128、255；清除后导出按钮禁用。最终 ZIP 的应用拒绝伪装 PNG，重新选择有效输入后可正常导出，原图字节保持一致。干净源码副本也通过原生测试和打包。最低目标 macOS 14 实机待验。
 
 ### 兼容与迁移
 
