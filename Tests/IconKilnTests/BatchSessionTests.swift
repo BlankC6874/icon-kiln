@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import IconKilnCore
 import XCTest
@@ -55,6 +56,40 @@ final class BatchSessionTests: XCTestCase {
       let batch = BatchSession(template: template, format: .png)
       XCTAssertEqual(batch.replacementDescription, localized("Add each input as a new bottom layer"))
     }
+  }
+
+  func testCancellationPreservesSavedRowsAndRetriesOnlyUnfinishedItems() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let first = root.appendingPathComponent("µ.png")
+    let second = root.appendingPathComponent("μ.svg")
+    try FileManager.default.copyItem(at: fixture, to: first)
+    let vector = fixture.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    try FileManager.default.copyItem(at: vector, to: second)
+    let batch = BatchSession(template: IconProject(), format: .png)
+    // Cancel synchronously on the first success instead of racing the renderer.
+    let observer = batch.$rows.first { $0.first?.state == .success }.sink { _ in batch.cancel() }
+    batch.begin(with: [first, second, fixture])
+    try await waitForBatch(batch)
+    observer.cancel()
+    XCTAssertEqual(batch.rows.map(\.state), [.success, .cancelled, .cancelled])
+    XCTAssertEqual(batch.rows.map(\.input.filename), ["µ.png", "μ-2.png", "alpha-bands.png"])
+    batch.save(to: root.appendingPathComponent("partial.zip"))
+    try await waitForBatch(batch)
+    XCTAssertFalse(batch.hasUnsavedResults)
+    try FileManager.default.removeItem(at: first)
+    batch.retry(batch.rows[1].id)
+    try await waitForBatch(batch)
+    XCTAssertEqual(batch.rows.map(\.state), [.success, .success, .cancelled])
+    XCTAssertTrue(batch.hasUnsavedResults)
+    batch.retry()
+    try await waitForBatch(batch)
+    XCTAssertEqual(batch.successes, 3)
+    batch.save(to: root.appendingPathComponent("complete.zip"))
+    try await waitForBatch(batch)
+    XCTAssertFalse(batch.hasUnsavedResults)
   }
 
   func testSaveTracksPartialBatchAndSuccessfulRetry() async throws {

@@ -8,6 +8,10 @@ final class BatchExportTests: XCTestCase {
     let names = ["logo.png", "LOGO.svg", "logo-2.jpg", "logo.png"]
     let plan = try BatchInput.plan(names.map { URL(fileURLWithPath: $0) }, format: .png)
     XCTAssertEqual(plan.map(\.filename), ["logo.png", "LOGO-2.png", "logo-2-2.png", "logo-3.png"])
+    // Default APFS treats e.g. micro sign and Greek mu as the same filename.
+    let aliases = ["µ.png", "μ.svg", "Straße.jpg", "STRASSE.png", "Σ.png", "ς.svg"]
+    let folded = try BatchInput.plan(aliases.map { URL(fileURLWithPath: $0) }, format: .png)
+    XCTAssertEqual(folded.map(\.filename), ["µ.png", "μ-2.png", "Straße.png", "STRASSE-2.png", "Σ.png", "ς-2.png"])
     XCTAssertThrowsError(try BatchInput.plan([], format: .png))
     XCTAssertThrowsError(
       try BatchInput.plan(Array(repeating: plan[0].source, count: 33), format: .png))
@@ -22,8 +26,10 @@ final class BatchExportTests: XCTestCase {
     template.template = .application
     template.layers = [try IconLayer.importing(app)]
     template.layers[0].scale = 0.75
-    let inputs = try BatchInput.plan([png, app, app], format: .materials)
-    for (input, enabled) in zip(inputs, [true, false, true]) {
+    let inputs = try BatchInput.plan([png, app, app, app, png], format: .materials)
+    for (index, input) in inputs.enumerated() {
+      let enabled = index != 1
+      if index == 3 { template.appBackgroundColor = Ink(237, 105, 40) }
       _ = try await input.write(template: template, format: .materials, to: files.directory, fitAppIcons: enabled)
       let unzip = Process()
       let pipe = Pipe()
@@ -38,9 +44,38 @@ final class BatchExportTests: XCTestCase {
       let layer = try XCTUnwrap((manifest["layers"] as? [[String: Any]])?.first)
       let fitted = enabled && input.source == app
       XCTAssertEqual(layer["appIconBounds"] != nil, fitted)
-      XCTAssertEqual(manifest["backgroundAutomaticGradient"] == nil, fitted)
+      let background = manifest["backgroundAutomaticGradient"] as? String
+      XCTAssertEqual(background == nil, fitted && index < 3)
+      if index >= 3 { XCTAssertEqual(background, template.background.composerColor) }
       XCTAssertEqual(layer["scale"] as? Double, 0.75)
     }
+  }
+
+  func testOverBudgetOrConflictingOutputCannotReplaceEarlierSuccess() async throws {
+    let files = try BatchFiles()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let inputs = try BatchInput.plan([fixture, fixture], format: .png)
+    var template = IconProject()
+    template.template = .original
+    let first = try await inputs[0].write(template: template, format: .png, to: files.directory)
+    let original = files.directory.appendingPathComponent(inputs[0].filename)
+    let bytes = try Data(contentsOf: original)
+    XCTAssertEqual(first, bytes.count)
+    do {
+      _ = try await inputs[1].write(
+        template: template, format: .png, to: files.directory, remainingBytes: first - 1)
+      XCTFail("Expected the quota to reject the second output")
+    } catch { XCTAssertTrue(error is EditorError) }
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: files.directory.path), [inputs[0].filename])
+    _ = try await inputs[1].write(
+      template: template, format: .png, to: files.directory, remainingBytes: first)
+    template.size = 128
+    do {
+      _ = try await inputs[0].write(template: template, format: .png, to: files.directory)
+      XCTFail("A name collision must not replace a completed icon")
+    } catch { XCTAssertEqual((error as? CocoaError)?.code, .fileWriteFileExists) }
+    XCTAssertEqual(try Data(contentsOf: original), bytes)
   }
 
   func testFailedItemCanRetryWithoutChangingSuccessfulItem() async throws {

@@ -122,22 +122,20 @@ final class BatchSession: ObservableObject {
         }
         rows[i].state = .working
         let input = rows[i].input
+        let remainingBytes = BatchFiles.byteLimit - bytes
         let worker = Task.detached { [template, format, fitAppIcons] in
-          try await input.write(template: template, format: format, to: files.directory, fitAppIcons: fitAppIcons)
+          try await input.write(
+            template: template, format: format, to: files.directory, fitAppIcons: fitAppIcons,
+            remainingBytes: remainingBytes)
         }
-        let output = files.directory.appendingPathComponent(input.filename)
         do {
           let size = try await withTaskCancellationHandler(
             operation: { try await worker.value },
             onCancel: { worker.cancel() })
-          try Task.checkCancellation()
-          guard size <= BatchFiles.byteLimit - bytes else {
-            throw EditorError.message(localized("Batch output is limited to 256 MiB. Try a smaller batch."))
-          }
+          // Cancellation after publication only applies to the remaining rows.
           bytes += size
           rows[i].state = .success
         } catch {
-          try? FileManager.default.removeItem(at: output)
           rows[i].state = Task.isCancelled ? .cancelled : .failed(error.localizedDescription)
         }
       }
