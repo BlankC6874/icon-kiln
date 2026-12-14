@@ -13,6 +13,36 @@ final class BatchExportTests: XCTestCase {
       try BatchInput.plan(Array(repeating: plan[0].source, count: 33), format: .png))
   }
 
+  func testBatchUsesEachInputsOwnAppIconBounds() async throws {
+    let files = try BatchFiles()
+    let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let png = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    var template = IconProject()
+    template.template = .application
+    template.layers = [try IconLayer.importing(app)]
+    template.layers[0].scale = 0.75
+    let inputs = try BatchInput.plan([png, app, app], format: .materials)
+    for (input, enabled) in zip(inputs, [true, false, true]) {
+      _ = try await input.write(template: template, format: .materials, to: files.directory, fitAppIcons: enabled)
+      let unzip = Process()
+      let pipe = Pipe()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+      unzip.arguments = ["-p", files.directory.appendingPathComponent(input.filename).path, "Icon-Layers/layers.json"]
+      unzip.standardOutput = pipe
+      try unzip.run()
+      let data = pipe.fileHandleForReading.readDataToEndOfFile()
+      unzip.waitUntilExit()
+      XCTAssertEqual(unzip.terminationStatus, 0)
+      let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+      let layer = try XCTUnwrap((manifest["layers"] as? [[String: Any]])?.first)
+      let fitted = enabled && input.source == app
+      XCTAssertEqual(layer["appIconBounds"] != nil, fitted)
+      XCTAssertEqual(manifest["backgroundAutomaticGradient"] == nil, fitted)
+      XCTAssertEqual(layer["scale"] as? Double, 0.75)
+    }
+  }
+
   func testFailedItemCanRetryWithoutChangingSuccessfulItem() async throws {
     let files = try BatchFiles()
     let root = files.directory.deletingLastPathComponent()

@@ -68,6 +68,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       ]
     case .application:
       return [
+        (localized("Fit an imported Mac app icon"), localized("help.application.import")),
         (localized("Build the icon in layers"), localized("help.application.layers")),
         (localized("Change the background or tint one layer"), localized("help.application.colors")),
         (localized("See how the icon looks in Dark or Mono"), localized("help.application.appearance")),

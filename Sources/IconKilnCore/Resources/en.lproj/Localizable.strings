@@ -83,6 +83,9 @@
 "Icon Kiln %@ is up to date." = "Icon Kiln %@ is up to date.";
 "Icon Preview" = "Icon Preview";
 "Import Artwork…" = "Import Artwork…";
+"Import" = "Import";
+"Automatically fit app icons" = "Automatically fit app icons";
+"In App Icon, fit newly imported .app icons to the frame and use no background color by default." = "In App Icon, fit newly imported .app icons to the frame and use no background color by default.";
 "Install a compatible version of Icon Composer in Applications." = "Install a compatible version of Icon Composer in Applications.";
 "Installed version: %@" = "Installed version: %@";
 "Invalid layer settings." = "Invalid layer settings.";
@@ -192,6 +195,7 @@
 "One Mac icon with several sizes" = "One Mac icon with several sizes";
 "A folder of images at standard sizes" = "A folder of images at standard sizes";
 "A design you can edit again" = "A design you can edit again";
+"Fit an imported Mac app icon" = "Fit an imported Mac app icon";
 "Build the icon in layers" = "Build the icon in layers";
 "Change the background or tint one layer" = "Change the background or tint one layer";
 "See how the icon looks in Dark or Mono" = "See how the icon looks in Dark or Mono";
@@ -225,6 +229,7 @@
 "help.formats.icns" = "Choose ICNS and export a single .icns file. It contains ten standard Mac icon representations from 16 to 1024 pixels. The canvas shows the largest one, even if your previous PNG was 64 px.";
 "help.formats.iconset" = "Choose iconset ZIP when you need the individual images. Unzip it to get ten PNGs with standard names inside Icon.iconset. Switching back to PNG restores your last PNG size.";
 "help.formats.editable" = "Use Save Project… to reopen the layers in Icon Kiln. To edit an app icon in Icon Composer, select the App Icon template and export App Icon ZIP. That template also offers Layer Assets ZIP for handing over the separate artwork.";
+"help.application.import" = "Drag a Mac app (.app) from Finder and select App Icon. The artwork fits the frame proportionally and Background defaults to None. To keep the original margins, turn off Automatically fit app icons under Settings → Import, then import the app on a fresh canvas. Changing this setting leaves existing layers and custom colors intact.";
 "help.application.layers" = "Open a background illustration, then use Add Layers… to place a foreground logo above it. Select App Icon in Templates. A compatible Icon Composer in Applications supplies the Apple preview. If rendering fails, install or update Icon Composer, then click Retry at the bottom of the preview pane. The two layered ZIP formats can still be exported without an Apple preview.";
 "help.application.colors" = "Under Canvas, set Background to None to let Apple render the backplate. Choose Color and click the swatch to set a background behind the layers. For a one-color logo, select only its layer, turn on Tint Icon Layer and pick a Layer Fill. The tint follows the visible shape of that layer.";
 "help.application.appearance" = "Once you add a layer to the App Icon template, look under Canvas in the inspector. For a dark macOS 27 icon, set Style to macOS 27 and Preview Appearance to Dark. When the preview finishes updating, export a PNG to save the dark icon. ICNS and iconset use the same appearance.";

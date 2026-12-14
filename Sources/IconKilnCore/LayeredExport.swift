@@ -43,6 +43,9 @@ enum LayeredExport {
           "fillFrame": layer.fillFrame, "removeBackground": layer.removeBackground,
         ]
         if let tint = layer.composerTint { record["solid"] = tint.composerColor }
+        if let bounds = layer.appIconBounds {
+          record["appIconBounds"] = ["x": bounds.minX, "y": bounds.minY, "width": bounds.width, "height": bounds.height]
+        }
         switch layer.content {
         case .text(let value): record["text"] = value
         case .image(let data):
@@ -104,8 +107,9 @@ enum LayeredExport {
     }
     var canvas = project
     canvas.layers = [layer]
-    canvas.template = .original
-    canvas.transparent = true
-    return (try canvas.render(edge: IconProject.canvasEdge), "png")
+    // Keep the same framing as the preview. Composer supplies the tint and fill.
+    canvas.layers[0].composerTint = nil
+    canvas.hasAppBackground = false
+    return (try canvas.render(edge: IconProject.canvasEdge, layeredPreview: true), "png")
   }
 }
