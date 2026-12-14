@@ -28,7 +28,7 @@ The four templates in the current source build are App Icon, Folder, Document an
 
 **Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Document Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
 
-**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Media Style**. The canvas remembers your choices for Document and Storage Media separately.
+**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Media Style**. Artwork is centered on the drive face above the thick bottom edge. The canvas remembers your choices for Document and Storage Media separately. Existing drive projects retain their saved composition.
 
 | What you want | How to make it |
 | --- | --- |

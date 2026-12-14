@@ -144,6 +144,44 @@ final class IconProjectTests: XCTestCase {
     }
   }
 
+  func testDriveFrameCentersOnTheFaceAndKeepsExistingCompositions() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let context = try Artwork.bitmap(1024, 1024)
+    var project = IconProject()
+    var photo = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    photo.y = -0.04
+    photo.fillFrame = true
+    project.layers = [photo, IconLayer(name: "A", content: .text("A"))]
+    project.padding = 0.08
+
+    for style in TemplateFamily.storage.styles {
+      project.template = style
+      let frame = try project.systemArtwork(in: context)
+      XCTAssertEqual(frame.midX, 512)
+      XCTAssertEqual(1024 - frame.midY, 458)
+      try project.save(to: file)
+      let current = try IconProject.open(file)
+      XCTAssertEqual(try current.systemArtwork(in: context), frame)
+
+      // Remove the alignment field to reproduce the previous project format.
+      var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+        from: Data(contentsOf: file), format: nil) as? [String: Any])
+      fields.removeValue(forKey: "centersOnDriveFace")
+      try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: file)
+      var legacy = try IconProject.open(file)
+      XCTAssertEqual(legacy.layers, project.layers)
+      XCTAssertEqual(try legacy.systemArtwork(in: context), frame.offsetBy(dx: 0, dy: -47))
+      let original = try legacy.render(edge: 256)
+      XCTAssertNotEqual(original, try current.render(edge: 256))
+      legacy.template = .systemDocument
+      try legacy.save(to: file)
+      var reopened = try IconProject.open(file)
+      reopened.template = style
+      XCTAssertEqual(try reopened.render(edge: 256), original)
+    }
+  }
+
   func testAppIconFormatAndAppearanceSurviveReopening() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
