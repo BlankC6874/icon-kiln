@@ -448,13 +448,15 @@ private struct EditorView: View {
     }
     .pickerStyle(.segmented)
     .accessibilityHint(appearanceHelp)
-    return adaptivePicker(title, picker: picker)
+    // Apply hover feedback to the picker itself. A hit region around the stacked
+    // label and control can make AppKit draw the segments over the label.
     .contentShape(Rectangle())
     .onHover { hoveringAppearance = $0 }
     .anchorPreference(key: InspectorHelp.self, value: .bounds) {
       hoveringAppearance ? InspectorHelp.Tip(anchor: $0, reason: appearanceHelp) : nil
     }
     .onDisappear { hoveringAppearance = false }
+    return adaptivePicker(title, picker: picker)
   }
 
   private var appBackgroundPicker: some View {
@@ -466,14 +468,16 @@ private struct EditorView: View {
     }
     .pickerStyle(.segmented)
     .accessibilityHint(hint)
-    return HStack {
-      adaptivePicker(label, picker: picker).help(hint)
+    .help(hint)
+    let controls = HStack {
+      picker
       if session.project.hasAppBackground {
         ColorPicker(localized("Background Color"), selection: color(setting(\.appBackgroundColor)),
                     supportsOpacity: false)
           .labelsHidden()
       }
     }
+    return adaptivePicker(label, picker: controls)
   }
 
   private func inspectorPane(appImage: Data?, appCaption: String?) -> some View {
