@@ -29,6 +29,17 @@ jobs:
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
           swift --version
+      # The Intel VM's Metal device can crash IconServices before it answers
+      # NSWorkspace. See https://github.com/actions/runner-images/issues/14751.
+      # Limit the logging workaround to the agent's launch on the disposable VM.
+      - name: Start IconServices on the hosted Intel GPU
+        if: matrix.runner == 'macos-26-intel' && runner.environment == 'github-hosted'
+        timeout-minutes: 1
+        run: |
+          service="gui/$(id -u)/com.apple.iconservices.iconservicesagent"
+          launchctl setenv MTL_ERROR_MODE nslog
+          trap 'launchctl unsetenv MTL_ERROR_MODE' EXIT
+          launchctl kickstart -k "$service"
       - name: Run Swift tests
         run: |
           if [[ "$(uname -m)" == x86_64 ]]; then
