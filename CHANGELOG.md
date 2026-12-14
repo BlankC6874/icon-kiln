@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 核对 1.0.2 发布文件并推进验收归档 · 51fa130
+
+### 工作内容
+
+[验收目录脚本](Scripts/NewTestRun.mjs)现在将后续记录放入 1.0.3 目录。应用版本仍为 1.0.2（构建 4）。
+
+### 验证
+
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971)在 macOS 15、26 的 Apple Silicon 及 macOS 26 的 Intel 托管环境通过测试和打包。重新下载 [1.0.2 正式版](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)的四个附件，核对摘要和签名，源码包的 83 个文件与发布提交逐字节一致。实机上 1.0.1 检查更新时提示 1.0.2 可用，解压的 1.0.2 显示已是最新版。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 1.0.3 下，旧目录保留原路径。
+
 ## 2026-12-14 · 将 Intel 托管环境的渲染设置限定到图标代理 · b5a22fd
 
 ### 工作内容

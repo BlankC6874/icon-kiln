@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Verify the 1.0.2 release and advance the test archive · 51fa130
+
+### Changes
+
+The [test run script](Scripts/NewTestRun.mjs) now files new runs under 1.0.3. The application stays at 1.0.2 (build 4).
+
+### Verification
+
+[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971) passed tests and packaging on hosted Apple silicon with macOS 15 and 26 and Intel with macOS 26. Downloaded all four [release assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) and verified their digests and the app signature. All 83 archived source files matched the release commit byte for byte. Checking for updates in 1.0.1 offered 1.0.2. The downloaded build reported that it was up to date. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.3 and left earlier runs in place.
+
 ## 2026-12-14 · Scope Intel runner compatibility to the icon agent · b5a22fd
 
 ### Changes
