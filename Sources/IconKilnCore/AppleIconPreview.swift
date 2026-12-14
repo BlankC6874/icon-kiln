@@ -15,13 +15,43 @@ public struct AppleIconPreview: Sendable {
     }
   }
 
+  // ictool renders the face edge to edge. Finder displays a smaller face
+  // inside the same pixel dimensions. Always scale from the unframed render.
+  private let face: CGImage
   public let png: Data
   public let version: String
+
+  init(png: Data, version: String) throws {
+    let source = try Artwork.rasterSource(png)
+    let edge = IconProject.canvasEdge
+    guard let face = CGImageSourceCreateImageAtIndex(source, 0, nil),
+      face.width == edge, face.height == edge
+    else { throw PNGError.renderFailed }
+    self.face = face
+    self.png = try Self.framedPNG(face, edge: edge)
+    self.version = version
+  }
+
+  // Finder and Calculator on macOS 27: 100 px per side at 1024 px.
+  // Round the inset down to whole pixels, including 1 px at 16 and 12 at 128.
+  public static func faceEdge(at edge: Int) -> Int {
+    let inset = edge * 100 / IconProject.canvasEdge
+    return edge - 2 * inset
+  }
+
+  private static func framedPNG(_ face: CGImage, edge: Int) throws -> Data {
+    let side = faceEdge(at: edge)
+    let inset = (edge - side) / 2
+    let canvas = try Artwork.bitmap(edge, edge, colorSpace: face.colorSpace)
+    canvas.draw(face, in: CGRect(x: inset, y: inset, width: side, height: side))
+    guard let image = canvas.makeImage() else { throw PNGError.renderFailed }
+    return try Artwork.png(image)
+  }
 
   public func png(at edge: Int) throws -> Data {
     guard (1...IconProject.canvasEdge).contains(edge) else { throw PNGError.invalidSize }
     if edge == IconProject.canvasEdge { return png }
-    return try Artwork.png(Artwork.image(png, maximum: edge))
+    return try Self.framedPNG(face, edge: edge)
   }
 
   public static func render(_ project: IconProject, generation: Int, appearance: Appearance)
@@ -58,12 +88,7 @@ public struct AppleIconPreview: Sendable {
         String(edge),
         "--scale", "1", "--design-generation", String(generation),
       ])
-    let data = try Data(contentsOf: output)
-    let source = try Artwork.rasterSource(data)
-    guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil), image.width == edge,
-      image.height == edge
-    else { throw PNGError.renderFailed }
-    return Self(png: data, version: "\(version.release) (\(version.build))")
+    return try Self(png: Data(contentsOf: output), version: "\(version.release) (\(version.build))")
   }
 
   private static func run(_ executable: URL, arguments: [String], stdout: URL? = nil) async throws {
