@@ -30,6 +30,12 @@ jobs:
           xcrun --sdk macosx --show-sdk-version
           swift --version
       - name: Run Swift tests
-        run: swift test
+        run: |
+          if [[ "$(uname -m)" == x86_64 ]]; then
+            # Isolate each XCTest in its own process and log individual test names.
+            swift test --parallel --num-workers 2
+          else
+            swift test
+          fi
       - name: Build and verify the native app archive
         run: bash Scripts/PackageMacOS.sh
