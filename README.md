@@ -4,7 +4,7 @@
 
 简体中文 · [English](README_en.md) · [变更日志](CHANGELOG.md)
 
-把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是原生 macOS 编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
+把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
 **[下载 1.0.2 · Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.2/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2)
 
@@ -13,7 +13,7 @@
 ## 安装、更新与回退
 
 1. 在发布页下载应用 ZIP 和同名的 `.sha256` 文件。在下载目录运行下方命令，看到 `OK` 后解压，将 **Icon Kiln.app** 拖入「应用程序」。
-2. **正式包为 arm64，使用临时签名，未经 Apple 公证。** 最低部署目标为 macOS 14，本次在 Apple Silicon、macOS 27.2.1 实机验收。macOS 14、26 和 Intel 实机待验。若 macOS 阻止首次启动，核对来源和校验值后，可按系统说明在「隐私与安全性」中确认打开。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
+2. **正式包仅适用于搭载 Apple 芯片（arm64）的 Mac，最低系统要求为 macOS 14。** 已在 macOS 27.2.1 实机验收，macOS 14 和 26 实机待验。应用使用临时签名，未经 Apple 公证。若 macOS 阻止首次启动，核对来源和校验值后，可按系统说明在「隐私与安全性」中确认打开。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
 3. 升级前，先备份项目和旧版 ZIP。退出应用后替换为 1.0.2，旧项目会保留原有构图。需要回退时，请换回旧版并打开升级前的项目备份。
 
 **项目兼容性。** 使用 DMG 安装包、新的盘面对齐方式、自动贴合的应用图层或手选「无色」背景时，项目会存为 v2 格式，需要 1.0.2 或更新版本才能打开，避免旧版悄悄改变构图。其他项目仍使用 v1 格式。
@@ -62,7 +62,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## 从源码构建和检查
 
-在装有 Xcode 和 macOS SDK 的 Mac 上，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
+在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
 
 ```sh
 swift test
@@ -111,7 +111,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .github/                                # GitHub 自动化配置
 │   └── workflows/                          # PR 和主分支的持续集成任务
 │       ├── changelog.yml                   # 校验变更日志及 PR 中的条目链接
-│       ├── macos.yml                       # 在 Apple Silicon 和 Intel 上运行原生测试并校验打包结果
+│       ├── macos.yml                       # 在 macOS 15 和 26 的 Apple 芯片环境运行测试并校验应用包
 │       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
 ├── docs/                                   # 面向用户的说明素材
 │   └── images/                             # 发行首页所用的工作台截图
@@ -223,4 +223,4 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 
 ## 许可证与源码
 
-按 [GPL-3.0-only](LICENSE) 分发。每个正式版本随附同标签的源码和构建脚本，素材与依赖归属见 [NOTICE.md](NOTICE.md)。上述源码命令生成本机架构的应用、ZIP 和校验文件。维护者可运行 `bash Scripts/CheckMacOSPackage.sh dist/macos` 独立复核归档内的签名、架构、版本、图标和许可证。
+按 [GPL-3.0-only](LICENSE) 分发。每个正式版本随附同标签的源码和构建脚本，素材与依赖归属见 [NOTICE.md](NOTICE.md)。上述命令在 Apple 芯片 Mac 上生成 arm64 应用、ZIP 和校验文件。维护者可运行 `bash Scripts/CheckMacOSPackage.sh dist/macos` 独立复核归档内的签名、架构、版本、图标和许可证。

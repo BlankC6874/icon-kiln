@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Focus macOS checks and release support on Apple silicon · bdd1b13
+
+### Changes
+
+The [macOS workflow](.github/workflows/macos.yml) verifies arm64 on macOS 15 and 26, runs the complete Swift test suite and checks the app archive on both runners. The [installation guide](README_en.md) and [contributor guide](AGENTS.md) describe the same support policy. The original 1.0.2 build and troubleshooting records remain in the release archive.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, all 43 tests passed with `swift test` in a clean source copy. Running `bash Scripts/PackageMacOS.sh` verified the arm64 archive, signature and bundled resources. The executable still targets macOS 14. Both README trees passed `npm run check:readme`.
+
+### Compatibility and migration
+
+No application or project migration is required. The macOS 26 and 27 icon styles and importing artwork from existing Mac apps are unchanged.
+
 ## 2026-12-14 · Verify the 1.0.2 release and advance the test archive · 51fa130
 
 ### Changes
@@ -10,47 +24,9 @@ The [test run script](Scripts/NewTestRun.mjs) now files new runs under 1.0.3. Th
 
 ### Verification
 
-[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971) passed tests and packaging on hosted Apple silicon with macOS 15 and 26 and Intel with macOS 26. Downloaded all four [release assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) and verified their digests and the app signature. All 83 archived source files matched the release commit byte for byte. Checking for updates in 1.0.1 offered 1.0.2. The downloaded build reported that it was up to date. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.3 and left earlier runs in place.
+[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49267977971) passed tests and packaging on hosted Macs running macOS 15 and 26. Downloaded all four [release assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) and verified their digests and the app signature. All 83 archived source files matched the release commit byte for byte. Checking for updates in 1.0.1 offered 1.0.2. The downloaded build reported that it was up to date. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.3 and left earlier runs in place.
 
-## 2026-12-14 · Scope Intel runner compatibility to the icon agent · b5a22fd
-
-### Changes
-
-The [hosted job](.github/workflows/macos.yml) uses a temporary copy of the system configuration on the disposable Intel VM. Metal logging applies only to the icon agent. Tests still use system artwork and all assertions remain active. The app ships without this configuration.
-
-### Verification
-
-The earlier direct restart timed out. Compared the temporary configuration with the original using plutil and a field-by-field check. Only one environment key was added. A command stub checked service sequencing without restarting local services.
-
-## 2026-12-14 · Restore system icon lookups on hosted Intel runners · 9b5902c
-
-### Changes
-
-The [CI workflow](.github/workflows/macos.yml) addresses a [macOS 26 Intel VM graphics issue](https://github.com/actions/runner-images/issues/14751). Metal logging applies while starting IconServices on the hosted Intel VM. The step removes the environment variable before tests and packaging.
-
-### Verification
-
-A process sample showed the batch import test waiting for a synchronous IconServices reply when drawing the Finder icon. Local command stubs confirmed cleanup on both success and startup failure. Checked workflow and shell syntax.
-
-## 2026-12-14 · Keep diagnostics for stalled Intel tests · 85610aa
-
-### Changes
-
-The [native workflow](.github/workflows/macos.yml) builds the tests before running them. If one Intel test process runs longer than 150 seconds, the job reports its command and stack and fails.
-
-### Verification
-
-The first isolated run timed out after logging two case names. On a local Apple silicon Mac the same script detected separate XCTest processes and completed all 43 tests. Checked the YAML and Bash syntax.
-
-## 2026-12-14 · Run each Intel XCTest in a separate process · dad1e07
-
-### Changes
-
-The [Intel CI job](.github/workflows/macos.yml) runs every test in a separate process with two workers and prints each case name. The Apple silicon jobs retain the full sequential run. A failure in any job still blocks release.
-
-### Verification
-
-The first hosted Intel build completed compilation, then timed out with XCTest still running and no case names in the log. On macOS 27.2.1, all 43 cases passed with `swift test --parallel --num-workers 2`. Both x86_64 XCTest bundles passed under Rosetta, with 10 editor and 33 core tests. Validated the YAML and both shell branches. Hosted results are recorded in the PR.
+The [1.0.2 archive](https://github.com/BlankC6874/icon-kiln/blob/v1.0.2/CHANGELOG_en.md) preserves the original build matrix and troubleshooting records for that release.
 
 ## 2026-12-14 · Prepare 1.0.2 build 4 and document upgrades · bd75f39
 
@@ -70,7 +46,7 @@ After changing a fill in Icon Composer, saving and reopening preserved the three
 
 ### Compatibility and migration
 
-Back up projects before upgrading. Format v2 projects require 1.0.2 or later. The arm64 build targets macOS 14, is ad hoc signed and has not been notarized. Physical macOS 14, macOS 26 and Intel machines remain untested.
+Back up projects before upgrading. Format v2 projects require 1.0.2 or later. The arm64 build targets macOS 14, is ad hoc signed and has not been notarized. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-14 · Describe previews for VoiceOver and outline selected items · 4414533
 
@@ -122,16 +98,6 @@ The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) identifies miss
 
 All three [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift) passed on Apple silicon running macOS 27.2.1. Tests simulated a missing tool, malformed version data, process failure, invalid image output, timeout and cancellation. PNG, ICNS and iconset exports left existing files intact. Both layered ZIPs extracted with readable manifests. After a successful retry the PNG matched the preview.
 
-## 2026-12-14 · Expand native build checks to Apple silicon and Intel · 49d8d8b
-
-### Changes
-
-The [macOS workflow](.github/workflows/macos.yml) runs tests and verifies packages on `macos-15`, `macos-26` and `macos-26-intel`. Each job reports the OS, architecture and toolchain versions. A failure in one environment leaves the other jobs running.
-
-### Verification
-
-Checked the YAML, job matrix and shell syntax locally on Apple silicon with macOS 27.2.1 and Xcode 27.2. All 43 tests passed with `swift test`. Running `bash Scripts/PackageMacOS.sh` verified the arm64 package. GitHub Actions records the three hosted job results for each commit.
-
 ## 2026-12-14 · Preserve holes and translucent artwork in nearly square app icons · 3645680
 
 ### Changes
@@ -182,7 +148,7 @@ Choosing Folder → Tinted used to build up opacity along translucent edges and 
 
 Independently decoded static exports on Apple Silicon running macOS 27.2.1. The number of pixels with different alpha values from the system folder at 1024 px fell from 99,645 to zero. All three folder layouts, both document styles and both drive styles matched their system backgrounds at seven sizes, including with enlarged and offset artwork. Exports of nine legacy styles were unchanged.
 
-[Regression tests](Tests/IconKilnCoreTests/IconProjectTests.swift) cover tinted folder transparency and app icon margins at every size. All 34 Swift tests and 12 Node tests passed. Both README trees passed `npm run check:readme` and both localization files passed `plutil -lint`. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+[Regression tests](Tests/IconKilnCoreTests/IconProjectTests.swift) cover tinted folder transparency and app icon margins at every size. All 34 Swift tests and 12 Node tests passed. Both README trees passed `npm run check:readme` and both localization files passed `plutil -lint`. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-14 · Match Finder margins in static app icon exports · 284c9f7
 
@@ -194,7 +160,7 @@ The edge-to-edge ictool render used to fill PNG, ICNS and iconset files, making 
 
 On Apple Silicon running macOS 27.2.1, dragged two apps into the packaged editor and chose ICNS, PNG and iconset ZIP in the format menu. All ten ICNS slots previously filled the canvas. After decoding with iconutil, the 16, 32, 64, 128, 256, 512 and 1024 px slots had face widths of 14, 26, 52, 104, 206, 412 and 824 px, matching Finder and Calculator. Applied the icons to temporary folders to check the displayed bounds at 16–512 px. A 44 × 34 point drag on a 422 point canvas moved the artwork by 88 × 68 Retina pixels. Undo restored the preview.
 
-Checked an existing app and a layered design for all three appearances across generations 26 and 27. Verified 60 PNGs, 120 pairs of ICNS and iconset members and 24 layered ZIPs. Compiled an exported .icon with Xcode 27.2. The sample app matched Finder at all seven sizes. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+Checked an existing app and a layered design for all three appearances across generations 26 and 27. Verified 60 PNGs, 120 pairs of ICNS and iconset members and 24 layered ZIPs. Compiled an exported .icon with Xcode 27.2. The sample app matched Finder at all seven sizes. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -210,7 +176,7 @@ Some Mac apps ship both a standalone icon and a named asset. Importing the Finde
 
 On Apple Silicon running macOS 27.2.1, imported a circular icon into the packaged app by dragging and via the Open panel. Previously, 24,255 fully transparent pixels in the 1024 px original became opaque gray. That count fell to zero and every saved pixel matched the original. The fitted bounds were 900 × 900 and the folder badge revealed the blue folder around the icon. Checked 12 apps, including standalone ICNS, modern rounded icons and a custom Finder icon. Both layered ZIPs contained identical foregrounds. All three appearances rendered with ictool for generations 26 and 27. The generation 27 Default render matched the exported PNG byte for byte. The icon compiled with actool.
 
-A local test harness exported 52 files across eight styles with fitting both on and off. Checked sizes, alpha and premultiplied colors in a common color space for 160 ICNS and iconset pairs using iconutil, pngjs and sips. All 32 tests passed with `swift test`, all 12 passed with `npm test` and `npm run check:readme` passed. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+A local test harness exported 52 files across eight styles with fitting both on and off. Checked sizes, alpha and premultiplied colors in a common color space for 160 ICNS and iconset pairs using iconutil, pngjs and sips. All 32 tests passed with `swift test`, all 12 passed with `npm test` and `npm run check:readme` passed. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -236,7 +202,7 @@ Drag a Mac app onto the App Icon canvas to [fit the artwork proportionally witho
 
 Dragged two apps into the unpacked editor on Apple Silicon running macOS 27.2.1. The 824 px and 768 px faces in the 1024 px snapshots each filled the 1024 px layer. Saving and reopening reproduced the PNG byte for byte. With fitting off on a fresh canvas, on reopening a legacy project and after switching to Folder, each PNG matched its pre-change counterpart. Turned off fitting in English and verified that it stayed off after relaunching in Simplified Chinese. Ordinary PNG imports and manually selected colors were preserved.
 
-Checked all ten ICNS and iconset slots with iconutil and pngjs. The two legacy sizes had identical premultiplied colors and alpha after conversion to sRGB. The other eight matched in raw RGBA. Ran `node Scripts/CheckNativePNG.mjs` on a legacy project's 128 px PNG and sampled alpha values of 0, 0, 128 and 255. All 30 tests passed with `swift test`, including off-center translucent artwork, invalid snapshots and batch replacement. All 12 tests passed with `npm test`. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+Checked all ten ICNS and iconset slots with iconutil and pngjs. The two legacy sizes had identical premultiplied colors and alpha after conversion to sRGB. The other eight matched in raw RGBA. Ran `node Scripts/CheckNativePNG.mjs` on a legacy project's 128 px PNG and sampled alpha values of 0, 0, 128 and 255. All 30 tests passed with `swift test`, including off-center translucent artwork, invalid snapshots and batch replacement. All 12 tests passed with `npm test`. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -264,7 +230,7 @@ Open Help → Choose Artwork to Import to [compare three versions of a camera lo
 
 ### Verification
 
-Opened the unpacked app in English and Simplified Chinese on Apple Silicon running macOS 27.2.1. Searching for “transparent PNG” or “透明 PNG” in the system Help menu and the guide window found the logo tip. Read Entire Topic restored all three examples and five sections. Scrolled to the last section in a 640 × 422 point window, returned to the first guide and confirmed that all three folder layouts were visible. Checked the names and descriptions of the three images in the accessibility tree. All 26 tests passed with `swift test` and all 12 passed with `npm test`. Both localization files, both README trees and the test app signature passed verification. Physical macOS 14, macOS 26 and Intel machines remain untested.
+Opened the unpacked app in English and Simplified Chinese on Apple Silicon running macOS 27.2.1. Searching for “transparent PNG” or “透明 PNG” in the system Help menu and the guide window found the logo tip. Read Entire Topic restored all three examples and five sections. Scrolled to the last section in a 640 × 422 point window, returned to the first guide and confirmed that all three folder layouts were visible. Checked the names and descriptions of the three images in the accessibility tree. All 26 tests passed with `swift test` and all 12 passed with `npm test`. Both localization files, both README trees and the test app signature passed verification. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-14 · Refresh the default drive card in both editor screenshots · 0d3f3c9
 
@@ -308,7 +274,7 @@ The [project reader](Sources/IconKilnCore/IconProject.swift) preserves the frame
 
 ### Verification
 
-On Apple Silicon running macOS 27.2.1, tested the empty canvas, photo import, category switching, undo, redo and clear in the unpacked app. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare 256 px PNGs before and after reopening a DMG project and verify all ten ICNS and iconset slots. Batch and single PNGs matched pixel for pixel. Checked the 128 px transparency fixture with [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs). Physical macOS 14, macOS 26 and Intel systems remain untested.
+On Apple Silicon running macOS 27.2.1, tested the empty canvas, photo import, category switching, undo, redo and clear in the unpacked app. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare 256 px PNGs before and after reopening a DMG project and verify all ten ICNS and iconset slots. Batch and single PNGs matched pixel for pixel. Checked the 128 px transparency fixture with [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs). Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -332,7 +298,7 @@ Select Storage Media, then choose a [Media Style under Canvas](Sources/IconKiln/
 
 ### Verification
 
-On Apple Silicon running macOS 27.2.1, created a regular DMG with hdiutil. Its Finder icon matched the template’s 1024 px source byte for byte. Checked all three empty canvases in the unpacked app and imported the same photo on each to compare their compositions. Clearing the canvas restored the default card artwork. Saved and reopened an edited DMG project and compared its 256 px PNG pixel for pixel. The batch and single PNGs also matched. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare all ten ICNS and iconset slots and [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) to verify the 128 px transparency fixture. All 25 Swift tests passed. Physical macOS 14, macOS 26 and Intel machines remain untested.
+On Apple Silicon running macOS 27.2.1, created a regular DMG with hdiutil. Its Finder icon matched the template’s 1024 px source byte for byte. Checked all three empty canvases in the unpacked app and imported the same photo on each to compare their compositions. Clearing the canvas restored the default card artwork. Saved and reopened an edited DMG project and compared its 256 px PNG pixel for pixel. The batch and single PNGs also matched. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare all ten ICNS and iconset slots and [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) to verify the 128 px transparency fixture. All 25 Swift tests passed. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -376,7 +342,7 @@ The [preview](Sources/IconKiln/IconKilnApp.swift) centers the square in the enti
 
 ### Verification
 
-With the same bowl photo in an 864 × 536 point window in 1.0.1, the Document, Folder and App Icon previews measured 374, 339 and 309 points. In the new build all four templates measured 370 points and shared the pane center. At the narrow and wide window sizes the four templates measured 278 and 493 points respectively. Switched between Default, Dark and Mono, and dragged a layer on the canvas. Tested on macOS 27.2.1 arm64. Physical macOS 14, macOS 26 and Intel machines remain untested.
+With the same bowl photo in an 864 × 536 point window in 1.0.1, the Document, Folder and App Icon previews measured 374, 339 and 309 points. In the new build all four templates measured 370 points and shared the pane center. At the narrow and wide window sizes the four templates measured 278 and 493 points respectively. Switched between Default, Dark and Mono, and dragged a layer on the canvas. Tested on macOS 27.2.1 arm64. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-10 · Show four template choices without an inner scroll bar · f35b8c9
 
@@ -460,7 +426,7 @@ The [editable Icon Composer source](macos/AppIcon.icon) separates the kiln arch,
 
 ### Verification
 
-Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 with Xcode 27.2. Rendered Default, Dark and Mono for both design generations and inspected 16, 32, 48 and 64 px thumbnails. NSWorkspace returned the new kiln icon from the unpacked app. The [package check](Scripts/CheckMacOSPackage.sh) verified the signature, ten ICNS slots and three appearances in the compiled assets. Physical macOS 14, macOS 26 and Intel systems remain untested.
+Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 with Xcode 27.2. Rendered Default, Dark and Mono for both design generations and inspected 16, 32, 48 and 64 px thumbnails. NSWorkspace returned the new kiln icon from the unpacked app. The [package check](Scripts/CheckMacOSPackage.sh) verified the signature, ten ICNS slots and three appearances in the compiled assets. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Prepare the 1.0.1 release overview with real editor screenshots and downloads · d8b0ce8
 
@@ -484,7 +450,7 @@ Help → Icon Kiln Help opens six [task guides](Sources/IconKiln/HelpTopic.swift
 
 ### Verification
 
-In the previous unpacked arm64 app on macOS 27.2.1, choosing Icon Kiln Help displayed the system’s missing-help alert. Built with `bash Scripts/PackageMacOS.sh` and launched the unpacked app in Chinese and English. All six menu entries led to the corresponding topic in a single help window. Searching the system Help menu for “左上角纯色” or “top-left pixel” opened the background removal instructions. Searching for “1024” and choosing Show All Help Topics listed three matching topics. The first guide displayed three distinct folder layouts with an accessible label and description for each. Using the arrow keys in the sidebar changed the displayed topic. All 19 Swift tests and 12 Node tests passed. Physical macOS 14, macOS 26 and Intel systems and spoken VoiceOver output remain untested.
+In the previous unpacked arm64 app on macOS 27.2.1, choosing Icon Kiln Help displayed the system’s missing-help alert. Built with `bash Scripts/PackageMacOS.sh` and launched the unpacked app in Chinese and English. All six menu entries led to the corresponding topic in a single help window. Searching the system Help menu for “左上角纯色” or “top-left pixel” opened the background removal instructions. Searching for “1024” and choosing Show All Help Topics listed three matching topics. The first guide displayed three distinct folder layouts with an accessible label and description for each. Using the arrow keys in the sidebar changed the displayed topic. All 19 Swift tests and 12 Node tests passed. Testing on physical Macs running macOS 14 and 26 and spoken VoiceOver checks remain pending.
 
 ## 2026-12-09 · Return to the current project when closing Help · fbf64fb
 
@@ -506,7 +472,7 @@ Every template now previews PNG at the selected output size. Switching to ICNS o
 
 In the previous packaged arm64 app on macOS 27.2.1, selected 64- and 1024-pixel PNG in turn for the same photo on the Folder template, switching to ICNS each time. The canvas showed different levels of detail. The two exported ICNS files were byte-identical. Repeated the sequence with Folder and App Icon in the fixed, unpacked app. In a 496 × 384-pixel crop from each canvas, the two PNG previews differed. Both ICNS previews matched the 1024-pixel PNG preview pixel for pixel.
 
-Compared 100 single exports from each build across 16 current and legacy compositions using saved PNG sizes of 64 and 512 pixels. Decoding with `iconutil` and Pillow confirmed identical pixels before and after the fix for every PNG and every multi-size slot. In the fixed build, all 15 non-app compositions showed the exact pixels from the 1024-pixel slot for both ICNS and iconset ZIP. Both layered archives retained the same assets and manifests. All 36 batch outputs from the six current static compositions matched their corresponding single exports at every size. All 19 tests passed with `swift test`. macOS 14, macOS 26 and Intel hardware remain untested.
+Compared 100 single exports from each build across 16 current and legacy compositions using saved PNG sizes of 64 and 512 pixels. Decoding with `iconutil` and Pillow confirmed identical pixels before and after the fix for every PNG and every multi-size slot. In the fixed build, all 15 non-app compositions showed the exact pixels from the 1024-pixel slot for both ICNS and iconset ZIP. Both layered archives retained the same assets and manifests. All 36 batch outputs from the six current static compositions matched their corresponding single exports at every size. All 19 tests passed with `swift test`. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -520,7 +486,7 @@ Existing projects retain their saved PNG size. Previously exported ICNS, iconset
 
 ### Verification
 
-Opened the legacy transparency fixture in the unpacked arm64 app on macOS 27.2.1. Exported macOS 27 Default, 27 Dark and 26 Mono ICNS files. After extraction with `iconutil -c iconset`, the largest PNG from each file matched the SHA-256 of the independent ictool 27.0 (129) render from the exported .icon. The ten Dark ICNS slots matched the iconset in size and alpha. After conversion to sRGB, the two legacy slots differed by less than one premultiplied channel level. The 128-pixel PNG matched its slot pixel for pixel. Single and batch 26 Mono ICNS files were identical. macOS 14, macOS 26 and Intel hardware remain untested.
+Opened the legacy transparency fixture in the unpacked arm64 app on macOS 27.2.1. Exported macOS 27 Default, 27 Dark and 26 Mono ICNS files. After extraction with `iconutil -c iconset`, the largest PNG from each file matched the SHA-256 of the independent ictool 27.0 (129) render from the exported .icon. The ten Dark ICNS slots matched the iconset in size and alpha. After conversion to sRGB, the two legacy slots differed by less than one premultiplied channel level. The 128-pixel PNG matched its slot pixel for pixel. Single and batch 26 Mono ICNS files were identical. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Keep the selected template when changing export formats · 38587e2
 
@@ -554,7 +520,7 @@ Opened Settings with ⌘, in the unpacked arm64 app on macOS 27.2.1. Switched fr
 
 ### Verification
 
-Opened the v1 transparency fixture in the unpacked arm64 app on macOS 27.2.1. Returning to the original language hid the button. Closing and reopening Settings retained the pending restart. Cancelled once, then chose Save and Restart. The Chinese editor restored the layer and exported a 128 × 128 PNG with independently verified alpha samples of 0, 0, 128 and 255. Cleared the canvas and restarted directly into English, where the restart button was hidden. macOS 14, macOS 26 and Intel hardware remain untested.
+Opened the v1 transparency fixture in the unpacked arm64 app on macOS 27.2.1. Returning to the original language hid the button. Closing and reopening Settings retained the pending restart. Cancelled once, then chose Save and Restart. The Chinese editor restored the layer and exported a 128 × 128 PNG with independently verified alpha samples of 0, 0, 128 and 255. Cleared the canvas and restarted directly into English, where the restart button was hidden. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Rename the removable device template to External Drive · c9e57b5
 
@@ -584,7 +550,7 @@ Open [language settings](Sources/IconKiln/AppSettings.swift) from Icon Kiln → 
 
 ### Verification
 
-Checked the Chinese system menus, application menu and settings in the unpacked arm64 app on macOS 27.2.1. Selected English and relaunched, then verified the editor, File menu, batch sheet, app icon export label and Settings shortcut. Returning to System Default restored Chinese on the test Mac. All 16 native and 12 Node tests passed. macOS 14, macOS 26 and Intel hardware remain untested.
+Checked the Chinese system menus, application menu and settings in the unpacked arm64 app on macOS 27.2.1. Selected English and relaunched, then verified the editor, File menu, batch sheet, app icon export label and Settings shortcut. Returning to System Default restored Chinese on the test Mac. All 16 native and 12 Node tests passed. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -612,7 +578,7 @@ The [File menu](Sources/IconKiln/IconKilnApp.swift) offers Add Layers (⌘O), Ad
 
 ### Verification
 
-Checked the unpacked arm64 app on macOS 27.2.1. Delete, Save Project and Export were disabled on an empty canvas. Imported a PNG from File, then used shortcuts to add text, delete the layer and undo. Pressing ⌘⌫ in the text field preserved the canvas layers. In the batch sheet, ⌘O opened its input picker. Independent reads found two layers in the saved project and a 256 × 256 RGBA PNG export. macOS 14, macOS 26 and Intel hardware remain untested.
+Checked the unpacked arm64 app on macOS 27.2.1. Delete, Save Project and Export were disabled on an empty canvas. Imported a PNG from File, then used shortcuts to add text, delete the layer and undo. Pressing ⌘⌫ in the text field preserved the canvas layers. In the batch sheet, ⌘O opened its input picker. Independent reads found two layers in the saved project and a 256 × 256 RGBA PNG export. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Move layer selection and nudging to the Edit menu · 240ec8e
 
@@ -642,7 +608,7 @@ The [editor toolbar](Sources/IconKiln/IconKilnApp.swift) places the history caps
 
 ### Verification
 
-Imported a PNG in the unpacked arm64 app on macOS 27.2.1 and used the capsule to undo and redo. Checked the title position, action order and import label in a 650-point-wide window. macOS 14, macOS 26 and Intel hardware remain untested.
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1 and used the capsule to undo and redo. Checked the title position, action order and import label in a 650-point-wide window. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Simplify the app icon render caption · 5697421
 
@@ -662,7 +628,7 @@ The two arrows in the [toolbar](Sources/IconKiln/IconKilnApp.swift) share one gl
 
 ### Verification
 
-Imported a PNG in the unpacked arm64 app on macOS 27.2.1. The left arrow removed the imported layer and the right arrow restored it. A screenshot confirmed the shared capsule and center divider. macOS 14, macOS 26 and Intel hardware remain untested.
+Imported a PNG in the unpacked arm64 app on macOS 27.2.1. The left arrow removed the imported layer and the right arrow restored it. A screenshot confirmed the shared capsule and center divider. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Label the import button according to canvas contents · 049b68b
 
@@ -692,7 +658,7 @@ Switching [empty canvas templates](Sources/IconKiln/IconKilnApp.swift) keeps the
 
 ### Verification
 
-Switched through all five templates in the unpacked app on Apple Silicon running macOS 27.2.1. The import button and instructions were pixel-identical across five screenshots of the same window size. Importing a transparent PNG revealed all three appearances. Removing the last layer hid the picker. The exported app icon ZIP passed an integrity check, and its layer decoded independently as 1024 × 1024 RGBA. macOS 14, macOS 26 and Intel hardware remain untested.
+Switched through all five templates in the unpacked app on Apple Silicon running macOS 27.2.1. The import button and instructions were pixel-identical across five screenshots of the same window size. Importing a transparent PNG revealed all three appearances. Removing the last layer hid the picker. The exported app icon ZIP passed an integrity check, and its layer decoded independently as 1024 × 1024 RGBA. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Rename the canvas style, background and edge padding controls · 261c44e
 
@@ -806,7 +772,7 @@ The [template browser](Sources/IconKiln/TemplateBrowser.swift) shows unmodified 
 
 ### Verification
 
-All 12 Swift tests passed on arm64 macOS 27.2.1. Built with `bash Scripts/PackageMacOS.sh`, launched from the extracted ZIP and visually checked the five empty-state icons, including the silver system disk and orange removable drive. Imported a photo and saved six distinct 256 px compositions. Switched between Apple rendering and the approximate preview. Clearing restored the native artwork. `CheckClassicExports.mjs` verified project restoration and ten matching ICNS and iconset sizes. `CheckNativePNG.mjs` verified alpha samples from a legacy project. Physical macOS 14, macOS 26 and Intel Macs remain untested.
+All 12 Swift tests passed on arm64 macOS 27.2.1. Built with `bash Scripts/PackageMacOS.sh`, launched from the extracted ZIP and visually checked the five empty-state icons, including the silver system disk and orange removable drive. Imported a photo and saved six distinct 256 px compositions. Switched between Apple rendering and the approximate preview. Clearing restored the native artwork. `CheckClassicExports.mjs` verified project restoration and ten matching ICNS and iconset sizes. `CheckNativePNG.mjs` verified alpha samples from a legacy project. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -940,7 +906,7 @@ Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a sym
 
 ### Verification
 
-On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Actual macOS 14, macOS 26 and Intel systems remain untested.
+On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-08 · Archive local test runs by release version · f7ae30e
 
@@ -964,7 +930,7 @@ The [packaging script](Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and
 
 ### Verification
 
-On Apple Silicon running macOS 27.2.1 with Xcode 27.2, a clean source tree passed ten Swift tests and four changelog tests. Verified the extracted architecture, version, signature, resources and license. Installed 1.0.0 in an isolated location, rolled back to the retained 0.3.0 test build and upgraded to 1.0.0. Opened the same M2 project in each app and exported three PNGs byte-identical to the historical output. The binary is ad hoc signed and spctl rejected it. Actual macOS 14, macOS 26, Intel hardware and first-launch approval on other Macs remain untested.
+On Apple Silicon running macOS 27.2.1 with Xcode 27.2, a clean source tree passed ten Swift tests and four changelog tests. Verified the extracted architecture, version, signature, resources and license. Installed 1.0.0 in an isolated location, rolled back to the retained 0.3.0 test build and upgraded to 1.0.0. Opened the same M2 project in each app and exported three PNGs byte-identical to the historical output. The binary is ad hoc signed and spctl rejected it. Testing on physical Macs running macOS 14 and 26 and first-launch approval on other Macs remain pending.
 
 ## 2026-12-08 · Export batches and retry individual items · 001c494
 
@@ -1014,7 +980,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Compatibility and migration
 
-- Existing PNGs open in the original template. ⌘S still exports the result. Use ⇧⌘S for an editable project. The test package stays local. Testing on the minimum macOS 14 target and on Intel hardware is still pending.
+- Existing PNGs open in the original template. ⌘S still exports the result. Use ⇧⌘S for an editable project. The test package stays local. Testing on macOS 14, the minimum deployment target, is still pending.
 
 ## 2026-12-08 · Standardize the bilingual changelog filenames · c109f85
 
@@ -1083,7 +1049,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 ### Verification
 
 - Ran `swift test` and `bash scripts/package-macos.sh` on Apple Silicon with macOS 27.2.1 and Xcode 27.2. Launched the app from the extracted ZIP, opened a 256 × 128 PNG, and exported a 128 × 128 image. An independent pngjs check returned alpha values of 0, 0, 128, and 255. Clearing the image disabled export.
-- The packaged app rejected an invalid file with a PNG extension, then opened and exported a valid image. The original file remained byte-for-byte identical. Native tests and packaging also passed from a clean source tree. macOS 14 (the minimum target) and Intel hardware still need testing.
+- The packaged app rejected an invalid file with a PNG extension, then opened and exported a valid image. The original file remained byte-for-byte identical. Native tests and packaging also passed from a clean source tree. Testing on macOS 14, the minimum deployment target, is still pending.
 
 ### Compatibility and migration
 

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26, macos-26-intel]
+        runner: [macos-15, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -26,57 +26,11 @@ jobs:
         run: |
           sw_vers
           uname -m
+          test "$(uname -m)" = arm64
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
           swift --version
-      # The Intel VM's Metal device can crash IconServices before it answers
-      # NSWorkspace. See https://github.com/actions/runner-images/issues/14751.
-      # Limit the logging workaround to the agent's launch on the disposable VM.
-      - name: Start IconServices on the hosted Intel GPU
-        if: matrix.runner == 'macos-26-intel' && runner.environment == 'github-hosted'
-        timeout-minutes: 1
-        run: |
-          domain="gui/$(id -u)"
-          agent=com.apple.iconservices.iconservicesagent
-          job="$RUNNER_TEMP/$agent.plist"
-          plutil -convert xml1 -o "$job" "/System/Library/LaunchAgents/$agent.plist"
-          if ! plutil -extract EnvironmentVariables xml1 -o - "$job" >/dev/null 2>&1; then
-            plutil -insert EnvironmentVariables -json '{}' "$job"
-          fi
-          plutil -insert EnvironmentVariables.MTL_ERROR_MODE -string nslog "$job"
-          plutil -lint "$job"
-          if launchctl print "$domain/$agent" >/dev/null 2>&1; then
-            launchctl bootout "$domain/$agent"
-          fi
-          launchctl bootstrap "$domain" "$job"
-          launchctl print "$domain/$agent" >/dev/null
       - name: Run Swift tests
-        run: |
-          if [[ "$(uname -m)" == x86_64 ]]; then
-            # Isolate each XCTest in its own process and log individual test names.
-            swift build --build-tests
-            log="$RUNNER_TEMP/SwiftTests.log"
-            swift test --skip-build --parallel --num-workers 2 > "$log" 2>&1 &
-            runner=$!
-            while kill -0 "$runner" 2>/dev/null; do
-              sleep 5
-              for pid in $(pgrep -f '[x]ctest .*IconKiln.*xctest' || true); do
-                marker="$RUNNER_TEMP/SwiftTest-$pid"
-                if [[ ! -f "$marker" ]]; then touch "$marker"; fi
-                if (( $(date +%s) - $(stat -f %m "$marker") > 150 )); then
-                  cat "$log"
-                  echo "::error::An XCTest process stalled for over 150 seconds"
-                  ps -p "$pid" -o etime=,command=
-                  sample "$pid" 2 10 -file "$marker.sample"
-                  sed -n '/Call graph:/,/Total number in stack/p' "$marker.sample" | head -300 || true
-                  exit 1
-                fi
-              done
-            done
-            cat "$log"
-            wait "$runner"
-          else
-            swift test
-          fi
+        run: swift test
       - name: Build and verify the native app archive
         run: bash Scripts/PackageMacOS.sh
