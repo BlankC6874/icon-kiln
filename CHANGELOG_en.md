@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Scope Intel runner compatibility to the icon agent · b5a22fd
+
+### Changes
+
+The [hosted job](.github/workflows/macos.yml) uses a temporary copy of the system configuration on the disposable Intel VM. Metal logging applies only to the icon agent. Tests still use system artwork and all assertions remain active. The app ships without this configuration.
+
+### Verification
+
+The earlier direct restart timed out. Compared the temporary configuration with the original using plutil and a field-by-field check. Only one environment key was added. A command stub checked service sequencing without restarting local services.
+
 ## 2026-12-14 · Restore system icon lookups on hosted Intel runners · 9b5902c
 
 ### Changes
