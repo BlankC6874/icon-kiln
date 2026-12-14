@@ -1,3 +1,4 @@
+import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 import XCTest
@@ -281,7 +282,7 @@ final class IconProjectTests: XCTestCase {
     XCTAssertThrowsError(try IconLayer.importing(invalid))
   }
 
-  private func makeApplication(icon: String) throws -> URL {
+  private func makeApplication(icon: String, catalogName: String? = nil) throws -> URL {
     let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".app")
     let contents = app.appendingPathComponent("Contents")
     let resources = contents.appendingPathComponent("Resources")
@@ -292,11 +293,110 @@ final class IconProjectTests: XCTestCase {
     }
     try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"),
                                      to: bin.appendingPathComponent("Sample"))
-    let info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
+    var info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
                 "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": icon]
+    info["CFBundleIconName"] = catalogName
     try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
       .write(to: contents.appendingPathComponent("Info.plist"))
     return app
+  }
+
+  // Build a real dual-declaration app without shipping any third-party artwork.
+  private func makeCatalogApplication(_ icon: CGImage) throws -> URL {
+    let name = "OS X TestIcon"
+    let app = try makeApplication(icon: name, catalogName: name)
+    let resources = app.appendingPathComponent("Contents/Resources")
+    let catalog = app.appendingPathComponent("Test.xcassets")
+    let set = catalog.appendingPathComponent(name + ".appiconset")
+    try FileManager.default.createDirectory(at: set, withIntermediateDirectories: true)
+    try Artwork.png(icon).write(to: set.appendingPathComponent("mark.png"))
+    let contents = """
+      {"info":{"author":"xcode","version":1},"images":[
+        {"filename":"mark.png","scale":"2x","idiom":"mac","size":"512x512"}
+      ]}
+      """
+    try Data(contents.utf8).write(to: set.appendingPathComponent("Contents.json"))
+    let compiler = Process()
+    compiler.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
+    compiler.arguments = [
+      "actool", catalog.path, "--compile", resources.path, "--platform", "macosx",
+      "--minimum-deployment-target", "14.0", "--app-icon", name, "--target-device", "mac",
+      "--output-partial-info-plist", app.appendingPathComponent("Partial.plist").path,
+    ]
+    compiler.standardOutput = FileHandle.nullDevice
+    try compiler.run()
+    compiler.waitUntilExit()
+    XCTAssertEqual(compiler.terminationStatus, 0)
+    for file in ["Assets.car", name + ".icns"] {
+      XCTAssertTrue(FileManager.default.fileExists(atPath: resources.appendingPathComponent(file).path))
+    }
+    return app
+  }
+
+  func testCatalogCutoutKeepsTransparentCornersAndGrayArtworkWithEitherFitSetting() throws {
+    let icon = try Artwork.bitmap(1024, 1024)
+    let face = CGRect(x: 62, y: 62, width: 900, height: 900)
+    icon.setFillColor(CGColor(gray: 0, alpha: 0.28))
+    icon.fillEllipse(in: face.offsetBy(dx: 0, dy: -5))
+    icon.setFillColor(Ink(190, 190, 190).cg)
+    icon.fillEllipse(in: face)
+    icon.clear(CGRect(x: 400, y: 400, width: 224, height: 224))
+    let app = try makeCatalogApplication(XCTUnwrap(icon.makeImage()))
+
+    let fitted = try IconLayer.importing(app)
+    let original = try IconLayer.importing(app, fitAppIcons: false)
+    XCTAssertEqual(original.content, fitted.content)
+    XCTAssertNil(original.appIconBounds)
+    XCTAssertEqual(fitted.appIconBounds, face)
+    // The same shadow on a standalone file keeps its established framing.
+    let standalone = try makeApplication(icon: "Ring.png")
+    try Artwork.png(XCTUnwrap(icon.makeImage()))
+      .write(to: standalone.appendingPathComponent("Contents/Resources/Ring.png"))
+    XCTAssertEqual(try IconLayer.importing(standalone).appIconBounds,
+                   CGRect(x: 62, y: 62, width: 900, height: 905))
+    guard case .image(let source) = fitted.content else { return XCTFail("Missing icon") }
+    func checkCutout(_ png: Data) throws {
+      let pixels = try Artwork.bitmap(1024, 1024)
+      pixels.draw(try Artwork.image(png, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+      let bytes = try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))
+      XCTAssertEqual(bytes[(120 * 1024 + 120) * 4 + 3], 0)
+      XCTAssertEqual(bytes[(512 * 1024 + 512) * 4 + 3], 0)
+      let gray = (512 * 1024 + 300) * 4
+      XCTAssertEqual((0..<4).map { bytes[gray + $0] }, [190, 190, 190, 255])
+    }
+    try checkCutout(source)
+    var project = IconProject()
+    project.template = .application
+    project.layers = [fitted]
+    let file = app.appendingPathComponent("test.iconkiln")
+    try project.save(to: file)
+    let reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    for materials in [false, true] {
+      let dir = app.appendingPathComponent(materials ? "Layers" : "AppIcon.icon")
+      try LayeredExport.writeDirectory(reopened, materials: materials, to: dir)
+      try checkCutout(Data(contentsOf: dir.appendingPathComponent("Assets/layer-01.png")))
+      if materials {
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("Sources/layer-01.png")), source)
+      }
+    }
+  }
+
+  func testCatalogRoundedSquareKeepsFinderAppearance() throws {
+    let icon = try Artwork.bitmap(1024, 1024)
+    icon.setFillColor(Ink(190, 190, 190).cg)
+    icon.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824),
+                        cornerWidth: 186, cornerHeight: 186, transform: nil))
+    icon.fillPath()
+    let app = try makeCatalogApplication(XCTUnwrap(icon.makeImage()))
+    let layer = try IconLayer.importing(app)
+    let finder = NSWorkspace.shared.icon(forFile: app.path)
+    let reference = try Artwork.bitmap(1024, 1024)
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: reference, flipped: false)
+    finder.draw(in: CGRect(x: 0, y: 0, width: 1024, height: 1024), from: .zero, operation: .sourceOver, fraction: 1)
+    XCTAssertEqual(layer.content, .image(try Artwork.png(XCTUnwrap(reference.makeImage()))))
   }
 
   func testApplicationImportUsesTheDeclaredTransparentIcon() throws {
