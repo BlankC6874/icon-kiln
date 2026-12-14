@@ -2,6 +2,34 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-14 · 文件夹着色保留系统轮廓和投影浓度 · eb7b880
+
+### 工作内容
+
+选择「文件夹」→「着色」时，颜色叠加会让原本半透明的边缘和阴影变厚。现在[先着色再按系统原图恢复透明度](Sources/IconKilnCore/TemplateArtwork.swift)。文件夹上的图案位置和不透明区域的着色效果保持不变。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上独立解码静态成品。1024 px 着色文件夹与系统底图的透明度差异从 99,645 个像素降为 0。三种文件夹、两种文档和两种存储介质样式在七个尺寸下均与各自系统底图的透明度一致，放大图层并偏移后仍保持外轮廓。另核对九种旧样式，导出未受影响。
+
+[回归测试](Tests/IconKilnCoreTests/IconProjectTests.swift)覆盖着色文件夹的透明度和应用图标各档主体边距。`swift test` 通过 34 项，`npm test` 通过 12 项，`npm run check:readme` 和两份本地化文件的 `plutil -lint` 均通过。macOS 14、26 和 Intel 实机待验。
+
+## 2026-12-14 · 应用图标静态导出匹配 Finder 的外边距 · 284c9f7
+
+### 工作内容
+
+以前把 ictool 铺满画布的渲染图直接写入 PNG、ICNS 和 iconset，导致图标在 Finder 中比系统应用大一圈。现在[按每档像素尺寸对齐图标主体](Sources/IconKilnCore/AppleIconPreview.swift)，1024 px 档的主体为 824 × 824 px，四边各留 100 px。预览、单项与批量导出共用相同的边距。[画布拖动](Sources/IconKiln/IconKilnApp.swift)按可见主体换算偏移。分层 ZIP 继续保存满幅设计，方便在 Icon Composer 和 Xcode 中使用。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 的打包应用中，拖入两款应用并从格式菜单选择 ICNS、PNG 和 iconset ZIP。修复前 ICNS 的十个槽位全部满幅。修复后用 iconutil 独立解码，在 16、32、64、128、256、512、1024 px 下测得主体边长分别为 14、26、52、104、206、412、824 px，与 Finder 和计算器的图标一致。将图标应用到临时文件夹，复核 16–512 px 的实际显示范围。在 422 点画布拖动 44 × 34 点，图案在两倍屏上移动 88 × 68 像素，撤销后预览恢复。
+
+用现有应用和多图层作品检查 26、27 两代的三种外观，核对 60 张 PNG、120 对 ICNS 与 iconset 成员以及 24 个分层 ZIP。用 Xcode 27.2 编译导出的 .icon，样例应用七档主体与 Finder 一致。macOS 14、26 与 Intel 实机待验。
+
+### 兼容与迁移
+
+原有项目的图层、缩放和边缘留白不变。重新导出即可获得系统外边距。若曾手动缩小图案来补偿外观，可按预览重新调整。
+
 ## 2026-12-14 · 导入资源目录中的异形应用图标时保留透明区域 · 28710be
 
 ### 工作内容
