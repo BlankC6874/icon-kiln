@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Add visual advice on choosing artwork to import · 04a7550
+
+### Changes
+
+Open Help → Choose Artwork to Import to [compare three versions of a camera logo](Sources/IconKiln/FolderLayoutExamples.swift) and see how a white background or wide transparent margins affect a folder badge. [Five short tips](Sources/IconKiln/HelpTopic.swift) cover choosing images for covers, documents, drives and app icons, then checking legibility with a 64 px PNG.
+
+### Verification
+
+Opened the unpacked app in English and Simplified Chinese on Apple Silicon running macOS 27.2.1. Searching for “transparent PNG” or “透明 PNG” in the system Help menu and the guide window found the logo tip. Read Entire Topic restored all three examples and five sections. Scrolled to the last section in a 640 × 422 point window, returned to the first guide and confirmed that all three folder layouts were visible. Checked the names and descriptions of the three images in the accessibility tree. All 26 tests passed with `swift test` and all 12 passed with `npm test`. Both localization files, both README trees and the test app signature passed verification. Physical macOS 14, macOS 26 and Intel machines remain untested.
+
 ## 2026-12-14 · Refresh the default drive card in both editor screenshots · 0d3f3c9
 
 ### Changes
