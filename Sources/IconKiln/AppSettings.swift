@@ -4,19 +4,33 @@ import SwiftUI
 
 @MainActor
 final class ReleaseUpdates: ObservableObject {
-  enum Result {
+  enum Result: Equatable {
     case idle, checking, current(String), available(String, URL), unavailable
   }
 
   static let automaticKey = "checkForUpdatesAtLaunch"
-  let installedVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+  let installedVersion: String?
+  private let response: (URLRequest) async throws -> URLResponse
+  private let preferences: UserDefaults
   @Published private(set) var result = Result.idle
   private var checkedAtLaunch = false
+
+  init(
+    installedVersion: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+    preferences: UserDefaults = .standard,
+    response: @escaping (URLRequest) async throws -> URLResponse = {
+      try await URLSession.shared.data(for: $0).1
+    }
+  ) {
+    self.installedVersion = installedVersion
+    self.preferences = preferences
+    self.response = response
+  }
 
   func checkAtLaunch() async {
     guard !checkedAtLaunch else { return }
     checkedAtLaunch = true
-    if UserDefaults.standard.bool(forKey: Self.automaticKey) { await check() }
+    if preferences.bool(forKey: Self.automaticKey) { await check() }
   }
 
   func check() async {
@@ -26,8 +40,8 @@ final class ReleaseUpdates: ObservableObject {
     var request = URLRequest(url: latest, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
     request.httpMethod = "HEAD"
     do {
-      let (_, response) = try await URLSession.shared.data(for: request)
-      guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+      let reply = try await response(request)
+      guard let http = reply as? HTTPURLResponse, http.statusCode == 200,
         let url = http.url, url.scheme == "https", url.host == latest.host,
         url.deletingLastPathComponent().path == "/BlankC6874/icon-kiln/releases/tag",
         let installedVersion, let installed = versionNumbers(installedVersion),

@@ -200,6 +200,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── LayeredExportTests.swift        # 核对分层包中的变换素材与原图
 │   │   └── PNGIconTests.swift              # 检查各尺寸的透明度及非法或超限输入
 │   └── IconKilnTests/                      # 工作台会话和保存流程的回归测试
+│       ├── AppSettingsTests.swift          # 检查启动更新开关、离线重试和正式版本识别
 │       ├── BatchSessionTests.swift         # 核对批量摘要、部分成功、重试与 ZIP 保存状态
 │       └── EditorSessionTests.swift        # 核对画布保存、重开、撤销及写入失败后的保留行为
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录

@@ -200,6 +200,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── LayeredExportTests.swift        # Checks transformed layers and original sources in layered archives
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs
 │   └── IconKilnTests/                      # Regression tests for editor sessions and saving
+│       ├── AppSettingsTests.swift          # Checks launch preferences, offline retry and release detection
 │       ├── BatchSessionTests.swift         # Verify batch summaries, partial success, retry and ZIP save state
 │       └── EditorSessionTests.swift        # Verify saved, reopened and undone canvas states and failed writes
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
