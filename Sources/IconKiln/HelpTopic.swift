@@ -2,7 +2,7 @@ import Foundation
 import IconKilnCore
 
 enum HelpTopic: String, CaseIterable, Identifiable {
-  case start, layers, formats, application, batch, finder
+  case start, artwork, layers, formats, application, batch, finder
 
   var id: Self { self }
 
@@ -25,6 +25,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
   var title: String {
     switch self {
     case .start: return localized("Make Your First Folder Icon")
+    case .artwork: return localized("Choose Artwork to Import")
     case .layers: return localized("Arrange and Crop Layers")
     case .formats: return localized("Choose a Format and Size")
     case .application: return localized("Make a Layered App Icon")
@@ -41,6 +42,14 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Try the three folder layouts"), localized("help.start.layouts")),
         (localized("Export your first PNG"), localized("help.start.export")),
         (localized("Keep a copy you can edit"), localized("help.start.save")),
+      ]
+    case .artwork:
+      return [
+        (localized("Choose a transparent logo and trim the margins"), localized("help.artwork.logo")),
+        (localized("Use a landscape photo for a folder cover"), localized("help.artwork.photo")),
+        (localized("Pick a bold shape for a small badge"), localized("help.artwork.badge")),
+        (localized("Keep app icon details away from the corners"), localized("help.artwork.app")),
+        (localized("Check the result at 64 px"), localized("help.artwork.check")),
       ]
     case .layers:
       return [

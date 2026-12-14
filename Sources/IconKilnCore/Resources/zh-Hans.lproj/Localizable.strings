@@ -166,6 +166,7 @@
 "Icon Kiln Help" = "Icon Kiln 帮助";
 "Search Help" = "搜索帮助";
 "Make Your First Folder Icon" = "制作第一个文件夹图标";
+"Choose Artwork to Import" = "导入素材建议";
 "Arrange and Crop Layers" = "摆放图层与裁切图片";
 "Choose a Format and Size" = "选择导出格式和尺寸";
 "Make a Layered App Icon" = "制作分层应用图标";
@@ -174,6 +175,11 @@
 "Try the three folder layouts" = "试试三种文件夹构图";
 "Export your first PNG" = "导出第一张 PNG";
 "Keep a copy you can edit" = "保存一份可以继续编辑的项目";
+"Choose a transparent logo and trim the margins" = "Logo 选透明底，裁掉多余空边";
+"Use a landscape photo for a folder cover" = "文件夹封面选横向照片";
+"Pick a bold shape for a small badge" = "小图案要有清楚的轮廓";
+"Keep app icon details away from the corners" = "应用图标的主体要避开四角";
+"Check the result at 64 px" = "缩到 64 px，还能一眼认出来吗？";
 "Put a name or emoji over a photo" = "在照片上加名字或 Emoji";
 "Move one layer or give all layers more room" = "移动一层，或给所有图层留边";
 "Fill the frame with a photo" = "让照片填满画框";
@@ -202,6 +208,11 @@
 "Clear Without Saving" = "直接清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除当前图层和撤销记录。保存为项目后，可以重新打开这一版继续编辑。";
 "help.start.save" = "点「保存项目…」（⇧⌘S），把原图、图层和设置存入 .iconkiln 文件。下次按 ⌘O 打开它就能继续编辑。画布有未保存的更改时，点「清除画布」后可选「保存项目并清除…」保留这一版，也可点「取消」接着做。";
+"help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入前把多余的空边裁掉，沿轮廓留一小圈就好。";
+"help.artwork.photo" = "「文件夹」的「封面」会自动裁成接近 16∶9 的横幅。比如给宠物相册做封面，选一张猫脸靠中间、耳朵上方留有空间的 JPEG 或 PNG 原图。耳朵被裁掉了？在预览里拖动照片调整取景。";
+"help.artwork.badge" = "文件夹「徽标」、文档、DMG 和存储介质上的图案都比较小。选接近正方形、主体单一、与底图明暗对比明显的素材。比如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";
+"help.artwork.app" = "如果照片要铺满「应用图标」，建议选裁切后仍有 1024 × 1024 像素的清晰原图。放大小截图容易模糊。把透明标志单独放在背景上方，给系统圆角留出空间，再切换「预览外观」检查深色和单色下的轮廓。";
+"help.artwork.check" = "拖入素材或按 ⌘O 打开原图，选 PNG 和 64 px，试着导出一张，用「预览」按实际大小查看。主体太小时，选中图层调大「缩放」。细线和文字挤成一团时，换一张更简洁的图。正式导出前再选所需的格式和尺寸。";
 "help.layers.text" = "画布上有照片时，点「添加文字…」，输入名字或 Emoji，再点「应用」。「图层」列表最上面的一层显示在最前面。文字被图片挡住时，选中文字层并点「上移」，直到文字露出来。";
 "help.layers.position" = "先在列表中点选一层，再到预览中拖动，就能移动它。「缩放」和「不透明度」只影响选中的这一层。调大「边缘留白（适用所有图层）」，所有素材都会在模版内多留一圈空隙。";
 "help.layers.crop" = "选中图片层，勾选「填满并裁切」，照片会等比放大到填满画框，超出边缘的部分会被裁掉。拖动预览可调整可见区域。素材和画框比例相同时，这个选项呈灰色。文件夹的「封面」会自动裁切。";
@@ -220,6 +231,13 @@
 "help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和替换图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的底部图像层，沿用它的位置与缩放。画布上没有图像层时，每项素材会成为新的底层。";
 "help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
+"One camera logo, three source images" = "同一个相机标志，三种原图效果";
+"White background" = "白色方底";
+"Wide margins" = "空边过宽";
+"Trimmed and transparent" = "透明底，空边适中";
+"A white square surrounds the camera on the folder." = "相机四周的白色方框遮住了文件夹底图。";
+"Wide transparent margins shrink the camera to a tiny badge." = "透明空边占了大半画面，相机显得很小。";
+"The camera fills the badge and the folder shows around its outline." = "相机轮廓完整，周围露出文件夹本身的颜色。";
 "Layout examples using the same landscape" = "同一张风景图的构图示例";
 "The whole landscape sits in a small badge on the folder." = "整张风景图缩小，作为徽标贴在文件夹正面。";
 "The same badge sits on a purple folder." = "徽标保持原样，文件夹底图变为紫色。";
