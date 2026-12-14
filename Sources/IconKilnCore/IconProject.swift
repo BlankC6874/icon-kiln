@@ -30,7 +30,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .usb: return localized("USB Drive")
     case .sdCard: return localized("SD Card")
     case .photoStack: return localized("Photo Stack")
-    case .systemDocument: return localized("Document")
+    case .systemDocument: return localized("Plain Document")
     case .systemDiskImage: return localized("DMG Installer")
     case .systemDisk: return localized("System Drive")
     case .systemRemovable: return localized("Removable Media")

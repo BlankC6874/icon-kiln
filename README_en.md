@@ -26,7 +26,9 @@ The four templates in the current source build are App Icon, Folder, Document an
 
 **Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. **Tinted** keeps the badge and lets you recolor the folder behind it.
 
-**Make an icon for a disk image or drive.** Select **Storage Media** and choose a **Media Style** under **Canvas**. The default, **DMG Installer**, places your artwork on the small drive pictured on a Finder `.dmg` file icon. **System Drive** and **Removable Media** place it on the face of the corresponding drive. Switching to another template and back recalls your choice on the same canvas. Opening a System Drive or External Drive project from 1.0.1 restores its original style.
+**Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Document Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
+
+**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Media Style**. The canvas remembers your choices for Document and Storage Media separately.
 
 | What you want | How to make it |
 | --- | --- |

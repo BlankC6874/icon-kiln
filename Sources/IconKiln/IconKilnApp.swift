@@ -523,9 +523,10 @@ private struct EditorView: View {
             Text(localized("Tinted")).tag(IconTemplate.finderTinted)
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented)
-        } else if session.project.template.family == .storage {
-          Picker(localized("Media Style"), selection: setting(\.template)) {
-            ForEach(IconTemplate.storageStyles, id: \.self) { style in
+        } else if let family = session.project.template.family, family == .document || family == .storage {
+          let label = family == .document ? localized("Document Style") : localized("Media Style")
+          Picker(label, selection: setting(\.template)) {
+            ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)

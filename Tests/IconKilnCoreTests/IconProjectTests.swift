@@ -108,9 +108,10 @@ final class IconProjectTests: XCTestCase {
     for icon in SystemIcon.allCases {
       XCTAssertNotNil(icon.image, String(describing: icon))
     }
-    for mode in [IconTemplate.finderBadge, .finderTinted, .finderCover] {
-      XCTAssertEqual(mode.systemIcon, .folder)
-      XCTAssertEqual(TemplateFamily.folder.template(folderMode: mode, storageMode: .systemDisk), mode)
+    XCTAssertEqual(TemplateFamily.folder.styles, [.finderBadge, .finderTinted, .finderCover])
+    for family in TemplateFamily.allCases {
+      XCTAssertFalse(family.styles.isEmpty)
+      for style in family.styles { XCTAssertEqual(style.family, family) }
     }
     let legacy = try IconProject.open(
       root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
@@ -120,21 +121,20 @@ final class IconProjectTests: XCTestCase {
     XCTAssertEqual(try legacy.render(edge: 128), try source.render(size: 128))
   }
 
-  func testStorageStylesRestoreTheirOwnArtworkAndProjectIdentifiers() throws {
+  func testDocumentAndStorageStylesRestoreTheirArtworkAndIdentifiers() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
     var project = IconProject()
     project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
     let styles: [(String, SystemIcon)] = [
-      ("systemDiskImage", .diskImage), ("systemDisk", .disk), ("systemRemovable", .removable),
+      ("systemDocument", .document), ("systemDiskImage", .diskImage),
+      ("systemDisk", .disk), ("systemRemovable", .removable),
     ]
-    XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: .finderBadge), .systemDiskImage)
-    XCTAssertEqual(IconTemplate.storageStyles.map(\.rawValue), styles.map { $0.0 })
+    XCTAssertEqual(TemplateFamily.document.styles, [.systemDocument, .systemDiskImage])
+    XCTAssertEqual(TemplateFamily.storage.styles, [.systemDisk, .systemRemovable])
     for (identifier, icon) in styles {
       let style = try XCTUnwrap(IconTemplate(rawValue: identifier))
-      XCTAssertEqual(style.family, .storage)
       XCTAssertEqual(style.systemIcon, icon)
-      XCTAssertEqual(TemplateFamily.storage.template(folderMode: .finderCover, storageMode: style), style)
       project.template = style
       try project.save(to: file)
       let reopened = try IconProject.open(file)
