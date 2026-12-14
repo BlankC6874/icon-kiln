@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-14 · Keep diagnostics for stalled Intel tests · 85610aa
+
+### Changes
+
+The [native workflow](.github/workflows/macos.yml) builds the tests before running them. If one Intel test process runs longer than 150 seconds, the job reports its command and stack and fails.
+
+### Verification
+
+The first isolated run timed out after logging two case names. On a local Apple silicon Mac the same script detected separate XCTest processes and completed all 43 tests. Checked the YAML and Bash syntax.
+
 ## 2026-12-14 · Run each Intel XCTest in a separate process · dad1e07
 
 ### Changes
