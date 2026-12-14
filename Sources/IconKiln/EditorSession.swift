@@ -346,9 +346,14 @@ final class EditorSession: ObservableObject {
     }) { try snapshot.save(to: url) }
   }
 
-  func export(applePreview: AppleIconPreview?) {
-    guard !busy, ready, let preview else { return }
-    guard project.template != .application || format.layered || applePreview != nil else { return }
+  // A focused menu command can outlive the SwiftUI view that created it.
+  func canExport(revision expected: Int, appleReady: Bool) -> Bool {
+    !busy && ready && revision == expected && preview != nil
+      && (project.template != .application || format.layered || appleReady)
+  }
+
+  func export(revision expected: Int, applePreview: AppleIconPreview?) {
+    guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
     let snapshot = project
     let format = format
     let panel = NSSavePanel()
@@ -360,7 +365,7 @@ final class EditorSession: ObservableObject {
     case .composer: panel.nameFieldStringValue = "app-icon.zip"
     case .materials: panel.nameFieldStringValue = "icon-layers.zip"
     }
-    guard panel.runModal() == .OK, let url = panel.url else { return }
+    guard panel.runModal() == .OK, let url = panel.url, expected == revision, !busy else { return }
     write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 

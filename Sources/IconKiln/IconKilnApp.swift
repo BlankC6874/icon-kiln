@@ -213,8 +213,10 @@ private struct EditorView: View {
     let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
     let retainedPNG = resizedPNG?.request.master.documentID == request.documentID ? resizedPNG?.data : nil
     let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
-    let canExport = session.ready && (!requiresAppleImage || (current && sizeReady))
-    let export = { session.export(applePreview: current ? apple : nil) }
+    let revision = session.revision
+    let exportImage = current && sizeReady ? apple : nil
+    let canExport = session.canExport(revision: revision, appleReady: exportImage != nil)
+    let export = { session.export(revision: revision, applePreview: exportImage) }
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil

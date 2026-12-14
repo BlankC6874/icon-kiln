@@ -5,6 +5,50 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
+  private func waitForPreview(_ session: EditorSession) async throws {
+    let deadline = ContinuousClock.now + .seconds(10)
+    while !session.ready && ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(session.ready, session.status)
+  }
+
+  @MainActor
+  func testRapidEditsCannotExportStaleCanvasOrAppleAppearance() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .original
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    }
+    try await waitForPreview(session)
+    let original = session.revision
+    XCTAssertTrue(session.canExport(revision: original, appleReady: false))
+    for index in 0..<60 {
+      session.edit {
+        $0.size = index.isMultiple(of: 2) ? 64 : 128
+        $0.padding = Double(index % 15) / 100
+      }
+      if index.isMultiple(of: 3) { session.undo(); session.redo() }
+    }
+    XCTAssertFalse(session.canExport(revision: original, appleReady: true))
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, try session.project.render(edge: 128))
+    session.selectTemplate(.application)
+    session.format = .icns
+    let oldAppearance = session.revision
+    session.edit { $0.appearance = .dark }
+    try await waitForPreview(session)
+    XCTAssertFalse(session.canExport(revision: oldAppearance, appleReady: true))
+    XCTAssertFalse(session.canExport(revision: session.revision, appleReady: false))
+    XCTAssertTrue(session.canExport(revision: session.revision, appleReady: true))
+    for format in [ExportFormat.composer, .materials] {
+      session.format = format
+      try await waitForPreview(session)
+      XCTAssertTrue(session.canExport(revision: session.revision, appleReady: false))
+    }
+  }
+
+  @MainActor
   private func waitForFileOperation(_ session: EditorSession) async throws {
     let deadline = ContinuousClock.now + .seconds(10)
     while session.busy && ContinuousClock.now < deadline {
