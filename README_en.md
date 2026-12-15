@@ -24,7 +24,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## Edit and save
 
-The four templates in the current source build are App Icon, Folder, Document and Storage Media. In a narrow window, scroll the template row horizontally to reach the remaining cards. Drag the divider to adjust the pane widths, up to the midpoint when moving left. At a given window size, the preview stays centered in the left pane and keeps its size as you drag the divider or switch templates.
+The four templates in the current source build are App Icon, Folder, Document and Storage Media. In a narrow window, scroll the template row horizontally to reach the remaining cards. Drag the divider to adjust the pane widths, up to the midpoint when moving left. The preview is centered in the left pane.
 
 **Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. **Tinted** keeps the badge and lets you recolor the folder behind it.
 
@@ -46,6 +46,8 @@ The four templates in the current source build are App Icon, Folder, Document an
 **Replace artwork.** Select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
 
 **Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
+
+**Preview PNGs at actual size.** For Folder, Document and Storage Media, choose PNG in Edit to display one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. App Icon and other formats continue to scale with the window.
 
 **Inspect small icons.** Click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
 

@@ -169,6 +169,7 @@ private struct DisabledCropToggle: View {
 
 private struct EditorView: View {
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.displayScale) private var displayScale
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   @State private var isTargeted = false
@@ -406,8 +407,7 @@ private struct EditorView: View {
     return parts.joined(separator: " · ")
   }
 
-  // Both margins belong to the pane, so changing templates or render status
-  // cannot resize the square or move its center.
+  // Reserve equal space above and below the canvas for controls and status.
   private static let previewMargin: CGFloat = 26
 
   private func previewPane(
@@ -415,16 +415,17 @@ private struct EditorView: View {
   ) -> some View {
     let hasArtwork = !session.project.layers.isEmpty
     let showsAppleStatus = hasArtwork && session.project.template == .application
+    let fixedEdge = hasArtwork && !showingSizes ? session.fixedPNGPreviewEdge(displayScale: displayScale) : nil
     return ZStack {
       if hasArtwork && showingSizes {
         MultiSizePreview(project: session.project, revision: session.revision,
                          apple: isCurrent ? apple : nil, appleFailed: failure != nil)
       } else if let imageData, let image = NSImage(data: imageData) {
         GeometryReader { geometry in
-          let edge = min(geometry.size.width, geometry.size.height)
-          ZStack {
+          let edge = fixedEdge ?? min(geometry.size.width, geometry.size.height)
+          let canvas = ZStack {
             Checkerboard()
-            Image(nsImage: image).resizable().interpolation(.high)
+            Image(nsImage: image).resizable().interpolation(fixedEdge == nil ? .high : .none)
           }
           .frame(width: edge, height: edge)
           .overlay(Rectangle().stroke(.separator, lineWidth: 1))
@@ -433,7 +434,7 @@ private struct EditorView: View {
           .accessibilityLabel(localized("Icon Preview"))
           .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           .gesture(
-            DragGesture().onChanged { drag in
+            DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
               guard let layer = session.layer, edge > 0, !session.busy else { return }
               if dragOrigin == nil {
                 dragOrigin = CGPoint(x: layer.x, y: layer.y)
@@ -453,7 +454,20 @@ private struct EditorView: View {
               session.groupEdits(false)
             }
           )
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          if fixedEdge != nil && (edge > geometry.size.width || edge > geometry.size.height) {
+            ScrollViewReader { proxy in
+              ScrollView([.horizontal, .vertical]) {
+                canvas.frame(minWidth: geometry.size.width, minHeight: geometry.size.height).id(edge)
+              }
+              .defaultScrollAnchor(.center)
+              // An axis that begins to overflow during live resize can otherwise
+              // keep its former zero offset. Editing the image preserves scrolling.
+              .onChange(of: geometry.size) { proxy.scrollTo(edge, anchor: .center) }
+            }
+            .id(edge)
+          } else {
+            canvas.frame(maxWidth: .infinity, maxHeight: .infinity)
+          }
         }
       } else if hasArtwork {
         if showsAppleStatus, failure != nil {
@@ -478,7 +492,7 @@ private struct EditorView: View {
     }
     .padding(.horizontal, 24)
     .padding(.vertical, Self.previewMargin)
-    .frame(maxWidth: canvasWidth)
+    .frame(maxWidth: fixedEdge == nil ? canvasWidth : .infinity)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
     .dropDestination(for: URL.self) { urls, _ in

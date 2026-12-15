@@ -6,6 +6,33 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
+  func testFixedPNGPreviewCoversOnlyFolderDocumentAndStorageAtActualPixels() async throws {
+    let session = EditorSession()
+    XCTAssertNil(session.project.exportFormat)
+    XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2), CGFloat(session.project.size) / 2)
+    let fixedStyles = TemplateFamily.folder.styles + TemplateFamily.document.styles + TemplateFamily.storage.styles
+    for template in IconTemplate.allCases {
+      session.selectTemplate(template)
+      for format in session.project.availableFormats {
+        session.format = format
+        for size in PNGIcon.sizes {
+          session.edit { $0.size = size }
+          let revision = session.revision
+          for scale: CGFloat in [1, 2] {
+            let edge = session.fixedPNGPreviewEdge(displayScale: scale)
+            if format == .png && fixedStyles.contains(template) {
+              XCTAssertEqual(try XCTUnwrap(edge) * scale, CGFloat(size), "\(template) at \(scale)×")
+            } else {
+              XCTAssertNil(edge, "\(template) / \(format)")
+            }
+          }
+          XCTAssertEqual(session.revision, revision)
+        }
+      }
+    }
+  }
+
+  @MainActor
   func testCopyIconUsesFullResolutionWithoutEditingProjectOrClobberingNewerCopies() async throws {
     let board = NSPasteboard.withUniqueName()
     defer { board.releaseGlobally() }

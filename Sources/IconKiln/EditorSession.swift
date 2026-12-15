@@ -78,6 +78,15 @@ final class EditorSession: ObservableObject {
     set { edit { $0.exportFormat = newValue } }
   }
 
+  // SwiftUI lays out in points. At 1× each PNG pixel occupies one display pixel.
+  func fixedPNGPreviewEdge(displayScale: CGFloat) -> CGFloat? {
+    guard format == .png else { return nil }
+    switch project.template.family {
+    case .folder, .document, .storage: return CGFloat(project.size) / displayScale
+    case .application, nil: return nil
+    }
+  }
+
   func template(for family: TemplateFamily) -> IconTemplate {
     selectedStyles[family] ?? family.styles[0]
   }
