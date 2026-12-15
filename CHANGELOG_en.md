@@ -2,6 +2,70 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Show Finder instructions for the active workflow · f46f52d
+
+### Changes
+
+The [editor and batch sheet](Sources/IconKiln/IconKilnApp.swift) share instructions with the [help guide](Sources/IconKiln/HelpTopic.swift). The editor starts with Copy Icon. Batch export explains how to use saved PNGs and App Icon ZIPs. The copy confirmation can wrap to three lines in narrow windows.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 52 tests and `bash Scripts/PackageMacOS.sh` verified the archive. At a width of 650 points, ⇧⌘C showed the English instructions through ⌘V. Opening both help popovers confirmed that only the batch sheet described using a ZIP.
+
+## 2026-12-15 · Reset the selected layer’s position and scale · ce50544
+
+### Changes
+
+Use Reset Position and Scale in the [inspector or Edit menu](Sources/IconKiln/IconKilnApp.swift) to center a layer at 100% scale. The [editor](Sources/IconKiln/EditorSession.swift) keeps cropping, tint, opacity and all other layers intact. One undo restores the previous transform.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered images, text, repeated resets, undo and redo. In the unpacked app, resetting the foreground of a three-layer project changed its 70% scale and 10% and −10% offsets to 100% and zero. Opacity stayed at 80%. Undo and redo each restored the expected values in one step.
+
+## 2026-12-15 · Reorder layers by dragging · 1dc82e9
+
+### Changes
+
+Drag a layer onto another row in the [inspector](Sources/IconKiln/IconKilnApp.swift) to move it to that position. Move Up and Move Down remain available. The [local drag](Sources/IconKiln/LayerDrag.swift) carries only identifiers and a revision. The [editor](Sources/IconKiln/EditorSession.swift) ignores stale drops and drops from other documents.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` and `bash Scripts/PackageMacOS.sh` passed. In the unpacked app, dragging a photo above two SVG layers, undoing, redoing and dragging it back produced the expected order. Escape cancelled a drag without reordering. Move Up and Move Down still worked.
+
+## 2026-12-15 · Replace artwork without losing layer settings · 2ac4ec6
+
+### Changes
+
+Choose Replace Artwork… in the [image inspector or File menu](Sources/IconKiln/IconKilnApp.swift). The [layer model](Sources/IconKilnCore/IconProject.swift) and [batch exporter](Sources/IconKilnCore/BatchExport.swift) share the replacement logic. It keeps layer order and adjustments while updating the filename and app icon fitting bounds.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered replacement at the 16-layer limit, invalid inputs, stale requests and file versions. In the unpacked app, cancelling left the original intact. Replacing the alpha bands with a photo retained a 1/1024 horizontal offset. After undo, redo, save and reopen, Pillow decoded identical RGBA pixels in both 128 px PNGs.
+
+### Compatibility and migration
+
+The existing v1/v2 rules apply. Replacing the last fitted layer permits v1 if no other feature requires v2. An explicit None background still requires v2. No migration is needed.
+
+## 2026-12-15 · Inspect small icons at their exported sizes · 04b8e2e
+
+### Changes
+
+Switch the [canvas](Sources/IconKiln/IconKilnApp.swift) to [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) to compare 16, 32, 64, 128 and 256 px images. Checkerboard, light and dark backgrounds and 1×, 2× and 4× zoom affect only the preview. App Icon waits for the current Apple render.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` matched all five sizes for eight styles byte for byte against the unzipped iconset members. The app icon test used a fixture. A separate device check used ictool 27.0 (129) for Default and Dark. After changing zoom and background in a narrow window, `node Scripts/CheckNativePNG.mjs` verified a 128 px PNG from the legacy project with alpha samples of 0, 0, 128 and 255.
+
+## 2026-12-15 · Copy a 1024 px icon directly for Finder · f6e05a6
+
+### Changes
+
+Click Copy Icon in the [editor](Sources/IconKiln/IconKilnApp.swift) or press ⇧⌘C to copy the current appearance at 1024 px. The [session](Sources/IconKiln/EditorSession.swift) preserves the PNG setting and discards a pending copy if the project or clipboard changes. Select the target icon in Finder’s Get Info window and paste.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` used a private pasteboard to check a 64 px PNG setting, stale operations and missing Apple renders. In the unpacked app, copying the legacy 128 px alpha project and pasting onto a temporary folder preserved transparent, translucent and opaque regions in the 1024 px image. A copied 1024 px app icon had an 824 px face with 100 px on each side.
+
 ## 2026-12-14 · Focus macOS checks and release support on Apple silicon · bdd1b13
 
 ### Changes
