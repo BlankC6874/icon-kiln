@@ -2,6 +2,18 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Verify the 1.0.3 release files and advance the test archive · ab6ffbf
+
+### Changes
+
+The [test directory script](Scripts/NewTestRun.mjs) groups new runs under 1.0.4. Existing 1.0.3 results stay in place. The app remains at version 1.0.3 (build 5).
+
+### Verification
+
+[CI for the release commit](https://github.com/BlankC6874/icon-kiln/actions/runs/49503669592) passed tests and packaging on macOS 15 and 26. Tag `v1.0.3` points to `3852500`. We downloaded all four [1.0.3 release assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) again and verified the SHA-256 digests and the arm64 app’s ad hoc signature. All 85 files in the source ZIP matched that commit byte for byte. On macOS 27.3, a manual update check in 1.0.2 offered 1.0.3. The unpacked 1.0.3 reported it was up to date. `node Scripts/NewTestRun.mjs cycle-start` created a directory under `test-results-1.0.4` and preserved earlier runs. Both `npm test` and `npm run check:readme` passed.
+
+The [archived 1.0.3 changelog](https://github.com/BlankC6874/icon-kiln/blob/v1.0.3/CHANGELOG_en.md) records the release checks and remaining platform coverage.
+
 ## 2026-12-15 · Set version 1.0.3 and document how to verify the upgrade · 08094ab
 
 ### Changes
