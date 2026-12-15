@@ -39,11 +39,17 @@ The four templates in the current source build are App Icon, Folder, Document an
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
 | A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the bottom image layer while keeping the text, overlays and composition. |
 
-**Reorder layers.** The top layer appears in front. In a source build, drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.
+### Editing and previewing in the 1.0.3 development build
 
-**Replace artwork.** In a source build, select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
+**Reorder layers.** The top layer appears in front. Drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.
 
-**Inspect small icons.** In a source build, click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
+**Replace artwork.** Select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
+
+**Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
+
+**Inspect small icons.** Click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
+
+### Saving projects and using icons
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 

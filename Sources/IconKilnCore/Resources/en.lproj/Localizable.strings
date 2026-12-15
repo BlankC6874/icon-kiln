@@ -292,3 +292,6 @@
 "Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V." = "Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V.";
 "Copy the current appearance at 1024 px for Finder (⇧⌘C)." = "Copy the current appearance at 1024 px for Finder (⇧⌘C).";
 "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged." = "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged.";
+"Reset Position and Scale" = "Reset Position and Scale";
+"Center the selected layer and set its scale to 100%." = "Center the selected layer and set its scale to 100%.";
+"help.layers.reset" = "Select an image or text layer and click Reset Position and Scale to center it at 100% scale. Cropping, tint, opacity and edge padding stay the same. Press ⌘Z to restore the previous position and scale.";

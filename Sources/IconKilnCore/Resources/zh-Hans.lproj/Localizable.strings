@@ -292,3 +292,6 @@
 "Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V." = "已拷贝。在 Finder 按 ⌘I，选中左上角图标后按 ⌘V。";
 "Copy the current appearance at 1024 px for Finder (⇧⌘C)." = "按当前外观拷贝 1024 px 图标，供 Finder 使用（⇧⌘C）。";
 "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged." = "1. 点「拷贝图标」（⇧⌘C），按当前外观拷贝 1024 px 图标。PNG 导出尺寸保持不变。";
+"Reset Position and Scale" = "重置位置与缩放";
+"Center the selected layer and set its scale to 100%." = "将选中图层居中并恢复为 100% 缩放。";
+"help.layers.reset" = "选中图片或文字层，点「重置位置与缩放」，将水平和垂直位置归零，缩放恢复到 100%。裁切、着色、不透明度和边缘留白保持不变。按 ⌘Z 可恢复之前的构图。";

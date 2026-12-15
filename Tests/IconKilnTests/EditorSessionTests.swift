@@ -104,6 +104,56 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testResetOnlyCentersAndRescalesTheSelectedImageOrTextInOneEdit() async throws {
+    let session = EditorSession()
+    XCTAssertFalse(session.canResetTransform)
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let image = try IconLayer.importing(fixture)
+    let text = IconLayer(name: "Label", content: .text("K"))
+    session.edit { project in
+      project.padding = 0.15
+      project.layers = [image, text]
+      for i in project.layers.indices {
+        project.layers[i].scale = 1.5
+        project.layers[i].x = -0.2
+        project.layers[i].y = 0.23
+        project.layers[i].opacity = 0.6
+        project.layers[i].composerTint = Ink(14, 20, 233)
+      }
+      project.layers[0].fillFrame = true
+      project.layers[0].removeBackground = true
+    }
+    for index in session.project.layers.indices {
+      let original = session.project
+      let id = original.layers[index].id
+      session.selected = id
+      XCTAssertTrue(session.canResetTransform)
+      var expected = original
+      expected.layers[index].x = 0
+      expected.layers[index].y = 0
+      expected.layers[index].scale = 1
+      session.resetTransform()
+      XCTAssertEqual(session.project, expected)
+      XCTAssertEqual(session.selected, id)
+      XCTAssertFalse(session.canResetTransform)
+      let revision = session.revision
+      session.resetTransform()
+      XCTAssertEqual(session.revision, revision)
+      session.undo()
+      XCTAssertEqual(session.project, original)
+      session.redo()
+      XCTAssertEqual(session.project, expected)
+      try await waitForPreview(session)
+      XCTAssertEqual(session.preview, try expected.render(edge: expected.size))
+    }
+    session.editLayer { $0.x = 1.0 / 1024 }
+    XCTAssertTrue(session.canResetTransform)
+    session.resetTransform()
+    XCTAssertEqual(session.layer?.x, 0)
+  }
+
+  @MainActor
   func testReplaceSelectedImageAtLayerLimitPreservesCompositionAndUndo() async throws {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent()

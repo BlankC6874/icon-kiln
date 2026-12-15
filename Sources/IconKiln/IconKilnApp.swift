@@ -74,6 +74,8 @@ struct IconKilnApp: App {
             Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
               .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.layer == nil)
+            Button(localized("Reset Position and Scale"), action: session.resetTransform)
+              .disabled(!session.canResetTransform)
           }.disabled(editorActions == nil)
         }
         CommandGroup(replacing: .undoRedo) {
@@ -727,6 +729,9 @@ private struct EditorView: View {
               supportsOpacity: false)
           }
         }
+        Button(localized("Reset Position and Scale"), action: session.resetTransform)
+          .disabled(!session.canResetTransform)
+          .help(localized("Center the selected layer and set its scale to 100%."))
         adjustment(localized("Scale (Selected Layer Only)"), layerSetting(\.scale, layer), 0.1...4)
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)

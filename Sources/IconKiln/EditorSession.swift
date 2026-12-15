@@ -120,6 +120,20 @@ final class EditorSession: ObservableObject {
     edit { change(&$0.layers[index]) }
   }
 
+  var canResetTransform: Bool {
+    guard !busy, let layer else { return false }
+    return layer.scale != 1 || layer.x != 0 || layer.y != 0
+  }
+
+  func resetTransform() {
+    guard canResetTransform else { return }
+    editLayer {
+      $0.scale = 1
+      $0.x = 0
+      $0.y = 0
+    }
+  }
+
   func groupEdits(_ active: Bool) {
     if active {
       gestureStart = project
