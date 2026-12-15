@@ -124,6 +124,9 @@
 "Redo" = "Redo";
 "Removable Media" = "Removable Media";
 "Remove Top-Left Color" = "Remove Top-Left Color";
+"Replace" = "Replace";
+"Replace Artwork…" = "Replace Artwork…";
+"Replace the artwork and keep this layer’s settings." = "Replace the artwork and keep this layer’s settings.";
 "Retry" = "Retry";
 "Retry " = "Retry ";
 "Retry Unfinished Items" = "Retry Unfinished Items";
@@ -232,6 +235,7 @@
 "help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If another picture covers the text, select the text layer and click Move Up until it appears.";
 "help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";
+"help.layers.replace" = "Select an image layer, click Replace Artwork… and choose an image or Mac app. The layer takes the new file name and keeps its order, position, scale, crop settings and opacity. Check the framing if the aspect ratio changes. Press ⌘Z to bring back the previous artwork.";
 "help.layers.transparent" = "For a logo on a solid white square, select its image layer and turn on Remove Top-Left Color. If the top-left pixel is opaque, every pixel of that exact color and opacity becomes transparent, including matching parts inside the logo. Toggle it off to restore them. The checkerboard marks transparent areas in the finished icon.";
 "help.layers.undo" = "Press ⌘Z to undo an edit or ⇧⌘Z to redo it. To make a small horizontal adjustment, select a layer and press ⌥⌘← or ⌥⌘→ to move it by one canvas pixel.";
 "help.formats.png" = "Choose PNG, then Size. Try 64 px to check whether a letter still reads clearly as a small icon. Switch to 1024 px for a large image. Export saves the pixel size you see selected.";

@@ -56,6 +56,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Put a name or emoji over a photo"), localized("help.layers.text")),
         (localized("Move one layer or give all layers more room"), localized("help.layers.position")),
         (localized("Fill the frame with a photo"), localized("help.layers.crop")),
+        (localized("Replace Artwork…"), localized("help.layers.replace")),
         (localized("Remove a solid background from a logo"), localized("help.layers.transparent")),
         (localized("Undo a change or put it back"), localized("help.layers.undo")),
       ]

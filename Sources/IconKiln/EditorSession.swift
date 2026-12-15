@@ -213,6 +213,30 @@ final class EditorSession: ObservableObject {
     if panel.runModal() == .OK { load(panel.urls) }
   }
 
+  var selectedImageIndex: Int? {
+    guard let index = project.layers.firstIndex(where: { $0.id == selected }),
+      case .image = project.layers[index].content
+    else { return nil }
+    return index
+  }
+
+  func chooseReplacement() {
+    guard !busy, let index = selectedImageIndex else { return }
+    let expected = revision
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = IconLayer.importTypes
+    panel.prompt = localized("Replace")
+    panel.message = localized("Replace the artwork and keep this layer’s settings.")
+    guard panel.runModal() == .OK, let url = panel.url, expected == revision,
+      selectedImageIndex == index else { return }
+    replaceSelectedImage(with: url)
+  }
+
+  func replaceSelectedImage(with url: URL) {
+    guard !busy, let index = selectedImageIndex else { return }
+    importFiles(.replace(index, url))
+  }
+
   static let projectType = UTType(
     exportedAs: "io.github.blankc6874.iconkiln.project", conformingTo: .data)
 
@@ -232,7 +256,7 @@ final class EditorSession: ObservableObject {
       pendingProject = ProjectRequest(url: urls[0], revision: revision)
       return
     }
-    importFiles(urls, openingProject: openingProject)
+    importFiles(openingProject ? .project(urls[0]) : .add(urls))
   }
 
   func confirmOpen(_ request: ProjectRequest, decision: Decision) {
@@ -241,12 +265,18 @@ final class EditorSession: ObservableObject {
     let url = request.url
     switch decision {
     case .cancel: return
-    case .discard: importFiles([url], openingProject: true)
+    case .discard: importFiles(.project(url))
     case .save: saveProjectThen { _ in self.load([url]) }
     }
   }
 
-  private func importFiles(_ urls: [URL], openingProject: Bool) {
+  private enum ImportAction: Sendable {
+    case project(URL)
+    case add([URL])
+    case replace(Int, URL)
+  }
+
+  private func importFiles(_ action: ImportAction) {
     let original = project
     let sourceID = documentID
     let sourceRevision = revision
@@ -256,22 +286,32 @@ final class EditorSession: ObservableObject {
       defer { busy = false }
       do {
         let result = try await Task.detached {
-          if openingProject { return try IconProject.open(urls[0]) }
           var result = original
-          for url in urls {
-            result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
+          switch action {
+          case .project(let url):
+            return try IconProject.open(url)
+          case .add(let urls):
+            for url in urls {
+              result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
+              try result.validated()
+            }
+          case .replace(let index, let url):
+            try result.layers[index].replaceImage(from: url, fitAppIcons: fitAppIcons)
             try result.validated()
           }
           return result
         }.value
         guard documentID == sourceID, revision == sourceRevision else { return }
-        if openingProject {
+        if case .project = action {
           replaceDocument(with: result)
         } else {
           edit { $0 = result }
-          selected = result.layers.last?.id
+          if case .add = action { selected = result.layers.last?.id }
         }
-      } catch { status = error.localizedDescription }
+      } catch {
+        guard documentID == sourceID, revision == sourceRevision else { return }
+        status = error.localizedDescription
+      }
     }
   }
 

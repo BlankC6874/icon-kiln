@@ -103,6 +103,117 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertFalse(session.busy, "The file operation should have finished")
   }
 
+  @MainActor
+  func testReplaceSelectedImageAtLayerLimitPreservesCompositionAndUndo() async throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+    let source = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    let artwork = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let background = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/back.svg"))
+    let session = EditorSession()
+    session.edit {
+      $0.layers = [background, source] + (2..<IconProject.layerLimit).map { _ in
+        IconLayer(name: "K", content: .text("K"))
+      }
+      $0.layers[1].scale = 0.8
+      $0.layers[1].x = 0.1
+      $0.layers[1].y = -0.15
+      $0.layers[1].opacity = 0.75
+      $0.layers[1].fillFrame = true
+      $0.layers[1].removeBackground = true
+      $0.layers[1].composerTint = Ink(40, 100, 80)
+    }
+    session.selected = source.id
+    try await waitForPreview(session)
+    XCTAssertEqual(session.cropAvailability[source.id], true)
+    let original = session.project
+    var expected = original
+    expected.layers[1].content = .image(try Data(contentsOf: artwork))
+    expected.layers[1].name = "front.svg"
+    session.replaceSelectedImage(with: artwork)
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.project, expected)
+    XCTAssertEqual(session.selected, source.id)
+    XCTAssertEqual(session.cropAvailability[source.id], false)
+    XCTAssertEqual(session.preview, try expected.render(edge: expected.size))
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    session.redo()
+    XCTAssertEqual(session.project, expected)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    try session.project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), expected)
+  }
+
+  @MainActor
+  func testReplacingAFittedLayerReevaluatesProjectCompatibility() async throws {
+    let session = EditorSession()
+    let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let png = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let fitted = try IconLayer.importing(app, fitAppIcons: true)
+    session.edit {
+      $0.template = .application
+      $0.layers = [fitted]
+    }
+    XCTAssertNotNil(session.layer?.appIconBounds)
+    XCTAssertEqual(session.project.version, 2)
+    session.replaceSelectedImage(with: png)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.layer?.appIconBounds)
+    XCTAssertEqual(session.project.version, 1)
+    session.undo()
+    XCTAssertEqual(session.layer, fitted)
+    XCTAssertEqual(session.project.version, 2)
+    session.edit { $0.hasAppBackground = false }
+    session.replaceSelectedImage(with: png)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.layer?.appIconBounds)
+    XCTAssertFalse(session.project.hasAppBackground)
+    XCTAssertEqual(session.project.version, 2)
+  }
+
+  @MainActor
+  func testFailedOrStaleReplacementKeepsTheCurrentProject() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let image = fixtures.appendingPathComponent("alpha-bands.png")
+    let source = try IconLayer.importing(image)
+    let session = EditorSession()
+    XCTAssertNil(session.selectedImageIndex)
+    session.edit { $0.layers = [source, IconLayer(name: "K", content: .text("K"))] }
+    XCTAssertNil(session.selectedImageIndex)
+    session.replaceSelectedImage(with: image)
+    XCTAssertFalse(session.busy)
+    session.selected = source.id
+    session.editLayer { $0.x = 0.3 }
+    session.undo()
+    try await waitForPreview(session)
+    let original = session.project
+    let preview = session.preview
+    let revision = session.revision
+    session.replaceSelectedImage(with: fixtures.appendingPathComponent("alpha-bands-v1.iconkiln"))
+    try await waitForFileOperation(session)
+    XCTAssertFalse(session.status.isEmpty)
+    XCTAssertEqual(session.project, original)
+    XCTAssertEqual(session.preview, preview)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertEqual(session.selected, source.id)
+    XCTAssertTrue(session.canRedo)
+    session.redo()
+    XCTAssertEqual(session.layer?.x, 0.3)
+
+    let artwork = fixtures.deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    session.replaceSelectedImage(with: artwork)
+    session.editLayer { $0.y = 0.4 }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, source.content)
+    XCTAssertEqual(session.layer?.y, 0.4)
+  }
+
   func testSizePreviewsMatchIconsetMembersForEveryTemplateStyle() async throws {
     var project = IconProject()
     project.size = 64

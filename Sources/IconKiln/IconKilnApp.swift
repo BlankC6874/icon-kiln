@@ -32,6 +32,8 @@ struct IconKilnApp: App {
             Button(localized("Add Text Layer…")) { editorActions?.addText() }
               .keyboardShortcut("n", modifiers: [.command, .option])
               .disabled(session.project.layers.count >= IconProject.layerLimit)
+            Button(localized("Replace Artwork…"), action: session.chooseReplacement)
+              .disabled(session.selectedImageIndex == nil)
             Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
               .keyboardShortcut(.delete, modifiers: .command)
               .disabled(session.layer == nil)
@@ -706,6 +708,8 @@ private struct EditorView: View {
           Button(localized("Edit Text…")) { editText(text) }
           ColorPicker(localized("Text Color"), selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
+          Button(localized("Replace Artwork…"), action: session.chooseReplacement)
+            .help(localized("Replace the artwork and keep this layer’s settings."))
           if session.project.template == .application
             || ![.finderCover, .documentCover].contains(session.project.template)
           {

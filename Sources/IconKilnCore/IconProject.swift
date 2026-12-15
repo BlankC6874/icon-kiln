@@ -87,6 +87,15 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     _ = try Artwork.image(bytes, maximum: 256)
     return Self(name: url.lastPathComponent, content: .image(bytes))
   }
+
+  // Fitting bounds belong to the source, while adjustments belong to the layer.
+  public mutating func replaceImage(from url: URL, fitAppIcons: Bool) throws {
+    guard case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
+    let imported = try Self.importing(url, fitAppIcons: fitAppIcons)
+    name = imported.name
+    content = imported.content
+    appIconBounds = imported.appIconBounds
+  }
 }
 
 func boundedRead(_ url: URL, limit: Int) throws -> Data {
