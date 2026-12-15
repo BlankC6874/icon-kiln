@@ -2,6 +2,30 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Set version 1.0.3 and document how to verify the upgrade · 08094ab
+
+### Changes
+
+Set the [app version](macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](README_en.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
+
+### Verification
+
+On Apple silicon with macOS 27.3 (26C62) and Xcode 27.2, a clean source build passed all 53 tests with `swift test` and package checks with `bash Scripts/PackageMacOS.sh`. The unpacked app showed 1.0.3 (build 5) in Updates. At a single temporary installation path, we upgraded a verified 1.0.2 copy to 1.0.3 and rolled back to 1.0.2. All three runs exported byte-identical 128 px PNGs from the same v1 alpha fixture. `node Scripts/CheckNativePNG.mjs` read alpha values of 0, 0, 128 and 255. Physical Macs running macOS 14 and 26 remain untested.
+
+### Compatibility and migration
+
+Back up projects and quit all running copies with ⌘Q before replacing the app. Existing v1/v2 projects need no migration. The Apple silicon build targets macOS 14 and uses an ad hoc signature without Apple notarization.
+
+## 2026-12-15 · Clarify color edits, icon appearance and batch replacement · cbd5e6b
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) distinguishes Folder Color from a layer tint. The hint for Remove Top-Left Color Everywhere explains that matching pixels inside the artwork can disappear too. Icon Appearance identifies the setting used for copies and static exports. [Batch Export](Sources/IconKiln/BatchView.swift) names the layer to replace and shows the image count. [Settings](Sources/IconKiln/AppSettings.swift) includes a 128 px preview example and the running version. Both languages have updated help, instructions and screenshots.
+
+### Verification
+
+On macOS 27.3, we checked both languages in a 650-point-wide editor and inspected Folder Color, Icon Appearance, Batch Export and Settings in the unpacked app. The ICNS batch summary showed 10 images. All 300 localization keys and format placeholders matched across languages. All 53 tests in `swift test`, 12 tests in `npm test`, `npm run check:readme` and package checks passed. A full VoiceOver walkthrough remains untested.
+
 ## 2026-12-15 · Organize settings into four tabs · b4018d7
 
 ### Changes
