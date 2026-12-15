@@ -2,6 +2,18 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-15 · 核对 1.0.3 发布文件并推进验收归档 · ab6ffbf
+
+### 工作内容
+
+[验收目录脚本](Scripts/NewTestRun.mjs)将后续测试归入 1.0.4。保留 1.0.3 的验收目录，应用版本仍为 1.0.3（构建 5）。
+
+### 验证
+
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49503669592)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.3` 指向 `3852500`。从 [1.0.3 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名。源码 ZIP 内的 85 个文件与该提交逐字节一致。在 macOS 27.3 上手动检查更新，1.0.2 提示有 1.0.3 可用，解压的 1.0.3 显示已是最新版本。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 `test-results-1.0.4` 下，旧目录保留。`npm test` 和 `npm run check:readme` 通过。
+
+[1.0.3 归档日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.3/CHANGELOG.md)保留该版本的验收记录和待验环境。
+
 ## 2026-12-15 · 更新 1.0.3 版本号并说明如何核对升级 · 08094ab
 
 ### 工作内容
