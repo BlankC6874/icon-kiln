@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Keep PNG previews at actual size for three template families · 89f2c85
+
+### Changes
+
+Resizing the window used to scale the PNG preview for Folder, Document and Storage Media. The [editor](Sources/IconKiln/EditorSession.swift) now accounts for display scale so the [canvas](Sources/IconKiln/IconKilnApp.swift) shows one screen pixel per image pixel. Scroll to see the rest of a large icon. Dragging still uses the full canvas dimensions. App Icon, other formats and Multiple Sizes retain their previous behavior. Projects and exports need no migration.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 tests including 1× and 2× sizing. The archive passed `bash Scripts/PackageMacOS.sh`. On a 2× display, a three-layer project in the unpacked app measured 128 × 128 screen pixels at the 128 px setting in all three templates, at window widths of 650 and 1120 points. We also checked the four other folder sizes, divider movement, scrolling a 1024 px image, layer dragging and undo. The 256 px PNGs exported at both widths were byte-identical. A physical 1× display remains untested.
+
 ## 2026-12-15 · Show Finder instructions for the active workflow · f46f52d
 
 ### Changes
