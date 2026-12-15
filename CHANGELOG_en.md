@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Organize settings into four tabs · b4018d7
+
+### Changes
+
+Press ⌘, to open [Settings](Sources/IconKiln/AppSettings.swift) and choose Language, Import, Preview or Updates. Each tab shows its own controls and instructions. Existing language, app icon fitting and update preferences carry over.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 tests and `bash Scripts/PackageMacOS.sh` verified the archive. We checked all four tabs in English and Simplified Chinese in the unpacked app. Restart Now remained available after switching tabs and disappeared when we selected the original language. A manual update check retained its result across tab switches.
+
+## 2026-12-15 · Make actual-size PNG previews optional · 8569e1d
+
+### Changes
+
+Show PNG previews at actual size is on by default in [Preview settings](Sources/IconKiln/AppSettings.swift). Turn it off to immediately fit Folder, Document and Storage Media PNGs to the [editing canvas](Sources/IconKiln/IconKilnApp.swift). Icon Kiln remembers the preference locally. Projects, undo history, export size and Multiple Sizes remain unchanged.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered both settings across templates, formats and sizes. On a 2× display, a 128 px project in the packaged app measured 128 screen pixels by default. With the setting off, it measured 814 and 554 pixels in windows 910 and 650 points wide. The setting stayed off after relaunch. Turning it back on restored the 128 px preview. A physical 1× display remains untested.
+
 ## 2026-12-15 · Keep PNG previews at actual size for three template families · 89f2c85
 
 ### Changes
