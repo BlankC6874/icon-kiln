@@ -352,6 +352,43 @@ final class EditorSession: ObservableObject {
       && (project.template != .application || format.layered || appleReady)
   }
 
+  func canCopyIcon(revision expected: Int, appleReady: Bool) -> Bool {
+    // Even when exporting a layered archive, Finder needs a finished static image.
+    canExport(revision: expected, appleReady: appleReady)
+      && (project.template != .application || appleReady)
+  }
+
+  func copyIcon(revision expected: Int, applePreview: AppleIconPreview?, to board: NSPasteboard = .general) {
+    guard canCopyIcon(revision: expected, appleReady: applePreview != nil) else { return }
+    let snapshot = project
+    let changeCount = board.changeCount
+    let fullSize = format.previewEdge(pngSize: snapshot.size) == IconProject.canvasEdge
+    let cached = snapshot.template == .application ? applePreview?.png : (fullSize ? preview : nil)
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let (png, tiff) = try await Task.detached {
+          let image = try cached ?? snapshot.render(edge: IconProject.canvasEdge)
+          guard let tiff = NSBitmapImageRep(data: image)?.tiffRepresentation else { throw PNGError.renderFailed }
+          return (image, tiff)
+        }.value
+        guard revision == expected else { return }
+        let item = NSPasteboardItem()
+        guard item.setData(png, forType: .png), item.setData(tiff, forType: .tiff),
+          board.changeCount == changeCount
+        else { throw EditorError.message(localized("Could not copy the icon. Try again.")) }
+        board.clearContents()
+        guard board.writeObjects([item]) else {
+          throw EditorError.message(localized("Could not copy the icon. Try again."))
+        }
+        status = localized("Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V.")
+      } catch {
+        if revision == expected { status = error.localizedDescription }
+      }
+    }
+  }
+
   func export(revision expected: Int, applePreview: AppleIconPreview?) {
     guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
     let snapshot = project

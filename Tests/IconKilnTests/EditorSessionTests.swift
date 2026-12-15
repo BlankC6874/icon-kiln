@@ -1,9 +1,55 @@
-import IconKilnCore
+import AppKit
+@testable import IconKilnCore
 import XCTest
 
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  @MainActor
+  func testCopyIconUsesFullResolutionWithoutEditingProjectOrClobberingNewerCopies() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands-v1.iconkiln")
+    session.load([fixture])
+    try await waitForFileOperation(session)
+    session.edit { $0.size = 64 }
+    try await waitForPreview(session)
+    let saved = session.project
+    let revision = session.revision
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    try await waitForFileOperation(session)
+    let expected = try saved.render(edge: 1024)
+    XCTAssertEqual(board.data(forType: .png), expected)
+    let tiff = try XCTUnwrap(NSBitmapImageRep(data: XCTUnwrap(board.data(forType: .tiff))))
+    XCTAssertTrue(tiff.hasAlpha)
+    XCTAssertEqual(tiff.pixelsWide, 1024)
+    XCTAssertEqual(tiff.pixelsHigh, 1024)
+    XCTAssertEqual(session.project, saved)
+    XCTAssertEqual(session.revision, revision)
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    board.clearContents()
+    board.setString("newer", forType: .string)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.string(forType: .string), "newer")
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    XCTAssertEqual(board.string(forType: .string), "newer")
+    session.selectTemplate(.application)
+    session.format = .composer
+    try await waitForPreview(session)
+    XCTAssertTrue(session.canExport(revision: session.revision, appleReady: false))
+    XCTAssertFalse(session.canCopyIcon(revision: session.revision, appleReady: false))
+    let apple = try AppleIconPreview(png: expected, version: "fixture")
+    session.copyIcon(revision: session.revision, applePreview: apple, to: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.data(forType: .png), apple.png)
+  }
+
   @MainActor
   private func waitForPreview(_ session: EditorSession) async throws {
     let deadline = ContinuousClock.now + .seconds(10)

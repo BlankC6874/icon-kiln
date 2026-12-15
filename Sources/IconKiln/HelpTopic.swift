@@ -83,6 +83,11 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       ]
     case .finder:
       return [
+        (localized("Copy Icon"), [
+          localized("1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged."),
+          localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."),
+          localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."),
+        ].joined(separator: "\n\n")),
         (localized("Export a PNG for Finder"), localized("help.finder.export")),
         (localized("Copy the image and paste it in Get Info"), [
           localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."),

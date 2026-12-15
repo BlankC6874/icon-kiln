@@ -273,3 +273,8 @@
 "Discard Changes" = "Discard Changes";
 "Finish or close the open sheet before quitting." = "Finish or close the open sheet before quitting.";
 "Return to the sheet to finish editing or save completed icons." = "Return to the sheet to finish editing or save completed icons.";
+"Copy Icon" = "Copy Icon";
+"Could not copy the icon. Try again." = "Could not copy the icon. Try again.";
+"Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V." = "Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V.";
+"Copy the current appearance at 1024 px for Finder (⇧⌘C)." = "Copy the current appearance at 1024 px for Finder (⇧⌘C).";
+"1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged." = "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged.";

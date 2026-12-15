@@ -56,6 +56,9 @@ struct IconKilnApp: App {
         }
         CommandGroup(after: .pasteboard) {
           Group {
+            Button(localized("Copy Icon")) { editorActions?.copyIcon?() }
+              .keyboardShortcut("c", modifiers: [.command, .shift])
+              .disabled(editorActions?.copyIcon == nil || session.busy)
             Divider()
             Button(localized("Select Previous Layer")) { session.selectRelative(1) }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
@@ -119,6 +122,7 @@ private struct EditorActions: FocusedValueKey {
   typealias Value = EditorActions
   let addText: () -> Void
   let openBatch: () -> Void
+  let copyIcon: (() -> Void)?
   let export: (() -> Void)?
 }
 
@@ -218,6 +222,8 @@ private struct EditorView: View {
     let exportImage = current && sizeReady ? apple : nil
     let canExport = session.canExport(revision: revision, appleReady: exportImage != nil)
     let export = { session.export(revision: revision, applePreview: exportImage) }
+    let canCopy = session.canCopyIcon(revision: revision, appleReady: current && apple != nil)
+    let copyIcon = { session.copyIcon(revision: revision, applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
@@ -237,13 +243,13 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
-        FinderIconHelp()
+        FinderIconHelp(inEditor: true)
         if case .available(let version, let url) = updates.result {
           Link(localized("Version \(version) is available."), destination: url)
             .font(.callout)
         }
         Text(session.busy ? localized("Processing…") : session.status)
-          .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+          .font(.callout).foregroundStyle(.secondary).lineLimit(2).help(session.status)
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
@@ -253,13 +259,18 @@ private struct EditorView: View {
             ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
           }.fixedSize()
         }
+        Button(localized("Copy Icon"), action: copyIcon)
+          .fixedSize()
+          .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
+          .disabled(!canCopy)
         Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
           .disabled(!canExport)
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
-      addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
+      addText: { editText(nil) }, openBatch: { batchSheet = true },
+      copyIcon: canCopy ? copyIcon : nil, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration(session: session))
     .onChange(of: session.status) { _, message in
       guard message != localized("Generating preview…") else { return }
@@ -871,6 +882,7 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
 }
 
 struct FinderIconHelp: View {
+  var inEditor = false
   @State private var showingHelp = false
 
   var body: some View {
@@ -881,7 +893,11 @@ struct FinderIconHelp: View {
       .popover(isPresented: $showingHelp, arrowEdge: .top) {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)
-          Text(localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."))
+          if inEditor {
+            Text(localized("1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged."))
+          } else {
+            Text(localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."))
+          }
           Text(localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."))
           Text(localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."))
           Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))

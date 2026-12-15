@@ -273,3 +273,8 @@
 "Discard Changes" = "放弃改动";
 "Finish or close the open sheet before quitting." = "请先完成或关闭当前面板，再退出。";
 "Return to the sheet to finish editing or save completed icons." = "请回到面板完成编辑，或将已完成的图标保存为 ZIP。";
+"Copy Icon" = "拷贝图标";
+"Could not copy the icon. Try again." = "未能拷贝图标，请重试。";
+"Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V." = "已拷贝。在 Finder 按 ⌘I，选中左上角图标后按 ⌘V。";
+"Copy the current appearance at 1024 px for Finder (⇧⌘C)." = "按当前外观拷贝 1024 px 图标，供 Finder 使用（⇧⌘C）。";
+"1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged." = "1. 点「拷贝图标」（⇧⌘C），按当前外观拷贝 1024 px 图标。PNG 导出尺寸保持不变。";
