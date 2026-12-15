@@ -451,7 +451,7 @@ final class EditorSession: ObservableObject {
         guard board.writeObjects([item]) else {
           throw EditorError.message(localized("Could not copy the icon. Try again."))
         }
-        status = localized("Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V.")
+        status = localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
       } catch {
         if revision == expected { status = error.localizedDescription }
       }

@@ -249,12 +249,16 @@ private struct EditorView: View {
       Divider()
       HStack {
         FinderIconHelp(inEditor: true)
-        if case .available(let version, let url) = updates.result {
-          Link(localized("Version \(version) is available."), destination: url)
-            .font(.callout)
+        VStack(alignment: .leading, spacing: 2) {
+          if case .available(let version, let url) = updates.result {
+            Link(localized("Version \(version) is available."), destination: url)
+          }
+          if session.busy || !session.status.isEmpty {
+            Text(session.busy ? localized("Processing…") : session.status)
+              .foregroundStyle(.secondary).lineLimit(3).help(session.status)
+          }
         }
-        Text(session.busy ? localized("Processing…") : session.status)
-          .font(.callout).foregroundStyle(.secondary).lineLimit(2).help(session.status)
+        .font(.callout)
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
@@ -934,15 +938,11 @@ struct FinderIconHelp: View {
       .popover(isPresented: $showingHelp, arrowEdge: .top) {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)
-          if inEditor {
-            Text(localized("1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged."))
-          } else {
-            Text(localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."))
+          ForEach(HelpTopic.finderSteps(inEditor: inEditor), id: \.self) { Text($0) }
+          if !inEditor {
+            Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
+              .font(.callout).foregroundStyle(.secondary)
           }
-          Text(localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."))
-          Text(localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."))
-          Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
-            .font(.callout).foregroundStyle(.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding().frame(width: 310)

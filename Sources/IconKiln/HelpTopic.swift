@@ -34,6 +34,16 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     }
   }
 
+  static func finderSteps(inEditor: Bool) -> [String] {
+    [
+      inEditor
+        ? localized("1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged.")
+        : localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."),
+      localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."),
+      localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."),
+    ]
+  }
+
   var steps: [Step] {
     switch self {
     case .start:
@@ -85,17 +95,9 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       ]
     case .finder:
       return [
-        (localized("Copy Icon"), [
-          localized("1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged."),
-          localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."),
-          localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."),
-        ].joined(separator: "\n\n")),
+        (localized("Copy Icon"), Self.finderSteps(inEditor: true).joined(separator: "\n\n")),
         (localized("Export a PNG for Finder"), localized("help.finder.export")),
-        (localized("Copy the image and paste it in Get Info"), [
-          localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."),
-          localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."),
-          localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."),
-        ].joined(separator: "\n\n")),
+        (localized("Copy the image and paste it in Get Info"), Self.finderSteps(inEditor: false).joined(separator: "\n\n")),
         (localized("Start from an App Icon ZIP"), localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above.")),
       ]
     }

@@ -289,7 +289,7 @@
 "Return to the sheet to finish editing or save completed icons." = "Return to the sheet to finish editing or save completed icons.";
 "Copy Icon" = "Copy Icon";
 "Could not copy the icon. Try again." = "Could not copy the icon. Try again.";
-"Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V." = "Copied. In Finder, press ⌘I, select the top-left icon, then press ⌘V.";
+"Copied. In Finder, press ⌘I, click the icon, then ⌘V." = "Copied. In Finder, press ⌘I, click the icon, then ⌘V.";
 "Copy the current appearance at 1024 px for Finder (⇧⌘C)." = "Copy the current appearance at 1024 px for Finder (⇧⌘C).";
 "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged." = "1. Click Copy Icon (⇧⌘C) to copy the current appearance at 1024 px. The PNG size stays unchanged.";
 "Reset Position and Scale" = "Reset Position and Scale";
