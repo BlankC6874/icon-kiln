@@ -195,7 +195,7 @@ private struct EditorView: View {
   @State private var resizedPNG: (request: PNGRequest, data: Data)?
   @State private var resizeFailure: (request: PNGRequest, message: String)?
 
-  private let appearanceHelp = localized("PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.")
+  private let appearanceHelp = localized("Copy Icon, PNG, ICNS and iconset use this appearance. App Icon ZIP keeps one design for all appearances.")
 
   private struct AppleRequest: Equatable {
     let project: IconProject
@@ -279,6 +279,7 @@ private struct EditorView: View {
           .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
           .disabled(!canCopy)
         Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+          .help(localized("Save the finished icon in the selected format."))
           .disabled(!canExport)
       }.padding(12)
     }
@@ -354,6 +355,7 @@ private struct EditorView: View {
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
         Button(localized("Save Project…"), systemImage: "square.and.arrow.down", action: session.saveProject)
+          .help(localized("Save the layers and settings so you can keep editing later."))
           .disabled(session.project.layers.isEmpty)
       }
     }
@@ -527,7 +529,7 @@ private struct EditorView: View {
         if showsAppleStatus {
           appleRenderStatus(apple: showingSizes && !isCurrent ? nil : apple, isCurrent: isCurrent, failure: failure)
         } else if hasArtwork && session.project.template.systemIcon == .folder {
-          Text(localized("Finder style · System folder artwork · Static composition"))
+          Text(localized("Uses this Mac’s Finder folder icon"))
             .font(.caption)
             .allowsHitTesting(false)
         }
@@ -563,7 +565,7 @@ private struct EditorView: View {
   }
 
   private var appearancePicker: some View {
-    let title = localized("Preview Appearance")
+    let title = localized("Icon Appearance")
     let picker = Picker(title, selection: setting(\.appearance)) {
       ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
     }
@@ -582,7 +584,7 @@ private struct EditorView: View {
 
   private var appBackgroundPicker: some View {
     let label = localized("Background")
-    let hint = localized("None leaves the background to Apple. The system may still show a backplate.")
+    let hint = localized("None lets macOS choose the background. The icon may still have a visible background.")
     let picker = Picker(label, selection: setting(\.hasAppBackground)) {
       Text(localized("None")).tag(false)
       Text(localized("Color")).tag(true)
@@ -687,7 +689,8 @@ private struct EditorView: View {
           session.project.template)
           || (session.project.template == .original && !session.project.transparent)
         {
-          ColorPicker(localized("Background Color"), selection: color(setting(\.background)), supportsOpacity: false)
+          let label = session.project.template == .finderTinted ? localized("Folder Color") : localized("Background Color")
+          ColorPicker(label, selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
       adjustment(localized("Edge Padding (All Layers)"), setting(\.padding), 0...0.4)
@@ -733,11 +736,15 @@ private struct EditorView: View {
                 ? localized("Checking the artwork and frame proportions.") : localized("The artwork and frame have the same proportions. Filling the frame needs no crop."))
             }
           }
-          Toggle(localized("Remove Top-Left Color"), isOn: layerSetting(\.removeBackground, layer))
+          let removeHint = localized("If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork.")
+          Toggle(localized("Remove Top-Left Color Everywhere"), isOn: layerSetting(\.removeBackground, layer))
+            .fixedSize(horizontal: false, vertical: true)
+            .help(removeHint)
+            .accessibilityHint(removeHint)
         }
         if session.project.template == .application {
           Toggle(
-            localized("Tint Icon Layer"),
+            localized("Tint This Layer"),
             isOn: Binding(
               get: { layer.composerTint != nil },
               set: { enabled in
@@ -756,7 +763,7 @@ private struct EditorView: View {
         Button(localized("Reset Position and Scale"), action: session.resetTransform)
           .disabled(!session.canResetTransform)
           .help(localized("Center the selected layer and set its scale to 100%."))
-        adjustment(localized("Scale (Selected Layer Only)"), layerSetting(\.scale, layer), 0.1...4)
+        adjustment(localized("Scale (Selected Layer)"), layerSetting(\.scale, layer), 0.1...4)
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
@@ -951,10 +958,10 @@ struct FinderIconHelp: View {
   @State private var showingHelp = false
 
   var body: some View {
-    Button(localized("How to Use Exported Icons"), systemImage: "questionmark.circle") { showingHelp.toggle() }
+    Button(localized("How to Use an Icon in Finder"), systemImage: "questionmark.circle") { showingHelp.toggle() }
       .labelStyle(.iconOnly)
       .buttonStyle(.borderless)
-      .help(localized("How to Use Exported Icons"))
+      .help(localized("How to Use an Icon in Finder"))
       .popover(isPresented: $showingHelp, arrowEdge: .top) {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)

@@ -19,7 +19,7 @@
 "Background Color" = "Background Color";
 "None" = "None";
 "Color" = "Color";
-"None leaves the background to Apple. The system may still show a backplate." = "None leaves the background to Apple. The system may still show a backplate.";
+"None lets macOS choose the background. The icon may still have a visible background." = "None lets macOS choose the background. The icon may still have a visible background.";
 "Badge" = "Badge";
 "Base Plate" = "Base Plate";
 "Batch Export" = "Batch Export";
@@ -53,7 +53,7 @@
 "Cover" = "Cover";
 "Dark" = "Dark";
 "Default" = "Default";
-"PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances." = "PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.";
+"Copy Icon, PNG, ICNS and iconset use this appearance. App Icon ZIP keeps one design for all appearances." = "Copy Icon, PNG, ICNS and iconset use this appearance. App Icon ZIP keeps one design for all appearances.";
 "Delete Layer" = "Delete Layer";
 "Delete Selected Layer" = "Delete Selected Layer";
 "DMG Installer" = "DMG Installer";
@@ -68,7 +68,7 @@
 "External Drive" = "External Drive";
 "Failed · " = "Failed · ";
 "Fill and Crop" = "Fill and Crop";
-"Finder style · System folder artwork · Static composition" = "Finder style · System folder artwork · Static composition";
+"Uses this Mac’s Finder folder icon" = "Uses this Mac’s Finder folder icon";
 "Folder" = "Folder";
 "Folder Cover" = "Folder Cover";
 "Folder Layout" = "Folder Layout";
@@ -79,7 +79,7 @@
 "Generating Apple preview…" = "Generating Apple preview…";
 "Generating preview…" = "Generating preview…";
 "Horizontal Position" = "Horizontal Position";
-"How to Use Exported Icons" = "How to Use Exported Icons";
+"How to Use an Icon in Finder" = "How to Use an Icon in Finder";
 "Icon Composer could not render the selected style or appearance." = "Icon Composer could not render the selected style or appearance.";
 "Icon Kiln %@ is up to date." = "Icon Kiln %@ is up to date.";
 "Icon Preview" = "Icon Preview";
@@ -88,7 +88,7 @@
 "Automatically fit app icons" = "Automatically fit app icons";
 "In App Icon, fit newly imported .app icons to the frame and use no background color by default." = "In App Icon, fit newly imported .app icons to the frame and use no background color by default.";
 "Install a compatible version of Icon Composer in Applications." = "Install a compatible version of Icon Composer in Applications.";
-"Installed version: %@" = "Installed version: %@";
+"Running version: %@ (build %@)" = "Running version: %@ (build %@)";
 "Invalid layer settings." = "Invalid layer settings.";
 "Invalid project dimensions, padding, or layer count (maximum 16 layers)." = "Invalid project dimensions, padding, or layer count (maximum 16 layers).";
 "Language" = "Language";
@@ -118,13 +118,13 @@
 "Preview Zoom" = "Preview Zoom";
 "At 1×, one image pixel equals one display pixel." = "At 1×, one image pixel equals one display pixel.";
 "Preview only. Export settings stay the same." = "Preview only. Export settings stay the same.";
-"Preview Appearance" = "Preview Appearance";
+"Icon Appearance" = "Icon Appearance";
 "Preview Out of Date" = "Preview Out of Date";
 "Processing" = "Processing";
 "Processing…" = "Processing…";
 "Redo" = "Redo";
 "Removable Media" = "Removable Media";
-"Remove Top-Left Color" = "Remove Top-Left Color";
+"Remove Top-Left Color Everywhere" = "Remove Top-Left Color Everywhere";
 "Replace" = "Replace";
 "Replace Artwork…" = "Replace Artwork…";
 "Replace the artwork and keep this layer’s settings." = "Replace the artwork and keep this layer’s settings.";
@@ -137,7 +137,7 @@
 "Save ZIP…" = "Save ZIP…";
 "Saved %@" = "Saved %@";
 "Saved %@ · %lld items" = "Saved %@ · %lld items";
-"Scale (Selected Layer Only)" = "Scale (Selected Layer Only)";
+"Scale (Selected Layer)" = "Scale (Selected Layer)";
 "Scale the artwork proportionally and crop it to fill the frame." = "Scale the artwork proportionally and crop it to fill the frame.";
 "Select Next Layer" = "Select Next Layer";
 "Select Previous Layer" = "Select Previous Layer";
@@ -157,9 +157,9 @@
 "The file exceeds 8 MiB. Choose a smaller image." = "The file exceeds 8 MiB. Choose a smaller image.";
 "The image exceeds 16 million pixels. Reduce its dimensions first." = "The image exceeds 16 million pixels. Reduce its dimensions first.";
 "This project version is not supported." = "This project version is not supported.";
-"Tint Icon Layer" = "Tint Icon Layer";
+"Tint This Layer" = "Tint This Layer";
 "Tinted" = "Tinted";
-"Tinted Badge" = "Tinted Badge";
+"Badge on a Tinted Folder" = "Badge on a Tinted Folder";
 "Transparent Background" = "Transparent Background";
 "USB Drive" = "USB Drive";
 "Undo" = "Undo";
@@ -221,7 +221,7 @@
 "Copy the image and paste it in Get Info" = "Copy the image and paste it in Get Info";
 "Start from an App Icon ZIP" = "Start from an App Icon ZIP";
 "help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Document Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Media Style.";
-"help.start.layouts" = "Under Folder Layout, choose Badge for a small picture on the system folder. Choose Tinted, then Background Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
+"help.start.layouts" = "Under Folder Layout, choose Badge for a small picture on the system folder. Choose Tinted, then Folder Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
 "help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Open the PNG in Preview to see your finished 256 × 256 icon.";
 "Save your changes before clearing the canvas?" = "Save your changes before clearing the canvas?";
 "Save Project and Clear…" = "Save Project and Clear…";
@@ -231,13 +231,13 @@
 "help.artwork.logo" = "Choose a transparent PNG or a simple static SVG with solid colors. A white background shows up as a box. Even transparent margins take up space, so crop close to the logo and leave a little room around its outline.";
 "help.artwork.photo" = "Folder Cover crops photos to a wide strip, close to 16∶9. For a pet album, try an original JPEG or PNG with the cat’s face near the center and some space above its ears. If the ears get cut off, drag the photo in the preview to reframe it.";
 "help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";
-"help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Preview Appearance.";
+"help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Icon Appearance.";
 "help.artwork.check" = "Drag in the artwork or open it with ⌘O. Click Multiple Sizes and inspect the 64 px image at 1×. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
 "help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If a picture covers the text, drag the text layer onto the picture’s row, or select the text layer and click Move Up until it appears.";
 "help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";
 "help.layers.replace" = "Select an image layer, click Replace Artwork… and choose an image or Mac app. The layer takes the new file name and keeps its order, position, scale, crop settings and opacity. Check the framing if the aspect ratio changes. Press ⌘Z to bring back the previous artwork.";
-"help.layers.transparent" = "For a logo on a solid white square, select its image layer and turn on Remove Top-Left Color. If the top-left pixel is opaque, every pixel of that exact color and opacity becomes transparent, including matching parts inside the logo. Toggle it off to restore them. The checkerboard marks transparent areas in the finished icon.";
+"help.layers.transparent" = "For a logo on a solid white square, select its image layer and turn on Remove Top-Left Color Everywhere. If the top-left pixel is opaque, every pixel of that exact color and opacity becomes transparent, including matching parts inside the logo. Toggle it off to restore them. The checkerboard marks transparent areas in the finished icon.";
 "help.layers.undo" = "Press ⌘Z to undo an edit or ⇧⌘Z to redo it. To make a small horizontal adjustment, select a layer and press ⌥⌘← or ⌥⌘→ to move it by one canvas pixel.";
 "help.formats.png" = "Choose PNG and a size. By default, Folder, Document and Storage Media display actual pixels. Scroll to see a large image. To fit the preview to the window, turn off Show PNG previews at actual size in Settings → Preview. App Icon always scales to fit. Export saves the selected size.";
 "help.formats.icns" = "Choose ICNS and export a single .icns file. It contains ten standard Mac icon representations from 16 to 1024 pixels. The canvas shows the largest one, even if your previous PNG was 64 px.";
@@ -245,12 +245,12 @@
 "help.formats.editable" = "Use Save Project… to reopen the layers in Icon Kiln. To edit an app icon in Icon Composer, select the App Icon template and export App Icon ZIP. That template also offers Layer Assets ZIP for handing over the separate artwork.";
 "help.application.import" = "Drag a Mac app (.app) from Finder and select App Icon. The artwork fits the frame proportionally and Background defaults to None. To keep the original margins, turn off Automatically fit app icons under Settings → Import, then import the app on a fresh canvas. Changing this setting leaves existing layers and custom colors intact.";
 "help.application.layers" = "Open a background illustration, then use Add Layers… to place a foreground logo above it. Select App Icon in Templates. A compatible Icon Composer in Applications supplies the Apple preview. If rendering fails, install or update Icon Composer, then click Retry at the bottom of the preview pane. The two layered ZIP formats can still be exported without an Apple preview.";
-"help.application.colors" = "Under Canvas, set Background to None to let Apple render the backplate. Choose Color and click the swatch to set a background behind the layers. For a one-color logo, select only its layer, turn on Tint Icon Layer and pick a Layer Fill. The tint follows the visible shape of that layer.";
-"help.application.appearance" = "Once you add a layer to the App Icon template, look under Canvas in the inspector. For a dark macOS 27 icon, set Style to macOS 27 and Preview Appearance to Dark. When the preview finishes updating, export a PNG to save the dark icon. ICNS and iconset use the same appearance. All three static formats include a transparent margin around the icon. Edge Padding adjusts the layers inside it.";
+"help.application.colors" = "Under Canvas, set Background to None to let Apple render the backplate. Choose Color and click the swatch to set a background behind the layers. For a one-color logo, select only its layer, turn on Tint This Layer and pick a Layer Fill. The tint follows the visible shape of that layer.";
+"help.application.appearance" = "Once you add a layer to the App Icon template, look under Canvas in the inspector. For a dark macOS 27 icon, set Style to macOS 27 and Icon Appearance to Dark. When the preview finishes updating, export a PNG to save the dark icon. Copy Icon, ICNS and iconset use the same appearance. All three static formats include a transparent margin around the icon. Edge Padding adjusts the layers inside it.";
 "help.application.composer" = "Choose App Icon ZIP and export. Unzip it and open AppIcon.icon in Icon Composer to adjust the layers, or add it to your Xcode project. One design supplies Default, Dark and Mono, whichever appearance was on the canvas.";
 "help.application.assets" = "Choose Layer Assets ZIP to get separate artwork on a 1024 × 1024 canvas, the original image files and a layers.json file describing the order and settings. Use it to hand the parts to someone who will assemble the icon.";
 "help.batch.setup" = "Try a photo with a text layer above it. Set the template and export format in the editor. For example, choose PNG and 256 px to make a set of 256-pixel icons, each with the same text.";
-"help.batch.inputs" = "Open Batch Export… (⇧⌘B). Check the template, output size and replacement layer above the list, then click Choose Inputs… and select up to 32 items. Each input replaces the named bottom image layer and keeps its position and scale. If there is no image layer, each input becomes a new bottom layer.";
+"help.batch.inputs" = "Open Batch Export… (⇧⌘B). Check the template, output size and layer to replace above the list, then click Choose Inputs… and select up to 32 items. Each input replaces the named bottom image layer and keeps its position and scale. If there is no image layer, each input becomes a new bottom layer.";
 "help.batch.retry" = "Click Save ZIP… to keep the completed icons. Duplicate names get -2, -3 and so on. Fix a failed source and click Retry, then save the ZIP again to include the recovered icon. If you close or choose new inputs with unsaved results, choose whether to save them, discard them or stay in this batch.";
 "help.finder.export" = "In the editor, choose PNG, select 1024 px and click Export…. Save the file somewhere easy to find. In the next steps, you will apply it to a file or folder in Finder.";
 "One camera logo, three source images" = "One camera logo, three source images";
@@ -267,13 +267,13 @@
 
 /* Batch export summary and unsaved results */
 "Template" = "Template";
-"Replacement Layer" = "Replacement Layer";
+"Layer to Replace" = "Layer to Replace";
 "PNG · %lld px" = "PNG · %lld px";
-"%@ · 10 standard slots (16–1024 px)" = "%@ · 10 standard slots (16–1024 px)";
+"%@ · 10 images (16–1024 px)" = "%@ · 10 images (16–1024 px)";
 "%@ · 1024 × 1024 px canvas" = "%@ · 1024 × 1024 px canvas";
-"Add each input as a new bottom layer" = "Add each input as a new bottom layer";
-"Each input keeps the other layers and settings. Choose up to 32 items, with a combined output limit of 256 MiB." = "Each input keeps the other layers and settings. Choose up to 32 items, with a combined output limit of 256 MiB.";
-" · Ready to save as ZIP" = " · Ready to save as ZIP";
+"None. Each image becomes a new bottom layer." = "None. Each image becomes a new bottom layer.";
+"Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB." = "Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB.";
+" · Click Save ZIP… to save the icons" = " · Click Save ZIP… to save the icons";
 "Save completed icons before continuing?" = "Save completed icons before continuing?";
 "Save ZIP and Close…" = "Save ZIP and Close…";
 "Save ZIP and Choose Inputs…" = "Save ZIP and Choose Inputs…";
@@ -297,4 +297,8 @@
 "help.layers.reset" = "Select an image or text layer and click Reset Position and Scale to center it at 100% scale. Cropping, tint, opacity and edge padding stay the same. Press ⌘Z to restore the previous position and scale.";
 "Preview" = "Preview";
 "Show PNG previews at actual size" = "Show PNG previews at actual size";
-"Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same." = "Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same.";
+"For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same." = "For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same.";
+"Folder Color" = "Folder Color";
+"If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork." = "If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork.";
+"Save the layers and settings so you can keep editing later." = "Save the layers and settings so you can keep editing later.";
+"Save the finished icon in the selected format." = "Save the finished icon in the selected format.";

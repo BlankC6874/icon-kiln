@@ -23,7 +23,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .folder: return localized("Folder")
     case .document: return localized("Document")
     case .finderBadge: return localized("Full-Color Badge")
-    case .finderTinted: return localized("Tinted Badge")
+    case .finderTinted: return localized("Badge on a Tinted Folder")
     case .finderCover: return localized("Folder Cover")
     case .documentCover: return localized("Full-Bleed Document")
     case .drive: return localized("External Drive")

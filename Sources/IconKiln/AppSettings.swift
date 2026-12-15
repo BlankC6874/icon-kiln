@@ -185,7 +185,7 @@ struct AppSettings: View {
     Form {
       Toggle(localized("Show PNG previews at actual size"), isOn: $previewPNGAtActualSize)
         .toggleStyle(.checkbox)
-      Text(localized("Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same."))
+      Text(localized("For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same."))
         .font(.callout).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -196,8 +196,9 @@ struct AppSettings: View {
       Section {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)
         HStack {
-          if let version = updates.installedVersion {
-            Text(localized("Installed version: \(version)"))
+          if let version = updates.installedVersion,
+            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+            Text(localized("Running version: \(version) (build \(build))"))
           }
           Spacer()
           Button(localized("Check Now")) { Task { await updates.check() } }
