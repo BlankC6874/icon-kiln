@@ -9,8 +9,8 @@
   <key>CFBundleExecutable</key><string>IconKiln</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleShortVersionString</key><string>1.0.2</string>
-  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>1.0.3</string>
+  <key>CFBundleVersion</key><string>5</string>
   <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Icon Kiln contributors · GPL-3.0-only</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
@@ -24,5 +24,9 @@
     <key>UTTypeTagSpecification</key><dict>
       <key>public.filename-extension</key><array><string>iconkiln</string></array>
     </dict>
+  </dict><dict>
+    <key>UTTypeIdentifier</key><string>io.github.blankc6874.iconkiln.layer</string>
+    <key>UTTypeDescription</key><string>Icon Kiln Layer</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string></array>
   </dict></array>
 </dict></plist>

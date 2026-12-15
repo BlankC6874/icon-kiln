@@ -1,9 +1,83 @@
-import IconKilnCore
+import AppKit
+@testable import IconKilnCore
 import XCTest
 
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  @MainActor
+  func testFixedPNGPreviewCoversOnlyFolderDocumentAndStorageAtActualPixels() async throws {
+    let session = EditorSession()
+    XCTAssertNil(session.project.exportFormat)
+    XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2, enabled: true), CGFloat(session.project.size) / 2)
+    let fixedStyles = TemplateFamily.folder.styles + TemplateFamily.document.styles + TemplateFamily.storage.styles
+    for template in IconTemplate.allCases {
+      session.selectTemplate(template)
+      for format in session.project.availableFormats {
+        session.format = format
+        for size in PNGIcon.sizes {
+          session.edit { $0.size = size }
+          let revision = session.revision
+          for scale: CGFloat in [1, 2] {
+            XCTAssertNil(session.fixedPNGPreviewEdge(displayScale: scale, enabled: false))
+            let edge = session.fixedPNGPreviewEdge(displayScale: scale, enabled: true)
+            if format == .png && fixedStyles.contains(template) {
+              XCTAssertEqual(try XCTUnwrap(edge) * scale, CGFloat(size), "\(template) at \(scale)×")
+            } else {
+              XCTAssertNil(edge, "\(template) / \(format)")
+            }
+          }
+          XCTAssertEqual(session.revision, revision)
+        }
+      }
+    }
+  }
+
+  @MainActor
+  func testCopyIconUsesFullResolutionWithoutEditingProjectOrClobberingNewerCopies() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands-v1.iconkiln")
+    session.load([fixture])
+    try await waitForFileOperation(session)
+    session.edit { $0.size = 64 }
+    try await waitForPreview(session)
+    let saved = session.project
+    let revision = session.revision
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    try await waitForFileOperation(session)
+    let expected = try saved.render(edge: 1024)
+    XCTAssertEqual(board.data(forType: .png), expected)
+    let tiff = try XCTUnwrap(NSBitmapImageRep(data: XCTUnwrap(board.data(forType: .tiff))))
+    XCTAssertTrue(tiff.hasAlpha)
+    XCTAssertEqual(tiff.pixelsWide, 1024)
+    XCTAssertEqual(tiff.pixelsHigh, 1024)
+    XCTAssertEqual(session.project, saved)
+    XCTAssertEqual(session.revision, revision)
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    board.clearContents()
+    board.setString("newer", forType: .string)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.string(forType: .string), "newer")
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    session.copyIcon(revision: revision, applePreview: nil, to: board)
+    XCTAssertEqual(board.string(forType: .string), "newer")
+    session.selectTemplate(.application)
+    session.format = .composer
+    try await waitForPreview(session)
+    XCTAssertTrue(session.canExport(revision: session.revision, appleReady: false))
+    XCTAssertFalse(session.canCopyIcon(revision: session.revision, appleReady: false))
+    let apple = try AppleIconPreview(png: expected, version: "fixture")
+    session.copyIcon(revision: session.revision, applePreview: apple, to: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.data(forType: .png), apple.png)
+  }
+
   @MainActor
   private func waitForPreview(_ session: EditorSession) async throws {
     let deadline = ContinuousClock.now + .seconds(10)
@@ -55,6 +129,211 @@ final class EditorSessionTests: XCTestCase {
       try await Task.sleep(for: .milliseconds(10))
     }
     XCTAssertFalse(session.busy, "The file operation should have finished")
+  }
+
+  @MainActor
+  func testResetOnlyCentersAndRescalesTheSelectedImageOrTextInOneEdit() async throws {
+    let session = EditorSession()
+    XCTAssertFalse(session.canResetTransform)
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let image = try IconLayer.importing(fixture)
+    let text = IconLayer(name: "Label", content: .text("K"))
+    session.edit { project in
+      project.padding = 0.15
+      project.layers = [image, text]
+      for i in project.layers.indices {
+        project.layers[i].scale = 1.5
+        project.layers[i].x = -0.2
+        project.layers[i].y = 0.23
+        project.layers[i].opacity = 0.6
+        project.layers[i].composerTint = Ink(14, 20, 233)
+      }
+      project.layers[0].fillFrame = true
+      project.layers[0].removeBackground = true
+    }
+    for index in session.project.layers.indices {
+      let original = session.project
+      let id = original.layers[index].id
+      session.selected = id
+      XCTAssertTrue(session.canResetTransform)
+      var expected = original
+      expected.layers[index].x = 0
+      expected.layers[index].y = 0
+      expected.layers[index].scale = 1
+      session.resetTransform()
+      XCTAssertEqual(session.project, expected)
+      XCTAssertEqual(session.selected, id)
+      XCTAssertFalse(session.canResetTransform)
+      let revision = session.revision
+      session.resetTransform()
+      XCTAssertEqual(session.revision, revision)
+      session.undo()
+      XCTAssertEqual(session.project, original)
+      session.redo()
+      XCTAssertEqual(session.project, expected)
+      try await waitForPreview(session)
+      XCTAssertEqual(session.preview, try expected.render(edge: expected.size))
+    }
+    session.editLayer { $0.x = 1.0 / 1024 }
+    XCTAssertTrue(session.canResetTransform)
+    session.resetTransform()
+    XCTAssertEqual(session.layer?.x, 0)
+  }
+
+  @MainActor
+  func testReplaceSelectedImageAtLayerLimitPreservesCompositionAndUndo() async throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+    let source = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    let artwork = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let background = try IconLayer.importing(root.appendingPathComponent("Experiments/AppleIcon/Samples/back.svg"))
+    let session = EditorSession()
+    session.edit {
+      $0.layers = [background, source] + (2..<IconProject.layerLimit).map { _ in
+        IconLayer(name: "K", content: .text("K"))
+      }
+      $0.layers[1].scale = 0.8
+      $0.layers[1].x = 0.1
+      $0.layers[1].y = -0.15
+      $0.layers[1].opacity = 0.75
+      $0.layers[1].fillFrame = true
+      $0.layers[1].removeBackground = true
+      $0.layers[1].composerTint = Ink(40, 100, 80)
+    }
+    session.selected = source.id
+    try await waitForPreview(session)
+    XCTAssertEqual(session.cropAvailability[source.id], true)
+    let original = session.project
+    var expected = original
+    expected.layers[1].content = .image(try Data(contentsOf: artwork))
+    expected.layers[1].name = "front.svg"
+    session.replaceSelectedImage(with: artwork)
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.project, expected)
+    XCTAssertEqual(session.selected, source.id)
+    XCTAssertEqual(session.cropAvailability[source.id], false)
+    XCTAssertEqual(session.preview, try expected.render(edge: expected.size))
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    session.redo()
+    XCTAssertEqual(session.project, expected)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    try session.project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), expected)
+  }
+
+  @MainActor
+  func testReplacingAFittedLayerReevaluatesProjectCompatibility() async throws {
+    let session = EditorSession()
+    let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let png = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let fitted = try IconLayer.importing(app, fitAppIcons: true)
+    session.edit {
+      $0.template = .application
+      $0.layers = [fitted]
+    }
+    XCTAssertNotNil(session.layer?.appIconBounds)
+    XCTAssertEqual(session.project.version, 2)
+    session.replaceSelectedImage(with: png)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.layer?.appIconBounds)
+    XCTAssertEqual(session.project.version, 1)
+    session.undo()
+    XCTAssertEqual(session.layer, fitted)
+    XCTAssertEqual(session.project.version, 2)
+    session.edit { $0.hasAppBackground = false }
+    session.replaceSelectedImage(with: png)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.layer?.appIconBounds)
+    XCTAssertFalse(session.project.hasAppBackground)
+    XCTAssertEqual(session.project.version, 2)
+  }
+
+  @MainActor
+  func testFailedOrStaleReplacementKeepsTheCurrentProject() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let image = fixtures.appendingPathComponent("alpha-bands.png")
+    let source = try IconLayer.importing(image)
+    let session = EditorSession()
+    XCTAssertNil(session.selectedImageIndex)
+    session.edit { $0.layers = [source, IconLayer(name: "K", content: .text("K"))] }
+    XCTAssertNil(session.selectedImageIndex)
+    session.replaceSelectedImage(with: image)
+    XCTAssertFalse(session.busy)
+    session.selected = source.id
+    session.editLayer { $0.x = 0.3 }
+    session.undo()
+    try await waitForPreview(session)
+    let original = session.project
+    let preview = session.preview
+    let revision = session.revision
+    session.replaceSelectedImage(with: fixtures.appendingPathComponent("alpha-bands-v1.iconkiln"))
+    try await waitForFileOperation(session)
+    XCTAssertFalse(session.status.isEmpty)
+    XCTAssertEqual(session.project, original)
+    XCTAssertEqual(session.preview, preview)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertEqual(session.selected, source.id)
+    XCTAssertTrue(session.canRedo)
+    session.redo()
+    XCTAssertEqual(session.layer?.x, 0.3)
+
+    let artwork = fixtures.deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    session.replaceSelectedImage(with: artwork)
+    session.editLayer { $0.y = 0.4 }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, source.content)
+    XCTAssertEqual(session.layer?.y, 0.4)
+  }
+
+  func testSizePreviewsMatchIconsetMembersForEveryTemplateStyle() async throws {
+    var project = IconProject()
+    project.size = 64
+    project.template = .original
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let master = try AppleIconPreview(png: project.render(edge: 1024), version: "fixture")
+    let files = ["icon_16x16", "icon_32x32", "icon_32x32@2x", "icon_128x128", "icon_256x256"]
+    for template in TemplateFamily.allCases.flatMap(\.styles) {
+      project.template = template
+      project.exportFormat = template == .application ? .composer : .png
+      let preview = try await MultiSizePreview.render(project, apple: master)
+      XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+
+      let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      defer { try? FileManager.default.removeItem(at: directory) }
+      let archive = directory.appendingPathComponent("icons.zip")
+      try ExportFormat.iconset.write(project: project, applePreview: master, to: archive)
+      let unzip = Process()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+      unzip.arguments = ["-q", archive.path, "-d", directory.path]
+      try unzip.run()
+      unzip.waitUntilExit()
+      XCTAssertEqual(unzip.terminationStatus, 0)
+      for (tile, file) in zip(preview, files) {
+        let member = directory.appendingPathComponent("Icon.iconset/" + file + ".png")
+        XCTAssertEqual(tile.png, try Data(contentsOf: member), "\(template) / \(tile.edge) px")
+      }
+    }
+  }
+
+  func testSizePreviewsNeedAnAppleRenderEvenForLayeredFormats() async throws {
+    var project = IconProject()
+    project.template = .application
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    for format in [ExportFormat.composer, .materials] {
+      project.exportFormat = format
+      do {
+        _ = try await MultiSizePreview.render(project, apple: nil)
+        XCTFail("A layered canvas cannot replace the system render.")
+      } catch PNGError.renderFailed {}
+    }
   }
 
   @MainActor
@@ -116,6 +395,73 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertEqual(try IconProject.open(url), session.project)
     XCTAssertFalse(session.canUndo)
     XCTAssertFalse(session.canRedo)
+  }
+
+  @MainActor
+  func testDragMovesAnEntireLayerToTheTargetRowInOneUndoStep() async throws {
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    var back = try IconLayer.importing(fixture)
+    back.opacity = 0.7
+    back.x = 0.15
+    let middle = IconLayer(name: "Middle", content: .text("M"))
+    let front = IconLayer(name: "Front", content: .text("F"))
+    session.edit {
+      $0.template = .original
+      $0.layers = [back, middle, front]
+    }
+    let original = session.project
+    let drag = LayerDrag(document: session.documentID, revision: session.revision, layer: back.id)
+    let provider = NSItemProvider()
+    provider.register(drag)
+    XCTAssertFalse(provider.hasItemConformingToTypeIdentifier("public.file-url"))
+    let loaded = expectation(description: "Read a local layer drag")
+    _ = provider.loadTransferable(type: LayerDrag.self) { result in
+      defer { loaded.fulfill() }
+      guard case .success(let value) = result else { return XCTFail("Layer drag could not be read") }
+      XCTAssertEqual(value.document, drag.document)
+      XCTAssertEqual(value.revision, drag.revision)
+      XCTAssertEqual(value.layer, drag.layer)
+    }
+    await fulfillment(of: [loaded], timeout: 5)
+    XCTAssertEqual(session.project, original)
+    session.move(drag, onto: front.id)
+    XCTAssertEqual(session.project.layers, [middle, front, back])
+    XCTAssertEqual(session.selected, back.id)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, try session.project.render(edge: original.size))
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    session.redo()
+    XCTAssertEqual(session.project.layers, [middle, front, back])
+    let down = LayerDrag(document: session.documentID, revision: session.revision, layer: back.id)
+    session.move(down, onto: middle.id)
+    XCTAssertEqual(session.project, original)
+    session.move(1)
+    XCTAssertEqual(session.project.layers, [middle, back, front])
+  }
+
+  @MainActor
+  func testStaleAndInvalidLayerDropsLeaveSelectionAndHistoryAlone() async {
+    let session = EditorSession()
+    let a = IconLayer(name: "A", content: .text("A"))
+    let b = IconLayer(name: "B", content: .text("B"))
+    session.edit { $0.layers = [a, b] }
+    let stale = LayerDrag(document: session.documentID, revision: session.revision, layer: a.id)
+    session.edit { $0.padding = 0.1 }
+    session.undo()
+    let revision = session.revision
+    let drag = LayerDrag(document: session.documentID, revision: revision, layer: a.id)
+    session.move(stale, onto: b.id)
+    session.move(drag, onto: a.id)
+    session.move(drag, onto: UUID())
+    session.move(LayerDrag(document: UUID(), revision: revision, layer: a.id), onto: b.id)
+    session.move(LayerDrag(document: session.documentID, revision: revision, layer: UUID()), onto: b.id)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertEqual(session.selected, b.id)
+    XCTAssertEqual(session.project.layers, [a, b])
+    XCTAssertTrue(session.canRedo)
   }
 
   @MainActor

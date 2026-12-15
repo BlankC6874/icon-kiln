@@ -63,13 +63,13 @@ final class BatchSession: ObservableObject {
   var formatDescription: String {
     switch format {
     case .png: return localized("PNG · \(template.size) px")
-    case .icns, .iconset: return localized("\(format.title) · 10 standard slots (16–1024 px)")
+    case .icns, .iconset: return localized("\(format.title) · 10 images (16–1024 px)")
     case .composer, .materials: return localized("\(format.title) · 1024 × 1024 px canvas")
     }
   }
 
   var replacementDescription: String {
-    guard let index = template.batchImageIndex else { return localized("Add each input as a new bottom layer") }
+    guard let index = template.batchImageIndex else { return localized("None. Each image becomes a new bottom layer.") }
     return template.layers[index].name
   }
 
@@ -149,7 +149,7 @@ final class BatchSession: ObservableObject {
       } else if rows.contains(where: { $0.state == .cancelled }) {
         message += localized(" · Cancelled items can be retried")
       } else if hasUnsavedResults {
-        message += localized(" · Ready to save as ZIP")
+        message += localized(" · Click Save ZIP… to save the icons")
       }
       task = nil
       if NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow {

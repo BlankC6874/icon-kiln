@@ -54,7 +54,7 @@ final class BatchSessionTests: XCTestCase {
     for layers in [template.layers, []] {
       template.layers = layers
       let batch = BatchSession(template: template, format: .png)
-      XCTAssertEqual(batch.replacementDescription, localized("Add each input as a new bottom layer"))
+      XCTAssertEqual(batch.replacementDescription, localized("None. Each image becomes a new bottom layer."))
     }
   }
 

@@ -23,7 +23,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .folder: return localized("Folder")
     case .document: return localized("Document")
     case .finderBadge: return localized("Full-Color Badge")
-    case .finderTinted: return localized("Tinted Badge")
+    case .finderTinted: return localized("Badge on a Tinted Folder")
     case .finderCover: return localized("Folder Cover")
     case .documentCover: return localized("Full-Bleed Document")
     case .drive: return localized("External Drive")
@@ -86,6 +86,15 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
     _ = try Artwork.image(bytes, maximum: 256)
     return Self(name: url.lastPathComponent, content: .image(bytes))
+  }
+
+  // Fitting bounds belong to the source, while adjustments belong to the layer.
+  public mutating func replaceImage(from url: URL, fitAppIcons: Bool) throws {
+    guard case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
+    let imported = try Self.importing(url, fitAppIcons: fitAppIcons)
+    name = imported.name
+    content = imported.content
+    appIconBounds = imported.appIconBounds
   }
 }
 

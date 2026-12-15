@@ -2,6 +2,124 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-15 · Set version 1.0.3 and document how to verify the upgrade · 08094ab
+
+### Changes
+
+Set the [app version](macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](README_en.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
+
+### Verification
+
+On Apple silicon with macOS 27.3 (26C62) and Xcode 27.2, a clean source build passed all 53 tests with `swift test` and package checks with `bash Scripts/PackageMacOS.sh`. The unpacked app showed 1.0.3 (build 5) in Updates. At a single temporary installation path, we upgraded a verified 1.0.2 copy to 1.0.3 and rolled back to 1.0.2. All three runs exported byte-identical 128 px PNGs from the same v1 alpha fixture. `node Scripts/CheckNativePNG.mjs` read alpha values of 0, 0, 128 and 255. Physical Macs running macOS 14 and 26 remain untested.
+
+### Compatibility and migration
+
+Back up projects and quit all running copies with ⌘Q before replacing the app. Existing v1/v2 projects need no migration. The Apple silicon build targets macOS 14 and uses an ad hoc signature without Apple notarization.
+
+## 2026-12-15 · Clarify color edits, icon appearance and batch replacement · cbd5e6b
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) distinguishes Folder Color from a layer tint. The hint for Remove Top-Left Color Everywhere explains that matching pixels inside the artwork can disappear too. Icon Appearance identifies the setting used for copies and static exports. [Batch Export](Sources/IconKiln/BatchView.swift) names the layer to replace and shows the image count. [Settings](Sources/IconKiln/AppSettings.swift) includes a 128 px preview example and the running version. Both languages have updated help, instructions and screenshots.
+
+### Verification
+
+On macOS 27.3, we checked both languages in a 650-point-wide editor and inspected Folder Color, Icon Appearance, Batch Export and Settings in the unpacked app. The ICNS batch summary showed 10 images. All 300 localization keys and format placeholders matched across languages. All 53 tests in `swift test`, 12 tests in `npm test`, `npm run check:readme` and package checks passed. A full VoiceOver walkthrough remains untested.
+
+## 2026-12-15 · Organize settings into four tabs · b4018d7
+
+### Changes
+
+Press ⌘, to open [Settings](Sources/IconKiln/AppSettings.swift) and choose Language, Import, Preview or Updates. Each tab shows its own controls and instructions. Existing language, app icon fitting and update preferences carry over.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 tests and `bash Scripts/PackageMacOS.sh` verified the archive. We checked all four tabs in English and Simplified Chinese in the unpacked app. Restart Now remained available after switching tabs and disappeared when we selected the original language. A manual update check retained its result across tab switches.
+
+## 2026-12-15 · Make actual-size PNG previews optional · 8569e1d
+
+### Changes
+
+Show PNG previews at actual size is on by default in [Preview settings](Sources/IconKiln/AppSettings.swift). Turn it off to immediately fit Folder, Document and Storage Media PNGs to the [editing canvas](Sources/IconKiln/IconKilnApp.swift). Icon Kiln remembers the preference locally. Projects, undo history, export size and Multiple Sizes remain unchanged.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered both settings across templates, formats and sizes. On a 2× display, a 128 px project in the packaged app measured 128 screen pixels by default. With the setting off, it measured 814 and 554 pixels in windows 910 and 650 points wide. The setting stayed off after relaunch. Turning it back on restored the 128 px preview. A physical 1× display remains untested.
+
+## 2026-12-15 · Keep PNG previews at actual size for three template families · 89f2c85
+
+### Changes
+
+Resizing the window used to scale the PNG preview for Folder, Document and Storage Media. The [editor](Sources/IconKiln/EditorSession.swift) now accounts for display scale so the [canvas](Sources/IconKiln/IconKilnApp.swift) shows one screen pixel per image pixel. Scroll to see the rest of a large icon. Dragging still uses the full canvas dimensions. App Icon, other formats and Multiple Sizes retain their previous behavior. Projects and exports need no migration.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 tests including 1× and 2× sizing. The archive passed `bash Scripts/PackageMacOS.sh`. On a 2× display, a three-layer project in the unpacked app measured 128 × 128 screen pixels at the 128 px setting in all three templates, at window widths of 650 and 1120 points. We also checked the four other folder sizes, divider movement, scrolling a 1024 px image, layer dragging and undo. The 256 px PNGs exported at both widths were byte-identical. A physical 1× display remains untested.
+
+## 2026-12-15 · Show Finder instructions for the active workflow · f46f52d
+
+### Changes
+
+The [editor and batch sheet](Sources/IconKiln/IconKilnApp.swift) share instructions with the [help guide](Sources/IconKiln/HelpTopic.swift). The editor starts with Copy Icon. Batch export explains how to use saved PNGs and App Icon ZIPs. The copy confirmation can wrap to three lines in narrow windows.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 52 tests and `bash Scripts/PackageMacOS.sh` verified the archive. At a width of 650 points, ⇧⌘C showed the English instructions through ⌘V. Opening both help popovers confirmed that only the batch sheet described using a ZIP.
+
+## 2026-12-15 · Reset the selected layer’s position and scale · ce50544
+
+### Changes
+
+Use Reset Position and Scale in the [inspector or Edit menu](Sources/IconKiln/IconKilnApp.swift) to center a layer at 100% scale. The [editor](Sources/IconKiln/EditorSession.swift) keeps cropping, tint, opacity and all other layers intact. One undo restores the previous transform.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered images, text, repeated resets, undo and redo. In the unpacked app, resetting the foreground of a three-layer project changed its 70% scale and 10% and −10% offsets to 100% and zero. Opacity stayed at 80%. Undo and redo each restored the expected values in one step.
+
+## 2026-12-15 · Reorder layers by dragging · 1dc82e9
+
+### Changes
+
+Drag a layer onto another row in the [inspector](Sources/IconKiln/IconKilnApp.swift) to move it to that position. Move Up and Move Down remain available. The [local drag](Sources/IconKiln/LayerDrag.swift) carries only identifiers and a revision. The [editor](Sources/IconKiln/EditorSession.swift) ignores stale drops and drops from other documents.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` and `bash Scripts/PackageMacOS.sh` passed. In the unpacked app, dragging a photo above two SVG layers, undoing, redoing and dragging it back produced the expected order. Escape cancelled a drag without reordering. Move Up and Move Down still worked.
+
+## 2026-12-15 · Replace artwork without losing layer settings · 2ac4ec6
+
+### Changes
+
+Choose Replace Artwork… in the [image inspector or File menu](Sources/IconKiln/IconKilnApp.swift). The [layer model](Sources/IconKilnCore/IconProject.swift) and [batch exporter](Sources/IconKilnCore/BatchExport.swift) share the replacement logic. It keeps layer order and adjustments while updating the filename and app icon fitting bounds.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` covered replacement at the 16-layer limit, invalid inputs, stale requests and file versions. In the unpacked app, cancelling left the original intact. Replacing the alpha bands with a photo retained a 1/1024 horizontal offset. After undo, redo, save and reopen, Pillow decoded identical RGBA pixels in both 128 px PNGs.
+
+### Compatibility and migration
+
+The existing v1/v2 rules apply. Replacing the last fitted layer permits v1 if no other feature requires v2. An explicit None background still requires v2. No migration is needed.
+
+## 2026-12-15 · Inspect small icons at their exported sizes · 04b8e2e
+
+### Changes
+
+Switch the [canvas](Sources/IconKiln/IconKilnApp.swift) to [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) to compare 16, 32, 64, 128 and 256 px images. Checkerboard, light and dark backgrounds and 1×, 2× and 4× zoom affect only the preview. App Icon waits for the current Apple render.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` matched all five sizes for eight styles byte for byte against the unzipped iconset members. The app icon test used a fixture. A separate device check used ictool 27.0 (129) for Default and Dark. After changing zoom and background in a narrow window, `node Scripts/CheckNativePNG.mjs` verified a 128 px PNG from the legacy project with alpha samples of 0, 0, 128 and 255.
+
+## 2026-12-15 · Copy a 1024 px icon directly for Finder · f6e05a6
+
+### Changes
+
+Click Copy Icon in the [editor](Sources/IconKiln/IconKilnApp.swift) or press ⇧⌘C to copy the current appearance at 1024 px. The [session](Sources/IconKiln/EditorSession.swift) preserves the PNG setting and discards a pending copy if the project or clipboard changes. Select the target icon in Finder’s Get Info window and paste.
+
+### Verification
+
+On Apple silicon with macOS 27.2.1, `swift test` used a private pasteboard to check a 64 px PNG setting, stale operations and missing Apple renders. In the unpacked app, copying the legacy 128 px alpha project and pasting onto a temporary folder preserved transparent, translucent and opaque regions in the 1024 px image. A copied 1024 px app icon had an 824 px face with 100 px on each side.
+
 ## 2026-12-14 · Focus macOS checks and release support on Apple silicon · bdd1b13
 
 ### Changes

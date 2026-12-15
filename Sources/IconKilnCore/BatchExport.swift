@@ -41,14 +41,11 @@ public struct BatchInput: Identifiable, Sendable {
     remainingBytes: Int = BatchFiles.byteLimit
   ) async throws -> Int {
     try Task.checkCancellation()
-    let imported = try IconLayer.importing(source, fitAppIcons: fitAppIcons)
     var project = template
     if let index = project.batchImageIndex {
-      project.layers[index].content = imported.content
-      project.layers[index].name = imported.name
-      project.layers[index].appIconBounds = imported.appIconBounds
+      try project.layers[index].replaceImage(from: source, fitAppIcons: fitAppIcons)
     } else {
-      project.layers.insert(imported, at: 0)
+      project.layers.insert(try IconLayer.importing(source, fitAppIcons: fitAppIcons), at: 0)
     }
     try project.validated()
     try Task.checkCancellation()

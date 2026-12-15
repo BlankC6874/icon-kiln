@@ -32,9 +32,9 @@ struct BatchView: View {
       Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
         summaryRow(localized("Template"), batch.templateDescription)
         summaryRow(localized("Format"), batch.formatDescription)
-        summaryRow(localized("Replacement Layer"), batch.replacementDescription)
+        summaryRow(localized("Layer to Replace"), batch.replacementDescription)
       }
-      Text(localized("Each input keeps the other layers and settings. Choose up to 32 items, with a combined output limit of 256 MiB."))
+      Text(localized("Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB."))
         .font(.callout).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
       List(batch.rows) { row in

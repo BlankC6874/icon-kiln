@@ -6,6 +6,7 @@ struct IconKilnApp: App {
   @NSApplicationDelegateAdaptor(EditorLifecycle.self) private var lifecycle
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
+  @AppStorage("previewPNGAtActualSize") private var previewPNGAtActualSize = true
   @State private var helpLocation = HelpLocation()
   @State private var helpMenuSearch: HelpMenuSearch?
   @Environment(\.openWindow) private var openWindow
@@ -15,7 +16,7 @@ struct IconKilnApp: App {
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
-      EditorView(session: session, updates: updates)
+      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize)
         .onAppear {
           lifecycle.session = session
           registerHelpSearch()
@@ -32,6 +33,8 @@ struct IconKilnApp: App {
             Button(localized("Add Text Layer…")) { editorActions?.addText() }
               .keyboardShortcut("n", modifiers: [.command, .option])
               .disabled(session.project.layers.count >= IconProject.layerLimit)
+            Button(localized("Replace Artwork…"), action: session.chooseReplacement)
+              .disabled(session.selectedImageIndex == nil)
             Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
               .keyboardShortcut(.delete, modifiers: .command)
               .disabled(session.layer == nil)
@@ -56,6 +59,9 @@ struct IconKilnApp: App {
         }
         CommandGroup(after: .pasteboard) {
           Group {
+            Button(localized("Copy Icon")) { editorActions?.copyIcon?() }
+              .keyboardShortcut("c", modifiers: [.command, .shift])
+              .disabled(editorActions?.copyIcon == nil || session.busy)
             Divider()
             Button(localized("Select Previous Layer")) { session.selectRelative(1) }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
@@ -69,6 +75,8 @@ struct IconKilnApp: App {
             Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
               .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.layer == nil)
+            Button(localized("Reset Position and Scale"), action: session.resetTransform)
+              .disabled(!session.canResetTransform)
           }.disabled(editorActions == nil)
         }
         CommandGroup(replacing: .undoRedo) {
@@ -77,7 +85,10 @@ struct IconKilnApp: App {
             .disabled(editorActions == nil || !session.canRedo)
         }
       }
-    Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
+    Settings {
+      AppSettings(updates: updates, session: session, launchLanguage: launchLanguage,
+                  previewPNGAtActualSize: $previewPNGAtActualSize)
+    }
     Window(localized("Icon Kiln Help"), id: HelpGuide.windowID) {
       HelpGuide(location: $helpLocation)
     }
@@ -119,6 +130,7 @@ private struct EditorActions: FocusedValueKey {
   typealias Value = EditorActions
   let addText: () -> Void
   let openBatch: () -> Void
+  let copyIcon: (() -> Void)?
   let export: (() -> Void)?
 }
 
@@ -161,9 +173,12 @@ private struct DisabledCropToggle: View {
 
 private struct EditorView: View {
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.displayScale) private var displayScale
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
+  let previewPNGAtActualSize: Bool
   @State private var isTargeted = false
+  @State private var showingSizes = false
   @State private var textDraft = ""
   @State private var textSheet = false
   @State private var batchSheet = false
@@ -180,7 +195,7 @@ private struct EditorView: View {
   @State private var resizedPNG: (request: PNGRequest, data: Data)?
   @State private var resizeFailure: (request: PNGRequest, message: String)?
 
-  private let appearanceHelp = localized("PNG, ICNS and iconset use the appearance shown here. The App Icon ZIP includes one .icon design for all appearances.")
+  private let appearanceHelp = localized("Copy Icon, PNG, ICNS and iconset use this appearance. App Icon ZIP keeps one design for all appearances.")
 
   private struct AppleRequest: Equatable {
     let project: IconProject
@@ -218,6 +233,8 @@ private struct EditorView: View {
     let exportImage = current && sizeReady ? apple : nil
     let canExport = session.canExport(revision: revision, appleReady: exportImage != nil)
     let export = { session.export(revision: revision, applePreview: exportImage) }
+    let canCopy = session.canCopyIcon(revision: revision, appleReady: current && apple != nil)
+    let copyIcon = { session.copyIcon(revision: revision, applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
@@ -237,13 +254,17 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
-        FinderIconHelp()
-        if case .available(let version, let url) = updates.result {
-          Link(localized("Version \(version) is available."), destination: url)
-            .font(.callout)
+        FinderIconHelp(inEditor: true)
+        VStack(alignment: .leading, spacing: 2) {
+          if case .available(let version, let url) = updates.result {
+            Link(localized("Version \(version) is available."), destination: url)
+          }
+          if session.busy || !session.status.isEmpty {
+            Text(session.busy ? localized("Processing…") : session.status)
+              .foregroundStyle(.secondary).lineLimit(3).help(session.status)
+          }
         }
-        Text(session.busy ? localized("Processing…") : session.status)
-          .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+        .font(.callout)
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
@@ -253,13 +274,19 @@ private struct EditorView: View {
             ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
           }.fixedSize()
         }
+        Button(localized("Copy Icon"), action: copyIcon)
+          .fixedSize()
+          .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
+          .disabled(!canCopy)
         Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+          .help(localized("Save the finished icon in the selected format."))
           .disabled(!canExport)
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
-      addText: { editText(nil) }, openBatch: { batchSheet = true }, export: canExport ? export : nil))
+      addText: { editText(nil) }, openBatch: { batchSheet = true },
+      copyIcon: canCopy ? copyIcon : nil, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration(session: session))
     .onChange(of: session.status) { _, message in
       guard message != localized("Generating preview…") else { return }
@@ -328,6 +355,7 @@ private struct EditorView: View {
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
         Button(localized("Save Project…"), systemImage: "square.and.arrow.down", action: session.saveProject)
+          .help(localized("Save the layers and settings so you can keep editing later."))
           .disabled(session.project.layers.isEmpty)
       }
     }
@@ -386,8 +414,7 @@ private struct EditorView: View {
     return parts.joined(separator: " · ")
   }
 
-  // Both margins belong to the pane, so changing templates or render status
-  // cannot resize the square or move its center.
+  // Reserve equal space above and below the canvas for controls and status.
   private static let previewMargin: CGFloat = 26
 
   private func previewPane(
@@ -395,13 +422,18 @@ private struct EditorView: View {
   ) -> some View {
     let hasArtwork = !session.project.layers.isEmpty
     let showsAppleStatus = hasArtwork && session.project.template == .application
+    let fixedEdge = hasArtwork && !showingSizes
+      ? session.fixedPNGPreviewEdge(displayScale: displayScale, enabled: previewPNGAtActualSize) : nil
     return ZStack {
-      if let imageData, let image = NSImage(data: imageData) {
+      if hasArtwork && showingSizes {
+        MultiSizePreview(project: session.project, revision: session.revision,
+                         apple: isCurrent ? apple : nil, appleFailed: failure != nil)
+      } else if let imageData, let image = NSImage(data: imageData) {
         GeometryReader { geometry in
-          let edge = min(geometry.size.width, geometry.size.height)
-          ZStack {
+          let edge = fixedEdge ?? min(geometry.size.width, geometry.size.height)
+          let canvas = ZStack {
             Checkerboard()
-            Image(nsImage: image).resizable().interpolation(.high)
+            Image(nsImage: image).resizable().interpolation(fixedEdge == nil ? .high : .none)
           }
           .frame(width: edge, height: edge)
           .overlay(Rectangle().stroke(.separator, lineWidth: 1))
@@ -410,7 +442,7 @@ private struct EditorView: View {
           .accessibilityLabel(localized("Icon Preview"))
           .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           .gesture(
-            DragGesture().onChanged { drag in
+            DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
               guard let layer = session.layer, edge > 0, !session.busy else { return }
               if dragOrigin == nil {
                 dragOrigin = CGPoint(x: layer.x, y: layer.y)
@@ -430,7 +462,20 @@ private struct EditorView: View {
               session.groupEdits(false)
             }
           )
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          if fixedEdge != nil && (edge > geometry.size.width || edge > geometry.size.height) {
+            ScrollViewReader { proxy in
+              ScrollView([.horizontal, .vertical]) {
+                canvas.frame(minWidth: geometry.size.width, minHeight: geometry.size.height).id(edge)
+              }
+              .defaultScrollAnchor(.center)
+              // An axis that begins to overflow during live resize can otherwise
+              // keep its former zero offset. Editing the image preserves scrolling.
+              .onChange(of: geometry.size) { proxy.scrollTo(edge, anchor: .center) }
+            }
+            .id(edge)
+          } else {
+            canvas.frame(maxWidth: .infinity, maxHeight: .infinity)
+          }
         }
       } else if hasArtwork {
         if showsAppleStatus, failure != nil {
@@ -455,7 +500,7 @@ private struct EditorView: View {
     }
     .padding(.horizontal, 24)
     .padding(.vertical, Self.previewMargin)
-    .frame(maxWidth: canvasWidth)
+    .frame(maxWidth: fixedEdge == nil ? canvasWidth : .infinity)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
     .dropDestination(for: URL.self) { urls, _ in
@@ -465,12 +510,26 @@ private struct EditorView: View {
     } isTargeted: {
       isTargeted = $0
     }
+    .onChange(of: session.documentID) { showingSizes = false }
+    .overlay(alignment: .top) {
+      if hasArtwork {
+        Picker(localized("Preview Mode"), selection: $showingSizes) {
+          Text(localized("Edit")).tag(false)
+          Text(localized("Multiple Sizes")).tag(true)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .fixedSize()
+        .frame(height: Self.previewMargin)
+      }
+    }
     .overlay(alignment: .bottom) {
       Group {
         if showsAppleStatus {
-          appleRenderStatus(apple: apple, isCurrent: isCurrent, failure: failure)
+          appleRenderStatus(apple: showingSizes && !isCurrent ? nil : apple, isCurrent: isCurrent, failure: failure)
         } else if hasArtwork && session.project.template.systemIcon == .folder {
-          Text(localized("Finder style · System folder artwork · Static composition"))
+          Text(localized("Uses this Mac’s Finder folder icon"))
             .font(.caption)
             .allowsHitTesting(false)
         }
@@ -506,7 +565,7 @@ private struct EditorView: View {
   }
 
   private var appearancePicker: some View {
-    let title = localized("Preview Appearance")
+    let title = localized("Icon Appearance")
     let picker = Picker(title, selection: setting(\.appearance)) {
       ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
     }
@@ -525,7 +584,7 @@ private struct EditorView: View {
 
   private var appBackgroundPicker: some View {
     let label = localized("Background")
-    let hint = localized("None leaves the background to Apple. The system may still show a backplate.")
+    let hint = localized("None lets macOS choose the background. The icon may still have a visible background.")
     let picker = Picker(label, selection: setting(\.hasAppBackground)) {
       Text(localized("None")).tag(false)
       Text(localized("Color")).tag(true)
@@ -630,7 +689,8 @@ private struct EditorView: View {
           session.project.template)
           || (session.project.template == .original && !session.project.transparent)
         {
-          ColorPicker(localized("Background Color"), selection: color(setting(\.background)), supportsOpacity: false)
+          let label = session.project.template == .finderTinted ? localized("Folder Color") : localized("Background Color")
+          ColorPicker(label, selection: color(setting(\.background)), supportsOpacity: false)
         }
       }
       adjustment(localized("Edge Padding (All Layers)"), setting(\.padding), 0...0.4)
@@ -641,27 +701,12 @@ private struct EditorView: View {
         Button(localized("Add Text…")) { editText(nil) }
           .disabled(session.project.layers.count >= IconProject.layerLimit)
       }
-      ForEach(session.project.layers.reversed()) { layer in
-        Button {
-          session.selected = layer.id
-        } label: {
-          HStack {
-            Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
-            if session.selected == layer.id {
-              Image(systemName: "checkmark").accessibilityHidden(true)
-            }
+      if !session.project.layers.isEmpty {
+        VStack(spacing: 0) {
+          ForEach(session.project.layers.reversed()) { layer in
+            layerRow(layer)
           }
-          .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-          .background(
-            session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
-            in: RoundedRectangle(cornerRadius: 5))
-          .overlay {
-            if session.selected == layer.id && contrast == .increased {
-              RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
-            }
-          }
-        }.buttonStyle(.plain).accessibilityAddTraits(
-          session.selected == layer.id ? .isSelected : [])
+        }
       }
       if let layer = session.layer,
         let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
@@ -677,6 +722,8 @@ private struct EditorView: View {
           Button(localized("Edit Text…")) { editText(text) }
           ColorPicker(localized("Text Color"), selection: color(layerSetting(\.ink, layer)), supportsOpacity: false)
         } else {
+          Button(localized("Replace Artwork…"), action: session.chooseReplacement)
+            .help(localized("Replace the artwork and keep this layer’s settings."))
           if session.project.template == .application
             || ![.finderCover, .documentCover].contains(session.project.template)
           {
@@ -689,11 +736,15 @@ private struct EditorView: View {
                 ? localized("Checking the artwork and frame proportions.") : localized("The artwork and frame have the same proportions. Filling the frame needs no crop."))
             }
           }
-          Toggle(localized("Remove Top-Left Color"), isOn: layerSetting(\.removeBackground, layer))
+          let removeHint = localized("If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork.")
+          Toggle(localized("Remove Top-Left Color Everywhere"), isOn: layerSetting(\.removeBackground, layer))
+            .fixedSize(horizontal: false, vertical: true)
+            .help(removeHint)
+            .accessibilityHint(removeHint)
         }
         if session.project.template == .application {
           Toggle(
-            localized("Tint Icon Layer"),
+            localized("Tint This Layer"),
             isOn: Binding(
               get: { layer.composerTint != nil },
               set: { enabled in
@@ -709,7 +760,10 @@ private struct EditorView: View {
               supportsOpacity: false)
           }
         }
-        adjustment(localized("Scale (Selected Layer Only)"), layerSetting(\.scale, layer), 0.1...4)
+        Button(localized("Reset Position and Scale"), action: session.resetTransform)
+          .disabled(!session.canResetTransform)
+          .help(localized("Center the selected layer and set its scale to 100%."))
+        adjustment(localized("Scale (Selected Layer)"), layerSetting(\.scale, layer), 0.1...4)
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
@@ -731,6 +785,35 @@ private struct EditorView: View {
         }
       }
     }
+  }
+
+  private func layerRow(_ layer: IconLayer) -> some View {
+    Button {
+      session.selected = layer.id
+    } label: {
+      HStack {
+        if session.project.layers.count > 1 {
+          Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+        Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
+        if session.selected == layer.id {
+          Image(systemName: "checkmark").accessibilityHidden(true)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+      .contentShape(Rectangle())
+      .background(
+        session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
+        in: RoundedRectangle(cornerRadius: 5))
+      .overlay {
+        if session.selected == layer.id && contrast == .increased {
+          RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
+        }
+      }
+    }.buttonStyle(.plain).accessibilityAddTraits(
+      session.selected == layer.id ? .isSelected : [])
+      .padding(.vertical, 4)
+      .modifier(LayerReordering(session: session, layer: layer.id))
   }
 
   private func editText(_ existing: String?) {
@@ -871,21 +954,22 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
 }
 
 struct FinderIconHelp: View {
+  var inEditor = false
   @State private var showingHelp = false
 
   var body: some View {
-    Button(localized("How to Use Exported Icons"), systemImage: "questionmark.circle") { showingHelp.toggle() }
+    Button(localized("How to Use an Icon in Finder"), systemImage: "questionmark.circle") { showingHelp.toggle() }
       .labelStyle(.iconOnly)
       .buttonStyle(.borderless)
-      .help(localized("How to Use Exported Icons"))
+      .help(localized("How to Use an Icon in Finder"))
       .popover(isPresented: $showingHelp, arrowEdge: .top) {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)
-          Text(localized("1. Open the exported PNG in Preview. Press ⌘A to select the image, then ⌘C to copy it."))
-          Text(localized("2. Select the app, file, or folder in Finder. Press ⌘I to open Get Info."))
-          Text(localized("3. Click the small icon beside the name at the top left of the Info window, then press ⌘V to paste."))
-          Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
-            .font(.callout).foregroundStyle(.secondary)
+          ForEach(HelpTopic.finderSteps(inEditor: inEditor), id: \.self) { Text($0) }
+          if !inEditor {
+            Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
+              .font(.callout).foregroundStyle(.secondary)
+          }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding().frame(width: 310)
@@ -893,7 +977,7 @@ struct FinderIconHelp: View {
   }
 }
 
-private struct Checkerboard: View {
+struct Checkerboard: View {
   var body: some View {
     Canvas { ctx, size in
       ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))

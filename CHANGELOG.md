@@ -2,6 +2,124 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-15 · 更新 1.0.3 版本号并说明如何核对升级 · 08094ab
+
+### 工作内容
+
+将[应用版本](macos/Info.plist)设为 1.0.3（构建 5），更新[下载与安装说明](README.md)。以前的测试包仍显示 1.0.2，替换磁盘上的应用后，已打开的窗口也会继续运行原版本。现在可在「设置… → 更新」核对正在运行的版本。
+
+### 验证
+
+在 Apple Silicon、macOS 27.3（26C62）、Xcode 27.2 上从干净源码运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，53 项测试与打包校验通过。解压后在更新页读到 1.0.3（构建 5）。在同一临时路径从已校验的 1.0.2 升级至 1.0.3，再回退至 1.0.2。三个阶段打开同一份 v1 色块项目，128 px PNG 逐字节相同，`node Scripts/CheckNativePNG.mjs` 读回 Alpha 为 0、0、128、255。macOS 14 和 26 实机待验。
+
+### 兼容与迁移
+
+升级前备份项目并按 ⌘Q 退出所有副本，再替换应用。v1/v2 项目无需迁移。仅提供 Apple Silicon 临时签名包，最低部署目标为 macOS 14，未经 Apple 公证。
+
+## 2026-12-15 · 说清调色、图标外观和批量替换的作用范围 · cbd5e6b
+
+### 工作内容
+
+[工作台](Sources/IconKiln/IconKilnApp.swift)用「换底色」「文件夹颜色」区分文件夹和图层调色。「移除与左上角相同的颜色」的提示说明图案内部也会受影响。「图标外观」说明拷贝和静态导出会沿用当前外观。[批量导出](Sources/IconKiln/BatchView.swift)标出要替换的图层和图像数量。[设置](Sources/IconKiln/AppSettings.swift)增加 128 px 预览示例和运行版本。同步更新两种语言的帮助、说明与截图。
+
+### 验证
+
+在 macOS 27.3 上用解压后的应用检查中英文 650 点宽的工作台、文件夹颜色、图标外观、批量导出和设置。批量 ICNS 显示 10 张图像。核对 300 个本地化键和格式占位符，两版一致。`swift test` 53 项、`npm test` 12 项、`npm run check:readme` 和打包校验通过。完整 VoiceOver 操作待验。
+
+## 2026-12-15 · 将设置按用途分成四个选项卡 · b4018d7
+
+### 工作内容
+
+按 ⌘, 打开[设置窗口](Sources/IconKiln/AppSettings.swift)，在「语言」「导入」「预览」「更新」之间切换。每页只显示相关选项和说明。原有语言、应用图标贴合和更新偏好继续生效。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，53 项测试及打包校验通过。用解压的应用走查中英文四页。更改语言后切换页面再返回，「立即重启」仍可用，选回原语言后收起。手动检查更新后切换页面，返回时仍能看到检查结果。
+
+## 2026-12-15 · 允许关闭 PNG 实际像素预览 · 8569e1d
+
+### 工作内容
+
+[预览设置](Sources/IconKiln/AppSettings.swift)中的「按实际像素预览 PNG」默认勾选。取消勾选后，[编辑画布](Sources/IconKiln/IconKilnApp.swift)中用于文件夹、文档和存储介质的 PNG 预览立即随窗口缩放。本机记住选择，项目、撤销记录、导出尺寸和「多尺寸」视图保持不变。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，覆盖各模版、格式、尺寸和两种开关状态。在 2× 屏幕上用打包应用打开 128 px 项目。默认显示 128 个屏幕像素，关闭后在宽 910 和 650 点的窗口分别显示 814 和 554 个屏幕像素。重启后仍为关闭，重新勾选后恢复 128 个屏幕像素。1× 实屏待验。
+
+## 2026-12-15 · 按所选像素尺寸固定三类模版的 PNG 预览 · 89f2c85
+
+### 工作内容
+
+文件夹、文档和存储介质的 PNG 编辑预览过去会随窗口缩放。现在[编辑器](Sources/IconKiln/EditorSession.swift)按所选尺寸和屏幕倍率计算显示边长，[画布](Sources/IconKiln/IconKilnApp.swift)按实际像素居中显示。窗口放不下时可以滚动查看，拖动图层仍按完整画布换算位置。应用图标、其他格式和「多尺寸」保持原有显示方式。项目与导出文件无需迁移。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test`，53 项通过，覆盖 1×、2× 的尺寸换算。`bash Scripts/PackageMacOS.sh` 打包校验通过。在 2× 屏幕上用解压后的应用打开三层项目，窗口宽度分别为 650 和 1120 点时，三个模版的 128 px 预览均实测为 128 × 128 个屏幕像素。另核对文件夹的其余四档、分隔线调整、1024 px 图标的滚动、图层拖动和撤销。两种窗口宽度下导出的 256 px PNG 逐字节一致。1× 实屏待验。
+
+## 2026-12-15 · 区分工作台和批量导出的 Finder 指引 · f46f52d
+
+### 工作内容
+
+[工作台和批量面板](Sources/IconKiln/IconKilnApp.swift)与[帮助指南](Sources/IconKiln/HelpTopic.swift)共用操作步骤。工作台从「拷贝图标」开始，批量面板保留使用已导出 PNG 和应用图标 ZIP 的说明。窄窗口可分三行显示拷贝提示。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，52 项测试与打包校验通过。用英文版在 650 点宽的窗口按 ⇧⌘C，提示完整显示到 ⌘V。分别点开两个问号按钮，只有批量面板提示从 ZIP 提取 PNG。
+
+## 2026-12-15 · 重置选中图层的位置与缩放 · ce50544
+
+### 工作内容
+
+在[检查器或「编辑」菜单](Sources/IconKiln/IconKilnApp.swift)点「重置位置与缩放」，将选中层居中并恢复到 100% 缩放。[编辑器](Sources/IconKiln/EditorSession.swift)保留裁切、着色、透明度和其他图层，一次撤销即可恢复。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，图片和文字层的重置、重复操作和撤销重做测试通过。在解压的应用中将三层项目的前景从缩放 70%、位置 10% 和 −10% 重置为 100%、0、0，不透明度仍为 80%。撤销和重做各一次，数值与预期一致。
+
+## 2026-12-15 · 拖动图层调整前后顺序 · 1dc82e9
+
+### 工作内容
+
+在[图层列表](Sources/IconKiln/IconKilnApp.swift)将一层拖到目标行并松开，让它占据该行原来的位置。保留「上移」「下移」。[拖放](Sources/IconKiln/LayerDrag.swift)只在应用内传递标识和版本号，[编辑器](Sources/IconKiln/EditorSession.swift)忽略其他项目或过期操作。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，检查通过。在解压的应用里把底层照片拖到两张 SVG 前面，撤销、重做，再拖回底层。顺序与预期一致，拖动中按 Esc 保留原顺序，「上移」「下移」仍可操作。
+
+## 2026-12-15 · 替换图片素材并保留原构图 · 2ac4ec6
+
+### 工作内容
+
+在[图片层属性或「文件」菜单](Sources/IconKiln/IconKilnApp.swift)选择「替换素材…」。[图层](Sources/IconKilnCore/IconProject.swift)与[批量导出](Sources/IconKilnCore/BatchExport.swift)共用替换逻辑，保留顺序和编辑参数，按新素材更新名称及应用图标贴合范围。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，覆盖 16 层项目、损坏输入、过期操作和版本选择。用解压的应用取消一次替换，再将透明色块换成照片，水平位置保留 1/1024。撤销、重做并保存项目，重开后用 Pillow 解码，前后两张 128 px PNG 的 RGBA 一致。
+
+### 兼容与迁移
+
+沿用 v1/v2。替换最后一个贴合层后，若没有其他 v2 功能可存为 v1。明确选择「无色」时仍存为 v2。无需迁移。
+
+## 2026-12-15 · 按实际导出尺寸检查小图标 · 04b8e2e
+
+### 工作内容
+
+在[画布](Sources/IconKiln/IconKilnApp.swift)切到[多尺寸预览](Sources/IconKiln/MultiSizePreview.swift)，对照 16、32、64、128、256 px 静态成品。棋盘格、浅色和深色底以及 1×、2×、4× 倍率仅用于预览。应用图标等待当前 Apple 渲染。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，八种样式的五档图像均与解压的 iconset 成员逐字节一致。应用图标单元测试使用构造的渲染样本。实机另用 ictool 27.0 (129) 检查默认与深色外观。在窄窗口更改预览底色和倍率后，`node Scripts/CheckNativePNG.mjs` 核对旧版项目导出的 128 px PNG，Alpha 为 0、0、128、255。
+
+## 2026-12-15 · 直接拷贝 1024 px 图标供 Finder 使用 · f6e05a6
+
+### 工作内容
+
+点击[工作台](Sources/IconKiln/IconKilnApp.swift)的「拷贝图标」或按 ⇧⌘C，按当前外观拷贝 1024 px 成品。[编辑器](Sources/IconKiln/EditorSession.swift)保留 PNG 设置，拷贝过程中若作品或剪贴板已更新则放弃过期结果。用户在 Finder「显示简介」里选择目标并粘贴。
+
+### 验证
+
+在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，独立剪贴板测试覆盖 64 px PNG、过期操作及缺少 Apple 渲染的情况。在解压的应用里打开旧版 128 px 透明色块项目，拷贝并粘贴到临时文件夹，回读 1024 px 图像保留透明、半透明及不透明区域。另核对应用图标的 1024 px 拷贝，主体为 824 px，四边各留 100 px。
+
 ## 2026-12-14 · 常规测试与正式包统一面向 Apple Silicon · bdd1b13
 
 ### 工作内容

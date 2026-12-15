@@ -78,6 +78,15 @@ final class EditorSession: ObservableObject {
     set { edit { $0.exportFormat = newValue } }
   }
 
+  // SwiftUI lays out in points. At 1× each PNG pixel occupies one display pixel.
+  func fixedPNGPreviewEdge(displayScale: CGFloat, enabled: Bool) -> CGFloat? {
+    guard enabled, format == .png else { return nil }
+    switch project.template.family {
+    case .folder, .document, .storage: return CGFloat(project.size) / displayScale
+    case .application, nil: return nil
+    }
+  }
+
   func template(for family: TemplateFamily) -> IconTemplate {
     selectedStyles[family] ?? family.styles[0]
   }
@@ -118,6 +127,20 @@ final class EditorSession: ObservableObject {
   func editLayer(_ change: (inout IconLayer) -> Void) {
     guard let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
     edit { change(&$0.layers[index]) }
+  }
+
+  var canResetTransform: Bool {
+    guard !busy, let layer else { return false }
+    return layer.scale != 1 || layer.x != 0 || layer.y != 0
+  }
+
+  func resetTransform() {
+    guard canResetTransform else { return }
+    editLayer {
+      $0.scale = 1
+      $0.x = 0
+      $0.y = 0
+    }
   }
 
   func groupEdits(_ active: Bool) {
@@ -213,6 +236,30 @@ final class EditorSession: ObservableObject {
     if panel.runModal() == .OK { load(panel.urls) }
   }
 
+  var selectedImageIndex: Int? {
+    guard let index = project.layers.firstIndex(where: { $0.id == selected }),
+      case .image = project.layers[index].content
+    else { return nil }
+    return index
+  }
+
+  func chooseReplacement() {
+    guard !busy, let index = selectedImageIndex else { return }
+    let expected = revision
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = IconLayer.importTypes
+    panel.prompt = localized("Replace")
+    panel.message = localized("Replace the artwork and keep this layer’s settings.")
+    guard panel.runModal() == .OK, let url = panel.url, expected == revision,
+      selectedImageIndex == index else { return }
+    replaceSelectedImage(with: url)
+  }
+
+  func replaceSelectedImage(with url: URL) {
+    guard !busy, let index = selectedImageIndex else { return }
+    importFiles(.replace(index, url))
+  }
+
   static let projectType = UTType(
     exportedAs: "io.github.blankc6874.iconkiln.project", conformingTo: .data)
 
@@ -232,7 +279,7 @@ final class EditorSession: ObservableObject {
       pendingProject = ProjectRequest(url: urls[0], revision: revision)
       return
     }
-    importFiles(urls, openingProject: openingProject)
+    importFiles(openingProject ? .project(urls[0]) : .add(urls))
   }
 
   func confirmOpen(_ request: ProjectRequest, decision: Decision) {
@@ -241,12 +288,18 @@ final class EditorSession: ObservableObject {
     let url = request.url
     switch decision {
     case .cancel: return
-    case .discard: importFiles([url], openingProject: true)
+    case .discard: importFiles(.project(url))
     case .save: saveProjectThen { _ in self.load([url]) }
     }
   }
 
-  private func importFiles(_ urls: [URL], openingProject: Bool) {
+  private enum ImportAction: Sendable {
+    case project(URL)
+    case add([URL])
+    case replace(Int, URL)
+  }
+
+  private func importFiles(_ action: ImportAction) {
     let original = project
     let sourceID = documentID
     let sourceRevision = revision
@@ -256,22 +309,32 @@ final class EditorSession: ObservableObject {
       defer { busy = false }
       do {
         let result = try await Task.detached {
-          if openingProject { return try IconProject.open(urls[0]) }
           var result = original
-          for url in urls {
-            result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
+          switch action {
+          case .project(let url):
+            return try IconProject.open(url)
+          case .add(let urls):
+            for url in urls {
+              result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
+              try result.validated()
+            }
+          case .replace(let index, let url):
+            try result.layers[index].replaceImage(from: url, fitAppIcons: fitAppIcons)
             try result.validated()
           }
           return result
         }.value
         guard documentID == sourceID, revision == sourceRevision else { return }
-        if openingProject {
+        if case .project = action {
           replaceDocument(with: result)
         } else {
           edit { $0 = result }
-          selected = result.layers.last?.id
+          if case .add = action { selected = result.layers.last?.id }
         }
-      } catch { status = error.localizedDescription }
+      } catch {
+        guard documentID == sourceID, revision == sourceRevision else { return }
+        status = error.localizedDescription
+      }
     }
   }
 
@@ -291,6 +354,21 @@ final class EditorSession: ObservableObject {
       project.layers.indices.contains(i + delta)
     else { return }
     edit { $0.layers.swapAt(i, i + delta) }
+  }
+
+  func move(_ drag: LayerDrag, onto target: UUID) {
+    guard !busy, pendingProject == nil, drag.document == documentID, drag.revision == revision,
+      let source = project.layers.firstIndex(where: { $0.id == drag.layer }),
+      let destination = project.layers.firstIndex(where: { $0.id == target }),
+      source != destination
+    else { return }
+    // The inspector shows the stack in reverse. The target's original index puts
+    // the dragged layer in that same visible row, in either direction.
+    edit { project in
+      let layer = project.layers.remove(at: source)
+      project.layers.insert(layer, at: destination)
+    }
+    selected = drag.layer
   }
 
   private static let resumeArgument = "--resume-saved-project"
@@ -350,6 +428,43 @@ final class EditorSession: ObservableObject {
   func canExport(revision expected: Int, appleReady: Bool) -> Bool {
     !busy && ready && revision == expected && preview != nil
       && (project.template != .application || format.layered || appleReady)
+  }
+
+  func canCopyIcon(revision expected: Int, appleReady: Bool) -> Bool {
+    // Even when exporting a layered archive, Finder needs a finished static image.
+    canExport(revision: expected, appleReady: appleReady)
+      && (project.template != .application || appleReady)
+  }
+
+  func copyIcon(revision expected: Int, applePreview: AppleIconPreview?, to board: NSPasteboard = .general) {
+    guard canCopyIcon(revision: expected, appleReady: applePreview != nil) else { return }
+    let snapshot = project
+    let changeCount = board.changeCount
+    let fullSize = format.previewEdge(pngSize: snapshot.size) == IconProject.canvasEdge
+    let cached = snapshot.template == .application ? applePreview?.png : (fullSize ? preview : nil)
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let (png, tiff) = try await Task.detached {
+          let image = try cached ?? snapshot.render(edge: IconProject.canvasEdge)
+          guard let tiff = NSBitmapImageRep(data: image)?.tiffRepresentation else { throw PNGError.renderFailed }
+          return (image, tiff)
+        }.value
+        guard revision == expected else { return }
+        let item = NSPasteboardItem()
+        guard item.setData(png, forType: .png), item.setData(tiff, forType: .tiff),
+          board.changeCount == changeCount
+        else { throw EditorError.message(localized("Could not copy the icon. Try again.")) }
+        board.clearContents()
+        guard board.writeObjects([item]) else {
+          throw EditorError.message(localized("Could not copy the icon. Try again."))
+        }
+        status = localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
+      } catch {
+        if revision == expected { status = error.localizedDescription }
+      }
+    }
   }
 
   func export(revision expected: Int, applePreview: AppleIconPreview?) {
