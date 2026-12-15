@@ -108,6 +108,7 @@ struct AppSettings: View {
   @ObservedObject var updates: ReleaseUpdates
   @ObservedObject var session: EditorSession
   let launchLanguage: InterfaceLanguage
+  @Binding var previewPNGAtActualSize: Bool
   @State private var confirmRestart = false
   @State private var restartError: String?
   @State private var language = InterfaceLanguage.selection
@@ -155,6 +156,13 @@ struct AppSettings: View {
         Toggle(localized("Automatically fit app icons"), isOn: $fitAppIcons)
           .toggleStyle(.checkbox)
         Text(localized("In App Icon, fit newly imported .app icons to the frame and use no background color by default."))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      Section(localized("Preview")) {
+        Toggle(localized("Show PNG previews at actual size"), isOn: $previewPNGAtActualSize)
+          .toggleStyle(.checkbox)
+        Text(localized("Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same."))
           .font(.callout).foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }

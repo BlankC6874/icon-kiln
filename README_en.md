@@ -47,7 +47,7 @@ The four templates in the current source build are App Icon, Folder, Document an
 
 **Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
 
-**Preview PNGs at actual size.** For Folder, Document and Storage Media, choose PNG in Edit to display one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. App Icon and other formats continue to scale with the window.
+**Preview PNGs at actual size.** In Edit, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
 
 **Inspect small icons.** Click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
 
@@ -178,7 +178,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── PackageMacOS.sh                     # Builds and ad hoc signs the app, then writes its ZIP and checksum
 ├── Sources/                                # Native app and shared image-processing sources
 │   ├── IconKiln/                           # macOS editor interface and session state
-│   │   ├── AppSettings.swift               # Language preferences, settings window and release checks
+│   │   ├── AppSettings.swift               # Language, import and preview preferences and release checks
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving

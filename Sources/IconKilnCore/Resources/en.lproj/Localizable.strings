@@ -239,7 +239,7 @@
 "help.layers.replace" = "Select an image layer, click Replace Artwork… and choose an image or Mac app. The layer takes the new file name and keeps its order, position, scale, crop settings and opacity. Check the framing if the aspect ratio changes. Press ⌘Z to bring back the previous artwork.";
 "help.layers.transparent" = "For a logo on a solid white square, select its image layer and turn on Remove Top-Left Color. If the top-left pixel is opaque, every pixel of that exact color and opacity becomes transparent, including matching parts inside the logo. Toggle it off to restore them. The checkerboard marks transparent areas in the finished icon.";
 "help.layers.undo" = "Press ⌘Z to undo an edit or ⇧⌘Z to redo it. To make a small horizontal adjustment, select a layer and press ⌥⌘← or ⌥⌘→ to move it by one canvas pixel.";
-"help.formats.png" = "Choose PNG and a size. In Edit, Folder, Document and Storage Media show the selected pixel size as you resize the window. Scroll to see parts that do not fit. App Icon still scales to fit the preview. Export saves the selected size.";
+"help.formats.png" = "Choose PNG and a size. By default, Folder, Document and Storage Media display actual pixels. Scroll to see a large image. To fit the preview to the window, turn off Show PNG previews at actual size in Settings → Preview. App Icon always scales to fit. Export saves the selected size.";
 "help.formats.icns" = "Choose ICNS and export a single .icns file. It contains ten standard Mac icon representations from 16 to 1024 pixels. The canvas shows the largest one, even if your previous PNG was 64 px.";
 "help.formats.iconset" = "Choose iconset ZIP when you need the individual images. Unzip it to get ten PNGs with standard names inside Icon.iconset. Switching back to PNG restores your last PNG size.";
 "help.formats.editable" = "Use Save Project… to reopen the layers in Icon Kiln. To edit an app icon in Icon Composer, select the App Icon template and export App Icon ZIP. That template also offers Layer Assets ZIP for handing over the separate artwork.";
@@ -295,3 +295,6 @@
 "Reset Position and Scale" = "Reset Position and Scale";
 "Center the selected layer and set its scale to 100%." = "Center the selected layer and set its scale to 100%.";
 "help.layers.reset" = "Select an image or text layer and click Reset Position and Scale to center it at 100% scale. Cropping, tint, opacity and edge padding stay the same. Press ⌘Z to restore the previous position and scale.";
+"Preview" = "Preview";
+"Show PNG previews at actual size" = "Show PNG previews at actual size";
+"Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same." = "Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same.";

@@ -6,6 +6,7 @@ struct IconKilnApp: App {
   @NSApplicationDelegateAdaptor(EditorLifecycle.self) private var lifecycle
   @StateObject private var session = EditorSession()
   @StateObject private var updates = ReleaseUpdates()
+  @AppStorage("previewPNGAtActualSize") private var previewPNGAtActualSize = true
   @State private var helpLocation = HelpLocation()
   @State private var helpMenuSearch: HelpMenuSearch?
   @Environment(\.openWindow) private var openWindow
@@ -15,7 +16,7 @@ struct IconKilnApp: App {
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
-      EditorView(session: session, updates: updates)
+      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize)
         .onAppear {
           lifecycle.session = session
           registerHelpSearch()
@@ -84,7 +85,10 @@ struct IconKilnApp: App {
             .disabled(editorActions == nil || !session.canRedo)
         }
       }
-    Settings { AppSettings(updates: updates, session: session, launchLanguage: launchLanguage) }
+    Settings {
+      AppSettings(updates: updates, session: session, launchLanguage: launchLanguage,
+                  previewPNGAtActualSize: $previewPNGAtActualSize)
+    }
     Window(localized("Icon Kiln Help"), id: HelpGuide.windowID) {
       HelpGuide(location: $helpLocation)
     }
@@ -172,6 +176,7 @@ private struct EditorView: View {
   @Environment(\.displayScale) private var displayScale
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
+  let previewPNGAtActualSize: Bool
   @State private var isTargeted = false
   @State private var showingSizes = false
   @State private var textDraft = ""
@@ -415,7 +420,8 @@ private struct EditorView: View {
   ) -> some View {
     let hasArtwork = !session.project.layers.isEmpty
     let showsAppleStatus = hasArtwork && session.project.template == .application
-    let fixedEdge = hasArtwork && !showingSizes ? session.fixedPNGPreviewEdge(displayScale: displayScale) : nil
+    let fixedEdge = hasArtwork && !showingSizes
+      ? session.fixedPNGPreviewEdge(displayScale: displayScale, enabled: previewPNGAtActualSize) : nil
     return ZStack {
       if hasArtwork && showingSizes {
         MultiSizePreview(project: session.project, revision: session.revision,

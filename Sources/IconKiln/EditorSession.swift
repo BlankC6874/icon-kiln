@@ -79,8 +79,8 @@ final class EditorSession: ObservableObject {
   }
 
   // SwiftUI lays out in points. At 1× each PNG pixel occupies one display pixel.
-  func fixedPNGPreviewEdge(displayScale: CGFloat) -> CGFloat? {
-    guard format == .png else { return nil }
+  func fixedPNGPreviewEdge(displayScale: CGFloat, enabled: Bool) -> CGFloat? {
+    guard enabled, format == .png else { return nil }
     switch project.template.family {
     case .folder, .document, .storage: return CGFloat(project.size) / displayScale
     case .application, nil: return nil
