@@ -59,6 +59,7 @@
 "DMG Installer" = "DMG Installer";
 "Document" = "Document";
 "Document Style" = "Document Style";
+"Drag onto another layer to move to its position." = "Drag onto another layer to move to its position.";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "Each image is limited to 8 MiB, with a total of 32 MiB per project.";
 "Edge Padding (All Layers)" = "Edge Padding (All Layers)";
@@ -232,7 +233,7 @@
 "help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";
 "help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Preview Appearance.";
 "help.artwork.check" = "Drag in the artwork or open it with ⌘O. Click Multiple Sizes and inspect the 64 px image at 1×. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
-"help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If another picture covers the text, select the text layer and click Move Up until it appears.";
+"help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If a picture covers the text, drag the text layer onto the picture’s row, or select the text layer and click Move Up until it appears.";
 "help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";
 "help.layers.replace" = "Select an image layer, click Replace Artwork… and choose an image or Mac app. The layer takes the new file name and keeps its order, position, scale, crop settings and opacity. Check the framing if the aspect ratio changes. Press ⌘Z to bring back the previous artwork.";

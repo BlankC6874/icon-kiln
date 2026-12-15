@@ -24,5 +24,9 @@
     <key>UTTypeTagSpecification</key><dict>
       <key>public.filename-extension</key><array><string>iconkiln</string></array>
     </dict>
+  </dict><dict>
+    <key>UTTypeIdentifier</key><string>io.github.blankc6874.iconkiln.layer</string>
+    <key>UTTypeDescription</key><string>Icon Kiln Layer</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string></array>
   </dict></array>
 </dict></plist>

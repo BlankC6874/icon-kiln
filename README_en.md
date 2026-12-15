@@ -39,6 +39,8 @@ The four templates in the current source build are App Icon, Folder, Document an
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
 | A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the bottom image layer while keeping the text, overlays and composition. |
 
+**Reorder layers.** The top layer appears in front. In a source build, drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.
+
 **Replace artwork.** In a source build, select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
 
 **Inspect small icons.** In a source build, click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
@@ -177,6 +179,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
+│   │   ├── LayerDrag.swift                 # Handles local layer drags and highlights the destination row
 │   │   ├── MultiSizePreview.swift          # Renders static icon sizes with preview backgrounds and zoom
 │   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests

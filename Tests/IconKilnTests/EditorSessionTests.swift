@@ -320,6 +320,73 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testDragMovesAnEntireLayerToTheTargetRowInOneUndoStep() async throws {
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    var back = try IconLayer.importing(fixture)
+    back.opacity = 0.7
+    back.x = 0.15
+    let middle = IconLayer(name: "Middle", content: .text("M"))
+    let front = IconLayer(name: "Front", content: .text("F"))
+    session.edit {
+      $0.template = .original
+      $0.layers = [back, middle, front]
+    }
+    let original = session.project
+    let drag = LayerDrag(document: session.documentID, revision: session.revision, layer: back.id)
+    let provider = NSItemProvider()
+    provider.register(drag)
+    XCTAssertFalse(provider.hasItemConformingToTypeIdentifier("public.file-url"))
+    let loaded = expectation(description: "Read a local layer drag")
+    _ = provider.loadTransferable(type: LayerDrag.self) { result in
+      defer { loaded.fulfill() }
+      guard case .success(let value) = result else { return XCTFail("Layer drag could not be read") }
+      XCTAssertEqual(value.document, drag.document)
+      XCTAssertEqual(value.revision, drag.revision)
+      XCTAssertEqual(value.layer, drag.layer)
+    }
+    await fulfillment(of: [loaded], timeout: 5)
+    XCTAssertEqual(session.project, original)
+    session.move(drag, onto: front.id)
+    XCTAssertEqual(session.project.layers, [middle, front, back])
+    XCTAssertEqual(session.selected, back.id)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, try session.project.render(edge: original.size))
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    session.redo()
+    XCTAssertEqual(session.project.layers, [middle, front, back])
+    let down = LayerDrag(document: session.documentID, revision: session.revision, layer: back.id)
+    session.move(down, onto: middle.id)
+    XCTAssertEqual(session.project, original)
+    session.move(1)
+    XCTAssertEqual(session.project.layers, [middle, back, front])
+  }
+
+  @MainActor
+  func testStaleAndInvalidLayerDropsLeaveSelectionAndHistoryAlone() async {
+    let session = EditorSession()
+    let a = IconLayer(name: "A", content: .text("A"))
+    let b = IconLayer(name: "B", content: .text("B"))
+    session.edit { $0.layers = [a, b] }
+    let stale = LayerDrag(document: session.documentID, revision: session.revision, layer: a.id)
+    session.edit { $0.padding = 0.1 }
+    session.undo()
+    let revision = session.revision
+    let drag = LayerDrag(document: session.documentID, revision: revision, layer: a.id)
+    session.move(stale, onto: b.id)
+    session.move(drag, onto: a.id)
+    session.move(drag, onto: UUID())
+    session.move(LayerDrag(document: UUID(), revision: revision, layer: a.id), onto: b.id)
+    session.move(LayerDrag(document: session.documentID, revision: revision, layer: UUID()), onto: b.id)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertEqual(session.selected, b.id)
+    XCTAssertEqual(session.project.layers, [a, b])
+    XCTAssertTrue(session.canRedo)
+  }
+
+  @MainActor
   func testCancelProtectsWorkAndOpeningOnlyReplacesHistoryAfterDecoding() async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().appendingPathComponent("fixtures")

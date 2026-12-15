@@ -333,6 +333,21 @@ final class EditorSession: ObservableObject {
     edit { $0.layers.swapAt(i, i + delta) }
   }
 
+  func move(_ drag: LayerDrag, onto target: UUID) {
+    guard !busy, pendingProject == nil, drag.document == documentID, drag.revision == revision,
+      let source = project.layers.firstIndex(where: { $0.id == drag.layer }),
+      let destination = project.layers.firstIndex(where: { $0.id == target }),
+      source != destination
+    else { return }
+    // The inspector shows the stack in reverse. The target's original index puts
+    // the dragged layer in that same visible row, in either direction.
+    edit { project in
+      let layer = project.layers.remove(at: source)
+      project.layers.insert(layer, at: destination)
+    }
+    selected = drag.layer
+  }
+
   private static let resumeArgument = "--resume-saved-project"
 
   init(decision: ((Departure) -> Decision)? = nil) {

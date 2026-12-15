@@ -672,27 +672,12 @@ private struct EditorView: View {
         Button(localized("Add Text…")) { editText(nil) }
           .disabled(session.project.layers.count >= IconProject.layerLimit)
       }
-      ForEach(session.project.layers.reversed()) { layer in
-        Button {
-          session.selected = layer.id
-        } label: {
-          HStack {
-            Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
-            if session.selected == layer.id {
-              Image(systemName: "checkmark").accessibilityHidden(true)
-            }
+      if !session.project.layers.isEmpty {
+        VStack(spacing: 0) {
+          ForEach(session.project.layers.reversed()) { layer in
+            layerRow(layer)
           }
-          .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-          .background(
-            session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
-            in: RoundedRectangle(cornerRadius: 5))
-          .overlay {
-            if session.selected == layer.id && contrast == .increased {
-              RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
-            }
-          }
-        }.buttonStyle(.plain).accessibilityAddTraits(
-          session.selected == layer.id ? .isSelected : [])
+        }
       }
       if let layer = session.layer,
         let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
@@ -764,6 +749,35 @@ private struct EditorView: View {
         }
       }
     }
+  }
+
+  private func layerRow(_ layer: IconLayer) -> some View {
+    Button {
+      session.selected = layer.id
+    } label: {
+      HStack {
+        if session.project.layers.count > 1 {
+          Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+        Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
+        if session.selected == layer.id {
+          Image(systemName: "checkmark").accessibilityHidden(true)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+      .contentShape(Rectangle())
+      .background(
+        session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
+        in: RoundedRectangle(cornerRadius: 5))
+      .overlay {
+        if session.selected == layer.id && contrast == .increased {
+          RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
+        }
+      }
+    }.buttonStyle(.plain).accessibilityAddTraits(
+      session.selected == layer.id ? .isSelected : [])
+      .padding(.vertical, 4)
+      .modifier(LayerReordering(session: session, layer: layer.id))
   }
 
   private func editText(_ existing: String?) {
