@@ -116,6 +116,22 @@ struct AppSettings: View {
   @AppStorage(AppIconImport.fitKey) private var fitAppIcons = true
 
   var body: some View {
+    TabView {
+      languageSettings
+        .tabItem { Label(localized("Language"), systemImage: "globe") }
+      importSettings
+        .tabItem { Label(localized("Import"), systemImage: "square.and.arrow.down") }
+      previewSettings
+        .tabItem { Label(localized("Preview"), systemImage: "eye") }
+      updateSettings
+        .tabItem { Label(localized("Updates"), systemImage: "arrow.triangle.2.circlepath") }
+    }
+    .formStyle(.grouped)
+    .frame(width: 460)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var languageSettings: some View {
     Form {
       Section {
         Picker(localized("Language"), selection: Binding(
@@ -152,21 +168,32 @@ struct AppSettings: View {
           if let restartError { Text(restartError).font(.callout) }
         }
       }
-      Section(localized("Import")) {
-        Toggle(localized("Automatically fit app icons"), isOn: $fitAppIcons)
-          .toggleStyle(.checkbox)
-        Text(localized("In App Icon, fit newly imported .app icons to the frame and use no background color by default."))
-          .font(.callout).foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      Section(localized("Preview")) {
-        Toggle(localized("Show PNG previews at actual size"), isOn: $previewPNGAtActualSize)
-          .toggleStyle(.checkbox)
-        Text(localized("Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same."))
-          .font(.callout).foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      Section(localized("Updates")) {
+    }
+  }
+
+  private var importSettings: some View {
+    Form {
+      Toggle(localized("Automatically fit app icons"), isOn: $fitAppIcons)
+        .toggleStyle(.checkbox)
+      Text(localized("In App Icon, fit newly imported .app icons to the frame and use no background color by default."))
+        .font(.callout).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private var previewSettings: some View {
+    Form {
+      Toggle(localized("Show PNG previews at actual size"), isOn: $previewPNGAtActualSize)
+        .toggleStyle(.checkbox)
+      Text(localized("Applies to Folder, Document and Storage Media. Turn this off to fit the preview to the window. Export size stays the same."))
+        .font(.callout).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private var updateSettings: some View {
+    Form {
+      Section {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)
         HStack {
           if let version = updates.installedVersion {
@@ -189,10 +216,6 @@ struct AppSettings: View {
         }
       }
     }
-    .navigationTitle(localized("Settings"))
-    .formStyle(.grouped)
-    .frame(width: 430)
-    .fixedSize(horizontal: false, vertical: true)
   }
 
   private func restart(opening project: URL? = nil) {
