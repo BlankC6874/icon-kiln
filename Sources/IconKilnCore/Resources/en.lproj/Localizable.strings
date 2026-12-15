@@ -108,6 +108,15 @@
 "Original" = "Original";
 "Photo Stack" = "Photo Stack";
 "Plain Document" = "Plain Document";
+"Preview Mode" = "Preview Mode";
+"Edit" = "Edit";
+"Multiple Sizes" = "Multiple Sizes";
+"Preview Background" = "Preview Background";
+"Checkerboard" = "Checkerboard";
+"Light" = "Light";
+"Preview Zoom" = "Preview Zoom";
+"At 1×, one image pixel equals one display pixel." = "At 1×, one image pixel equals one display pixel.";
+"Preview only. Export settings stay the same." = "Preview only. Export settings stay the same.";
 "Preview Appearance" = "Preview Appearance";
 "Preview Out of Date" = "Preview Out of Date";
 "Processing" = "Processing";
@@ -219,7 +228,7 @@
 "help.artwork.photo" = "Folder Cover crops photos to a wide strip, close to 16∶9. For a pet album, try an original JPEG or PNG with the cat’s face near the center and some space above its ears. If the ears get cut off, drag the photo in the preview to reframe it.";
 "help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";
 "help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Preview Appearance.";
-"help.artwork.check" = "Drag in the artwork or open it with ⌘O. Export a 64 px PNG and view it at actual size in Preview. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
+"help.artwork.check" = "Drag in the artwork or open it with ⌘O. Click Multiple Sizes and inspect the 64 px image at 1×. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
 "help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If another picture covers the text, select the text layer and click Move Up until it appears.";
 "help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";

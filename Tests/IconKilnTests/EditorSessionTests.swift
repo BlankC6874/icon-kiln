@@ -103,6 +103,50 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertFalse(session.busy, "The file operation should have finished")
   }
 
+  func testSizePreviewsMatchIconsetMembersForEveryTemplateStyle() async throws {
+    var project = IconProject()
+    project.size = 64
+    project.template = .original
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let master = try AppleIconPreview(png: project.render(edge: 1024), version: "fixture")
+    let files = ["icon_16x16", "icon_32x32", "icon_32x32@2x", "icon_128x128", "icon_256x256"]
+    for template in TemplateFamily.allCases.flatMap(\.styles) {
+      project.template = template
+      project.exportFormat = template == .application ? .composer : .png
+      let preview = try await MultiSizePreview.render(project, apple: master)
+      XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+
+      let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      defer { try? FileManager.default.removeItem(at: directory) }
+      let archive = directory.appendingPathComponent("icons.zip")
+      try ExportFormat.iconset.write(project: project, applePreview: master, to: archive)
+      let unzip = Process()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+      unzip.arguments = ["-q", archive.path, "-d", directory.path]
+      try unzip.run()
+      unzip.waitUntilExit()
+      XCTAssertEqual(unzip.terminationStatus, 0)
+      for (tile, file) in zip(preview, files) {
+        let member = directory.appendingPathComponent("Icon.iconset/" + file + ".png")
+        XCTAssertEqual(tile.png, try Data(contentsOf: member), "\(template) / \(tile.edge) px")
+      }
+    }
+  }
+
+  func testSizePreviewsNeedAnAppleRenderEvenForLayeredFormats() async throws {
+    var project = IconProject()
+    project.template = .application
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    for format in [ExportFormat.composer, .materials] {
+      project.exportFormat = format
+      do {
+        _ = try await MultiSizePreview.render(project, apple: nil)
+        XCTFail("A layered canvas cannot replace the system render.")
+      } catch PNGError.renderFailed {}
+    }
+  }
+
   @MainActor
   func testDocumentAndStorageStylesAreIndependentWithinAProject() async throws {
     let session = EditorSession()

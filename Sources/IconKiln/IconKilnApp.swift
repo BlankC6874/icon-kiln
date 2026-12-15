@@ -168,6 +168,7 @@ private struct EditorView: View {
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   @State private var isTargeted = false
+  @State private var showingSizes = false
   @State private var textDraft = ""
   @State private var textSheet = false
   @State private var batchSheet = false
@@ -407,7 +408,10 @@ private struct EditorView: View {
     let hasArtwork = !session.project.layers.isEmpty
     let showsAppleStatus = hasArtwork && session.project.template == .application
     return ZStack {
-      if let imageData, let image = NSImage(data: imageData) {
+      if hasArtwork && showingSizes {
+        MultiSizePreview(project: session.project, revision: session.revision,
+                         apple: isCurrent ? apple : nil, appleFailed: failure != nil)
+      } else if let imageData, let image = NSImage(data: imageData) {
         GeometryReader { geometry in
           let edge = min(geometry.size.width, geometry.size.height)
           ZStack {
@@ -476,10 +480,24 @@ private struct EditorView: View {
     } isTargeted: {
       isTargeted = $0
     }
+    .onChange(of: session.documentID) { showingSizes = false }
+    .overlay(alignment: .top) {
+      if hasArtwork {
+        Picker(localized("Preview Mode"), selection: $showingSizes) {
+          Text(localized("Edit")).tag(false)
+          Text(localized("Multiple Sizes")).tag(true)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .fixedSize()
+        .frame(height: Self.previewMargin)
+      }
+    }
     .overlay(alignment: .bottom) {
       Group {
         if showsAppleStatus {
-          appleRenderStatus(apple: apple, isCurrent: isCurrent, failure: failure)
+          appleRenderStatus(apple: showingSizes && !isCurrent ? nil : apple, isCurrent: isCurrent, failure: failure)
         } else if hasArtwork && session.project.template.systemIcon == .folder {
           Text(localized("Finder style · System folder artwork · Static composition"))
             .font(.caption)
@@ -909,7 +927,7 @@ struct FinderIconHelp: View {
   }
 }
 
-private struct Checkerboard: View {
+struct Checkerboard: View {
   var body: some View {
     Canvas { ctx, size in
       ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
