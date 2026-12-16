@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Find contributor checks by change type · 2b76775
+
+### Changes
+
+The [contributor guide](AGENTS.md#贡献者工作方式) pairs each kind of change with the commands to run and the expected results. It covers Mac app icon imports and layered ZIP exports and explains which changelog checks require a bilingual review. Existing headings and the original release milestones remain in place.
+
+### Verification
+
+On arm64 macOS 27.3 with Node.js 26.15.0, all 12 tests passed under `npm test`. Both README trees covered all 85 tracked files under `npm run check:readme`, and `git diff --check` passed. A Markdown parser confirmed that all 17 original headings and the 32 existing section links from both changelogs still resolve. This documentation change did not require a local app build or export walkthrough, so we skipped both.
+
 ## 2026-12-15 · Verify the 1.0.3 release files and advance the test archive · ab6ffbf
 
 ### Changes
