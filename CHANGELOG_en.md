@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Improve contrast for hidden layer names · ba429e4
+
+### Changes
+
+A hidden layer name was difficult to read on a selected row in light mode. The [layer list](Sources/IconKiln/IconKilnApp.swift) now uses the primary text color for all names and retains the slashed eye and accessibility state. See the [workspace design](DESIGN.md#原生操作).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed all 80 tests and `bash Scripts/PackageMacOS.sh` passed. In the unpacked app, toggling visibility and undoing in 650-point Chinese and English windows showed selected name contrast improving from about 3.78∶1 to at least 12.61∶1. A separate SwiftUI host tested dark mode, increased contrast and reduced motion. All 36 layer names across 18 screenshots met 4.5∶1. Global accessibility settings and a full VoiceOver walkthrough remain untested.
+
 ## 2026-12-17 · Update the 1.0.4 download and installation guide · 78b2abc
 
 ### Changes
