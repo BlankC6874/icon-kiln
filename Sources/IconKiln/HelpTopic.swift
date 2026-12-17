@@ -64,8 +64,10 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     case .layers:
       return [
         (localized("Put a name or emoji over a photo"), localized("help.layers.text")),
+        (localized("Hide, duplicate or rename a layer"), localized("help.layers.manage")),
         (localized("Move one layer or give all layers more room"), localized("help.layers.position")),
         (localized("Reset Position and Scale"), localized("help.layers.reset")),
+        (localized("Trim Transparent Edges"), localized("help.layers.trim")),
         (localized("Fill the frame with a photo"), localized("help.layers.crop")),
         (localized("Replace Artwork…"), localized("help.layers.replace")),
         (localized("Remove a solid background from a logo"), localized("help.layers.transparent")),
@@ -91,6 +93,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       return [
         (localized("Set up one example first"), localized("help.batch.setup")),
         (localized("Choose the batch inputs"), localized("help.batch.inputs")),
+        (localized("Preview completed icons"), localized("help.batch.preview")),
         (localized("Save completed icons and retry the rest"), localized("help.batch.retry")),
       ]
     case .finder:

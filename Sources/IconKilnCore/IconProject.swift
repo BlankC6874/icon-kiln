@@ -57,11 +57,36 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     case image(Data)
     case text(String)
   }
-  public let id: UUID
+  public private(set) var id: UUID
   public var name: String
   public var content: Content
+  // Omit the key for visible layers so showing a layer restores its legacy encoding.
+  private var hidden: Bool?
+  public var isVisible: Bool {
+    get { hidden != true }
+    set { hidden = newValue ? nil : true }
+  }
   // Only the App Icon canvas uses this crop. Keep the complete PNG as the source.
   var appIconBounds: CGRect?
+  // A snapshot imported with app fitting off is still an app, even after a rename.
+  private var unfittedAppIcon: Bool?
+  public private(set) var trimmedBounds: CGRect?
+
+  public var canTrimTransparency: Bool {
+    guard case .image(let data) = content, appIconBounds == nil, unfittedAppIcon != true else { return false }
+    return !data.starts(with: [0xff, 0xd8])
+  }
+
+  @discardableResult
+  public mutating func trimTransparency() throws -> Bool {
+    guard canTrimTransparency, case .image(let data) = content,
+      let bounds = try Artwork.contentBounds(data) else { return false }
+    trimmedBounds = bounds
+    return true
+  }
+
+  public mutating func restoreBounds() { trimmedBounds = nil }
+
   public var scale = 1.0
   public var x = 0.0, y = 0.0
   public var composerTint: Ink?
@@ -74,6 +99,13 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     self.name = name
     self.content = content
   }
+
+  public func duplicated() -> Self {
+    var copy = self
+    copy.id = UUID()
+    return copy
+  }
+
   public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
 
   public static func importing(_ url: URL, fitAppIcons: Bool = true) throws -> Self {
@@ -87,6 +119,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
       let icon = try Artwork.applicationIcon(at: url, fitToFrame: fitAppIcons)
       var layer = Self(name: url.lastPathComponent, content: .image(icon.png))
       layer.appIconBounds = icon.bounds
+      if icon.bounds == nil { layer.unfittedAppIcon = true }
       return (layer, icon)
     }
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
@@ -100,7 +133,11 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     try replaceImage(with: Self.importing(url, fitAppIcons: fitAppIcons))
   }
 
-  fileprivate mutating func replaceImage(with imported: Self) {
+  fileprivate mutating func replaceImage(with imported: Self) throws {
+    var source = imported
+    if trimmedBounds != nil { try source.trimTransparency() }
+    trimmedBounds = source.trimmedBounds
+    unfittedAppIcon = source.unfittedAppIcon
     name = imported.name
     content = imported.content
     appIconBounds = imported.appIconBounds
@@ -150,7 +187,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     didSet { updateFileVersion() }
   }
   public var hasAppBackground: Bool {
-    get { appBackgroundChoice ?? !layers.contains { $0.appIconBounds != nil } }
+    get { appBackgroundChoice ?? !layers.contains { $0.isVisible && $0.appIconBounds != nil } }
     set { appBackgroundChoice = newValue }
   }
   public var appBackgroundColor: Ink {
@@ -166,6 +203,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var layers: [IconLayer] = [] {
     didSet { updateFileVersion() }
   }
+  public var hasVisibleLayers: Bool { layers.contains(where: \.isVisible) }
   private var backups: AppIconBackups?
   public var appIconBackups: [AppIconBackup] { backups?.entries ?? [] }
   public init() {}
@@ -190,7 +228,7 @@ public struct IconProject: Codable, Equatable, Sendable {
       updated.backups = history
     }
     if let index {
-      updated.layers[index].replaceImage(with: layer)
+      try updated.layers[index].replaceImage(with: layer)
     } else {
       updated.layers.append(layer)
     }
@@ -200,12 +238,23 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...3
+  private static let fileVersions = 1...4
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
+  private var needsVersion4: Bool { layers.contains { !$0.isVisible || $0.trimmedBounds != nil } }
+
+  private func validateFileVersion() throws {
+    guard Self.fileVersions.contains(version), (version == 4) == needsVersion4,
+      version == 4 || (version == 3) == (backups != nil)
+    else { throw EditorError.message(localized("This project version is not supported.")) }
+  }
 
   private mutating func updateFileVersion() {
     guard Self.fileVersions.contains(version) else { return }
+    if needsVersion4 {
+      version = 4
+      return
+    }
     if backups != nil {
       version = 3
       return
@@ -217,9 +266,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   }
 
   public func validated(checkImages: Bool = false) throws {
-    guard Self.fileVersions.contains(version), (version == 3) == (backups != nil) else {
-      throw EditorError.message(localized("This project version is not supported."))
-    }
+    try validateFileVersion()
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
       [26, 27].contains(generation), PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
     else {
@@ -227,6 +274,12 @@ public struct IconProject: Codable, Equatable, Sendable {
     }
     var total = 0
     for layer in layers {
+      if let bounds = layer.trimmedBounds {
+        guard layer.canTrimTransparency, bounds.size.width > 0, bounds.size.height > 0,
+          bounds.minX >= 0, bounds.minY >= 0, bounds.maxX <= 16_000_000, bounds.maxY <= 16_000_000,
+          bounds.integral == bounds
+        else { throw EditorError.message(localized("Invalid layer settings.")) }
+      }
       if let bounds = layer.appIconBounds {
         let canvas = CGRect(x: 0, y: 0, width: Self.canvasEdge, height: Self.canvasEdge)
         guard case .image = layer.content, bounds.size.width > 0, bounds.size.height > 0,
@@ -249,6 +302,10 @@ public struct IconProject: Codable, Equatable, Sendable {
         }
         if checkImages {
           let image = try Artwork.decodedImage(data, maximum: 256)
+          // Keep the saved framing even if another OS rasterizes an SVG edge differently.
+          if let bounds = layer.trimmedBounds, !Artwork.trimCanvas(data, size: image.size).contains(bounds) {
+            throw EditorError.message(localized("Invalid layer settings."))
+          }
           if layer.appIconBounds != nil {
             guard data.starts(with: [0x89, 0x50, 0x4e, 0x47]),
               image.size == CGSize(width: Self.canvasEdge, height: Self.canvasEdge)
@@ -283,13 +340,13 @@ public struct IconProject: Codable, Equatable, Sendable {
       throw unreadable
     }
     // Check the stored version before any migration can update it.
-    guard (project.version == 3) == (project.backups != nil),
-      project.version == 3 || data.count <= legacyFileLimit
+    try project.validateFileVersion()
+    guard project.backups != nil || data.count <= legacyFileLimit
     else { throw EditorError.message(localized("Invalid app icon backup.")) }
     // Earlier projects identified the app canvas by its layered export format.
     if project.exportFormat?.layered == true { project.template = .application }
     // Older app projects stored a chosen color without a separate fill setting.
-    if project.template == .application, project.appBackgroundChoice == nil,
+    if project.version < 4, project.template == .application, project.appBackgroundChoice == nil,
       project.background != defaultBackground, project.hasAppBackground {
       project.hasAppBackground = true
     }

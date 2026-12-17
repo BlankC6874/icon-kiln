@@ -34,6 +34,40 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(edited, try project.render(edge: 128))
   }
 
+  func testHiddenLayersRoundTripAndDoNotReachStaticOutput() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let old = root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln")
+    var project = try IconProject.open(old)
+    XCTAssertTrue(project.layers.allSatisfy(\.isVisible))
+    let original = try project.render(edge: project.size)
+    var label = IconLayer(name: "Title", content: .text("Kiln"))
+    label.ink = Ink(10, 20, 30)
+    label.opacity = 0.5
+    label.isVisible = false
+    project.layers.append(label)
+    XCTAssertEqual(project.version, 4)
+    try project.save(to: url)
+    XCTAssertEqual(try IconProject.open(url), project)
+    var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: url), format: nil) as? [String: Any])
+    fields["version"] = 1
+    try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: url)
+    XCTAssertThrowsError(try IconProject.open(url))
+    try ExportFormat.png.write(project: project, to: url)
+    XCTAssertEqual(try Data(contentsOf: url), original)
+    project.layers[1].isVisible = true
+    XCTAssertEqual(project.version, 1)
+    XCTAssertNotEqual(try project.render(edge: project.size), original)
+    project.layers[0].isVisible = false
+    project.layers[1].isVisible = false
+    XCTAssertFalse(project.hasVisibleLayers)
+    for format in ExportFormat.allCases {
+      XCTAssertThrowsError(try format.write(project: project, preview: original, to: url))
+    }
+    XCTAssertEqual(try Data(contentsOf: url), original)
+  }
+
   func testGalleryTemplatesKeepSourceAndProduceDistinctTransparentIcons() throws {
     let photo = try IconLayer.importing(
       root.appendingPathComponent("Experiments/AppleIcon/Samples/photo.png"))
@@ -116,6 +150,8 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.template = .systemDocument // 440 × 480
     project.layers = [IconLayer(name: "Portrait", content: .image(jpeg as Data))]
+    XCTAssertFalse(project.layers[0].canTrimTransparency)
+    XCTAssertFalse(try project.layers[0].trimTransparency())
     var canCrop: Bool?
     _ = try project.render(edge: 16) { _, available in canCrop = available }
     XCTAssertEqual(canCrop, false)
@@ -123,6 +159,132 @@ final class IconProjectTests: XCTestCase {
       "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1023'><rect width='1024' height='1023'/></svg>".utf8))
     _ = try project.render(edge: 16, layeredPreview: true) { _, available in canCrop = available }
     XCTAssertEqual(canCrop, true)
+  }
+
+  func testTrimUsesFullPNGResolutionAndPreservesFaintEdgesAcrossReopening() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let bitmap = try Artwork.bitmap(3072, 24)
+    let pixels = try XCTUnwrap(bitmap.data?.assumingMemoryBound(to: UInt8.self))
+    // Top-down coordinates. The faint pixel extends both the left and upper edges.
+    pixels[3 * bitmap.bytesPerRow + 3000 * 4 + 3] = 1
+    for y in 5...6 {
+      for x in 3002...3003 { pixels[y * bitmap.bytesPerRow + x * 4 + 3] = 255 }
+    }
+    let data = try Artwork.png(XCTUnwrap(bitmap.makeImage()))
+    let layer = IconLayer(name: "Faint edge", content: .image(data))
+    XCTAssertTrue(layer.canTrimTransparency)
+    var project = IconProject()
+    project.template = .original
+    project.layers = [layer]
+    var crop: Bool?
+    let original = try project.render(edge: 64) { _, available in crop = available }
+    XCTAssertEqual(crop, true)
+    XCTAssertTrue(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 3000, y: 3, width: 4, height: 4))
+    XCTAssertEqual(project.layers[0].content, layer.content)
+    XCTAssertEqual(project.version, 4)
+    let trimmed = try project.render(edge: 64) { _, available in crop = available }
+    XCTAssertEqual(crop, false)
+    XCTAssertNotEqual(trimmed, original)
+    try project.save(to: file)
+    var reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    XCTAssertEqual(try reopened.render(edge: 64), trimmed)
+    reopened.layers[0].restoreBounds()
+    XCTAssertEqual(reopened.layers[0], layer)
+    XCTAssertEqual(reopened.version, 1)
+    XCTAssertEqual(try reopened.render(edge: 64), original)
+    // A forged record must not be used with a smaller embedded source.
+    project.layers[0].content = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png")).content
+    XCTAssertThrowsError(try project.validated(checkImages: true))
+  }
+
+  func testTrimHandlesSinglePixelAndLeavesBlankOrFullBoundsUntouched() throws {
+    let bitmap = try Artwork.bitmap(13, 9)
+    func image() throws -> IconLayer {
+      IconLayer(name: "Mark", content: .image(try Artwork.png(XCTUnwrap(bitmap.makeImage()))))
+    }
+    var blank = try image()
+    let original = blank
+    XCTAssertFalse(try blank.trimTransparency())
+    XCTAssertEqual(blank, original)
+    bitmap.setFillColor(Ink(0, 30, 255).cg)
+    bitmap.fill(CGRect(x: 2, y: 1, width: 1, height: 1))
+    var dot = try image()
+    XCTAssertTrue(try dot.trimTransparency())
+    XCTAssertEqual(dot.trimmedBounds, CGRect(x: 2, y: 7, width: 1, height: 1))
+    bitmap.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+    bitmap.fill(CGRect(x: 12, y: 8, width: 1, height: 1))
+    var full = try image()
+    let corners = full
+    XCTAssertFalse(try full.trimTransparency())
+    XCTAssertEqual(full, corners)
+  }
+
+  func testTrimRecomputesBoundsOnlyWhenReplacingAnAlreadyTrimmedLayer() throws {
+    let files = try BatchFiles()
+    let svg = files.directory.appendingPathComponent("wide.svg")
+    let full = files.directory.appendingPathComponent("full.png")
+    let input = Data("""
+      <svg width="256" height="128"><rect x="32" y="16" width="64" height="32" fill="red"/></svg>
+      """.utf8)
+    try input.write(to: svg)
+    let bitmap = try Artwork.bitmap(16, 16)
+    bitmap.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+    try Artwork.png(XCTUnwrap(bitmap.makeImage())).write(to: full)
+    var project = IconProject()
+    try project.importArtwork(from: full)
+    let id = project.layers[0].id
+    project.layers[0].scale = 0.75
+    try project.importArtwork(from: svg, replacing: 0)
+    XCTAssertNil(project.layers[0].trimmedBounds)
+    XCTAssertTrue(project.layers[0].canTrimTransparency)
+    XCTAssertTrue(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 256, y: 128, width: 512, height: 256))
+    XCTAssertEqual(project.layers[0].content, .image(input))
+    // A different SVG rasterizer may shift a marginal alpha pixel. Do not
+    // recompute the saved framing when it still lies inside the source canvas.
+    var alternate = project
+    alternate.layers[0].content = .image(Data(String(decoding: input, as: UTF8.self)
+      .replacingOccurrences(of: "x=\"32\"", with: "x=\"33\"").utf8))
+    XCTAssertNoThrow(try alternate.validated(checkImages: true))
+    let png = root.appendingPathComponent("Tests/fixtures/alpha-bands.png")
+    try project.importArtwork(from: png, replacing: 0)
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 64, y: 0, width: 192, height: 128))
+    try project.importArtwork(from: full, replacing: 0)
+    XCTAssertNil(project.layers[0].trimmedBounds)
+    XCTAssertEqual(project.layers[0].id, id)
+    XCTAssertEqual(project.layers[0].scale, 0.75)
+    XCTAssertEqual(project.version, 1)
+  }
+
+  func testTrimDoesNotOverrideAppFittingOrBackupWithEitherImportPreference() throws {
+    let app = try sampleApp(identifier: "test.Trim")
+    let png = root.appendingPathComponent("Tests/fixtures/alpha-bands.png")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    for fit in [true, false] {
+      var project = IconProject()
+      try project.importArtwork(from: png)
+      XCTAssertTrue(try project.layers[0].trimTransparency())
+      try project.importArtwork(from: app, replacing: 0, fitAppIcons: fit)
+      XCTAssertEqual(project.layers[0].appIconBounds != nil, fit)
+      XCTAssertNil(project.layers[0].trimmedBounds)
+      project.layers[0].name = "Renamed.png"
+      XCTAssertEqual(project.version, 3)
+      try project.save(to: file)
+      var reopened = try IconProject.open(file)
+      XCTAssertFalse(reopened.layers[0].canTrimTransparency)
+      XCTAssertFalse(try reopened.layers[0].trimTransparency())
+      XCTAssertEqual(reopened, project)
+      try reopened.importArtwork(from: png, replacing: 0)
+      XCTAssertTrue(try reopened.layers[0].trimTransparency())
+      XCTAssertEqual(reopened.version, 4)
+      XCTAssertEqual(reopened.appIconBackups, project.appIconBackups)
+      reopened.layers[0].restoreBounds()
+      XCTAssertEqual(reopened.version, 3)
+    }
   }
 
   func testNativeCatalogAndLegacyOriginalProject() throws {
@@ -205,6 +367,10 @@ final class IconProjectTests: XCTestCase {
     project.hasAppBackground = true
     try checkVersion(1)
     project.layers[0].appIconBounds = bounds
+    try checkVersion(2)
+    project.layers[0].isVisible = false
+    try checkVersion(4)
+    project.layers[0].isVisible = true
     try checkVersion(2)
     project.template = .application
     try checkVersion(2)
@@ -302,8 +468,9 @@ final class IconProjectTests: XCTestCase {
     for size in PNGIcon.sizes {
       project.size = size
       let preview = try master.png(at: ExportFormat.png.previewEdge(pngSize: size))
-      try ExportFormat.png.write(project: project, applePreview: master, to: file)
+      let exported = try ExportFormat.png.write(project: project, applePreview: master, to: file)
       let data = try Data(contentsOf: file)
+      XCTAssertEqual(exported, data)
       XCTAssertEqual(data, preview)
       let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
       XCTAssertEqual(image.width, size)
@@ -354,8 +521,8 @@ final class IconProjectTests: XCTestCase {
     project.size = 64
     let icns = dir.appendingPathComponent("icon.icns")
     let zip = dir.appendingPathComponent("icons.zip")
-    try ExportFormat.icns.write(project: project, applePreview: master, to: icns)
-    try ExportFormat.iconset.write(project: project, applePreview: master, to: zip)
+    XCTAssertEqual(try ExportFormat.icns.write(project: project, applePreview: master, to: icns), master.png)
+    XCTAssertEqual(try ExportFormat.iconset.write(project: project, applePreview: master, to: zip), master.png)
     let converted = dir.appendingPathComponent("Converted.iconset")
     for (program, arguments) in [
       ("/usr/bin/iconutil", ["-c", "iconset", icns.path, "-o", converted.path]),
@@ -460,6 +627,53 @@ final class IconProjectTests: XCTestCase {
     try Artwork.png(XCTUnwrap(icon.makeImage()))
       .write(to: app.appendingPathComponent("Contents/Resources/Mark.png"))
     return app
+  }
+
+  func testHiddenAppCopyKeepsAdjustmentsAndOneIndependentBackup() throws {
+    let app = try sampleApp(identifier: "test.Hidden")
+    let file = app.appendingPathComponent("test.iconkiln")
+    var project = IconProject()
+    project.template = .application
+    project.background = Ink(40, 50, 60)
+    try project.importArtwork(from: app)
+    let backups = project.appIconBackups
+    var layer = project.layers[0]
+    layer.name = "图标"
+    layer.x = 0.25
+    layer.y = -0.34
+    layer.scale = 1.5
+    layer.composerTint = Ink(0, 0, 255)
+    layer.opacity = 0.75
+    layer.removeBackground = true
+    layer.fillFrame = true
+    layer.isVisible = false
+    let copy = layer.duplicated()
+    XCTAssertNotEqual(copy.id, layer.id)
+    XCTAssertEqual(copy.name, layer.name)
+    XCTAssertEqual(copy.content, layer.content)
+    XCTAssertEqual(copy.appIconBounds, layer.appIconBounds)
+    XCTAssertEqual(copy.x, layer.x)
+    XCTAssertEqual(copy.y, layer.y)
+    XCTAssertEqual(copy.scale, layer.scale)
+    XCTAssertEqual(copy.composerTint, layer.composerTint)
+    XCTAssertEqual(copy.opacity, layer.opacity)
+    XCTAssertEqual(copy.removeBackground, layer.removeBackground)
+    XCTAssertEqual(copy.fillFrame, layer.fillFrame)
+    XCTAssertFalse(copy.isVisible)
+    project.layers = [layer, copy]
+    XCTAssertTrue(project.hasAppBackground)
+    XCTAssertEqual(project.version, 4)
+    try project.save(to: file)
+    let reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    project = reopened
+    project.layers[1].isVisible = true
+    XCTAssertFalse(project.hasAppBackground)
+    project.layers[1].name = "Copy"
+    XCTAssertEqual(project.layers[0], layer)
+    project.layers.removeFirst()
+    XCTAssertEqual(project.version, 3)
+    XCTAssertEqual(project.appIconBackups, backups)
   }
 
   func testProjectKeepsFirstAppSnapshotAcrossReplacementDeletionAndReopening() throws {
@@ -944,7 +1158,7 @@ final class IconProjectTests: XCTestCase {
     let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 4
+    plist["version"] = 5
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))

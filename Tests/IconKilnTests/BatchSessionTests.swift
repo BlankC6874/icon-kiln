@@ -45,6 +45,7 @@ final class BatchSessionTests: XCTestCase {
       XCTAssertFalse(description.contains("128"))
     }
     template.template = .application
+    XCTAssertEqual(BatchSession(template: template, format: .png).templateDescription, template.template.title)
     for format in [ExportFormat.composer, .materials] {
       let description = BatchSession(template: template, format: format).formatDescription
       XCTAssertTrue(description.contains("1024 × 1024"))
@@ -76,6 +77,13 @@ final class BatchSessionTests: XCTestCase {
     observer.cancel()
     XCTAssertEqual(batch.rows.map(\.state), [.success, .cancelled, .cancelled])
     XCTAssertEqual(batch.rows.map(\.input.filename), ["µ.png", "μ-2.png", "alpha-bands.png"])
+    let completed = batch.rows[0]
+    let thumbnail = try XCTUnwrap(completed.thumbnail)
+    XCTAssertNil(batch.rows[1].thumbnail)
+    let cancelled = await batch.preview(for: batch.rows[1].id)
+    XCTAssertNil(cancelled)
+    let preview = await batch.preview(for: completed.id)
+    XCTAssertNotNil(preview)
     batch.save(to: root.appendingPathComponent("partial.zip"))
     try await waitForBatch(batch)
     XCTAssertFalse(batch.hasUnsavedResults)
@@ -87,6 +95,10 @@ final class BatchSessionTests: XCTestCase {
     batch.retry()
     try await waitForBatch(batch)
     XCTAssertEqual(batch.successes, 3)
+    XCTAssertEqual(batch.rows[0].thumbnail, thumbnail)
+    XCTAssertTrue(batch.rows.allSatisfy { $0.thumbnail != nil })
+    let preserved = await batch.preview(for: completed.id)
+    XCTAssertEqual(preview, preserved, "The original input was deleted before retry")
     batch.save(to: root.appendingPathComponent("complete.zip"))
     try await waitForBatch(batch)
     XCTAssertFalse(batch.hasUnsavedResults)
@@ -106,6 +118,12 @@ final class BatchSessionTests: XCTestCase {
     XCTAssertEqual(batch.successes, 1)
     XCTAssertTrue(batch.hasUnsavedResults)
 
+    let first = batch.rows[0].id
+    let firstImage = await batch.preview(for: first)
+    let failed = await batch.preview(for: batch.rows[1].id)
+    XCTAssertNil(failed)
+    XCTAssertNil(batch.rows[1].thumbnail)
+    XCTAssertNotNil(firstImage)
     batch.begin(with: [])
     XCTAssertEqual(batch.successes, 1)
     var continued = false
@@ -134,6 +152,12 @@ final class BatchSessionTests: XCTestCase {
     try await waitForBatch(batch)
     XCTAssertEqual(batch.successes, 1)
     XCTAssertTrue(batch.hasUnsavedResults)
+    let stale = await batch.preview(for: first)
+    XCTAssertNil(stale, "A new batch can reuse the filename, but not the old preview")
+    let cancelled = Task { await batch.preview(for: batch.rows[0].id) }
+    cancelled.cancel()
+    let cancelledPreview = await cancelled.value
+    XCTAssertNil(cancelledPreview)
     let unzip = Process()
     unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
     unzip.arguments = ["-q", archive.path, "-d", root.path]
@@ -142,5 +166,6 @@ final class BatchSessionTests: XCTestCase {
     XCTAssertEqual(unzip.terminationStatus, 0)
     let members = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Icons").path)
     XCTAssertEqual(Set(members), ["alpha-bands.png", "repair.png"])
+    XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Icons/alpha-bands.png")), firstImage)
   }
 }

@@ -222,7 +222,7 @@
 "Clear Without Saving" = "直接清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除工作台中的图层、应用图标备份和撤销记录。请先保存项目以保留作品和备份。";
 "help.start.save" = "点「保存项目…」（⇧⌘S）把素材、图层和设置存入 .iconkiln 文件。按 ⌘O 可重新打开。清除画布、打开另一个项目、关闭窗口或退出前，可保存改动，或选「取消」继续编辑。导出图标不会保存项目。";
-"help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入前把多余的空边裁掉，沿轮廓留一小圈就好。";
+"help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入后选中图层，点「自动裁除透明空边」，再按需调整边缘留白。";
 "help.artwork.photo" = "「文件夹」的「封面」会自动裁成接近 16∶9 的横幅。比如给宠物相册做封面，选一张猫脸靠中间、耳朵上方留有空间的 JPEG 或 PNG 原图。耳朵被裁掉了？切到「单一尺寸」，拖动照片调整取景。";
 "help.artwork.badge" = "文件夹「徽标」、文档、DMG 和存储介质上的图案都比较小。选接近正方形、主体单一、与底图明暗对比明显的素材。比如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";
 "help.artwork.app" = "如果照片要铺满「应用图标」，建议选裁切后仍有 1024 × 1024 像素的清晰原图。放大小截图容易模糊。把透明标志单独放在背景上方，给系统圆角留出空间，再切换「图标外观」检查深色和单色下的轮廓。";
@@ -244,7 +244,7 @@
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。无论预览时选了哪种外观，导出的 .icon 都是同一份设计，系统用它生成默认、深色和单色图标。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";
 "help.batch.setup" = "先导入一张照片，在上方加一层文字。在工作台调好模版和导出格式。例如选 PNG 和 256 px，就能批量得到一组 256 像素、都带相同文字的图标。";
-"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和要替换的图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的底部图像层，沿用它的位置与缩放。画布上没有图像层时，每项素材会成为新的底层。";
+"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和要替换的图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的最底部的可见图像层，沿用它的位置与缩放。画布上没有可见图像层时，每项素材会成为新的底层。";
 "help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
 "One camera logo, three source images" = "同一个相机标志，三种原图效果";
@@ -265,7 +265,7 @@
 "PNG · %lld px" = "PNG · %lld px";
 "%@ · 10 images (16–1024 px)" = "%@ · 含 10 张图像（16–1024 px）";
 "%@ · 1024 × 1024 px canvas" = "%@ · 1024 × 1024 px 画布";
-"None. Each image becomes a new bottom layer." = "无图片层，每张图片将放在最底层。";
+"None. Each image becomes a new bottom layer." = "无可见图片层，每张图片将放在最底层。";
 "Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB." = "每个文件生成一个图标，其他图层保持不变。每批最多选择 32 个文件，导出文件合计不能超过 256 MiB。";
 " · Click Save ZIP… to save the icons" = " · 点「保存 ZIP…」保存图标";
 "Save completed icons before continuing?" = "继续前保存已完成的图标？";
@@ -320,3 +320,32 @@
 "restore.keepBackup" = "保存项目可保留首次导入的图标。删除或替换图层后，备份仍随项目保存。";
 "help.finder.restoreDefault" = "在「文件」→「恢复应用图标」中选「恢复应用默认图标…」。选择可写的 .app，核对路径再点「恢复」。这会移除 Finder 自定义图标，显示当前版本自带的图标，无需项目。画布撤销不影响 Finder。";
 "help.finder.restoreImported" = "添加或替换图层时选择 .app，再按 ⇧⌘S 保存项目。即使删除图层，也会保留首次导入的图标。打开项目，在「文件」→「恢复应用图标」中选「恢复导入时的图标…」。如有多个备份，先选应用。选择匹配的 .app 并确认后，Finder 将使用静态 PNG 快照。旧项目没有备份时，重新导入只能保存当时的外观。Finder 自定义图标可能导致严格签名校验失败，分发前请恢复默认图标。";
+
+"Hide Layer" = "隐藏图层";
+"Show Layer" = "显示图层";
+"Visible" = "可见";
+"Hidden" = "已隐藏";
+"Duplicate Layer" = "复制图层";
+"%@ copy" = "%@ 副本";
+"Rename Layer…" = "重命名图层…";
+"Rename Layer" = "重命名图层";
+"Layer Name" = "图层名称";
+"Rename" = "重命名";
+"All layers are hidden. Show a layer to preview and export." = "所有图层均已隐藏。显示至少一层即可预览和导出。";
+"Hide, duplicate or rename a layer" = "隐藏、复制或重命名图层";
+"help.layers.manage" = "点眼睛隐藏图层，预览和导出都会跳过该层，项目仍保留它。按 ⌘D 在选中层上方复制一层。双击图层名称或按 ⇧⌘R 重命名，文字内容不变。";
+
+"Trim Transparent Edges" = "自动裁除透明空边";
+"Restore Original Bounds" = "恢复原始范围";
+"Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "按不透明和半透明像素的范围贴合图层。项目保留原始素材。";
+"No transparent margins to trim. The original bounds are unchanged." = "没有可裁除的透明空边，已保留原始范围。";
+"help.layers.trim" = "选中 PNG 或静态 SVG，点「自动裁除透明空边」。只裁去四周完全透明的行和列，点「恢复原始范围」可找回原来的留白。替换裁过的图片时按新图重新测量。Mac 应用沿用单独的贴合规则。";
+
+"Preview completed icons" = "预览已完成的图标";
+"Preview %@" = "预览 %@";
+"Close Preview" = "关闭预览";
+"Click to enlarge the preview." = "点按放大预览。";
+"Approximate Preview" = "近似预览";
+"Loading preview…" = "正在载入预览…";
+"Preview unavailable. You can still save this result." = "预览不可用，仍可保存这项成品。";
+"help.batch.preview" = "保存 ZIP 前点已完成项的缩略图放大检查。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示未应用 Apple 材质的近似预览。按 Esc 返回批量列表。";

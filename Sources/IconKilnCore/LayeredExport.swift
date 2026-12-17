@@ -22,12 +22,13 @@ enum LayeredExport {
   }
 
   static func writeDirectory(_ project: IconProject, materials: Bool, to root: URL) throws {
+    guard project.hasVisibleLayers else { throw PNGError.renderFailed }
     let manager = FileManager.default
     let assets = root.appendingPathComponent("Assets")
     try manager.createDirectory(at: assets, withIntermediateDirectories: true)
     var layers: [[String: Any]] = []
     var parameters: [[String: Any]] = []
-    for (index, layer) in project.layers.reversed().enumerated() {
+    for (index, layer) in project.layers.reversed().filter(\.isVisible).enumerated() {
       try Task.checkCancellation()
       let stem = String(format: "layer-%02d", index + 1)
       let image = try asset(for: layer, project: project)
@@ -43,6 +44,9 @@ enum LayeredExport {
           "fillFrame": layer.fillFrame, "removeBackground": layer.removeBackground,
         ]
         if let tint = layer.composerTint { record["solid"] = tint.composerColor }
+        if let bounds = layer.trimmedBounds {
+          record["trimmedBounds"] = ["x": bounds.minX, "y": bounds.minY, "width": bounds.width, "height": bounds.height]
+        }
         if let bounds = layer.appIconBounds {
           record["appIconBounds"] = ["x": bounds.minX, "y": bounds.minY, "width": bounds.width, "height": bounds.height]
         }
@@ -96,7 +100,7 @@ enum LayeredExport {
   private static func asset(for layer: IconLayer, project: IconProject) throws -> (
     data: Data, ext: String
   ) {
-    if case .image(let data) = layer.content, project.padding == 0, layer.scale == 1,
+    if case .image(let data) = layer.content, layer.trimmedBounds == nil, project.padding == 0, layer.scale == 1,
       layer.x == 0, layer.y == 0, layer.opacity == 1, !layer.removeBackground,
       !data.starts(with: [0x89, 0x50]), !data.starts(with: [0xff, 0xd8])
     {

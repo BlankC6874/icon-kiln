@@ -2,6 +2,68 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Improve contrast for hidden layer names · ba429e4
+
+### Changes
+
+A hidden layer name was difficult to read on a selected row in light mode. The [layer list](Sources/IconKiln/IconKilnApp.swift) now uses the primary text color for all names and retains the slashed eye and accessibility state. See the [workspace design](DESIGN.md#原生操作).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed all 80 tests and `bash Scripts/PackageMacOS.sh` passed. In the unpacked app, toggling visibility and undoing in 650-point Chinese and English windows showed selected name contrast improving from about 3.78∶1 to at least 12.61∶1. A separate SwiftUI host tested dark mode, increased contrast and reduced motion. All 36 layer names across 18 screenshots met 4.5∶1. Global accessibility settings and a full VoiceOver walkthrough remain untested.
+
+## 2026-12-17 · Update the 1.0.4 download and installation guide · 78b2abc
+
+### Changes
+
+The [installation and rollback guide](README_en.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](README_en.md#layered-app-icons) covers Icon Composer bundled with Xcode.
+
+### Verification
+
+On arm64 macOS 27.3, checked the version, build number and ZIP name against the [app metadata](macos/Info.plist) and packaging script. `npm run check:readme` and `git diff --check` passed. The published download and attachment digests will be checked after release.
+
+## 2026-12-17 · Inspect batch results before saving · a8c9856
+
+### Changes
+
+Click a completed thumbnail in [Batch Export](README_en.md#batch-export) to enlarge it under the final unique filename. Press Esc or ⌘W to return to the list. [Static exports](Sources/IconKilnCore/ClassicExport.swift) supply the actual PNG or the 1024 px member of a multi-size icon. Both layered ZIPs show **Approximate Preview** in the [list and detail view](Sources/IconKiln/BatchView.swift) and remain independent of Apple rendering. The [queue](Sources/IconKiln/BatchSession.swift) retains thumbnails up to 96 px and loads larger images on demand from the current batch. The summary now identifies the App Icon template correctly.
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3 and Node.js 26.15.0, a clean build passed 80 tests with `swift test`, 14 with `npm test`, `npm run check:readme` and `bash Scripts/PackageMacOS.sh`. [Tests for all five formats](Tests/IconKilnCoreTests/BatchExportTests.swift) compared previews to output. Additional checks covered cache failure, cancellation, retries, filename reuse across batches, quotas and save protection. The unpacked app showed thumbnails and enlarged previews in Chinese and English. After repairing a broken input and retrying, `node Scripts/CheckBatchExports.mjs "$run"` confirmed two pixel-identical original results with colliding names and one additional result. Cancelling after one of 12 app icons and retrying the remaining 11 produced 12 pixel-identical results from the same source. A physical macOS 14 check and full VoiceOver walkthrough remain open.
+
+### Compatibility and migration
+
+The [preview cache](Sources/IconKilnCore/BatchExport.swift) stays outside the archived directory. Input handling, naming, the 256 MiB output limit and unsaved-result prompts remain unchanged. No migration is needed.
+
+## 2026-12-17 · Trim transparent edges and restore the original bounds · c6f3ddf
+
+### Changes
+
+Select a PNG or static SVG and click [Trim Transparent Edges](README_en.md#editing-and-previewing) to fit its visible pixels. Use **Restore Original Bounds** to bring back the margins. [Image processing](Sources/IconKilnCore/Artwork.swift) preserves translucent edges, interior holes and the original source. Replacing a trimmed layer and processing batch inputs measure each new image. App icons retain their separate fitting behavior. [Layer Assets ZIP](Sources/IconKilnCore/LayeredExport.swift) keeps the original source and measured bounds.
+
+### Verification
+
+Ran `swift test` on arm64 macOS 27.3 with Xcode 27.3. [Regression cases](Tests/IconKilnCoreTests/IconProjectTests.swift) cover alpha 1 edges, a single pixel, blank and unpadded images, replacements and app snapshots. In the unpacked app, replacing a trimmed PNG with an SVG and reopening the project reproduced the same PNG pixels. Restoring the PNG bounds matched the initial export pixel for pixel. The legacy 128 px export yielded alpha 0, 0, 128 and 255 with `node Scripts/CheckNativePNG.mjs`. Differences in SVG antialiasing across operating systems remain untested.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) need v4 only while a layer is trimmed or hidden. Restore all bounds and show all layers to save as v1–v3 according to the remaining features. Older projects retain their framing. Legacy snapshots without app metadata are treated as PNGs.
+
+## 2026-12-17 · Show, hide, duplicate and rename layers · 60645ca
+
+### Changes
+
+Click an eye in the [layer list](Sources/IconKiln/IconKilnApp.swift) to change visibility. Press ⌘D to duplicate, then double-click a name or press ⇧⌘R to rename. [Undo and redo](Sources/IconKiln/EditorSession.swift) restore selection. Hidden layers stay in the project but are excluded from previews, copying and all exports, including original assets in layered archives. Batch jobs replace the lowest visible image layer. See the [editing guide](README_en.md#editing-and-previewing) and [workspace design](DESIGN.md#原生操作).
+
+### Verification
+
+Ran `swift test` on arm64 macOS 27.3 with Xcode 27.3. Checked Chinese and English, a 650-point window, duplication, renaming, drag reordering, reset, visibility, undo, redo and reopening in the unpacked app. A hidden duplicate and a project round trip left all 256 px PNG pixels unchanged. All ten classic sizes passed `node Scripts/CheckClassicExports.mjs`. Both layered ZIPs, six Apple renders and compilation passed `bash Scripts/CheckLayeredExports.sh`. After changing the front fill from Solid to Automatic and reopening in Composer, the editing canvas measured 1024 px. The compiled icon face measured 824 px at 1024 px. Physical macOS 14 and 26 editor walkthroughs remain open.
+
+### Compatibility and migration
+
+[Legacy layers start visible](Sources/IconKilnCore/IconProject.swift). Hidden layers use v4 and preserve the first imported app icon backups. Round trips with 1.0.3 for v1 and v2 and the earlier 1.0.4 development build `5baec16` for v3 produced identical 256 px images. Both older readers rejected v4 projects with hidden layers or trimmed bounds.
+
 ## 2026-12-17 · Restore the default app icon or the first imported icon · 82b9ddc
 
 ### Changes

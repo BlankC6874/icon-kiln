@@ -13,8 +13,11 @@ public enum ClassicExport: String, Sendable {
     (256, "ic08", "ic14"), (512, "ic09", "ic10"),
   ]
 
-  public func write(project: IconProject, preview: Data? = nil, to url: URL) throws {
-    try write(size: project.size, to: url) { edge in
+  // Return the exact PNG written to disk or embedded in the largest slot.
+  @discardableResult
+  public func write(project: IconProject, preview: Data? = nil, to url: URL) throws -> Data? {
+    guard project.layers.isEmpty || project.hasVisibleLayers else { throw PNGError.renderFailed }
+    return try write(size: project.size, to: url) { edge in
       // The editor's PNG preview is already the exact single-image output.
       // Each multi-size member is drawn from the composition at its own edge.
       if self == .png, let preview { return preview }
@@ -22,14 +25,15 @@ public enum ClassicExport: String, Sendable {
     }
   }
 
-  func write(applePreview: AppleIconPreview, size: Int, to url: URL) throws {
+  func write(applePreview: AppleIconPreview, size: Int, to url: URL) throws -> Data? {
     try write(size: size, to: url, render: applePreview.png(at:))
   }
 
-  private func write(size: Int, to url: URL, render: (Int) throws -> Data) throws {
+  private func write(size: Int, to url: URL, render: (Int) throws -> Data) throws -> Data? {
     if self == .png {
-      try render(size).write(to: url, options: .atomic)
-      return
+      let png = try render(size)
+      try png.write(to: url, options: .atomic)
+      return png
     }
     var images: [Int: Data] = [:]
     var members: [(file: String, tag: String, png: Data)] = []
@@ -56,7 +60,7 @@ public enum ClassicExport: String, Sendable {
         }
       }
       try Self.chunk("icns", data: payload).write(to: url, options: .atomic)
-      return
+      return images[IconProject.canvasEdge]
     }
     let manager = FileManager.default
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -65,6 +69,7 @@ public enum ClassicExport: String, Sendable {
     defer { try? manager.removeItem(at: scratch) }
     for member in members { try member.png.write(to: set.appendingPathComponent(member.file)) }
     try ExportFormat.archive(set, to: url)
+    return images[IconProject.canvasEdge]
   }
 
   private static func smallIconPlanes(_ png: Data) throws -> (rgb: Data, alpha: Data) {

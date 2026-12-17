@@ -11,7 +11,51 @@ enum Artwork {
     try decodedImage(data, maximum: maximum).pixels
   }
 
-  static func decodedImage(_ data: Data, maximum: Int) throws -> (pixels: CGImage, size: CGSize) {
+  private static let svgMeasurementEdge = 2048
+
+  static func trimCanvas(_ data: Data, size: CGSize) -> CGRect {
+    if data.starts(with: [0x89, 0x50]) { return CGRect(origin: .zero, size: size) }
+    let scale = CGFloat(svgMeasurementEdge) / max(size.width, size.height)
+    return CGRect(x: 0, y: 0, width: max(1, (size.width * scale).rounded()),
+                  height: max(1, (size.height * scale).rounded()))
+  }
+
+  // Measure once, before any size-dependent downsampling. A single nonzero
+  // alpha pixel counts, including a translucent edge or an isolated dot.
+  static func contentBounds(_ data: Data) throws -> CGRect? {
+    let edge: Int
+    if data.starts(with: [0x89, 0x50]) {
+      let size = try rasterInfo(data).size
+      edge = Int(max(size.width, size.height))
+    } else {
+      edge = svgMeasurementEdge
+    }
+    let image = try image(data, maximum: edge)
+    let width = image.width, height = image.height
+    let ctx = try bitmap(width, height)
+    let full = CGRect(x: 0, y: 0, width: width, height: height)
+    ctx.draw(image, in: full)
+    guard let pixels = ctx.data?.assumingMemoryBound(to: UInt8.self) else { throw PNGError.renderFailed }
+    var left = width, top = height, right = -1, bottom = -1
+    for y in 0..<height {
+      if y.isMultiple(of: 128) { try Task.checkCancellation() }
+      let row = pixels.advanced(by: y * ctx.bytesPerRow)
+      var first = 0
+      while first < width && row[first * 4 + 3] == 0 { first += 1 }
+      if first == width { continue }
+      var last = width - 1
+      while last > first && row[last * 4 + 3] == 0 { last -= 1 }
+      left = min(left, first)
+      right = max(right, last)
+      top = min(top, y)
+      bottom = y
+    }
+    guard right >= left else { return nil }
+    let result = CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
+    return result == full ? nil : result
+  }
+
+  static func decodedImage(_ data: Data, maximum: Int, trim: CGRect? = nil) throws -> (pixels: CGImage, size: CGSize) {
     guard data.count <= PNGIcon.maxBytes else { throw PNGError.sizeLimit }
     let raster = data.starts(with: [0x89, 0x50, 0x4e, 0x47]) || data.starts(with: [0xff, 0xd8])
     if !raster {
@@ -22,26 +66,41 @@ enum Artwork {
       let clean = try StaticSVG.sanitized(data)
       guard let vector = NSImage(data: clean), vector.size.width > 0, vector.size.height > 0
       else { throw PNGError.invalidFile }
-      let factor = CGFloat(maximum) / max(vector.size.width, vector.size.height)
-      let width = max(1, Int((vector.size.width * factor).rounded()))
-      let height = max(1, Int((vector.size.height * factor).rounded()))
+      var source = CGRect(origin: .zero, size: vector.size)
+      if let trim {
+        // Render the measured portion from the vector at the requested resolution.
+        // CGImage bounds start at the top, NSImage source coordinates at the bottom.
+        let canvas = trimCanvas(data, size: vector.size)
+        guard canvas.contains(trim) else { throw PNGError.renderFailed }
+        let w = canvas.width, h = canvas.height
+        source = CGRect(x: trim.minX * vector.size.width / w, y: (h - trim.maxY) * vector.size.height / h,
+                        width: trim.width * vector.size.width / w, height: trim.height * vector.size.height / h)
+      }
+      let factor = CGFloat(maximum) / max(source.width, source.height)
+      let width = max(1, Int((source.width * factor).rounded()))
+      let height = max(1, Int((source.height * factor).rounded()))
       let ctx = try bitmap(width, height)
       NSGraphicsContext.saveGraphicsState()
       defer { NSGraphicsContext.restoreGraphicsState() }
       NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
-      vector.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
+      vector.draw(in: CGRect(x: 0, y: 0, width: width, height: height), from: source, operation: .sourceOver, fraction: 1)
       guard let image = ctx.makeImage() else { throw PNGError.renderFailed }
-      return (image, vector.size)
+      return (image, source.size)
     }
     let (source, size) = try rasterInfo(data)
     let options: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,
       kCGImageSourceCreateThumbnailWithTransform: true,
-      kCGImageSourceThumbnailMaxPixelSize: maximum, kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceThumbnailMaxPixelSize: trim == nil ? maximum : Int(max(size.width, size.height)), kCGImageSourceShouldCacheImmediately: true,
     ]
     guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
       CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
     else { throw PNGError.invalidFile }
+    if let trim {
+      guard CGRect(origin: .zero, size: size).contains(trim),
+        let cropped = image.cropping(to: trim) else { throw PNGError.renderFailed }
+      return (cropped, trim.size)
+    }
     return (image, size)
   }
 
@@ -273,7 +332,7 @@ extension IconProject {
       frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
-    for layer in layers {
+    for layer in layers where layer.isVisible {
       try Task.checkCancellation()
       ctx.saveGState()
       ctx.clip(to: area)
@@ -292,9 +351,11 @@ extension IconProject {
           size = bounds.size
         } else {
           (pixels, size) = try Artwork.decodedImage(
-            data, maximum: min(4096, max(edge, Int(Double(edge) * layer.scale))))
+            data, maximum: min(4096, max(edge, Int(Double(edge) * layer.scale))), trim: layer.trimmedBounds)
         }
-        let image = layer.removeBackground ? try Artwork.clearingCornerColor(pixels) : pixels
+        // Trimming a transparent corner must not sample a different, opaque color.
+        let keepsCorner = layer.trimmedBounds.map { $0.origin == .zero } ?? true
+        let image = layer.removeBackground && keepsCorner ? try Artwork.clearingCornerColor(pixels) : pixels
         let sx = area.width / size.width
         let sy = area.height / size.height
         let cover = !layeredPreview && (template == .documentCover || template == .finderCover)

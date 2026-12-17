@@ -1,10 +1,10 @@
 import Foundation
 
 extension IconProject {
-  /// Batch inputs replace the first image in the back-to-front layer order.
+  /// Batch inputs replace the first visible image in the back-to-front layer order.
   public var batchImageIndex: Int? {
     layers.firstIndex { layer in
-      if case .image = layer.content { return true }
+      if case .image = layer.content { return layer.isVisible }
       return false
     }
   }
@@ -40,8 +40,26 @@ public struct BatchInput: Identifiable, Sendable {
     template: IconProject, format: ExportFormat, to directory: URL, fitAppIcons: Bool = true,
     remainingBytes: Int = BatchFiles.byteLimit
   ) async throws -> Int {
+    try await write(template: template, format: format, to: directory, fitAppIcons: fitAppIcons,
+                    remainingBytes: remainingBytes, previews: nil).bytes
+  }
+
+  public func writeWithPreview(
+    template: IconProject, format: ExportFormat, to files: BatchFiles, fitAppIcons: Bool = true,
+    remainingBytes: Int = BatchFiles.byteLimit
+  ) async throws -> (bytes: Int, thumbnail: Data?) {
+    try await write(template: template, format: format, to: files.directory, fitAppIcons: fitAppIcons,
+                    remainingBytes: remainingBytes, previews: files)
+  }
+
+  private func write(
+    template: IconProject, format: ExportFormat, to directory: URL, fitAppIcons: Bool,
+    remainingBytes: Int, previews: BatchFiles?
+  ) async throws -> (bytes: Int, thumbnail: Data?) {
     try Task.checkCancellation()
     var project = template
+    // Hidden originals remain in the editor and do not consume the batch's layer or byte budget.
+    project.layers.removeAll { !$0.isVisible }
     if let index = project.batchImageIndex {
       try project.layers[index].replaceImage(from: source, fitAppIcons: fitAppIcons)
     } else {
@@ -59,15 +77,23 @@ public struct BatchInput: Identifiable, Sendable {
     // A failed retry must never overwrite or remove a previous success.
     let pending = directory.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: pending) }
-    try format.write(project: project, applePreview: applePreview, to: pending)
+    var png = try format.write(project: project, applePreview: applePreview, to: pending)
     guard let size = try pending.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0
     else { throw PNGError.renderFailed }
     guard size <= remainingBytes else {
       throw EditorError.message(localized("Batch output is limited to 256 MiB. Try a smaller batch."))
     }
     try Task.checkCancellation()
+    if previews != nil && format.layered {
+      // The editable canvas is an approximation, independent of Composer availability.
+      png = try? project.render(edge: IconProject.canvasEdge, layeredPreview: true)
+      try Task.checkCancellation()
+    }
     try FileManager.default.moveItem(at: pending, to: directory.appendingPathComponent(filename))
-    return size
+    // Publication commits this result. A preview failure must never make it retryable.
+    guard let previews, let png else { return (size, nil) }
+    let thumbnail = try? previews.storePreview(png, for: self, format: format)
+    return (size, thumbnail)
   }
 }
 
@@ -79,6 +105,21 @@ public final class BatchFiles: Sendable {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     directory = root.appendingPathComponent("Icons")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+  }
+
+  // Keep large previews off the row model and outside the directory archived by Save ZIP.
+  private func previewURL(for input: BatchInput, format: ExportFormat) -> URL {
+    if format == .png { return directory.appendingPathComponent(input.filename) }
+    return directory.deletingLastPathComponent().appendingPathComponent(input.id.uuidString + ".png")
+  }
+
+  fileprivate func storePreview(_ png: Data, for input: BatchInput, format: ExportFormat) throws -> Data {
+    if format != .png { try png.write(to: previewURL(for: input, format: format), options: .atomic) }
+    return try Artwork.png(Artwork.image(png, maximum: 96))
+  }
+
+  public func preview(for input: BatchInput, format: ExportFormat) throws -> Data {
+    try boundedRead(previewURL(for: input, format: format), limit: PNGIcon.maxBytes)
   }
 
   public func save(to url: URL) throws {

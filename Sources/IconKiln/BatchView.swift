@@ -16,6 +16,7 @@ struct BatchView: View {
   @StateObject var batch: BatchSession
   @Environment(\.dismiss) private var dismiss
   @State private var pendingAction: LeaveAction?
+  @State private var inspecting: BatchSession.Row?
 
   private enum LeaveAction {
     case close, choose
@@ -38,10 +39,19 @@ struct BatchView: View {
         .font(.callout).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
       List(batch.rows) { row in
-        HStack {
+        HStack(spacing: 10) {
+          if row.state == .success {
+            thumbnail(row)
+          } else {
+            Image(systemName: row.state.canRetry ? "exclamationmark.circle" : "photo")
+              .foregroundStyle(.secondary).frame(width: 48, height: 48).accessibilityHidden(true)
+          }
           VStack(alignment: .leading) {
             Text(row.input.source.lastPathComponent).lineLimit(1).truncationMode(.middle)
             Text(row.input.filename + " · " + row.state.label).font(.callout)
+            if row.state == .success && batch.format.layered {
+              Text(localized("Approximate Preview")).font(.caption).foregroundStyle(.secondary)
+            }
           }.accessibilityElement(children: .combine)
           Spacer()
           if row.state.canRetry {
@@ -65,9 +75,15 @@ struct BatchView: View {
           Button(localized("Close")) { request(.close) }.keyboardShortcut(.cancelAction).disabled(batch.saving)
         }
       }
-    }.padding(18).frame(minWidth: 540, idealWidth: 580, minHeight: 340)
+    }.padding(18).frame(minWidth: 540, idealWidth: 600, minHeight: 400, idealHeight: 460)
       .interactiveDismissDisabled(batch.running || batch.saving || batch.hasUnsavedResults)
-      .focusedSceneValue(\.closeBatch) { request(.close) }
+      .focusedSceneValue(\.closeBatch) {
+        if inspecting != nil { inspecting = nil } else { request(.close) }
+      }
+      .onChange(of: batch.rows.first?.id) { inspecting = nil }
+      .sheet(item: $inspecting) { row in
+        BatchPreview(batch: batch, row: row)
+      }
       .alert(localized("Save completed icons before continuing?"), isPresented: Binding(
         get: { pendingAction != nil }, set: { if !$0 { pendingAction = nil } }
       ), presenting: pendingAction) { action in
@@ -81,6 +97,26 @@ struct BatchView: View {
       } message: { _ in
         Text(localized("This batch has completed icons that have not been saved to a ZIP."))
       }
+  }
+
+  private func thumbnail(_ row: BatchSession.Row) -> some View {
+    Button {
+      inspecting = row
+    } label: {
+      Group {
+        if let data = row.thumbnail, let image = NSImage(data: data) {
+          Image(nsImage: image).resizable().scaledToFit().background(Checkerboard())
+        } else {
+          Image(systemName: "magnifyingglass")
+        }
+      }
+      .frame(width: 48, height: 48)
+      .overlay(Rectangle().stroke(.separator))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .help(localized("Click to enlarge the preview."))
+    .accessibilityLabel(localized("Preview \(row.input.filename)"))
   }
 
   private func summaryRow(_ label: String, _ value: String) -> some View {
@@ -100,5 +136,53 @@ struct BatchView: View {
     case .close: dismiss()
     case .choose: batch.choose()
     }
+  }
+}
+
+private struct BatchPreview: View {
+  let batch: BatchSession
+  let row: BatchSession.Row
+  @Environment(\.dismiss) private var dismiss
+  @State private var image: NSImage?
+  @State private var failed = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(row.input.filename).font(.headline).lineLimit(1).truncationMode(.middle)
+        .help(row.input.filename)
+      ZStack {
+        if let image {
+          Checkerboard()
+          Image(nsImage: image).resizable().scaledToFit()
+            .accessibilityLabel(localized("Preview \(row.input.filename)"))
+        } else if failed {
+          Text(localized("Preview unavailable. You can still save this result."))
+        } else {
+          ProgressView(localized("Loading preview…"))
+        }
+      }
+      .frame(width: 384, height: 384)
+      .overlay(Rectangle().stroke(.separator))
+      HStack {
+        Text(caption).font(.callout).foregroundStyle(.secondary)
+        Spacer()
+        Button(localized("Close Preview")) { dismiss() }.keyboardShortcut(.cancelAction)
+      }
+    }
+    .padding(18)
+    .focusedSceneValue(\.closeBatch) { dismiss() }
+    .task(id: row.id) {
+      image = nil
+      failed = false
+      let data = await batch.preview(for: row.id)
+      guard !Task.isCancelled else { return }
+      image = data.flatMap { NSImage(data: $0) }
+      failed = image == nil
+    }
+  }
+
+  private var caption: String {
+    if batch.format.layered { return localized("Approximate Preview") + " · 1024 px" }
+    return batch.format == .png ? batch.formatDescription : batch.format.title + " · 1024 px"
   }
 }
