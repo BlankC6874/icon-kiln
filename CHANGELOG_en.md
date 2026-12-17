@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Check bilingual changelog links before updating a PR · 7473e5a
+
+### Changes
+
+Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](AGENTS.md#changelog-条目验收) and [instructions](README_en.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
+
+### Verification
+
+On arm64 macOS 27.3 with Node.js 26.15.0, `npm test` and `npm run check:readme` passed all 14 tests, including the [new cases](Scripts/CheckChangelog.test.mjs), and both README tree checks. Replayed eight combinations of three PR #42 revisions and their descriptions. Pairing a new revision with the previous description reproduced both missing links on line 5, for `41b9edf` and `182f4d4`. Keeping the original links and adding the new ones passed on both sides of each push. The local check requires an authenticated GitHub CLI. Running `git push` alone bypasses it.
+
 ## 2026-12-17 · Use a checkerboard for all multi-size previews · 182f4d4
 
 ### Changes
