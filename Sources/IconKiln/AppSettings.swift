@@ -148,7 +148,7 @@ struct AppSettings: View {
             restartError = nil
             if NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
               restartError = localized("Close the open sheet before restarting.")
-            } else if !session.project.layers.isEmpty || session.canUndo || session.canRedo {
+            } else if session.hasProjectContent || session.canUndo || session.canRedo {
               confirmRestart = true
             } else {
               restart()

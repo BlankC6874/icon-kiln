@@ -65,3 +65,43 @@ test('要求中英文标题包含同一日期和可追溯的提交 ID', () => {
   }
   assert.ok(validate(entry.replace('abcdef0', '1234567') + old).some(e => e.message.includes('未能唯一定位')))
 })
+
+test('追加条目时先保留旧链接并补新链接，编辑描述和推送提交都能通过', () => {
+  const next = entry.replace('校验变更', '更新预览').replace('abcdef0', 'abcdef1')
+  const previous = entry + old
+  const updated = next + previous
+  const original = '[旧条目](' + url.replace('codex/ci', 'abcdef0') + ')'
+  const extra = '[新条目](' + url.replace(anchor, '2026-12-08--更新预览--abcdef1') + ')'
+  const both = original + ' ' + extra
+  function verify(doc, body) {
+    return check({
+      base: old, current: doc, english: doc, files: new Set(['README.md']), body,
+      resolveAnchor: prLinkResolver(pr, ref => ref === pr.head.sha ? doc : previous),
+      isReachableCommit: () => true
+    })
+  }
+  assert.deepEqual(verify(previous, original), [])
+  assert.deepEqual(verify(updated, original).map(e => e.message),
+    ['请在 PR 描述中链接 CHANGELOG.md#2026-12-08--更新预览--abcdef1。'])
+  assert.ok(verify(previous, extra).some(e => e.message.includes(anchor)))
+  assert.deepEqual(verify(previous, both), [])
+  assert.deepEqual(verify(updated, both), [])
+})
+
+test('推送前按英文标题和文件名核对英文链接', () => {
+  const current = entry + old
+  const english = current.replace('校验变更', 'Check changes')
+  const target = url.replace('CHANGELOG.md', 'CHANGELOG_en.md').replace('校验变更', 'check-changes')
+  function verify(link) {
+    return check({
+      base: old, current, english, files: new Set(['README.md']), body: '[中文](' + url + ') ' + link,
+      resolveAnchor: prLinkResolver(pr, () => current),
+      resolveEnglishAnchor: prLinkResolver(pr, () => english, 'CHANGELOG_en.md'),
+      isReachableCommit: () => true
+    })
+  }
+  assert.deepEqual(verify('[English](' + target + ')'), [])
+  for (const link of ['', target.replace('_en.md', '.md'), target.replace('check-changes', '校验变更')]) {
+    assert.deepEqual(verify(link).map(e => e.file), ['CHANGELOG_en.md'])
+  }
+})

@@ -2,6 +2,60 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Restore the default app icon or the first imported icon · 82b9ddc
+
+### Changes
+
+Under File → Restore App Icon, choose Restore Default App Icon… to remove a custom Finder icon without a project. Restore Imported Icon… uses the [first 1024 × 1024 PNG snapshot](Sources/IconKilnCore/AppIconBackup.swift), including any custom icon present on import. Backups survive replacement or removal of all layers and a project save and reopen. Both actions require [choosing and confirming an app](Sources/IconKiln/EditorSession.swift) and [recheck its identity and icon before writing](Sources/IconKiln/AppIconRestoration.swift). See the [user guide](README_en.md#saving-projects-and-using-icons) and [design notes](DESIGN.md#恢复应用图标).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed 66 tests, `npm test` passed 14, and `npm run check:readme` and `bash Scripts/PackageMacOS.sh` passed. Checked both languages in the extracted app, including 650-point windows, Escape to cancel, Return without accidental writes, mismatched targets and both restore actions. Restored snapshots matched the temporary apps’ imported icons pixel for pixel at 1024, 256 and 32 px. Default restoration cleared the custom flag and resource fork. System redraws varied by up to 5/255 in RGB with identical alpha. Contents hashes stayed unchanged. A 128 px PNG exported from a legacy project sampled 0, 0, 128 and 255 alpha. No installed apps were modified. Full VoiceOver and physical macOS 14 checks remain outstanding.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) with backups use v3 and require 1.0.4 or later. Version 1.0.3 and the new build exchanged v1 and v2 projects with matching compositions. Version 1.0.3 rejected v3. Older projects cannot recover unrecorded icons. Sharing a project includes backups from removed layers. Snapshots are static. On a signed copy, normal signature checks passed with a custom icon, but strict verification failed on Finder metadata until the default icon was restored.
+
+## 2026-12-17 · Check bilingual changelog links before updating a PR · 7473e5a
+
+### Changes
+
+Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](AGENTS.md#changelog-条目验收) and [instructions](README_en.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
+
+### Verification
+
+On arm64 macOS 27.3 with Node.js 26.15.0, `npm test` and `npm run check:readme` passed all 14 tests, including the [new cases](Scripts/CheckChangelog.test.mjs), and both README tree checks. Replayed eight combinations of three PR #42 revisions and their descriptions. Pairing a new revision with the previous description reproduced both missing links on line 5, for `41b9edf` and `182f4d4`. Keeping the original links and adding the new ones passed on both sides of each push. The local check requires an authenticated GitHub CLI. Running `git push` alone bypasses it.
+
+## 2026-12-17 · Use a checkerboard for all multi-size previews · 182f4d4
+
+### Changes
+
+Folder, Document and Storage Media now use a fixed checkerboard in [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift). The preview background menu and its light and dark options are gone. All four templates retain 1×, 2× and 4× zoom. Folder tint, Icon Appearance and export settings are unchanged. Updated the in-app help, [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh` passed all 55 Swift tests, 12 Node tests and package checks. Checked both languages at window widths of 990 and 650 points in the extracted app. All four templates showed a checkerboard at all five sizes at 1× with no background menu. Checked image dimensions at each zoom level and sampled only visible checkerboards at 4×. Reverting folder tint and dark icon appearance restored the original previews. Checked accessibility labels without a full VoiceOver walkthrough.
+
+## 2026-12-17 · Label preview modes and keep app icon previews on a checkerboard · 41b9edf
+
+### Changes
+
+After import, [Preview Mode](Sources/IconKiln/IconKilnApp.swift) offers **Single Size** and **Multiple Sizes** above the canvas. Single Size replaces Edit and still supports dragging layers. [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) uses a fixed checkerboard for App Icon and keeps the zoom controls. Other templates retain their choice of checkerboard, light or dark when switching templates. Updated the [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and `bash Scripts/PackageMacOS.sh` verified the archive. Opened a two-layer project and separately imported a transparent PNG in the extracted app. Checked both languages, a 650-point window and 1×, 2× and 4× zoom. After switching from light or dark backgrounds, all five App Icon samples matched the initial checkerboard preview pixel for pixel. The two 1024 px PNG exports were byte-identical. Checked accessibility labels and menu navigation by keyboard without a full VoiceOver walkthrough.
+
+## 2026-12-17 · Use one Style label across all four templates · 990b5c3
+
+### Changes
+
+[Canvas](Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](README_en.md) and the [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and `bash Scripts/PackageMacOS.sh` verified the archive. In the extracted app, all four templates displayed **Style** or **样式** in English and Simplified Chinese at 990 × 810 and 650 × 560 points, covering 16 views. Segments and menus could switch choices and return to the original selection. The menus accepted arrow keys and Return. Accessibility labels were checked without a full VoiceOver walkthrough.
+
 ## 2026-12-17 · Prefer Icon Composer bundled with Xcode for app icons · 15f4278
 
 ### Changes

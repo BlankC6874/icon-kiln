@@ -77,21 +77,30 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
 
   public static func importing(_ url: URL, fitAppIcons: Bool = true) throws -> Self {
+    try read(url, fitAppIcons: fitAppIcons).layer
+  }
+
+  fileprivate static func read(_ url: URL, fitAppIcons: Bool) throws
+    -> (layer: Self, icon: Artwork.ApplicationIcon?)
+  {
     if url.pathExtension.lowercased() == "app" {
       let icon = try Artwork.applicationIcon(at: url, fitToFrame: fitAppIcons)
       var layer = Self(name: url.lastPathComponent, content: .image(icon.png))
       layer.appIconBounds = icon.bounds
-      return layer
+      return (layer, icon)
     }
     let bytes = try boundedRead(url, limit: PNGIcon.maxBytes)
     _ = try Artwork.image(bytes, maximum: 256)
-    return Self(name: url.lastPathComponent, content: .image(bytes))
+    return (Self(name: url.lastPathComponent, content: .image(bytes)), nil)
   }
 
   // Fitting bounds belong to the source, while adjustments belong to the layer.
   public mutating func replaceImage(from url: URL, fitAppIcons: Bool) throws {
     guard case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
-    let imported = try Self.importing(url, fitAppIcons: fitAppIcons)
+    try replaceImage(with: Self.importing(url, fitAppIcons: fitAppIcons))
+  }
+
+  fileprivate mutating func replaceImage(with imported: Self) {
     name = imported.name
     content = imported.content
     appIconBounds = imported.appIconBounds
@@ -157,13 +166,50 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var layers: [IconLayer] = [] {
     didSet { updateFileVersion() }
   }
+  private var backups: AppIconBackups?
+  public var appIconBackups: [AppIconBackup] { backups?.entries ?? [] }
   public init() {}
+
+  /// Only an import into a project records a snapshot. Batch replacements and
+  /// legacy image layers do not infer an application's identity from its name.
+  public mutating func importArtwork(
+    from url: URL, replacing index: Int? = nil, fitAppIcons: Bool = true
+  ) throws {
+    if let index {
+      guard layers.indices.contains(index), case .image = layers[index].content else {
+        throw EditorError.message(localized("Invalid layer settings."))
+      }
+    } else if layers.count >= Self.layerLimit {
+      throw EditorError.message(localized("A project can contain up to 16 layers."))
+    }
+    var updated = self
+    let (layer, icon) = try IconLayer.read(url, fitAppIcons: fitAppIcons)
+    if let icon {
+      var history = updated.backups ?? AppIconBackups()
+      try history.record(name: layer.name, icon: icon)
+      updated.backups = history
+    }
+    if let index {
+      updated.layers[index].replaceImage(with: layer)
+    } else {
+      updated.layers.append(layer)
+    }
+    try updated.validated()
+    self = updated
+  }
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...2
+  private static let fileVersions = 1...3
+  private static let legacyFileLimit = assetLimit + 1024 * 1024
+  private static let fileLimit = legacyFileLimit + assetLimit
+
   private mutating func updateFileVersion() {
     guard Self.fileVersions.contains(version) else { return }
+    if backups != nil {
+      version = 3
+      return
+    }
     let needsNewTemplate = template == .systemDiskImage ||
       (template.family == .storage && centersOnDriveFace == true)
     let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
@@ -171,7 +217,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   }
 
   public func validated(checkImages: Bool = false) throws {
-    guard Self.fileVersions.contains(version) else {
+    guard Self.fileVersions.contains(version), (version == 3) == (backups != nil) else {
       throw EditorError.message(localized("This project version is not supported."))
     }
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
@@ -217,14 +263,29 @@ public struct IconProject: Codable, Equatable, Sendable {
     try validated()
     let encoder = PropertyListEncoder()
     encoder.outputFormat = .binary
-    try encoder.encode(self).write(to: url, options: .atomic)
+    let data = try encoder.encode(self)
+    guard data.count <= (backups == nil ? Self.legacyFileLimit : Self.fileLimit) else {
+      throw EditorError.message(localized("Invalid app icon backup."))
+    }
+    try data.write(to: url, options: .atomic)
   }
 
   public static func open(_ url: URL) throws -> Self {
-    let data = try boundedRead(url, limit: assetLimit + 1024 * 1024)
-    guard data.starts(with: Data("bplist00".utf8)),
-      var project = try? PropertyListDecoder().decode(Self.self, from: data)
-    else { throw EditorError.message(localized("Could not read the Icon Kiln project.")) }
+    let data = try boundedRead(url, limit: fileLimit)
+    let unreadable = EditorError.message(localized("Could not read the Icon Kiln project."))
+    guard data.starts(with: Data("bplist00".utf8)) else { throw unreadable }
+    var project: Self
+    do {
+      project = try PropertyListDecoder().decode(Self.self, from: data)
+    } catch let error as EditorError {
+      throw error
+    } catch {
+      throw unreadable
+    }
+    // Check the stored version before any migration can update it.
+    guard (project.version == 3) == (project.backups != nil),
+      project.version == 3 || data.count <= legacyFileLimit
+    else { throw EditorError.message(localized("Invalid app icon backup.")) }
     // Earlier projects identified the app canvas by its layered export format.
     if project.exportFormat?.layered == true { project.template = .application }
     // Older app projects stored a chosen color without a separate fill setting.

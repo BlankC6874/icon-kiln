@@ -49,7 +49,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     case .start:
       return [
         (localized("Open a photo or logo"), localized("help.start.open")),
-        (localized("Try the three folder layouts"), localized("help.start.layouts")),
+        (localized("Try the three folder styles"), localized("help.start.layouts")),
         (localized("Export your first PNG"), localized("help.start.export")),
         (localized("Keep a copy you can edit"), localized("help.start.save")),
       ]
@@ -96,6 +96,8 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     case .finder:
       return [
         (localized("Copy Icon"), Self.finderSteps(inEditor: true).joined(separator: "\n\n")),
+        (localized("Restore Default App Icon…"), localized("help.finder.restoreDefault")),
+        (localized("Restore Imported Icon…"), localized("help.finder.restoreImported")),
         (localized("Export a PNG for Finder"), localized("help.finder.export")),
         (localized("Copy the image and paste it in Get Info"), Self.finderSteps(inEditor: false).joined(separator: "\n\n")),
         (localized("Start from an App Icon ZIP"), localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above.")),

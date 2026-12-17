@@ -16,7 +16,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.3 (build 5). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Projects using DMG Installer, the new drive alignment, fitted app layers or an explicit no-color background require 1.0.2 or later. Icon Kiln saves those projects as format v2 so an older app cannot silently change the design. Other projects keep format v1.
+**Project compatibility.** Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -26,11 +26,11 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 The four templates are App Icon, Folder, Document and Storage Media. In a narrow window, scroll the template row horizontally to reach the remaining cards. Drag the divider to adjust the pane widths, up to the midpoint when moving left. The preview is centered in the left pane.
 
-**Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. Choose **Tinted** and use **Folder Color** to recolor the folder behind the badge.
+**Make your first folder icon.** Drag in a photo and select **Folder**. Under **Canvas**, switch **Style** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag it in **Single Size** to reposition it. Choose **Tinted** and use **Folder Color** to recolor the folder behind the badge.
 
-**Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Document Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
+**Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
 
-**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Media Style**. Artwork is centered on the drive face above the thick bottom edge. The canvas remembers your choices for Document and Storage Media separately. Existing drive projects retain their saved composition.
+**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Style**. Artwork is centered on the drive face above the thick bottom edge. The canvas remembers your choices for Document and Storage Media separately. Existing drive projects retain their saved composition.
 
 | What you want | How to make it |
 | --- | --- |
@@ -47,15 +47,24 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
 
-**Preview PNGs at actual size.** In Edit, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
+**Preview PNGs at actual size.** In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
 
-**Inspect small icons.** Click **Multiple Sizes** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. At 1× each image pixel maps to one display pixel. Choose a checkerboard, light or dark background and zoom to 2× or 4× to inspect edges. Click **Edit** to return to the canvas. These controls affect only the preview and are never saved in the project.
+**Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. Both preview modes use a checkerboard to show transparent areas in every template. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view and zoom affect only the preview and are never saved in the project.
 
 ### Saving projects and using icons
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
 **Use an icon in Finder.** Click **Copy Icon** (⇧⌘C) to copy a 1024 px image of the current appearance without changing the PNG export size. For App Icon, wait for the Apple render. If you already have a PNG, open it in Preview, press ⌘A and then ⌘C. Select the destination file, folder or app in Finder, press ⌘I, click the small icon at the top left of Get Info and press ⌘V.
+
+**Restore an app icon (1.0.4).** Choose **File → Restore App Icon**. Select a writable `.app`, verify the full path in the confirmation dialog and click **Restore**. This changes the app’s Finder icon. Canvas Undo cannot reverse it.
+
+- **Restore Default App Icon…** removes the custom Finder icon and reveals the current version’s built-in icon. No project is required.
+- **Restore Imported Icon…** uses the complete 1024 × 1024 PNG captured on first import, including any custom icon at that time. This sets a static Finder icon without layered or adaptive appearances. If there are several backups, choose one first. The bundle ID must match. When neither app has one, the filename must match.
+
+On macOS 27.3, a test copy with a custom Finder icon passed ordinary signature verification but failed `codesign --verify --strict --deep` because of Finder metadata. Restoring the default icon cleared the failure. Try a writable copy first and restore the default before distribution.
+
+To keep the backup, add an app as a layer or use **Replace Artwork…**, then press ⇧⌘S and retain the `.iconkiln` file. The first snapshot survives edits, replacement, reimport and deletion of the last layer. Saving is available even with only backups left. Projects can store up to 16 backups totaling 32 MiB, separate from the layer quota. Anyone you share the project with receives the backups, including icons from removed layers. Batch inputs do not create backups. Older projects have none. Importing the app again captures its current icon.
 
 ### Batch export
 
@@ -87,6 +96,8 @@ open "dist/macos/Icon Kiln.app"
 ```
 
 To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
+
+**Updating an existing PR.** Run `npm ci` and sign in to GitHub CLI. Commit both changelogs on the feature branch. Keep existing links and add each new entry in both languages. Check the proposed description with `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then update the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
 
 <details>
 <summary>Verify classic and layered exports, batch output and legacy projects</summary>
@@ -174,7 +185,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
 │   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
 │   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
-│   ├── CheckChangelog.mjs                  # Validates changelog entries and links in pull request descriptions
+│   ├── CheckChangelog.mjs                  # Checks changelogs and verifies bilingual PR links before a push
 │   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
@@ -186,6 +197,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── PackageMacOS.sh                     # Builds and ad hoc signs the app, then writes its ZIP and checksum
 ├── Sources/                                # Native app and shared image-processing sources
 │   ├── IconKiln/                           # macOS editor interface and session state
+│   │   ├── AppIconRestoration.swift        # Verifies the destination app and restores its default icon or a project snapshot
 │   │   ├── AppSettings.swift               # Language, import and preview preferences and release checks
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
@@ -196,7 +208,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
 │   │   ├── LayerDrag.swift                 # Handles local layer drags and highlights the destination row
-│   │   ├── MultiSizePreview.swift          # Renders static icon sizes with preview backgrounds and zoom
+│   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
 │   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests
 │       ├── Resources/                      # Localized text shipped with the app
@@ -204,6 +216,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       │   │   └── Localizable.strings     # English interface and status messages
 │       │   └── zh-Hans.lproj/              # Simplified Chinese resources
 │       │       └── Localizable.strings     # Simplified Chinese interface and status messages
+│       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
 │       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
@@ -226,6 +239,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs
 │   └── IconKilnTests/                      # Regression tests for editor sessions and saving
+│       ├── AppIconRestorationTests.swift   # Checks icon restoration, app identity and target changes on temporary apps
 │       ├── AppSettingsTests.swift          # Checks launch preferences, offline retry and release detection
 │       ├── BatchSessionTests.swift         # Checks batch summaries, partial success, retry and ZIP save state
 │       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness

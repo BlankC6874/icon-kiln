@@ -2,6 +2,60 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 恢复应用默认图标或首次导入的图标 · 82b9ddc
+
+### 工作内容
+
+在「文件」→「恢复应用图标」中选择「恢复应用默认图标…」可移除 Finder 自定义图标，无需项目。「恢复导入时的图标…」使用[项目首次备份](Sources/IconKilnCore/AppIconBackup.swift)的 1024 × 1024 PNG，包括导入时已有的自定义图标。替换或删光图层仍能保存并重开备份。两种操作均需[选择并确认目标应用](Sources/IconKiln/EditorSession.swift)，[写入前复核身份和图标状态](Sources/IconKiln/AppIconRestoration.swift)。见[使用说明](README.md#保存项目与使用图标)与[界面设计](DESIGN.md#恢复应用图标)。
+
+### 验证
+
+arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`npm run check:readme` 和 `bash Scripts/PackageMacOS.sh` 通过。用解压应用走查中英文、650 点窄窗、Esc 取消、回车防误写、拒绝不匹配目标及两种恢复。临时应用的导入快照恢复后，1024、256、32 px 回读均与导入时逐像素一致。恢复默认时自定义标志和资源分支均清除，系统重绘最大 RGB 差 5/255，透明度不变。测试应用的 Contents 哈希未变。旧项目 128 px PNG 的 Alpha 采样为 0、0、128、255。未向已安装应用写入，未完整走查 VoiceOver 或 macOS 14 实机。
+
+### 兼容与迁移
+
+含备份的[项目](Sources/IconKilnCore/IconProject.swift)写 v3，需 1.0.4 或更新版本。1.0.3 与新版已互读 v1、v2 并核对构图，1.0.3 明确拒绝 v3。旧项目无法追溯没有记录的图标。分享项目也会分享已删除图层的备份。快照为静态图标。签名副本设置自定义图标后普通签名校验通过，严格校验因 Finder 元数据失败，恢复默认后重新通过。
+
+## 2026-12-17 · 推送前核对已有 PR 的双语日志链接 · 7473e5a
+
+### 工作内容
+
+已有 PR 追加日志时，先推送会让检查读取缺少新链接的旧描述。[贡献约定](AGENTS.md#changelog-条目验收)和[使用说明](README.md#从源码构建和检查)现要求先保留原链接、补齐新链接，再推送。[日志脚本](Scripts/CheckChangelog.mjs)用远端当前提交和本地 HEAD 分别核对候选描述，更新 PR 后读回 GitHub 上的描述复查。预检覆盖中英文锚点，原有 CI 仍按触发事件检查。
+
+### 验证
+
+在 arm64 macOS 27.3、Node.js 26.15.0 上运行 `npm test` 和 `npm run check:readme`，含[新增用例](Scripts/CheckChangelog.test.mjs)的 14 项测试与两棵目录树检查均通过。用 PR #42 的三份提交和对应描述复跑八种组合。两轮中新提交搭配旧描述均在第 5 行报缺少链接，分别对应 `41b9edf` 和 `182f4d4`。各轮保留原链接并补齐新链接后，前后提交均通过。预检依赖已登录的 GitHub CLI，直接运行 `git push` 会绕过本地预检。
+
+## 2026-12-17 · 所有模版的多尺寸预览统一使用棋盘格 · 182f4d4
+
+### 工作内容
+
+文件夹、文档和存储介质的[多尺寸预览](Sources/IconKiln/MultiSizePreview.swift)也改为固定显示棋盘格，移除浅色、深色和背景选择菜单。四类模版都保留 1×、2× 和 4× 倍率。文件夹的「换底色」、应用图标的「图标外观」和导出设置不变。同步更新应用内帮助、[使用说明](README.md#编辑与预览)和[设计说明](DESIGN.md#预览和验收)。
+
+### 验证
+
+在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`、`npm test` 和 `bash Scripts/PackageMacOS.sh`，55 项 Swift 测试、12 项 Node 测试和验包均通过。在解压应用中走查中英文界面、990 和 650 点宽窗口。四类模版均无预览背景菜单，1× 时五档预览均显示棋盘格。逐档核对三种倍率的尺寸，4× 时只采样窗口内可见的棋盘格。切换「换底色」和深色图标外观后，恢复原选项可还原预览。已检查辅助功能标签，未完整走查 VoiceOver。
+
+## 2026-12-17 · 标明预览视图并统一应用图标的棋盘格背景 · 41b9edf
+
+### 工作内容
+
+导入素材后，[预览视图](Sources/IconKiln/IconKilnApp.swift)在左栏顶部提供「单一尺寸」和「多尺寸」。「单一尺寸」沿用原「编辑」视图的图层拖动操作。[应用图标多尺寸预览](Sources/IconKiln/MultiSizePreview.swift)固定显示棋盘格，保留倍率选择。其他模版仍可选棋盘格、浅色或深色。切换模版时不覆盖已选的预览底色。同步更新[使用说明](README.md#编辑与预览)和[设计说明](DESIGN.md#预览和验收)。
+
+### 验证
+
+在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，55 项通过。`bash Scripts/PackageMacOS.sh` 验包通过。在解压应用中打开双层项目并另行导入透明 PNG，走查中英文界面、650 点宽窗口和 1×、2×、4×。从浅色或深色切回应用图标，五档样本均与原棋盘格预览逐像素一致。切换前后导出的 1024 px PNG 逐字节相同。已核对辅助功能标签和键盘菜单操作，未完整走查 VoiceOver。
+
+## 2026-12-17 · 统一四类模版的样式标签 · 990b5c3
+
+### 工作内容
+
+[画布](Sources/IconKiln/IconKilnApp.swift)中，应用图标、文件夹、文档和存储介质共用「样式」标签。原有选项、分段控件和下拉菜单保持不变。[帮助](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)、[使用说明](README.md#编辑与保存)和[设计说明](DESIGN.md#预览和验收)同步更新。
+
+### 验证
+
+在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，55 项通过。`bash Scripts/PackageMacOS.sh` 验包通过。解压后以简体中文和英文分别切换四类模版，在 990 × 810 和 650 × 560 点窗口中共核对 16 个界面，均显示「样式」或「Style」。分段选项与下拉菜单均能切换并切回，菜单支持方向键和回车。已核对辅助功能标签，未完整走查 VoiceOver。
+
 ## 2026-12-17 · 应用图标优先使用 Xcode 内置的 Icon Composer · 15f4278
 
 ### 工作内容

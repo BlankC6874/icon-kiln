@@ -49,7 +49,8 @@ struct IconKilnApp: App {
           Group {
             Button(localized("Save Project…"), action: session.saveProject)
               .keyboardShortcut("s", modifiers: [.command, .shift])
-              .disabled(session.project.layers.isEmpty)
+              .disabled(!session.hasProjectContent)
+            RestoreAppIconMenu(session: session)
             Divider()
             Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
               .disabled(editorActions?.export == nil)
@@ -103,6 +104,32 @@ struct IconKilnApp: App {
     }
     NSApplication.shared.registerUserInterfaceItemSearchHandler(handler)
     helpMenuSearch = handler
+  }
+}
+
+private struct RestoreAppIconMenu: View {
+  @ObservedObject var session: EditorSession
+
+  var body: some View {
+    let backups = session.project.appIconBackups
+    Menu(localized("Restore App Icon")) {
+      Button(localized("Restore Default App Icon…")) { session.restoreAppIcon(backup: nil) }
+      if backups.count > 1 {
+        Menu(localized("Restore Imported Icon…")) {
+          ForEach(backups.indices, id: \.self) { index in
+            let backup = backups[index]
+            Button([backup.name, backup.bundleIdentifier].compactMap { $0 }.joined(separator: " · ")) {
+              session.restoreAppIcon(backup: backup)
+            }
+          }
+        }
+      } else {
+        Button(localized("Restore Imported Icon…")) {
+          if let backup = backups.first { session.restoreAppIcon(backup: backup) }
+        }.disabled(backups.isEmpty)
+      }
+    }
+    .disabled(session.busy || session.pendingProject != nil)
   }
 }
 
@@ -356,7 +383,7 @@ private struct EditorView: View {
       ToolbarItem(placement: .primaryAction) {
         Button(localized("Save Project…"), systemImage: "square.and.arrow.down", action: session.saveProject)
           .help(localized("Save the layers and settings so you can keep editing later."))
-          .disabled(session.project.layers.isEmpty)
+          .disabled(!session.hasProjectContent)
       }
     }
     .disabled(session.busy)
@@ -514,11 +541,10 @@ private struct EditorView: View {
     .overlay(alignment: .top) {
       if hasArtwork {
         Picker(localized("Preview Mode"), selection: $showingSizes) {
-          Text(localized("Edit")).tag(false)
+          Text(localized("Single Size")).tag(false)
           Text(localized("Multiple Sizes")).tag(true)
         }
         .pickerStyle(.segmented)
-        .labelsHidden()
         .controlSize(.small)
         .fixedSize()
         .frame(height: Self.previewMargin)
@@ -655,10 +681,11 @@ private struct EditorView: View {
   }
 
   @ViewBuilder private var inspector: some View {
+    let styleLabel = localized("Style")
     VStack(alignment: .leading, spacing: 12) {
       Text(localized("Canvas")).font(.headline)
       if session.project.template == .application {
-        Picker(localized("Style"), selection: setting(\.generation)) {
+        Picker(styleLabel, selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
@@ -668,19 +695,18 @@ private struct EditorView: View {
         appBackgroundPicker
       } else {
         if session.project.template.systemIcon == .folder {
-          Picker(localized("Folder Layout"), selection: setting(\.template)) {
+          Picker(styleLabel, selection: setting(\.template)) {
             Text(localized("Badge")).tag(IconTemplate.finderBadge)
             Text(localized("Tinted")).tag(IconTemplate.finderTinted)
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented)
         } else if let family = session.project.template.family, family == .document || family == .storage {
-          let label = family == .document ? localized("Document Style") : localized("Media Style")
-          let picker = Picker(label, selection: setting(\.template)) {
+          let picker = Picker(styleLabel, selection: setting(\.template)) {
             ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)
-          adaptivePicker(label, picker: picker)
+          adaptivePicker(styleLabel, picker: picker)
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))
@@ -768,7 +794,14 @@ private struct EditorView: View {
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
       }
-      if !session.project.layers.isEmpty {
+      if !session.project.appIconBackups.isEmpty {
+        Divider()
+        RestoreAppIconMenu(session: session).fixedSize()
+        Text(localized("restore.keepBackup"))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if session.hasProjectContent {
         Divider()
         Button(localized("Clear Canvas")) {
           if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
