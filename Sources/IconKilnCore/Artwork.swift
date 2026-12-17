@@ -45,7 +45,14 @@ enum Artwork {
     return (image, size)
   }
 
-  static func applicationIcon(at url: URL, fitToFrame: Bool) throws -> (png: Data, bounds: CGRect?) {
+  struct ApplicationIcon {
+    let png: Data
+    let bounds: CGRect?
+    let bundle: Bundle
+    let wasCustom: Bool?
+  }
+
+  static func applicationIcon(at url: URL, fitToFrame: Bool) throws -> ApplicationIcon {
     let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey])
     guard url.isFileURL, values.isDirectory == true, values.isApplication == true,
       let bundle = Bundle(url: url), bundle.executableURL != nil
@@ -54,7 +61,8 @@ enum Artwork {
     let bounds = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     let ctx = try bitmap(1024, 1024)
     var sourceBounds: CGRect?
-    if let source = originalApplicationIcon(in: bundle) {
+    let custom = hasCustomIcon(at: bundle.bundleURL)
+    if custom == false, let source = originalApplicationIcon(in: bundle) {
       let image = source.image
       let scale = bounds.width / CGFloat(max(image.width, image.height))
       let width = CGFloat(image.width) * scale, height = CGFloat(image.height) * scale
@@ -75,7 +83,7 @@ enum Artwork {
     }
     guard let result = ctx.makeImage() else { throw PNGError.renderFailed }
     let fitted = fitToFrame ? (sourceBounds ?? iconFace(in: ctx).bounds) : nil
-    return (try png(result), fitted)
+    return ApplicationIcon(png: try png(result), bounds: fitted, bundle: bundle, wasCustom: custom)
   }
 
   // Finder includes a faint, asymmetric shadow outside the icon face.
@@ -123,17 +131,19 @@ enum Artwork {
     return (bounds, cutout)
   }
 
-  private static func originalApplicationIcon(in bundle: Bundle) -> (image: CGImage, catalog: Bool)? {
+  static func hasCustomIcon(at url: URL) -> Bool? {
     // NSURLCustomIconKey is unimplemented. The Finder flags live at bytes 8–9,
     // in big-endian order, with kHasCustomIcon at 0x0400.
     var finderInfo = [UInt8](repeating: 0, count: 32)
-    let length = getxattr(bundle.bundleURL.path, XATTR_FINDERINFO_NAME, &finderInfo, 32, 0, 0)
+    let length = getxattr(url.path, XATTR_FINDERINFO_NAME, &finderInfo, 32, 0, 0)
     if length < 0 {
-      guard errno == ENOATTR || errno == ENOTSUP else { return nil }
-    } else if length != finderInfo.count || finderInfo[8] & 0x04 != 0 {
-      return nil
+      return errno == ENOATTR || errno == ENOTSUP ? false : nil
     }
+    guard length == finderInfo.count else { return nil }
+    return finderInfo[8] & 0x04 != 0
+  }
 
+  private static func originalApplicationIcon(in bundle: Bundle) -> (image: CGImage, catalog: Bool)? {
     let root = bundle.bundleURL.resolvingSymlinksInPath()
     if let asset = bundle.object(forInfoDictionaryKey: "CFBundleIconName") as? String,
       !asset.isEmpty, let catalog = bundle.url(forResource: "Assets", withExtension: "car") {

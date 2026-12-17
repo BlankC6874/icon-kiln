@@ -17,10 +17,11 @@ final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   private var savedProject = IconProject()
   var hasUnsavedChanges: Bool { project != savedProject }
+  var hasProjectContent: Bool { !project.layers.isEmpty || !project.appIconBackups.isEmpty }
   // Choosing a template on a new canvas does not create a document. Deleting
   // the last layer of a real document still leaves work the user can recover.
   var needsSaveConfirmation: Bool {
-    hasUnsavedChanges && (!project.layers.isEmpty || !savedProject.layers.isEmpty
+    hasUnsavedChanges && (hasProjectContent || !savedProject.layers.isEmpty || !savedProject.appIconBackups.isEmpty
       || previous.contains { !$0.layers.isEmpty })
   }
   private(set) var restarting = false
@@ -255,6 +256,61 @@ final class EditorSession: ObservableObject {
     replaceSelectedImage(with: url)
   }
 
+  // The project supplies an image, never a destination. Restoring is a Finder
+  // operation and must not add a canvas edit or mark the document as saved.
+  func restoreAppIcon(backup: AppIconBackup?) {
+    guard !busy, pendingProject == nil else { return }
+    if let backup, !project.appIconBackups.contains(backup) { return }
+    let expected = revision
+    busy = true
+    defer { busy = false }
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.applicationBundle]
+    panel.resolvesAliases = false
+    panel.prompt = localized("Choose")
+    panel.message = backup.map { localized("Choose the app for the icon saved from \($0.name).") }
+      ?? localized("Choose an app to remove its custom Finder icon.")
+    guard panel.runModal() == .OK, let url = panel.url, expected == revision else { return }
+    do {
+      let restoration = try AppIconRestoration(target: url, backup: backup)
+      guard confirmRestoration(target: restoration.target, backup: backup), expected == revision else { return }
+      try restoration.apply()
+      status = localized("Restored the icon for \(url.lastPathComponent).")
+    } catch {
+      let alert = NSAlert()
+      alert.messageText = localized("Could not restore the app icon.")
+      alert.informativeText = error.localizedDescription
+      alert.runModal()
+    }
+  }
+
+  private func confirmRestoration(target: URL, backup: AppIconBackup?) -> Bool {
+    let alert = NSAlert()
+    alert.alertStyle = .warning
+    var details = [target.path]
+    if let backup {
+      alert.messageText = localized("Restore the imported icon for \(target.lastPathComponent)?")
+      alert.icon = NSImage(data: backup.png)
+      details.append([backup.name, backup.version, backup.bundleIdentifier].compactMap { $0 }.joined(separator: " · "))
+      if backup.wasCustom == true { details.append(localized("This app had a custom icon when imported.")) }
+      if backup.bundleIdentifier == nil { details.append(localized("No bundle ID is available. Verify the app name and path.")) }
+      details.append(localized("restore.confirmImported"))
+    } else {
+      alert.messageText = localized("Restore the default icon for \(target.lastPathComponent)?")
+      details.append(localized("restore.confirmDefault"))
+    }
+    alert.informativeText = details.joined(separator: "\n\n")
+    let cancel = alert.addButton(withTitle: localized("Cancel"))
+    let restore = alert.addButton(withTitle: localized("Restore"))
+    restore.hasDestructiveAction = true
+    // Installing a default button assigns Return to it, replacing Escape.
+    // Leave Restore without a shortcut and bind Escape after window setup.
+    alert.window.defaultButtonCell = nil
+    restore.keyEquivalent = ""
+    cancel.keyEquivalent = "\u{1b}"
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+
   func replaceSelectedImage(with url: URL) {
     guard !busy, let index = selectedImageIndex else { return }
     importFiles(.replace(index, url))
@@ -315,12 +371,10 @@ final class EditorSession: ObservableObject {
             return try IconProject.open(url)
           case .add(let urls):
             for url in urls {
-              result.layers.append(try IconLayer.importing(url, fitAppIcons: fitAppIcons))
-              try result.validated()
+              try result.importArtwork(from: url, fitAppIcons: fitAppIcons)
             }
           case .replace(let index, let url):
-            try result.layers[index].replaceImage(from: url, fitAppIcons: fitAppIcons)
-            try result.validated()
+            try result.importArtwork(from: url, replacing: index, fitAppIcons: fitAppIcons)
           }
           return result
         }.value

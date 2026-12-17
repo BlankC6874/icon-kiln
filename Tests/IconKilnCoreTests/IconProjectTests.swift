@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import ImageIO
 import UniformTypeIdentifiers
 import XCTest
@@ -427,7 +428,10 @@ final class IconProjectTests: XCTestCase {
     XCTAssertThrowsError(try IconLayer.importing(invalid))
   }
 
-  private func makeApplication(icon: String, catalogName: String? = nil) throws -> URL {
+  private func makeApplication(
+    icon: String, catalogName: String? = nil, identifier: String? = "test." + UUID().uuidString,
+    version: String? = nil
+  ) throws -> URL {
     let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".app")
     let contents = app.appendingPathComponent("Contents")
     let resources = contents.appendingPathComponent("Resources")
@@ -439,11 +443,180 @@ final class IconProjectTests: XCTestCase {
     try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"),
                                      to: bin.appendingPathComponent("Sample"))
     var info = ["CFBundleExecutable": "Sample", "CFBundlePackageType": "APPL",
-                "CFBundleIdentifier": "test." + UUID().uuidString, "CFBundleIconFile": icon]
+                "CFBundleIconFile": icon]
+    info["CFBundleIdentifier"] = identifier
+    info["CFBundleShortVersionString"] = version
     info["CFBundleIconName"] = catalogName
     try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
       .write(to: contents.appendingPathComponent("Info.plist"))
     return app
+  }
+
+  private func sampleApp(identifier: String?, version: String? = nil, gray: CGFloat = 0.2) throws -> URL {
+    let app = try makeApplication(icon: "Mark.png", identifier: identifier, version: version)
+    let icon = try Artwork.bitmap(1024, 1024)
+    icon.setFillColor(CGColor(gray: gray, alpha: 0.75))
+    icon.fillEllipse(in: CGRect(x: 120, y: 380, width: 720, height: 500))
+    try Artwork.png(XCTUnwrap(icon.makeImage()))
+      .write(to: app.appendingPathComponent("Contents/Resources/Mark.png"))
+    return app
+  }
+
+  func testProjectKeepsFirstAppSnapshotAcrossReplacementDeletionAndReopening() throws {
+    let first = try sampleApp(identifier: "test.One", version: "1.2")
+    let second = try sampleApp(identifier: "test.one", version: "2.0", gray: 0.8)
+    let file = first.appendingPathComponent("backup.iconkiln")
+    var project = IconProject()
+    try project.importArtwork(from: first)
+    XCTAssertEqual(project.version, 3)
+    let original = try XCTUnwrap(project.appIconBackups.first)
+    XCTAssertEqual(original.name, first.lastPathComponent)
+    XCTAssertEqual(original.bundleIdentifier, "test.One")
+    XCTAssertEqual(original.version, "1.2")
+    XCTAssertEqual(original.wasCustom, false)
+    XCTAssertEqual(original.sha256, SHA256.hash(data: original.png).map { String(format: "%02x", $0) }.joined())
+    XCTAssertEqual(project.layers[0].content, .image(original.png))
+    XCTAssertNotNil(project.layers[0].appIconBounds)
+    try original.validate()
+    try project.save(to: file)
+    let bytes = try Data(contentsOf: file)
+    XCTAssertNil(bytes.range(of: Data(first.path.utf8)))
+    let occurrence = try XCTUnwrap(bytes.range(of: original.png))
+    XCTAssertNil(bytes[occurrence.upperBound...].range(of: original.png))
+    project = try IconProject.open(file)
+    let layerID = project.layers[0].id
+    project.layers[0].opacity = 0.3
+    try project.importArtwork(from: second, replacing: 0, fitAppIcons: false)
+    XCTAssertEqual(project.layers[0].id, layerID)
+    XCTAssertEqual(project.layers[0].opacity, 0.3)
+    XCTAssertNil(project.layers[0].appIconBounds)
+    XCTAssertNotEqual(project.layers[0].content, .image(original.png))
+    XCTAssertEqual(project.appIconBackups, [original])
+    try project.importArtwork(from: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"), replacing: 0)
+    project.layers.removeAll()
+    project.template = .application
+    XCTAssertEqual(project.version, 3)
+    try project.save(to: file)
+    let reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    XCTAssertEqual(reopened.appIconBackups, [original])
+  }
+
+  func testBackupNameFallbackAndFailedReplacementAreIndependentOfLayerImport() throws {
+    let app = try sampleApp(identifier: nil)
+    let file = app.appendingPathComponent("legacy.iconkiln")
+    var project = IconProject()
+    project.layers = [try IconLayer.importing(app), IconLayer(name: "Text", content: .text("A"))]
+    try project.save(to: file)
+    let legacy = try IconProject.open(file)
+    XCTAssertTrue(legacy.appIconBackups.isEmpty)
+    XCTAssertEqual(legacy.version, 2)
+    XCTAssertThrowsError(try project.importArtwork(from: app, replacing: 1))
+    XCTAssertThrowsError(try project.importArtwork(from: app, replacing: 2))
+    XCTAssertEqual(project, legacy)
+    try project.importArtwork(from: app, replacing: 0, fitAppIcons: false)
+    try project.importArtwork(from: app)
+    XCTAssertEqual(project.layers.count, 3)
+    XCTAssertEqual(project.appIconBackups.count, 1)
+    XCTAssertNil(project.appIconBackups[0].bundleIdentifier)
+    XCTAssertNil(project.appIconBackups[0].version)
+    try project.importArtwork(from: sampleApp(identifier: nil))
+    XCTAssertEqual(project.appIconBackups.count, 2)
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+  }
+
+  func testInvalidOrMislabeledBackupsCannotBeOpened() throws {
+    let app = try sampleApp(identifier: "test.Sample")
+    let file = app.appendingPathComponent("test.iconkiln")
+    var project = IconProject()
+    try project.importArtwork(from: app)
+    project.exportFormat = .composer // Migration must not rewrite a forged version.
+    try project.save(to: file)
+    let plist = try XCTUnwrap(
+      PropertyListSerialization.propertyList(from: Data(contentsOf: file), format: nil) as? [String: Any])
+    let original = try XCTUnwrap((plist["backups"] as? [[String: Any]])?.first)
+    func write(_ backups: [[String: Any]]?, version: Int = 3) throws {
+      var modified = plist
+      modified["backups"] = backups
+      modified["version"] = version
+      try PropertyListSerialization.data(fromPropertyList: modified, format: .binary, options: 0)
+        .write(to: file)
+    }
+    for version in [1, 2, 4] {
+      try write([original], version: version)
+      XCTAssertThrowsError(try IconProject.open(file))
+    }
+    try write(nil)
+    XCTAssertThrowsError(try IconProject.open(file))
+    try write([])
+    XCTAssertThrowsError(try IconProject.open(file))
+    try write([original, original])
+    XCTAssertThrowsError(try IconProject.open(file))
+    for (key, value) in [
+      ("bundleIdentifier", "test/Invalid"), ("name", "../private.app"), ("name", "image.png"),
+      ("version", "a\nb"), ("sha256", String(repeating: "0", count: 64)),
+    ] {
+      var invalid = original
+      invalid[key] = value
+      try write([invalid])
+      XCTAssertThrowsError(try IconProject.open(file), key)
+    }
+    let wrongSize = try Data(contentsOf: root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))
+    for data in [wrongSize, Data("not a PNG".utf8)] {
+      var invalid = original
+      invalid["png"] = data
+      invalid["sha256"] = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+      try write([invalid])
+      XCTAssertThrowsError(try IconProject.open(file))
+    }
+    let many = (1...17).map { n -> [String: Any] in
+      var copy = original
+      copy["bundleIdentifier"] = "test.\(n)"
+      return copy
+    }
+    try write(many)
+    XCTAssertThrowsError(try IconProject.open(file))
+    try write(Array(many.prefix(16)))
+    var full = try IconProject.open(file)
+    XCTAssertEqual(full.appIconBackups.count, 16)
+    let snapshot = full
+    XCTAssertThrowsError(try full.importArtwork(from: app, replacing: 0))
+    XCTAssertEqual(full, snapshot)
+  }
+
+  func testBackupByteBudgetCountsSharedPNGsSeparatelyFromLayers() throws {
+    // A noisy icon reaches the byte budget before the count limit. Give each
+    // backup a distinct ID but let the binary plist reuse a single PNG.
+    let context = try Artwork.bitmap(1024, 1024)
+    let pixels = try XCTUnwrap(context.data?.assumingMemoryBound(to: UInt32.self))
+    var seed: UInt32 = 1
+    for i in 0..<(1024 * 1024) {
+      seed = seed &* 1664525 &+ 1013904223
+      pixels[i] = (seed >> 8) | 0xff000000
+    }
+    let png = try Artwork.png(XCTUnwrap(context.makeImage()))
+    let count = IconProject.assetLimit / png.count
+    XCTAssertTrue((1..<16).contains(count))
+    let digest = SHA256.hash(data: png).map { String(format: "%02x", $0) }.joined()
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    project.layers = (0..<count).map { IconLayer(name: "\($0)", content: .image(png)) }
+    try project.save(to: file)
+    var plist = try XCTUnwrap(
+      PropertyListSerialization.propertyList(from: Data(contentsOf: file), format: nil) as? [String: Any])
+    plist["version"] = 3
+    func write(_ n: Int) throws {
+      plist["backups"] = (0..<n).map {
+        ["name": "\($0).app", "bundleIdentifier": "test.\($0)", "png": png, "sha256": digest] as [String: Any]
+      }
+      try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(to: file)
+    }
+    try write(count)
+    XCTAssertEqual(try IconProject.open(file).appIconBackups.count, count)
+    try write(count + 1)
+    XCTAssertThrowsError(try IconProject.open(file))
   }
 
   // Build a real dual-declaration app without shipping any third-party artwork.
@@ -771,7 +944,7 @@ final class IconProjectTests: XCTestCase {
     let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 3
+    plist["version"] = 4
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))

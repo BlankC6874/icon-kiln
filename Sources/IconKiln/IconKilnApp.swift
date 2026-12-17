@@ -49,7 +49,8 @@ struct IconKilnApp: App {
           Group {
             Button(localized("Save Project…"), action: session.saveProject)
               .keyboardShortcut("s", modifiers: [.command, .shift])
-              .disabled(session.project.layers.isEmpty)
+              .disabled(!session.hasProjectContent)
+            RestoreAppIconMenu(session: session)
             Divider()
             Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
               .disabled(editorActions?.export == nil)
@@ -103,6 +104,32 @@ struct IconKilnApp: App {
     }
     NSApplication.shared.registerUserInterfaceItemSearchHandler(handler)
     helpMenuSearch = handler
+  }
+}
+
+private struct RestoreAppIconMenu: View {
+  @ObservedObject var session: EditorSession
+
+  var body: some View {
+    let backups = session.project.appIconBackups
+    Menu(localized("Restore App Icon")) {
+      Button(localized("Restore Default App Icon…")) { session.restoreAppIcon(backup: nil) }
+      if backups.count > 1 {
+        Menu(localized("Restore Imported Icon…")) {
+          ForEach(backups.indices, id: \.self) { index in
+            let backup = backups[index]
+            Button([backup.name, backup.bundleIdentifier].compactMap { $0 }.joined(separator: " · ")) {
+              session.restoreAppIcon(backup: backup)
+            }
+          }
+        }
+      } else {
+        Button(localized("Restore Imported Icon…")) {
+          if let backup = backups.first { session.restoreAppIcon(backup: backup) }
+        }.disabled(backups.isEmpty)
+      }
+    }
+    .disabled(session.busy || session.pendingProject != nil)
   }
 }
 
@@ -356,7 +383,7 @@ private struct EditorView: View {
       ToolbarItem(placement: .primaryAction) {
         Button(localized("Save Project…"), systemImage: "square.and.arrow.down", action: session.saveProject)
           .help(localized("Save the layers and settings so you can keep editing later."))
-          .disabled(session.project.layers.isEmpty)
+          .disabled(!session.hasProjectContent)
       }
     }
     .disabled(session.busy)
@@ -767,7 +794,14 @@ private struct EditorView: View {
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
       }
-      if !session.project.layers.isEmpty {
+      if !session.project.appIconBackups.isEmpty {
+        Divider()
+        RestoreAppIconMenu(session: session).fixedSize()
+        Text(localized("restore.keepBackup"))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if session.hasProjectContent {
         Divider()
         Button(localized("Clear Canvas")) {
           if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }

@@ -16,7 +16,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.3 (build 5). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Projects using DMG Installer, the new drive alignment, fitted app layers or an explicit no-color background require 1.0.2 or later. Icon Kiln saves those projects as format v2 so an older app cannot silently change the design. Other projects keep format v1.
+**Project compatibility.** Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -56,6 +56,15 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
 **Use an icon in Finder.** Click **Copy Icon** (⇧⌘C) to copy a 1024 px image of the current appearance without changing the PNG export size. For App Icon, wait for the Apple render. If you already have a PNG, open it in Preview, press ⌘A and then ⌘C. Select the destination file, folder or app in Finder, press ⌘I, click the small icon at the top left of Get Info and press ⌘V.
+
+**Restore an app icon (1.0.4).** Choose **File → Restore App Icon**. Select a writable `.app`, verify the full path in the confirmation dialog and click **Restore**. This changes the app’s Finder icon. Canvas Undo cannot reverse it.
+
+- **Restore Default App Icon…** removes the custom Finder icon and reveals the current version’s built-in icon. No project is required.
+- **Restore Imported Icon…** uses the complete 1024 × 1024 PNG captured on first import, including any custom icon at that time. This sets a static Finder icon without layered or adaptive appearances. If there are several backups, choose one first. The bundle ID must match. When neither app has one, the filename must match.
+
+On macOS 27.3, a test copy with a custom Finder icon passed ordinary signature verification but failed `codesign --verify --strict --deep` because of Finder metadata. Restoring the default icon cleared the failure. Try a writable copy first and restore the default before distribution.
+
+To keep the backup, add an app as a layer or use **Replace Artwork…**, then press ⇧⌘S and retain the `.iconkiln` file. The first snapshot survives edits, replacement, reimport and deletion of the last layer. Saving is available even with only backups left. Projects can store up to 16 backups totaling 32 MiB, separate from the layer quota. Anyone you share the project with receives the backups, including icons from removed layers. Batch inputs do not create backups. Older projects have none. Importing the app again captures its current icon.
 
 ### Batch export
 
@@ -188,6 +197,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── PackageMacOS.sh                     # Builds and ad hoc signs the app, then writes its ZIP and checksum
 ├── Sources/                                # Native app and shared image-processing sources
 │   ├── IconKiln/                           # macOS editor interface and session state
+│   │   ├── AppIconRestoration.swift        # Verifies the destination app and restores its default icon or a project snapshot
 │   │   ├── AppSettings.swift               # Language, import and preview preferences and release checks
 │   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
 │   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
@@ -206,6 +216,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       │   │   └── Localizable.strings     # English interface and status messages
 │       │   └── zh-Hans.lproj/              # Simplified Chinese resources
 │       │       └── Localizable.strings     # Simplified Chinese interface and status messages
+│       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
 │       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
@@ -228,6 +239,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs
 │   └── IconKilnTests/                      # Regression tests for editor sessions and saving
+│       ├── AppIconRestorationTests.swift   # Checks icon restoration, app identity and target changes on temporary apps
 │       ├── AppSettingsTests.swift          # Checks launch preferences, offline retry and release detection
 │       ├── BatchSessionTests.swift         # Checks batch summaries, partial success, retry and ZIP save state
 │       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness

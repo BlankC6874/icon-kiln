@@ -226,6 +226,68 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testBackupSurvivesReplacingDeletingAndSavingTheLastLayer() async throws {
+    let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let png = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iconkiln")
+    defer { try? FileManager.default.removeItem(at: file) }
+    let session = EditorSession()
+    session.load([png])
+    try await waitForFileOperation(session)
+    session.replaceSelectedImage(with: app)
+    try await waitForFileOperation(session)
+    let backup = try XCTUnwrap(session.project.appIconBackups.first)
+    XCTAssertEqual(session.layer?.content, .image(backup.png))
+    session.replaceSelectedImage(with: png)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project.appIconBackups, [backup])
+    XCTAssertEqual(session.layer?.name, png.lastPathComponent)
+    session.deleteSelectedLayer()
+    XCTAssertTrue(session.project.layers.isEmpty)
+    XCTAssertTrue(session.hasProjectContent)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertEqual(session.project.appIconBackups, [backup])
+    session.redo()
+    session.saveProject(to: file) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.clear()
+    XCTAssertFalse(session.hasProjectContent)
+    session.load([file])
+    try await waitForFileOperation(session)
+    XCTAssertTrue(session.hasProjectContent)
+    XCTAssertTrue(session.project.layers.isEmpty)
+    XCTAssertEqual(session.project.appIconBackups, [backup])
+    XCTAssertFalse(session.canExport(revision: session.revision, appleReady: true))
+    session.load([app])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project.layers.count, 1)
+    XCTAssertEqual(session.project.appIconBackups, [backup])
+    XCTAssertEqual(session.project.version, 3)
+  }
+
+  @MainActor
+  func testAppIconBackupsAreTransactionalForMultiFileImports() async throws {
+    let session = EditorSession()
+    let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
+    let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+    session.load([app, missing])
+    try await waitForFileOperation(session)
+    XCTAssertFalse(session.hasProjectContent)
+    XCTAssertFalse(session.canUndo)
+    session.load([app])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project.appIconBackups.count, 1)
+    XCTAssertEqual(session.project.appIconBackups.first?.name, "Finder.app")
+    session.undo()
+    XCTAssertFalse(session.hasProjectContent)
+    session.redo()
+    XCTAssertEqual(session.project.appIconBackups.count, 1)
+  }
+
+  @MainActor
   func testReplacingAFittedLayerReevaluatesProjectCompatibility() async throws {
     let session = EditorSession()
     let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
