@@ -2,6 +2,48 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 保存前放大检查批量成品 · a8c9856
+
+### 工作内容
+
+[批量导出](README.md#批量导出)的成功项显示成品缩略图。点按后按去重后的文件名核对大图，按 Esc 或 ⌘W 返回列表。[静态导出](Sources/IconKilnCore/ClassicExport.swift)提供实际 PNG 或多尺寸图标中的 1024 px 档。两种分层 ZIP 在[列表和大图](Sources/IconKiln/BatchView.swift)标明「近似预览」，无需 Apple 渲染。[批量队列](Sources/IconKiln/BatchSession.swift)只保留最长边 96 px 的缩略图，按需读取当前批次的大图。应用图标的批量摘要也改为显示正确的模版类别。
+
+### 验证
+
+arm64 macOS 27.3、Xcode 27.3、Node.js 26.15.0。干净源码运行 `swift test` 80 项、`npm test` 14 项、`npm run check:readme`、`bash Scripts/PackageMacOS.sh` 通过。[五种格式测试](Tests/IconKilnCoreTests/BatchExportTests.swift)检查成品与预览，另验缓存失败、取消、重试、换批同名、额度和保存保护。解压后用中英文面板核对缩略图、放大与关闭，修复损坏项后重试。`node Scripts/CheckBatchExports.mjs "$run"` 确认两个重名成品的像素保持不变，新增一项。另在 12 个应用图标中完成首项后取消，重试余下 11 项，12 份同源结果像素相同。未在 macOS 14 实机或完整 VoiceOver 流程中验证。
+
+### 兼容与迁移
+
+[预览缓存](Sources/IconKilnCore/BatchExport.swift)位于成品目录外，不进入 ZIP。批量输入、命名、256 MiB 成品额度和未保存提醒保持不变，无需迁移。
+
+## 2026-12-17 · 自动裁除透明空边并恢复原始范围 · c6f3ddf
+
+### 工作内容
+
+选中 PNG 或静态 SVG，点[自动裁除透明空边](README.md#编辑与预览)按可见像素重新贴合，点「恢复原始范围」找回留白。[图像处理](Sources/IconKilnCore/Artwork.swift)保留半透明边缘、内部透明孔洞和原始素材。替换已裁图层和批量输入时重新测量，应用图标保持独立的贴合规则。[分层素材](Sources/IconKilnCore/LayeredExport.swift)保留原始输入与裁边记录。
+
+### 验证
+
+arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`。[回归样本](Tests/IconKilnCoreTests/IconProjectTests.swift)覆盖 Alpha 为 1 的边缘、单点、全透明、无空边、替换和应用快照。用解压应用将已裁 PNG 换成 SVG，重开项目与保存前的 PNG 逐像素相同，恢复 PNG 原范围后与初始成品相同。旧项目以 128 px 导出，`node Scripts/CheckNativePNG.mjs` 测得 Alpha 为 0、0、128、255。不同系统之间的 SVG 抗锯齿差异待验。
+
+### 兼容与迁移
+
+[项目](Sources/IconKilnCore/IconProject.swift)仅在保留裁边或隐藏图层时需要 v4。显示全部图层、恢复原始范围后按其他功能选择 v1–v3。旧项目不自动裁边，无应用来源标记的旧快照按 PNG 处理。
+
+## 2026-12-17 · 图层显隐、复制和双击重命名 · 60645ca
+
+### 工作内容
+
+在[图层列表](Sources/IconKiln/IconKilnApp.swift)点眼睛切换显隐，按 ⌘D 复制，双击名称或按 ⇧⌘R 重命名。[撤销和重做](Sources/IconKiln/EditorSession.swift)恢复对应选择。隐藏层仍在项目内，跳过预览、拷贝与所有导出，包括分层素材原图。批量替换最底部的可见图片层。见[操作说明](README.md#编辑与预览)与[工作台约定](DESIGN.md#原生操作)。
+
+### 验证
+
+arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，解压应用后走查中英文、650 点窄窗、复制、改名、拖排、重置、显隐、撤销重做和重开。隐藏副本前后与重开后，256 px PNG 像素一致。经典导出十档通过 `node Scripts/CheckClassicExports.mjs`。两种分层 ZIP、六张 Apple 渲染图及编译通过 `bash Scripts/CheckLayeredExports.sh`。在 Composer 将前景填色从 Solid 改为 Automatic 并重开，编辑画布 1024 px，编译后系统图标在 1024 px 下主体为 824 px。未在 macOS 14、26 实机走查工作台。
+
+### 兼容与迁移
+
+[旧图层默认可见](Sources/IconKilnCore/IconProject.swift)。隐藏层写 v4，仍保留应用图标首次备份。用 1.0.3 读写 v1、v2，用此前的 1.0.4 开发版 `5baec16` 读写 v3，新版往返后 256 px 图像一致。两个旧版本均拒绝含隐藏层或透明裁边的 v4 项目。
+
 ## 2026-12-17 · 恢复应用默认图标或首次导入的图标 · 82b9ddc
 
 ### 工作内容
