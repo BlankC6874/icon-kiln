@@ -655,10 +655,11 @@ private struct EditorView: View {
   }
 
   @ViewBuilder private var inspector: some View {
+    let styleLabel = localized("Style")
     VStack(alignment: .leading, spacing: 12) {
       Text(localized("Canvas")).font(.headline)
       if session.project.template == .application {
-        Picker(localized("Style"), selection: setting(\.generation)) {
+        Picker(styleLabel, selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
         }.pickerStyle(.segmented)
@@ -668,19 +669,18 @@ private struct EditorView: View {
         appBackgroundPicker
       } else {
         if session.project.template.systemIcon == .folder {
-          Picker(localized("Folder Layout"), selection: setting(\.template)) {
+          Picker(styleLabel, selection: setting(\.template)) {
             Text(localized("Badge")).tag(IconTemplate.finderBadge)
             Text(localized("Tinted")).tag(IconTemplate.finderTinted)
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented)
         } else if let family = session.project.template.family, family == .document || family == .storage {
-          let label = family == .document ? localized("Document Style") : localized("Media Style")
-          let picker = Picker(label, selection: setting(\.template)) {
+          let picker = Picker(styleLabel, selection: setting(\.template)) {
             ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)
-          adaptivePicker(label, picker: picker)
+          adaptivePicker(styleLabel, picker: picker)
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))

@@ -49,7 +49,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     case .start:
       return [
         (localized("Open a photo or logo"), localized("help.start.open")),
-        (localized("Try the three folder layouts"), localized("help.start.layouts")),
+        (localized("Try the three folder styles"), localized("help.start.layouts")),
         (localized("Export your first PNG"), localized("help.start.export")),
         (localized("Keep a copy you can edit"), localized("help.start.save")),
       ]

@@ -26,11 +26,11 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 The four templates are App Icon, Folder, Document and Storage Media. In a narrow window, scroll the template row horizontally to reach the remaining cards. Drag the divider to adjust the pane widths, up to the midpoint when moving left. The preview is centered in the left pane.
 
-**Make your first folder icon.** Drag in a photo and switch **Folder Layout** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. Choose **Tinted** and use **Folder Color** to recolor the folder behind the badge.
+**Make your first folder icon.** Drag in a photo and select **Folder**. Under **Canvas**, switch **Style** from **Badge** to **Cover**. The small badge becomes a wide, cropped image across the front of the folder. Select the photo and drag in the preview to reposition it. Choose **Tinted** and use **Folder Color** to recolor the folder behind the badge.
 
-**Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Document Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
+**Make a document or DMG icon.** Select **Document**. Under **Canvas**, set **Style** to **Plain Document** or **DMG Installer**. The latter places the image on the small drive shown on a Finder `.dmg` file icon. Existing DMG projects open with this style selected.
 
-**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Media Style**. Artwork is centered on the drive face above the thick bottom edge. The canvas remembers your choices for Document and Storage Media separately. Existing drive projects retain their saved composition.
+**Make a drive icon.** Select **Storage Media**, then choose **System Drive** or **Removable Media** under **Style**. Artwork is centered on the drive face above the thick bottom edge. The canvas remembers your choices for Document and Storage Media separately. Existing drive projects retain their saved composition.
 
 | What you want | How to make it |
 | --- | --- |

@@ -58,7 +58,6 @@
 "Delete Selected Layer" = "Delete Selected Layer";
 "DMG Installer" = "DMG Installer";
 "Document" = "Document";
-"Document Style" = "Document Style";
 "Drag onto another layer to move to its position." = "Drag onto another layer to move to its position.";
 "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here." = "Drop a PNG, JPEG, static SVG, Mac app (.app), or saved project here.";
 "Each image is limited to 8 MiB, with a total of 32 MiB per project." = "Each image is limited to 8 MiB, with a total of 32 MiB per project.";
@@ -71,7 +70,6 @@
 "Uses this Mac’s Finder folder icon" = "Uses this Mac’s Finder folder icon";
 "Folder" = "Folder";
 "Folder Cover" = "Folder Cover";
-"Folder Layout" = "Folder Layout";
 "For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above." = "For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above.";
 "Format" = "Format";
 "Full-Bleed Document" = "Full-Bleed Document";
@@ -97,7 +95,6 @@
 "Layer Fill" = "Layer Fill";
 "Layer text" = "Layer text";
 "Layers" = "Layers";
-"Media Style" = "Media Style";
 "Mono" = "Mono";
 "Move Down" = "Move Down";
 "Move Up" = "Move Up";
@@ -191,7 +188,7 @@
 "Make a Layered App Icon" = "Make a Layered App Icon";
 "Batch Export with One Template" = "Batch Export with One Template";
 "Open a photo or logo" = "Open a photo or logo";
-"Try the three folder layouts" = "Try the three folder layouts";
+"Try the three folder styles" = "Try the three folder styles";
 "Export your first PNG" = "Export your first PNG";
 "Keep a copy you can edit" = "Keep a copy you can edit";
 "Choose a transparent logo and trim the margins" = "Choose a transparent logo and trim the margins";
@@ -220,8 +217,8 @@
 "Export a PNG for Finder" = "Export a PNG for Finder";
 "Copy the image and paste it in Get Info" = "Copy the image and paste it in Get Info";
 "Start from an App Icon ZIP" = "Start from an App Icon ZIP";
-"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Document Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Media Style.";
-"help.start.layouts" = "Under Folder Layout, choose Badge for a small picture on the system folder. Choose Tinted, then Folder Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
+"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Style.";
+"help.start.layouts" = "Select Folder, then choose Badge under Style for a small picture on the system folder. Choose Tinted, then Folder Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
 "help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Open the PNG in Preview to see your finished 256 × 256 icon.";
 "Save your changes before clearing the canvas?" = "Save your changes before clearing the canvas?";
 "Save Project and Clear…" = "Save Project and Clear…";
