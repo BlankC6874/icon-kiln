@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 核对 1.0.4 发布文件并推进验收归档 · 19eb6bb
+
+### 工作内容
+
+[验收目录脚本](Scripts/NewTestRun.mjs)将后续运行归入 1.0.5。保留 1.0.4 的历史目录，应用版本仍为 1.0.4（构建 6）。
+
+### 验证
+
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.4` 指向 `7c876f9`。从 [1.0.4 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名，源码 ZIP 内 89 个文件与该提交逐字节一致。在 macOS 27.3 上验证安装、升级和回退，手动检查更新时 1.0.3 提示有 1.0.4 可用，1.0.4 显示已是最新版本。`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.5 下创建新目录。`npm test`、`npm run check:readme` 和 `git diff --check` 通过。其他平台待验范围见[发布日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.4/CHANGELOG.md)。
+
 ## 2026-12-17 · 提高隐藏图层名称的对比度 · ba429e4
 
 ### 工作内容

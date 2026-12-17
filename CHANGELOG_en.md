@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Verify the 1.0.4 release and advance the test archive · 19eb6bb
+
+### Changes
+
+The [test directory script](Scripts/NewTestRun.mjs) places new runs under 1.0.5. Existing 1.0.4 runs keep their names. The app remains at version 1.0.4 (build 6).
+
+### Verification
+
+[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245) passed tests and packaging on macOS 15 and 26. Tag `v1.0.4` points to `7c876f9`. We downloaded all four [1.0.4 assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) again and verified SHA-256 digests and the arm64 app’s ad hoc signature. All 89 source ZIP files matched the tagged commit byte for byte. On macOS 27.3 we checked installation, upgrade and rollback. A manual update check offered 1.0.4 in 1.0.3 and reported 1.0.4 as current. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.5. The commands `npm test`, `npm run check:readme` and `git diff --check` passed. See the [release changelog](https://github.com/BlankC6874/icon-kiln/blob/v1.0.4/CHANGELOG_en.md) for remaining platform checks.
+
 ## 2026-12-17 · Improve contrast for hidden layer names · ba429e4
 
 ### Changes
