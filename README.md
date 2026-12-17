@@ -88,6 +88,8 @@ open "dist/macos/Icon Kiln.app"
 
 直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
+**更新已有 PR。** 运行 `npm ci` 并登录 GitHub CLI。在功能分支提交两份日志后，保留原有链接，补齐每条新日志的双语链接。用 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md` 检查候选描述，再更新 GitHub 上的描述。运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
+
 <details>
 <summary>复跑经典格式、分层图标、批量与旧项目验收</summary>
 
@@ -174,7 +176,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckIconComposer/                  # 应用图标工具链的本机检查
 │   │   └── CheckIconComposer.swift         # 调用工作台渲染样本，输出可用的工具路径和版本
 │   ├── CheckBatchExports.mjs               # 比对批量重试前后的 ZIP、输出命名和像素
-│   ├── CheckChangelog.mjs                  # 校验变更条目与 PR 描述中的链接
+│   ├── CheckChangelog.mjs                  # 校验变更日志，推送前核对 PR 描述中的双语链接
 │   ├── CheckChangelog.test.mjs             # 变更日志格式、路径与链接的正反例
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译

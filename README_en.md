@@ -88,6 +88,8 @@ open "dist/macos/Icon Kiln.app"
 
 To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
 
+**Updating an existing PR.** Run `npm ci` and sign in to GitHub CLI. Commit both changelogs on the feature branch. Keep existing links and add each new entry in both languages. Check the proposed description with `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then update the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
+
 <details>
 <summary>Verify classic and layered exports, batch output and legacy projects</summary>
 
@@ -174,7 +176,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
 │   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
 │   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
-│   ├── CheckChangelog.mjs                  # Validates changelog entries and links in pull request descriptions
+│   ├── CheckChangelog.mjs                  # Checks changelogs and verifies bilingual PR links before a push
 │   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample

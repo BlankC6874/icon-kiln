@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 import GitHubSlugger from 'github-slugger'
 import MarkdownIt from 'markdown-it'
 
@@ -58,7 +59,7 @@ function headingRef(title) {
   if (Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date) return { date, id }
 }
 
-export function check({ base, current, english, files, body, resolveAnchor, isReachableCommit }) {
+export function check({ base, current, english, files, body, resolveAnchor, resolveEnglishAnchor, isReachableCommit }) {
   const errors = []
   const report = (line, message, file = 'CHANGELOG.md') => errors.push({ file, line, message })
   const old = new Set(entries(base).map(e => e.title))
@@ -111,6 +112,10 @@ export function check({ base, current, english, files, body, resolveAnchor, isRe
     if (!targets.some(href => resolveAnchor(href, entry))) {
       report(entry.line, '请在 PR 描述中链接 CHANGELOG.md#' + entry.anchor + '。')
     }
+    const translation = translations[i]
+    if (resolveEnglishAnchor && translation && !targets.some(href => resolveEnglishAnchor(href, translation))) {
+      report(translation.line, '请在 PR 描述中链接 CHANGELOG_en.md#' + translation.anchor + '。', englishFile)
+    }
   }
   return errors
 }
@@ -118,14 +123,14 @@ export function check({ base, current, english, files, body, resolveAnchor, isRe
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
 // A permalink to an earlier revision is valid only if that revision contains the entry.
-export function prLinkResolver(pr, readRevision) {
+export function prLinkResolver(pr, readRevision, file = 'CHANGELOG.md') {
   const cache = new Map()
   return (href, entry) => {
     let url
     try { url = new URL(href) } catch { return false }
     if (url.origin !== 'https://github.com' || decode(url.hash.slice(1)) !== entry.anchor) return false
-    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)\/CHANGELOG\.md$/.exec(decode(url.pathname))
-    if (!match) return false
+    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)\/(CHANGELOG(?:_en)?\.md)$/.exec(decode(url.pathname))
+    if (!match || match[3] !== file) return false
     const [, repo, ref] = match
     const sameRepo = name => repo.toLowerCase() === name?.toLowerCase()
     let revision
@@ -141,14 +146,23 @@ export function prLinkResolver(pr, readRevision) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { pull_request: pr } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
+function checkRevision(pr, preflight = false) {
   // A PR that renames the changelog still compares against the previous entries.
   const basePath = git('ls-tree', '--name-only', pr.base.sha, '--', 'CHANGELOG.md').trim() || 'changelog.md'
-  const errors = check({
+  // CI checks the checkout. Preflight must check exactly what an edit and a push will publish.
+  const read = file => preflight ? git('show', pr.head.sha + ':' + file) : readFileSync(file, 'utf8')
+  const files = preflight ? git('ls-tree', '-rz', '--name-only', pr.head.sha) : git('ls-files', '-z')
+  const resolver = file => prLinkResolver(pr, revision => {
+    try {
+      // A future local commit cannot replace the links needed by the current remote head.
+      if (preflight) git('merge-base', '--is-ancestor', revision, pr.head.sha)
+      return git('show', revision + ':' + file)
+    } catch { return '' }
+  }, file)
+  return check({
     base: git('show', pr.base.sha + ':' + basePath),
-    current: readFileSync('CHANGELOG.md', 'utf8'),
-    english: readFileSync('CHANGELOG_en.md', 'utf8'),
+    current: read('CHANGELOG.md'),
+    english: read('CHANGELOG_en.md'),
     isReachableCommit: id => {
       try {
         const sha = git('rev-parse', '--verify', id + '^{commit}').trim()
@@ -157,15 +171,46 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         return true
       } catch { return false }
     },
-    files: new Set(git('ls-files', '-z').split('\0').filter(Boolean)),
+    files: new Set(files.split('\0').filter(Boolean)),
     body: pr.body ?? '',
-    resolveAnchor: prLinkResolver(pr, revision => {
-      try { return git('show', revision + ':CHANGELOG.md') } catch { return '' }
-    })
+    resolveAnchor: resolver('CHANGELOG.md'),
+    resolveEnglishAnchor: preflight ? resolver('CHANGELOG_en.md') : undefined
   })
+}
+
+function preflightUpdate(number, draft) {
+  if (!/^[1-9]\d*$/.test(number)) throw new Error('请用 --pr 指定要更新的 PR 编号。')
+  const pr = JSON.parse(execFileSync('gh', ['api', 'repos/{owner}/{repo}/pulls/' + number], { encoding: 'utf8' }))
+  if (pr.state !== 'open' || pr.head.ref !== git('branch', '--show-current').trim()) {
+    throw new Error('请在该开放 PR 的功能分支上运行预检。')
+  }
+  if (draft !== undefined) pr.body = readFileSync(draft, 'utf8')
+  const head = git('rev-parse', 'HEAD').trim()
+  const revisions = new Set([pr.head.sha, head])
+  for (const sha of revisions) {
+    const errors = checkRevision({ ...pr, head: { ...pr.head, sha } }, true)
+    for (const { file, line, message } of errors) {
+      console.error(sha.slice(0, 7) + ' ' + file + ':' + line + ' ' + message)
+    }
+    if (errors.length) process.exitCode = 1
+  }
+  if (!process.exitCode) console.log(draft === undefined
+    ? 'GitHub 上的 PR 描述已通过远端和本地提交的双语日志检查。'
+    : '候选描述通过双语日志检查。更新 GitHub 描述后，去掉 --draft 参数重新检查。')
+}
+
+function checkEvent() {
+  const { pull_request: pr } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
+  const errors = checkRevision(pr)
   for (const { file, line, message } of errors) {
     console.error('::error file=' + file + ',line=' + line + '::' + message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'))
   }
   if (errors.length) process.exitCode = 1
   else console.log('Changelog entries, repository paths and PR links verified.')
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: { pr: { type: 'string' }, draft: { type: 'string' } } })
+  if (values.pr !== undefined || values.draft !== undefined) preflightUpdate(values.pr, values.draft)
+  else checkEvent()
 }
