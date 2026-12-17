@@ -784,6 +784,12 @@ private struct EditorView: View {
         } else {
           Button(localized("Replace Artwork…"), action: session.chooseReplacement)
             .help(localized("Replace the artwork and keep this layer’s settings."))
+          if layer.canTrimTransparency {
+            let hint = localized("Fit the layer to its nontransparent pixels. The project keeps the original artwork.")
+            Button(layer.trimmedBounds == nil ? localized("Trim Transparent Edges") : localized("Restore Original Bounds"),
+                   action: session.toggleTransparencyTrim)
+              .help(hint).accessibilityHint(hint)
+          }
           if layer.isVisible && ![.finderCover, .documentCover].contains(session.project.template)
           {
             let available = session.cropAvailability[layer.id]

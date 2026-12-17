@@ -230,6 +230,7 @@ final class EditorSession: ObservableObject {
     if state.template != project.template || state.visibleLayerIDs != project.visibleLayerIDs { preview = nil }
     if state.template != project.template
       || state.layers.map(\.content) != project.layers.map(\.content)
+      || state.layers.map(\.trimmedBounds) != project.layers.map(\.trimmedBounds)
     {
       cropAvailability = [:]
     }
@@ -278,6 +279,34 @@ final class EditorSession: ObservableObject {
       case .image = project.layers[index].content
     else { return nil }
     return index
+  }
+
+  func toggleTransparencyTrim() {
+    guard !busy, let layer, layer.canTrimTransparency else { return }
+    if layer.trimmedBounds != nil {
+      editLayer { $0.restoreBounds() }
+      return
+    }
+    let expected = revision
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let result = try await Task.detached {
+          var updated = layer
+          try updated.trimTransparency()
+          return updated
+        }.value
+        guard revision == expected, selected == layer.id else { return }
+        if result.trimmedBounds == nil {
+          status = localized("No transparent margins to trim. The original bounds are unchanged.")
+        } else {
+          editLayer { $0 = result }
+        }
+      } catch {
+        if revision == expected { status = error.localizedDescription }
+      }
+    }
   }
 
   func chooseReplacement() {

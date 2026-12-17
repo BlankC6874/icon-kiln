@@ -6,6 +6,38 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
+  func testTrimIsOneReversibleEditAndDoesNotOverwriteNewerArtwork() async throws {
+    let session = EditorSession()
+    let sample = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    session.load([sample])
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    let original = session.project
+    let before = try XCTUnwrap(session.preview)
+    session.toggleTransparencyTrim()
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    XCTAssertNotNil(session.layer?.trimmedBounds)
+    XCTAssertEqual(session.layer?.content, original.layers.first?.content)
+    XCTAssertNotEqual(session.preview, before)
+    let cropped = session.project
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    session.redo()
+    XCTAssertEqual(session.project, cropped)
+    session.toggleTransparencyTrim()
+    XCTAssertEqual(session.project, original)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, before)
+    session.toggleTransparencyTrim()
+    session.editLayer { $0.name = "Newer edit" }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.name, "Newer edit")
+    XCTAssertNil(session.layer?.trimmedBounds)
+  }
+
+  @MainActor
   func testLayerManagementKeepsSelectionIdentityAndIndependentEdits() async throws {
     let session = EditorSession()
     let a = IconLayer(name: "A", content: .text("A"))

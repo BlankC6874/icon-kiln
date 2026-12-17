@@ -226,6 +226,50 @@ final class LayeredExportTests: XCTestCase {
     }
   }
 
+  func testTrimmedSVGKeepsOrientationAndExportsCroppedPixelsWithTheOriginalSource() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let input = Data("""
+      <svg width="1024" height="1024">
+        <rect x="128" y="64" width="256" height="64" fill="red"/>
+        <rect x="128" y="128" width="256" height="64" fill="blue"/>
+      </svg>
+      """.utf8)
+    var project = IconProject()
+    project.template = .application
+    project.hasAppBackground = false
+    project.layers = [IconLayer(name: "Bands", content: .image(input))]
+    XCTAssertTrue(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 256, y: 128, width: 512, height: 256))
+    let expected = try project.render(edge: 1024, layeredPreview: true)
+    let pixels = try Artwork.bitmap(1024, 1024)
+    pixels.draw(try Artwork.image(expected, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    let bytes = try XCTUnwrap(pixels.data?.assumingMemoryBound(to: UInt8.self))
+    // The two bands should fill the middle half, with red above blue.
+    XCTAssertEqual(bytes[(100 * 1024 + 512) * 4 + 3], 0)
+    XCTAssertEqual(bytes[(320 * 1024 + 32) * 4], 255)
+    XCTAssertEqual(bytes[(704 * 1024 + 992) * 4 + 2], 255)
+    XCTAssertEqual(bytes[(924 * 1024 + 512) * 4 + 3], 0)
+    for format in [ExportFormat.composer, .materials] {
+      let archive = root.appendingPathComponent("\(format).zip")
+      try format.write(project: project, to: archive)
+      try extract(archive, to: root)
+      let contents = root.appendingPathComponent(format == .composer ? "AppIcon.icon" : "Icon-Layers")
+      XCTAssertEqual(try Data(contentsOf: contents.appendingPathComponent("Assets/layer-01.png")), expected)
+      if format == .materials {
+        XCTAssertEqual(try Data(contentsOf: contents.appendingPathComponent("Sources/layer-01.svg")), input)
+        let data = try Data(contentsOf: contents.appendingPathComponent("layers.json"))
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let layer = try XCTUnwrap((manifest["layers"] as? [[String: Any]])?.first)
+        XCTAssertEqual(layer["trimmedBounds"] as? [String: Int], ["x": 256, "y": 128, "width": 512, "height": 256])
+      }
+    }
+    // Removing the original transparent corner must not erase the red band.
+    project.layers[0].removeBackground = true
+    XCTAssertEqual(try project.render(edge: 1024, layeredPreview: true), expected)
+  }
+
   func testSeparateTransformedAssetsAndOriginalSources() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

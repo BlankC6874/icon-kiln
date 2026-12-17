@@ -222,7 +222,7 @@
 "Clear Without Saving" = "直接清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除工作台中的图层、应用图标备份和撤销记录。请先保存项目以保留作品和备份。";
 "help.start.save" = "点「保存项目…」（⇧⌘S）把素材、图层和设置存入 .iconkiln 文件。按 ⌘O 可重新打开。清除画布、打开另一个项目、关闭窗口或退出前，可保存改动，或选「取消」继续编辑。导出图标不会保存项目。";
-"help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入前把多余的空边裁掉，沿轮廓留一小圈就好。";
+"help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入后选中图层，点「自动裁除透明空边」，再按需调整边缘留白。";
 "help.artwork.photo" = "「文件夹」的「封面」会自动裁成接近 16∶9 的横幅。比如给宠物相册做封面，选一张猫脸靠中间、耳朵上方留有空间的 JPEG 或 PNG 原图。耳朵被裁掉了？切到「单一尺寸」，拖动照片调整取景。";
 "help.artwork.badge" = "文件夹「徽标」、文档、DMG 和存储介质上的图案都比较小。选接近正方形、主体单一、与底图明暗对比明显的素材。比如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";
 "help.artwork.app" = "如果照片要铺满「应用图标」，建议选裁切后仍有 1024 × 1024 像素的清晰原图。放大小截图容易模糊。把透明标志单独放在背景上方，给系统圆角留出空间，再切换「图标外观」检查深色和单色下的轮廓。";
@@ -334,3 +334,9 @@
 "All layers are hidden. Show a layer to preview and export." = "所有图层均已隐藏。显示至少一层即可预览和导出。";
 "Hide, duplicate or rename a layer" = "隐藏、复制或重命名图层";
 "help.layers.manage" = "点眼睛隐藏图层，预览和导出都会跳过该层，项目仍保留它。按 ⌘D 在选中层上方复制一层。双击图层名称或按 ⇧⌘R 重命名，文字内容不变。";
+
+"Trim Transparent Edges" = "自动裁除透明空边";
+"Restore Original Bounds" = "恢复原始范围";
+"Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "按不透明和半透明像素的范围贴合图层。项目保留原始素材。";
+"No transparent margins to trim. The original bounds are unchanged." = "没有可裁除的透明空边，已保留原始范围。";
+"help.layers.trim" = "选中 PNG 或静态 SVG，点「自动裁除透明空边」。只裁去四周完全透明的行和列，点「恢复原始范围」可找回原来的留白。替换裁过的图片时按新图重新测量。Mac 应用沿用单独的贴合规则。";

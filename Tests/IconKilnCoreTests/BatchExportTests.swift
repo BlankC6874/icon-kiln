@@ -42,6 +42,35 @@ final class BatchExportTests: XCTestCase {
                    try project.render(edge: project.size))
   }
 
+  func testBatchTrimsEachReplacementIndependentlyAndPreservesLayerAdjustments() async throws {
+    let files = try BatchFiles()
+    let root = files.directory.deletingLastPathComponent()
+    let padded = root.appendingPathComponent("padded.svg")
+    let full = root.appendingPathComponent("full.svg")
+    try Data("""
+      <svg width="128" height="128"><rect x="48" y="16" width="64" height="32" fill="red"/></svg>
+      """.utf8).write(to: padded)
+    try Data("""
+      <svg width="64" height="32"><rect width="64" height="32" fill="red"/></svg>
+      """.utf8).write(to: full)
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    var template = IconProject()
+    template.template = .original
+    template.layers = [try IconLayer.importing(fixture)]
+    template.layers[0].scale = 0.75
+    template.layers[0].y = 0.125
+    var reference = template
+    try reference.importArtwork(from: full, replacing: 0)
+    let expected = try reference.render(edge: reference.size)
+    XCTAssertTrue(try template.layers[0].trimTransparency())
+    for input in try BatchInput.plan([full, padded], format: .png) {
+      _ = try await input.write(template: template, format: .png, to: files.directory)
+      XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(input.filename)), expected)
+    }
+    XCTAssertEqual(template.layers[0].trimmedBounds, CGRect(x: 64, y: 0, width: 192, height: 128))
+  }
+
   func testBatchUsesEachInputsOwnAppIconBounds() async throws {
     let files = try BatchFiles()
     let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")

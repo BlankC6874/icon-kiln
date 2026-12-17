@@ -150,6 +150,8 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.template = .systemDocument // 440 × 480
     project.layers = [IconLayer(name: "Portrait", content: .image(jpeg as Data))]
+    XCTAssertFalse(project.layers[0].canTrimTransparency)
+    XCTAssertFalse(try project.layers[0].trimTransparency())
     var canCrop: Bool?
     _ = try project.render(edge: 16) { _, available in canCrop = available }
     XCTAssertEqual(canCrop, false)
@@ -157,6 +159,132 @@ final class IconProjectTests: XCTestCase {
       "<svg xmlns='http://www.w3.org/2000/svg' width='1024' height='1023'><rect width='1024' height='1023'/></svg>".utf8))
     _ = try project.render(edge: 16, layeredPreview: true) { _, available in canCrop = available }
     XCTAssertEqual(canCrop, true)
+  }
+
+  func testTrimUsesFullPNGResolutionAndPreservesFaintEdgesAcrossReopening() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let bitmap = try Artwork.bitmap(3072, 24)
+    let pixels = try XCTUnwrap(bitmap.data?.assumingMemoryBound(to: UInt8.self))
+    // Top-down coordinates. The faint pixel extends both the left and upper edges.
+    pixels[3 * bitmap.bytesPerRow + 3000 * 4 + 3] = 1
+    for y in 5...6 {
+      for x in 3002...3003 { pixels[y * bitmap.bytesPerRow + x * 4 + 3] = 255 }
+    }
+    let data = try Artwork.png(XCTUnwrap(bitmap.makeImage()))
+    let layer = IconLayer(name: "Faint edge", content: .image(data))
+    XCTAssertTrue(layer.canTrimTransparency)
+    var project = IconProject()
+    project.template = .original
+    project.layers = [layer]
+    var crop: Bool?
+    let original = try project.render(edge: 64) { _, available in crop = available }
+    XCTAssertEqual(crop, true)
+    XCTAssertTrue(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 3000, y: 3, width: 4, height: 4))
+    XCTAssertEqual(project.layers[0].content, layer.content)
+    XCTAssertEqual(project.version, 4)
+    let trimmed = try project.render(edge: 64) { _, available in crop = available }
+    XCTAssertEqual(crop, false)
+    XCTAssertNotEqual(trimmed, original)
+    try project.save(to: file)
+    var reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    XCTAssertEqual(try reopened.render(edge: 64), trimmed)
+    reopened.layers[0].restoreBounds()
+    XCTAssertEqual(reopened.layers[0], layer)
+    XCTAssertEqual(reopened.version, 1)
+    XCTAssertEqual(try reopened.render(edge: 64), original)
+    // A forged record must not be used with a smaller embedded source.
+    project.layers[0].content = try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png")).content
+    XCTAssertThrowsError(try project.validated(checkImages: true))
+  }
+
+  func testTrimHandlesSinglePixelAndLeavesBlankOrFullBoundsUntouched() throws {
+    let bitmap = try Artwork.bitmap(13, 9)
+    func image() throws -> IconLayer {
+      IconLayer(name: "Mark", content: .image(try Artwork.png(XCTUnwrap(bitmap.makeImage()))))
+    }
+    var blank = try image()
+    let original = blank
+    XCTAssertFalse(try blank.trimTransparency())
+    XCTAssertEqual(blank, original)
+    bitmap.setFillColor(Ink(0, 30, 255).cg)
+    bitmap.fill(CGRect(x: 2, y: 1, width: 1, height: 1))
+    var dot = try image()
+    XCTAssertTrue(try dot.trimTransparency())
+    XCTAssertEqual(dot.trimmedBounds, CGRect(x: 2, y: 7, width: 1, height: 1))
+    bitmap.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+    bitmap.fill(CGRect(x: 12, y: 8, width: 1, height: 1))
+    var full = try image()
+    let corners = full
+    XCTAssertFalse(try full.trimTransparency())
+    XCTAssertEqual(full, corners)
+  }
+
+  func testTrimRecomputesBoundsOnlyWhenReplacingAnAlreadyTrimmedLayer() throws {
+    let files = try BatchFiles()
+    let svg = files.directory.appendingPathComponent("wide.svg")
+    let full = files.directory.appendingPathComponent("full.png")
+    let input = Data("""
+      <svg width="256" height="128"><rect x="32" y="16" width="64" height="32" fill="red"/></svg>
+      """.utf8)
+    try input.write(to: svg)
+    let bitmap = try Artwork.bitmap(16, 16)
+    bitmap.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+    try Artwork.png(XCTUnwrap(bitmap.makeImage())).write(to: full)
+    var project = IconProject()
+    try project.importArtwork(from: full)
+    let id = project.layers[0].id
+    project.layers[0].scale = 0.75
+    try project.importArtwork(from: svg, replacing: 0)
+    XCTAssertNil(project.layers[0].trimmedBounds)
+    XCTAssertTrue(project.layers[0].canTrimTransparency)
+    XCTAssertTrue(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 256, y: 128, width: 512, height: 256))
+    XCTAssertEqual(project.layers[0].content, .image(input))
+    // A different SVG rasterizer may shift a marginal alpha pixel. Do not
+    // recompute the saved framing when it still lies inside the source canvas.
+    var alternate = project
+    alternate.layers[0].content = .image(Data(String(decoding: input, as: UTF8.self)
+      .replacingOccurrences(of: "x=\"32\"", with: "x=\"33\"").utf8))
+    XCTAssertNoThrow(try alternate.validated(checkImages: true))
+    let png = root.appendingPathComponent("Tests/fixtures/alpha-bands.png")
+    try project.importArtwork(from: png, replacing: 0)
+    XCTAssertEqual(project.layers[0].trimmedBounds, CGRect(x: 64, y: 0, width: 192, height: 128))
+    try project.importArtwork(from: full, replacing: 0)
+    XCTAssertNil(project.layers[0].trimmedBounds)
+    XCTAssertEqual(project.layers[0].id, id)
+    XCTAssertEqual(project.layers[0].scale, 0.75)
+    XCTAssertEqual(project.version, 1)
+  }
+
+  func testTrimDoesNotOverrideAppFittingOrBackupWithEitherImportPreference() throws {
+    let app = try sampleApp(identifier: "test.Trim")
+    let png = root.appendingPathComponent("Tests/fixtures/alpha-bands.png")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    for fit in [true, false] {
+      var project = IconProject()
+      try project.importArtwork(from: png)
+      XCTAssertTrue(try project.layers[0].trimTransparency())
+      try project.importArtwork(from: app, replacing: 0, fitAppIcons: fit)
+      XCTAssertEqual(project.layers[0].appIconBounds != nil, fit)
+      XCTAssertNil(project.layers[0].trimmedBounds)
+      project.layers[0].name = "Renamed.png"
+      XCTAssertEqual(project.version, 3)
+      try project.save(to: file)
+      var reopened = try IconProject.open(file)
+      XCTAssertFalse(reopened.layers[0].canTrimTransparency)
+      XCTAssertFalse(try reopened.layers[0].trimTransparency())
+      XCTAssertEqual(reopened, project)
+      try reopened.importArtwork(from: png, replacing: 0)
+      XCTAssertTrue(try reopened.layers[0].trimTransparency())
+      XCTAssertEqual(reopened.version, 4)
+      XCTAssertEqual(reopened.appIconBackups, project.appIconBackups)
+      reopened.layers[0].restoreBounds()
+      XCTAssertEqual(reopened.version, 3)
+    }
   }
 
   func testNativeCatalogAndLegacyOriginalProject() throws {

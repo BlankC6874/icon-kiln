@@ -222,7 +222,7 @@
 "Clear Without Saving" = "Clear Without Saving";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "Clearing removes layers, app icon backups and undo history from the workspace. Save the project to keep your work.";
 "help.start.save" = "Save Project… (⇧⌘S) keeps your artwork, layers and settings in an .iconkiln file. Open it with ⌘O. Before clearing, opening another project, closing or quitting, save your changes or choose Cancel to stay. Exporting an icon does not save the project.";
-"help.artwork.logo" = "Choose a transparent PNG or a simple static SVG with solid colors. A white background shows up as a box. Even transparent margins take up space, so crop close to the logo and leave a little room around its outline.";
+"help.artwork.logo" = "Choose a transparent PNG or a simple static SVG with solid colors. A white background shows up as a box. Select the imported layer, click Trim Transparent Edges and adjust Edge Padding if needed.";
 "help.artwork.photo" = "Folder Cover crops photos to a wide strip, close to 16∶9. For a pet album, try an original JPEG or PNG with the cat’s face near the center and some space above its ears. If the ears get cut off, switch to Single Size and drag the photo to reframe it.";
 "help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";
 "help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Icon Appearance.";
@@ -334,3 +334,9 @@
 "All layers are hidden. Show a layer to preview and export." = "All layers are hidden. Show a layer to preview and export.";
 "Hide, duplicate or rename a layer" = "Hide, duplicate or rename a layer";
 "help.layers.manage" = "Click the eye to hide a layer from the preview and all exports. The project keeps it. Press ⌘D to duplicate the selected layer directly above it. Double-click a layer name or press ⇧⌘R to rename it without changing its text.";
+
+"Trim Transparent Edges" = "Trim Transparent Edges";
+"Restore Original Bounds" = "Restore Original Bounds";
+"Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "Fit the layer to its nontransparent pixels. The project keeps the original artwork.";
+"No transparent margins to trim. The original bounds are unchanged." = "No transparent margins to trim. The original bounds are unchanged.";
+"help.layers.trim" = "Select a PNG or static SVG and click Trim Transparent Edges. Only fully transparent outer rows and columns are removed. Click Restore Original Bounds to bring them back. Replacing trimmed artwork measures the new image again. Mac apps keep their own fitting rules.";
