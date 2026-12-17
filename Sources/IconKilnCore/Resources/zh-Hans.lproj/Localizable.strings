@@ -340,3 +340,12 @@
 "Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "按不透明和半透明像素的范围贴合图层。项目保留原始素材。";
 "No transparent margins to trim. The original bounds are unchanged." = "没有可裁除的透明空边，已保留原始范围。";
 "help.layers.trim" = "选中 PNG 或静态 SVG，点「自动裁除透明空边」。只裁去四周完全透明的行和列，点「恢复原始范围」可找回原来的留白。替换裁过的图片时按新图重新测量。Mac 应用沿用单独的贴合规则。";
+
+"Preview completed icons" = "预览已完成的图标";
+"Preview %@" = "预览 %@";
+"Close Preview" = "关闭预览";
+"Click to enlarge the preview." = "点按放大预览。";
+"Approximate Preview" = "近似预览";
+"Loading preview…" = "正在载入预览…";
+"Preview unavailable. You can still save this result." = "预览不可用，仍可保存这项成品。";
+"help.batch.preview" = "保存 ZIP 前点已完成项的缩略图放大检查。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示未应用 Apple 材质的近似预览。按 Esc 返回批量列表。";

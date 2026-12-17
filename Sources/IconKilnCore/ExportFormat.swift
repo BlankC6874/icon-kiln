@@ -33,19 +33,21 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     }
   }
 
-  public func write(project: IconProject, preview: Data? = nil, applePreview: AppleIconPreview? = nil, to url: URL) throws {
+  /// Static exports supply their largest PNG. Layered archives have no single rendered image.
+  @discardableResult
+  public func write(project: IconProject, preview: Data? = nil, applePreview: AppleIconPreview? = nil, to url: URL) throws -> Data? {
     if layered {
       try LayeredExport.write(project, materials: self == .materials, to: url)
-      return
+      return nil
     }
     guard let classic = ClassicExport(rawValue: rawValue) else {
       throw EditorError.message(localized("Unrecognized export format."))
     }
     if project.template == .application {
       guard project.hasVisibleLayers, let applePreview else { throw PNGError.renderFailed }
-      try classic.write(applePreview: applePreview, size: project.size, to: url)
+      return try classic.write(applePreview: applePreview, size: project.size, to: url)
     } else {
-      try classic.write(project: project, preview: preview, to: url)
+      return try classic.write(project: project, preview: preview, to: url)
     }
   }
 

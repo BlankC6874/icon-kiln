@@ -93,6 +93,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       return [
         (localized("Set up one example first"), localized("help.batch.setup")),
         (localized("Choose the batch inputs"), localized("help.batch.inputs")),
+        (localized("Preview completed icons"), localized("help.batch.preview")),
         (localized("Save completed icons and retry the rest"), localized("help.batch.retry")),
       ]
     case .finder:

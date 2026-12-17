@@ -28,6 +28,7 @@ final class BatchSession: ObservableObject {
   struct Row: Identifiable {
     let input: BatchInput
     var state = State.waiting
+    var thumbnail: Data?
     var id: UUID { input.id }
   }
 
@@ -50,6 +51,7 @@ final class BatchSession: ObservableObject {
     if let family = template.template.family, family == .document || family == .storage {
       return family.title + " · " + template.template.title
     }
+    guard template.template.family == .folder else { return template.template.title }
     let layout: String
     switch template.template {
     case .finderBadge: layout = localized("Badge")
@@ -110,6 +112,17 @@ final class BatchSession: ObservableObject {
 
   func cancel() { task?.cancel() }
 
+  // A later batch may reuse a filename. Only retrieve results by their unique row ID.
+  func preview(for id: UUID) async -> Data? {
+    guard let files, let row = rows.first(where: { $0.id == id }), row.state == .success else { return nil }
+    let data = await Task.detached(priority: .userInitiated) { [format] in
+      try? files.preview(for: row.input, format: format)
+    }.value
+    guard !Task.isCancelled, self.files === files else { return nil }
+    return data
+  }
+
+
   private func start() {
     guard let files, !running, !saving else { return }
     running = true
@@ -124,16 +137,17 @@ final class BatchSession: ObservableObject {
         let input = rows[i].input
         let remainingBytes = BatchFiles.byteLimit - bytes
         let worker = Task.detached { [template, format, fitAppIcons] in
-          try await input.write(
-            template: template, format: format, to: files.directory, fitAppIcons: fitAppIcons,
+          try await input.writeWithPreview(
+            template: template, format: format, to: files, fitAppIcons: fitAppIcons,
             remainingBytes: remainingBytes)
         }
         do {
-          let size = try await withTaskCancellationHandler(
+          let output = try await withTaskCancellationHandler(
             operation: { try await worker.value },
             onCancel: { worker.cancel() })
           // Cancellation after publication only applies to the remaining rows.
-          bytes += size
+          bytes += output.bytes
+          rows[i].thumbnail = output.thumbnail
           rows[i].state = .success
         } catch {
           rows[i].state = Task.isCancelled ? .cancelled : .failed(error.localizedDescription)

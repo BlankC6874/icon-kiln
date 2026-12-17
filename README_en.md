@@ -74,6 +74,8 @@ To keep the backup, add an app as a layer or use **Replace Artwork…**, then pr
 
 Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
 
+Before saving, click a completed thumbnail to enlarge it. Press Esc or ⌘W to return to the list. The heading shows the output filename after resolving duplicates. PNG shows the exported image. ICNS and iconset show their 1024 px member. Both layered ZIP formats use a 1024 px **Approximate Preview** without Apple materials. No extra preview files enter the archive. You can still save completed files if a preview fails.
+
 ### Layered app icons
 
 **Start with an existing app.** Drag a Mac app (`.app`) onto the canvas and select **App Icon**. The icon fits the frame proportionally and **Background** defaults to **None**. Choose **Color** under **Canvas** to set a custom background. Apple may still render a system backplate in transparent areas. To keep the original margins, turn off **Automatically fit app icons** under **Settings → Import** and drag the app onto a fresh canvas. The option is on by default. Saved projects keep their composition.
@@ -203,8 +205,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── IconKiln/                           # macOS editor interface and session state
 │   │   ├── AppIconRestoration.swift        # Verifies the destination app and restores its default icon or a project snapshot
 │   │   ├── AppSettings.swift               # Language, import and preview preferences and release checks
-│   │   ├── BatchSession.swift              # Manages the batch queue, cancellation, retries and saving results
-│   │   ├── BatchView.swift                 # Batch input selection, per-item status and save controls
+│   │   ├── BatchSession.swift              # Manages the batch queue, preview loading, cancellation, retries and saving
+│   │   ├── BatchView.swift                 # Batch inputs, status, thumbnails, enlarged previews and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
 │   │   ├── FolderLayoutExamples.swift      # Compares folder layouts, logo backgrounds and margins on the native folder icon
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
@@ -223,7 +225,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
-│       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
+│       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
 │       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
 │       ├── IconProject.swift               # Defines canvas and layers and validates, saves and restores projects
@@ -238,7 +240,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── alpha-bands-v1.iconkiln         # Archived project for original-template compatibility
 │   │   └── alpha-bands.png                 # PNG bands with transparent, translucent and opaque regions
 │   ├── IconKilnCoreTests/                  # XCTest suite for the shared image module
-│   │   ├── BatchExportTests.swift          # Tests batch ordering, naming collisions, limits and partial retry
+│   │   ├── BatchExportTests.swift          # Tests batch previews, naming collisions, limits and partial retry
 │   │   ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs

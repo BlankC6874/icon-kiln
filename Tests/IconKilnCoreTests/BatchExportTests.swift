@@ -17,6 +17,82 @@ final class BatchExportTests: XCTestCase {
       try BatchInput.plan(Array(repeating: plan[0].source, count: 33), format: .png))
   }
 
+  func testBatchPreviewsUsePublishedPixelsOrTheUnmaskedLayeredCanvas() async throws {
+    func extract(_ zip: URL, to destination: URL) throws {
+      let unzip = Process()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+      unzip.arguments = ["-q", zip.path, "-d", destination.path]
+      try unzip.run()
+      unzip.waitUntilExit()
+      XCTAssertEqual(unzip.terminationStatus, 0)
+    }
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    for format in ExportFormat.allCases {
+      let files = try BatchFiles()
+      let root = files.directory.deletingLastPathComponent()
+      let source = root.appendingPathComponent("bands.png")
+      try FileManager.default.copyItem(at: fixture, to: source)
+      var project = IconProject()
+      project.template = format.layered ? .application : .original
+      project.size = 128
+      project.layers = [try IconLayer.importing(source), IconLayer(name: "Caption", content: .text("K"))]
+      project.layers[0].scale = 0.8
+      try project.layers[0].trimTransparency()
+      project.layers[1].composerTint = Ink(225, 25, 86)
+      let input = try BatchInput.plan([source], format: format)[0]
+      let result = try await input.writeWithPreview(template: project, format: format, to: files)
+      try FileManager.default.removeItem(at: source)
+
+      let output = files.directory.appendingPathComponent(input.filename)
+      let data = try Data(contentsOf: output)
+      XCTAssertEqual(result.bytes, data.count)
+      XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: files.directory.path), [input.filename])
+      let full = try files.preview(for: input, format: format)
+      let edge = format == .png ? 128 : 1024
+      XCTAssertEqual(full, try project.render(edge: edge, layeredPreview: format.layered))
+      let thumb = try XCTUnwrap(result.thumbnail)
+      XCTAssertEqual(try Artwork.decodedImage(thumb, maximum: 96).size, CGSize(width: 96, height: 96))
+      XCTAssertEqual(thumb, try Artwork.png(Artwork.image(full, maximum: 96)))
+      switch format {
+      case .png:
+        XCTAssertEqual(full, data)
+      case .icns:
+        // The final ic10 chunk stores the 512@2x PNG verbatim.
+        XCTAssertEqual(data.suffix(full.count), full)
+      case .iconset:
+        try extract(output, to: root)
+        XCTAssertEqual(full, try Data(contentsOf: root.appendingPathComponent("Icon.iconset/icon_512x512@2x.png")))
+      case .composer, .materials:
+        // There is no Apple render for these archives. The preview must stay outside the saved ZIP.
+        let archive = root.appendingPathComponent("batch.zip")
+        try files.save(to: archive)
+        let unpacked = root.appendingPathComponent("unpacked")
+        try extract(archive, to: unpacked)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: unpacked.path), ["Icons"])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: unpacked.appendingPathComponent("Icons").path),
+                       [input.filename])
+      }
+    }
+  }
+
+  func testPreviewCacheFailureCannotInvalidatePublishedOutput() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let files = try BatchFiles()
+    let input = try BatchInput.plan([fixture], format: .icns)[0]
+    let blocked = files.directory.deletingLastPathComponent().appendingPathComponent(input.id.uuidString + ".png")
+    try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+    var project = IconProject()
+    project.template = .original
+    let result = try await input.writeWithPreview(template: project, format: .icns, to: files)
+    XCTAssertNil(result.thumbnail)
+    XCTAssertThrowsError(try files.preview(for: input, format: .icns))
+    let icon = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
+    XCTAssertEqual(result.bytes, icon.count)
+    XCTAssertTrue(icon.starts(with: Data("icns".utf8)))
+  }
+
   func testBatchReplacesOnlyVisibleImagesAndIgnoresHiddenLayersAtCapacity() async throws {
     let files = try BatchFiles()
     let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

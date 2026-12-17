@@ -468,8 +468,9 @@ final class IconProjectTests: XCTestCase {
     for size in PNGIcon.sizes {
       project.size = size
       let preview = try master.png(at: ExportFormat.png.previewEdge(pngSize: size))
-      try ExportFormat.png.write(project: project, applePreview: master, to: file)
+      let exported = try ExportFormat.png.write(project: project, applePreview: master, to: file)
       let data = try Data(contentsOf: file)
+      XCTAssertEqual(exported, data)
       XCTAssertEqual(data, preview)
       let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(Artwork.rasterSource(data), 0, nil))
       XCTAssertEqual(image.width, size)
@@ -520,8 +521,8 @@ final class IconProjectTests: XCTestCase {
     project.size = 64
     let icns = dir.appendingPathComponent("icon.icns")
     let zip = dir.appendingPathComponent("icons.zip")
-    try ExportFormat.icns.write(project: project, applePreview: master, to: icns)
-    try ExportFormat.iconset.write(project: project, applePreview: master, to: zip)
+    XCTAssertEqual(try ExportFormat.icns.write(project: project, applePreview: master, to: icns), master.png)
+    XCTAssertEqual(try ExportFormat.iconset.write(project: project, applePreview: master, to: zip), master.png)
     let converted = dir.appendingPathComponent("Converted.iconset")
     for (program, arguments) in [
       ("/usr/bin/iconutil", ["-c", "iconset", icns.path, "-o", converted.path]),

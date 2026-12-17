@@ -74,6 +74,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 按 ⇧⌘B 可以在选材前核对模版、输出尺寸和将被替换的图像层。选择 1–32 项后，队列逐项处理，重名自动追加 `-2`、`-3`。磁盘视为同名的文件也会分别保留。取消剩余任务后，已完成的成品仍可保存为 ZIP。修正原文件后可在同一窗口重试，重试沿用选材时的自动贴合设置。离开或换一批前若还有未保存的成功项，可先保存 ZIP 再继续。整批成品最多 256 MiB。
 
+保存前，点成功项的缩略图可放大检查，按 Esc 或 ⌘W 返回列表。大图上方是去重后的文件名。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示 1024 px 画布的「近似预览」，不含 Apple 材质。预览图不会额外打进 ZIP，预览不可用时仍能保存已完成的成品。
+
 ### 分层应用图标
 
 **从现有应用开始。** 把 Mac 应用（`.app`）拖到画布上，选「应用图标」。图标主体会等比放大到画框边缘，背景默认选「无色」。在「画布」里选「颜色」可自行设置底色。Apple 渲染仍可能在透明处显示系统底板。若想保留原始外边距，在「设置…」→「导入」中关闭「自动贴合应用图标」，再把应用拖到新画布上。开关默认开启，已保存的项目沿用原构图。
@@ -203,8 +205,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── IconKiln/                           # macOS 工作台界面与会话状态
 │   │   ├── AppIconRestoration.swift        # 确认目标应用身份，恢复默认图标或项目中的快照
 │   │   ├── AppSettings.swift               # 语言、导入和预览偏好及正式版本检查
-│   │   ├── BatchSession.swift              # 管理批量队列、取消、重试和结果保存
-│   │   ├── BatchView.swift                 # 批量素材选择、逐项状态和保存界面
+│   │   ├── BatchSession.swift              # 管理批量队列、预览读取、取消、重试和保存
+│   │   ├── BatchView.swift                 # 批量素材选择、逐项状态、缩略图、放大预览和保存界面
 │   │   ├── EditorSession.swift             # 管理导入、图层编辑、预览、撤销及保存
 │   │   ├── FolderLayoutExamples.swift      # 用本机文件夹底图对照构图、标志背景与留白
 │   │   ├── HelpGuide.swift                 # 提供帮助菜单、主题导航与离线搜索窗口
@@ -223,7 +225,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── AppIconBackup.swift             # 保存首次导入的图标和应用信息，核对尺寸与校验值
 │       ├── AppleIconPreview.swift          # 查找可用的 Icon Composer 并渲染当前分层作品
 │       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
-│       ├── BatchExport.swift               # 规划批量文件名、替换模板素材并归档成品
+│       ├── BatchExport.swift               # 规划批量文件名、替换模版素材、生成预览并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器
 │       ├── IconProject.swift               # 定义画布和图层，校验、保存及恢复项目
@@ -238,7 +240,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── alpha-bands-v1.iconkiln         # 用于原图构图兼容性验收的旧版项目
 │   │   └── alpha-bands.png                 # 含全透明、半透明与不透明区域的 PNG 色块
 │   ├── IconKilnCoreTests/                  # 共享图像模块的 XCTest 测试集
-│   │   ├── BatchExportTests.swift          # 验证批量排序、重名、数量限制与部分重试
+│   │   ├── BatchExportTests.swift          # 验证批量预览、重名、数量限制与部分重试
 │   │   ├── IconProjectTests.swift          # 验证项目往返、素材导入、编辑与小尺寸图标
 │   │   ├── LayeredExportTests.swift        # 核对分层素材与 Apple 渲染异常恢复
 │   │   └── PNGIconTests.swift              # 检查各尺寸的透明度及非法或超限输入

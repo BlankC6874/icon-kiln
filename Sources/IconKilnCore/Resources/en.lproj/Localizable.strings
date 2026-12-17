@@ -340,3 +340,12 @@
 "Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "Fit the layer to its nontransparent pixels. The project keeps the original artwork.";
 "No transparent margins to trim. The original bounds are unchanged." = "No transparent margins to trim. The original bounds are unchanged.";
 "help.layers.trim" = "Select a PNG or static SVG and click Trim Transparent Edges. Only fully transparent outer rows and columns are removed. Click Restore Original Bounds to bring them back. Replacing trimmed artwork measures the new image again. Mac apps keep their own fitting rules.";
+
+"Preview completed icons" = "Preview completed icons";
+"Preview %@" = "Preview %@";
+"Close Preview" = "Close Preview";
+"Click to enlarge the preview." = "Click to enlarge the preview.";
+"Approximate Preview" = "Approximate Preview";
+"Loading preview…" = "Loading preview…";
+"Preview unavailable. You can still save this result." = "Preview unavailable. You can still save this result.";
+"help.batch.preview" = "Click a completed thumbnail before saving the ZIP. PNG shows the exported size. ICNS and iconset show the 1024 px image. Both layered ZIP formats show an approximate composite without Apple materials. Press Esc to return to the batch.";
