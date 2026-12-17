@@ -871,7 +871,7 @@ private struct EditorView: View {
             Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
           }
           Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
-            .foregroundStyle(layer.isVisible ? Color.primary : Color.secondary)
+            .foregroundStyle(.primary)
           if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
