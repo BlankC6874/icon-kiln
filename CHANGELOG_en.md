@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Center the title and navigation in both READMEs · ac549da
+
+### Changes
+
+The Icon Kiln title and the language and changelog navigation now align with the centered icon in the [Chinese README](README.md) and [English README](README_en.md).
+
+### Verification
+
+The GitHub Markdown API preserved center alignment on both level-one headings and navigation rows. The text and all four link destinations stayed the same. Only lines 3 and 5 changed in each README. All 14 tests in `npm test`, `npm run check:readme` and `git diff --check` passed.
+
 ## 2026-12-17 · Verify the 1.0.4 release and advance the test archive · 19eb6bb
 
 ### Changes

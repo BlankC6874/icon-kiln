@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 居中双语 README 标题与导航 · ac549da
+
+### 工作内容
+
+[中文 README](README.md) 和[英文 README](README_en.md) 中的 Icon Kiln 标题、语言和变更日志导航与上方图标居中对齐。
+
+### 验证
+
+用 GitHub Markdown API 渲染两版页首，确认一级标题和导航均保留居中属性，文字与四个链接目标不变。逐行比对两版 README，只有第 3 和第 5 行有变化。`npm test` 的 14 项测试、`npm run check:readme` 和 `git diff --check` 均通过。
+
 ## 2026-12-17 · 核对 1.0.4 发布文件并推进验收归档 · 19eb6bb
 
 ### 工作内容
