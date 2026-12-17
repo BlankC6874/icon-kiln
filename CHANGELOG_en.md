@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Label preview modes and keep app icon previews on a checkerboard · 41b9edf
+
+### Changes
+
+After import, [Preview Mode](Sources/IconKiln/IconKilnApp.swift) offers **Single Size** and **Multiple Sizes** above the canvas. Single Size replaces Edit and still supports dragging layers. [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) uses a fixed checkerboard for App Icon and keeps the zoom controls. Other templates retain their choice of checkerboard, light or dark when switching templates. Updated the [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and `bash Scripts/PackageMacOS.sh` verified the archive. Opened a two-layer project and separately imported a transparent PNG in the extracted app. Checked both languages, a 650-point window and 1×, 2× and 4× zoom. After switching from light or dark backgrounds, all five App Icon samples matched the initial checkerboard preview pixel for pixel. The two 1024 px PNG exports were byte-identical. Checked accessibility labels and menu navigation by keyboard without a full VoiceOver walkthrough.
+
 ## 2026-12-17 · Use one Style label across all four templates · 990b5c3
 
 ### Changes
