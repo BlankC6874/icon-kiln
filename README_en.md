@@ -1,8 +1,8 @@
 <p align="center"><img src="macos/app-icon.png" width="128" height="128" alt="Icon Kiln app icon"></p>
 
-# Icon Kiln
+<h1 align="center">Icon Kiln</h1>
 
-[简体中文](README.md) · English · [Changelog](CHANGELOG_en.md)
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a></p>
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 

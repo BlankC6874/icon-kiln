@@ -129,7 +129,11 @@ struct MultiSizePreview: View {
     }
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isImage)
-    .accessibilityLabel(localized("Icon Preview"))
-    .accessibilityValue((description + ["\(tile.edge) px"]).joined(separator: " · "))
+    .accessibilityLabel(iconPreviewLabel((description + ["\(tile.edge) px"]).joined(separator: " · ")))
   }
+}
+
+// VoiceOver reads an image's label but can skip its separate accessibility value.
+func iconPreviewLabel(_ details: String) -> String {
+  localized("Icon Preview") + " · " + details
 }

@@ -207,9 +207,14 @@ private struct DisabledCropToggle: View {
   }
 }
 
+func adjustmentPercentage(_ value: Double, locale: Locale) -> String {
+  value.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+}
+
 private struct EditorView: View {
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.locale) private var locale
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   let previewPNGAtActualSize: Bool
@@ -495,8 +500,9 @@ private struct EditorView: View {
           .overlay(Rectangle().stroke(.separator, lineWidth: 1))
           .accessibilityElement(children: .ignore)
           .accessibilityAddTraits(.isImage)
-          .accessibilityLabel(localized("Icon Preview"))
-          .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
+          .accessibilityLabel(
+            iconPreviewLabel(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
+          )
           .gesture(
             DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
               guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
@@ -959,13 +965,17 @@ private struct EditorView: View {
   private func adjustment(_ name: String, _ value: Binding<Double>, _ range: ClosedRange<Double>)
     -> some View
   {
-    VStack(spacing: 2) {
+    // VoiceOver otherwise reports the thumb position within the range, e.g. 23% at 100% scale.
+    let percentage = Text(verbatim: adjustmentPercentage(value.wrappedValue, locale: locale))
+    return VStack(spacing: 2) {
       HStack {
         Text(name)
         Spacer()
-        Text(value.wrappedValue, format: .percent.precision(.fractionLength(0))).monospacedDigit()
+        percentage.monospacedDigit()
       }
-      Slider(value: value, in: range, onEditingChanged: session.groupEdits).accessibilityLabel(name)
+      Slider(value: value, in: range, onEditingChanged: session.groupEdits)
+        .accessibilityLabel(name)
+        .accessibilityValue(percentage)
     }
   }
 }

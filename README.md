@@ -1,8 +1,8 @@
 <p align="center"><img src="macos/app-icon.png" width="128" height="128" alt="Icon Kiln 应用图标"></p>
 
-# Icon Kiln
+<h1 align="center">Icon Kiln</h1>
 
-简体中文 · [English](README_en.md) · [变更日志](CHANGELOG.md)
+<p align="center">简体中文 · <a href="README_en.md">English</a> · <a href="CHANGELOG.md">变更日志</a></p>
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 

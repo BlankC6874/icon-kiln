@@ -5,6 +5,18 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testInspectorPercentagesUseTheActualAdjustmentValue() {
+    for language in ["zh-Hans", "en"] {
+      let locale = Locale(identifier: language)
+      for (value, expected) in [
+        (1.0, "100%"), (1.195, "120%"), (4.0, "400%"), (0.1, "10%"),
+        (-0.25, "-25%"), (0.0, "0%"), (0.4, "40%"), (0.75, "75%"),
+      ] {
+        XCTAssertEqual(adjustmentPercentage(value, locale: locale), expected, "\(language) at \(value)")
+      }
+    }
+  }
+
   @MainActor
   func testTrimIsOneReversibleEditAndDoesNotOverwriteNewerArtwork() async throws {
     let session = EditorSession()
