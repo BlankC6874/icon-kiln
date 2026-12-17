@@ -1,10 +1,10 @@
 import Foundation
 
 extension IconProject {
-  /// Batch inputs replace the first image in the back-to-front layer order.
+  /// Batch inputs replace the first visible image in the back-to-front layer order.
   public var batchImageIndex: Int? {
     layers.firstIndex { layer in
-      if case .image = layer.content { return true }
+      if case .image = layer.content { return layer.isVisible }
       return false
     }
   }
@@ -42,6 +42,8 @@ public struct BatchInput: Identifiable, Sendable {
   ) async throws -> Int {
     try Task.checkCancellation()
     var project = template
+    // Hidden originals remain in the editor and do not consume the batch's layer or byte budget.
+    project.layers.removeAll { !$0.isVisible }
     if let index = project.batchImageIndex {
       try project.layers[index].replaceImage(from: source, fitAppIcons: fitAppIcons)
     } else {

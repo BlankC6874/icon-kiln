@@ -194,6 +194,38 @@ final class LayeredExportTests: XCTestCase {
     }
   }
 
+  func testHiddenLayersExcludedFromBothLayerArchivesAndApproximation() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let back = IconLayer(name: "Back", content: .text("A"))
+    let front = IconLayer(name: "重命名", content: .text("B"))
+    var hidden = IconLayer(name: "Hidden", content: .image(
+      Data("<svg width='128' height='128'><rect width='128' height='128'/></svg>".utf8)))
+    hidden.isVisible = false
+    var project = IconProject()
+    project.template = .application
+    project.layers = [back, front]
+    let expected = try project.render(edge: 128, layeredPreview: true)
+    project.layers.insert(hidden, at: 1)
+    XCTAssertEqual(try project.render(edge: 128, layeredPreview: true), expected)
+    for format in [ExportFormat.composer, .materials] {
+      let archive = root.appendingPathComponent("\(format).zip")
+      try format.write(project: project, to: archive)
+      try extract(archive, to: root)
+      let contents = root.appendingPathComponent(format == .composer ? "AppIcon.icon" : "Icon-Layers")
+      let manifest = contents.appendingPathComponent(format == .composer ? "icon.json" : "layers.json")
+      let object = try JSONSerialization.jsonObject(with: Data(contentsOf: manifest))
+      let json = try XCTUnwrap(object as? [String: Any])
+      let group = (json["groups"] as? [[String: Any]])?.first ?? json
+      let layers = try XCTUnwrap(group["layers"] as? [[String: Any]])
+      XCTAssertEqual(layers.map { $0["name"] as? String }, [front.name, back.name])
+      let assets = try FileManager.default.contentsOfDirectory(atPath: contents.appendingPathComponent("Assets").path)
+      XCTAssertEqual(assets.sorted(), ["layer-01.png", "layer-02.png"])
+      XCTAssertFalse(FileManager.default.fileExists(atPath: contents.appendingPathComponent("Sources").path))
+    }
+  }
+
   func testSeparateTransformedAssetsAndOriginalSources() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

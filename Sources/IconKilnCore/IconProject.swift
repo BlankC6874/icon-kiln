@@ -57,9 +57,15 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     case image(Data)
     case text(String)
   }
-  public let id: UUID
+  public private(set) var id: UUID
   public var name: String
   public var content: Content
+  // Omit the key for visible layers so showing a layer restores its legacy encoding.
+  private var hidden: Bool?
+  public var isVisible: Bool {
+    get { hidden != true }
+    set { hidden = newValue ? nil : true }
+  }
   // Only the App Icon canvas uses this crop. Keep the complete PNG as the source.
   var appIconBounds: CGRect?
   public var scale = 1.0
@@ -74,6 +80,13 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     self.name = name
     self.content = content
   }
+
+  public func duplicated() -> Self {
+    var copy = self
+    copy.id = UUID()
+    return copy
+  }
+
   public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
 
   public static func importing(_ url: URL, fitAppIcons: Bool = true) throws -> Self {
@@ -150,7 +163,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     didSet { updateFileVersion() }
   }
   public var hasAppBackground: Bool {
-    get { appBackgroundChoice ?? !layers.contains { $0.appIconBounds != nil } }
+    get { appBackgroundChoice ?? !layers.contains { $0.isVisible && $0.appIconBounds != nil } }
     set { appBackgroundChoice = newValue }
   }
   public var appBackgroundColor: Ink {
@@ -166,6 +179,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var layers: [IconLayer] = [] {
     didSet { updateFileVersion() }
   }
+  public var hasVisibleLayers: Bool { layers.contains(where: \.isVisible) }
   private var backups: AppIconBackups?
   public var appIconBackups: [AppIconBackup] { backups?.entries ?? [] }
   public init() {}
@@ -200,12 +214,23 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...3
+  private static let fileVersions = 1...4
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
+  private var needsVersion4: Bool { layers.contains { !$0.isVisible } }
+
+  private func validateFileVersion() throws {
+    guard Self.fileVersions.contains(version), (version == 4) == needsVersion4,
+      version == 4 || (version == 3) == (backups != nil)
+    else { throw EditorError.message(localized("This project version is not supported.")) }
+  }
 
   private mutating func updateFileVersion() {
     guard Self.fileVersions.contains(version) else { return }
+    if needsVersion4 {
+      version = 4
+      return
+    }
     if backups != nil {
       version = 3
       return
@@ -217,9 +242,7 @@ public struct IconProject: Codable, Equatable, Sendable {
   }
 
   public func validated(checkImages: Bool = false) throws {
-    guard Self.fileVersions.contains(version), (version == 3) == (backups != nil) else {
-      throw EditorError.message(localized("This project version is not supported."))
-    }
+    try validateFileVersion()
     guard layers.count <= Self.layerLimit, Set(layers.map(\.id)).count == layers.count,
       [26, 27].contains(generation), PNGIcon.sizes.contains(size), (0...0.4).contains(padding)
     else {
@@ -283,13 +306,13 @@ public struct IconProject: Codable, Equatable, Sendable {
       throw unreadable
     }
     // Check the stored version before any migration can update it.
-    guard (project.version == 3) == (project.backups != nil),
-      project.version == 3 || data.count <= legacyFileLimit
+    try project.validateFileVersion()
+    guard project.backups != nil || data.count <= legacyFileLimit
     else { throw EditorError.message(localized("Invalid app icon backup.")) }
     // Earlier projects identified the app canvas by its layered export format.
     if project.exportFormat?.layered == true { project.template = .application }
     // Older app projects stored a chosen color without a separate fill setting.
-    if project.template == .application, project.appBackgroundChoice == nil,
+    if project.version < 4, project.template == .application, project.appBackgroundChoice == nil,
       project.background != defaultBackground, project.hasAppBackground {
       project.hasAppBackground = true
     }

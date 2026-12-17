@@ -64,6 +64,14 @@ struct IconKilnApp: App {
               .keyboardShortcut("c", modifiers: [.command, .shift])
               .disabled(editorActions?.copyIcon == nil || session.busy)
             Divider()
+            Button(session.layer?.isVisible == false ? localized("Show Layer") : localized("Hide Layer")) {
+              if let id = session.selected { session.toggleVisibility(of: id) }
+            }.disabled(session.busy || session.layer == nil)
+            Button(localized("Duplicate Layer"), action: session.duplicateSelectedLayer)
+              .keyboardShortcut("d").disabled(!session.canDuplicate)
+            Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
+              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(session.busy || session.layer == nil)
+            Divider()
             Button(localized("Select Previous Layer")) { session.selectRelative(1) }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.project.layers.isEmpty)
@@ -156,6 +164,7 @@ private final class EditorLifecycle: NSObject, NSApplicationDelegate {
 private struct EditorActions: FocusedValueKey {
   typealias Value = EditorActions
   let addText: () -> Void
+  let renameLayer: () -> Void
   let openBatch: () -> Void
   let copyIcon: (() -> Void)?
   let export: (() -> Void)?
@@ -207,6 +216,8 @@ private struct EditorView: View {
   @State private var isTargeted = false
   @State private var showingSizes = false
   @State private var textDraft = ""
+  @State private var renaming: IconLayer?
+  @State private var nameDraft = ""
   @State private var textSheet = false
   @State private var batchSheet = false
   @State private var confirmClear = false
@@ -246,15 +257,17 @@ private struct EditorView: View {
     let request = AppleRequest(
       project: TemplateBrowser.composition(session.project), generation: session.project.generation,
       appearance: session.project.appearance, documentID: session.documentID, attempt: renderAttempt)
-    let hasArtwork = !request.project.layers.isEmpty
-    let apple = hasArtwork && renderedRequest?.documentID == request.documentID ? applePreview : nil
+    let hasArtwork = request.project.hasVisibleLayers
+    let mayRetain = hasArtwork && renderedRequest?.documentID == request.documentID
+      && renderedRequest?.project.visibleLayerIDs == request.project.visibleLayerIDs
+    let apple = mayRetain ? applePreview : nil
     let current = renderedRequest == request
     let requiresAppleImage = session.project.template == .application && !session.format.layered
     let edge = session.format.previewEdge(pngSize: session.project.size)
     let pngRequest = requiresAppleImage && edge < IconProject.canvasEdge && apple != nil
       ? renderedRequest.map { PNGRequest(master: $0, edge: edge) } : nil
     let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
-    let retainedPNG = resizedPNG?.request.master.documentID == request.documentID ? resizedPNG?.data : nil
+    let retainedPNG = resizedPNG?.request.master == renderedRequest ? resizedPNG?.data : nil
     let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
     let revision = session.revision
     let exportImage = current && sizeReady ? apple : nil
@@ -311,8 +324,10 @@ private struct EditorView: View {
       }.padding(12)
     }
     .frame(minWidth: 650, minHeight: 470)
-    .focusedSceneValue(\.editorActions, textSheet || batchSheet ? nil : EditorActions(
-      addText: { editText(nil) }, openBatch: { batchSheet = true },
+    .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil ? nil : EditorActions(
+      addText: { editText(nil) },
+      renameLayer: { if let layer = session.layer { beginRename(layer) } },
+      openBatch: { batchSheet = true },
       copyIcon: canCopy ? copyIcon : nil, export: canExport ? export : nil))
     .background(EditorToolbarConfiguration(session: session))
     .onChange(of: session.status) { _, message in
@@ -339,7 +354,7 @@ private struct EditorView: View {
     }
     .task(id: request) {
       failedRequest = nil
-      if !hasArtwork || renderedRequest?.documentID != request.documentID {
+      if !mayRetain {
         applePreview = nil
         renderedRequest = nil
       }
@@ -400,6 +415,20 @@ private struct EditorView: View {
     .sheet(isPresented: $batchSheet) {
       BatchView(batch: BatchSession(template: session.project, format: session.format))
     }
+    .sheet(item: $renaming) { layer in
+      VStack(alignment: .leading, spacing: 14) {
+        Text(localized("Rename Layer")).font(.headline)
+        TextField(localized("Layer Name"), text: $nameDraft)
+        HStack {
+          Spacer()
+          Button(localized("Cancel")) { renaming = nil }.keyboardShortcut(.cancelAction)
+          Button(localized("Rename")) {
+            session.rename(layer.id, to: nameDraft)
+            renaming = nil
+          }.keyboardShortcut(.defaultAction).disabled(EditorSession.layerName(nameDraft) == nil)
+        }
+      }.padding(20).frame(width: 340)
+    }
     .sheet(isPresented: $textSheet) {
       VStack(alignment: .leading, spacing: 16) {
         Text(localized("Text and Emoji")).font(.headline)
@@ -411,7 +440,7 @@ private struct EditorView: View {
             if let id = editingText {
               session.selected = id
               session.editLayer {
-                $0.name = textDraft
+                if $0.content == .text($0.name) { $0.name = textDraft }
                 $0.content = .text(textDraft)
               }
             } else {
@@ -447,7 +476,7 @@ private struct EditorView: View {
   private func previewPane(
     canvasWidth: CGFloat, imageData: Data?, apple: AppleIconPreview?, isCurrent: Bool, failure: String?
   ) -> some View {
-    let hasArtwork = !session.project.layers.isEmpty
+    let hasArtwork = session.project.hasVisibleLayers
     let showsAppleStatus = hasArtwork && session.project.template == .application
     let fixedEdge = hasArtwork && !showingSizes
       ? session.fixedPNGPreviewEdge(displayScale: displayScale, enabled: previewPNGAtActualSize) : nil
@@ -470,7 +499,7 @@ private struct EditorView: View {
           .accessibilityValue(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           .gesture(
             DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
-              guard let layer = session.layer, edge > 0, !session.busy else { return }
+              guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
               if dragOrigin == nil {
                 dragOrigin = CGPoint(x: layer.x, y: layer.y)
                 session.groupEdits(true)
@@ -510,6 +539,9 @@ private struct EditorView: View {
         } else {
           ProgressView(session.project.template == .application ? localized("Generating Apple preview…") : localized("Generating preview…"))
         }
+      } else if !session.project.layers.isEmpty {
+        Label(localized("All layers are hidden. Show a layer to preview and export."), systemImage: "eye.slash")
+          .multilineTextAlignment(.center)
       } else {
         VStack(spacing: 10) {
           if let icon = session.project.template.systemIcon,
@@ -724,6 +756,8 @@ private struct EditorView: View {
       HStack {
         Text(localized("Layers")).font(.headline)
         Spacer()
+        Button(localized("Duplicate Layer"), systemImage: "plus.square.on.square", action: session.duplicateSelectedLayer)
+          .labelStyle(.iconOnly).disabled(!session.canDuplicate).help(localized("Duplicate Layer"))
         Button(localized("Add Text…")) { editText(nil) }
           .disabled(session.project.layers.count >= IconProject.layerLimit)
       }
@@ -750,8 +784,7 @@ private struct EditorView: View {
         } else {
           Button(localized("Replace Artwork…"), action: session.chooseReplacement)
             .help(localized("Replace the artwork and keep this layer’s settings."))
-          if session.project.template == .application
-            || ![.finderCover, .documentCover].contains(session.project.template)
+          if layer.isVisible && ![.finderCover, .documentCover].contains(session.project.template)
           {
             let available = session.cropAvailability[layer.id]
             if available == true {
@@ -821,32 +854,60 @@ private struct EditorView: View {
   }
 
   private func layerRow(_ layer: IconLayer) -> some View {
-    Button {
-      session.selected = layer.id
-    } label: {
-      HStack {
-        if session.project.layers.count > 1 {
-          Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
+    let selected = session.selected == layer.id
+    let action = layer.isVisible ? localized("Hide Layer") : localized("Show Layer")
+    return HStack(spacing: 4) {
+      Button {
+        session.selected = layer.id
+      } label: {
+        HStack {
+          if session.project.layers.count > 1 {
+            Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
+          }
+          Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
+            .foregroundStyle(layer.isVisible ? Color.primary : Color.secondary)
+          if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
         }
-        Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
-        if session.selected == layer.id {
-          Image(systemName: "checkmark").accessibilityHidden(true)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
       }
-      .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-      .contentShape(Rectangle())
-      .background(
-        session.selected == layer.id ? Color.accentColor.opacity(0.18) : .clear,
-        in: RoundedRectangle(cornerRadius: 5))
-      .overlay {
-        if session.selected == layer.id && contrast == .increased {
-          RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
-        }
+      .buttonStyle(.plain)
+      .accessibilityAddTraits(selected ? .isSelected : [])
+      .accessibilityValue(layer.isVisible ? localized("Visible") : localized("Hidden"))
+      .simultaneousGesture(TapGesture(count: 2).onEnded { beginRename(layer) })
+      .contextMenu {
+        Button(localized("Rename Layer…")) { beginRename(layer) }
+        Button(localized("Duplicate Layer")) {
+          session.selected = layer.id
+          session.duplicateSelectedLayer()
+        }.disabled(session.project.layers.count >= IconProject.layerLimit)
       }
-    }.buttonStyle(.plain).accessibilityAddTraits(
-      session.selected == layer.id ? .isSelected : [])
-      .padding(.vertical, 4)
-      .modifier(LayerReordering(session: session, layer: layer.id))
+      Button {
+        session.toggleVisibility(of: layer.id)
+      } label: {
+        Image(systemName: layer.isVisible ? "eye" : "eye.slash")
+          .frame(width: 26, height: 26).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .help(action)
+      .accessibilityLabel(action + " · " + layer.name)
+    }
+    .padding(.horizontal, 6)
+    .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+    .overlay {
+      if selected && contrast == .increased {
+        RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
+      }
+    }
+    .padding(.vertical, 4)
+    .modifier(LayerReordering(session: session, layer: layer.id))
+  }
+
+  private func beginRename(_ layer: IconLayer) {
+    session.selected = layer.id
+    nameDraft = layer.name
+    renaming = layer
   }
 
   private func editText(_ existing: String?) {

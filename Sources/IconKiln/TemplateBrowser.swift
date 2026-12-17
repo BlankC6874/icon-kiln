@@ -52,7 +52,7 @@ struct TemplateBrowser: View {
       }
     }
     .task(id: snapshot) {
-      guard !snapshot.layers.isEmpty else {
+      guard snapshot.hasVisibleLayers else {
         renderedProject = nil
         thumbnails = [:]
         return

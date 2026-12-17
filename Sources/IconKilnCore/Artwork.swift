@@ -273,7 +273,7 @@ extension IconProject {
       frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
-    for layer in layers {
+    for layer in layers where layer.isVisible {
       try Task.checkCancellation()
       ctx.saveGState()
       ctx.clip(to: area)

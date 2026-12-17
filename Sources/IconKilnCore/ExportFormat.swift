@@ -42,7 +42,7 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
       throw EditorError.message(localized("Unrecognized export format."))
     }
     if project.template == .application {
-      guard let applePreview else { throw PNGError.renderFailed }
+      guard project.hasVisibleLayers, let applePreview else { throw PNGError.renderFailed }
       try classic.write(applePreview: applePreview, size: project.size, to: url)
     } else {
       try classic.write(project: project, preview: preview, to: url)

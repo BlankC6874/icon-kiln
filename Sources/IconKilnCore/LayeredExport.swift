@@ -22,12 +22,13 @@ enum LayeredExport {
   }
 
   static func writeDirectory(_ project: IconProject, materials: Bool, to root: URL) throws {
+    guard project.hasVisibleLayers else { throw PNGError.renderFailed }
     let manager = FileManager.default
     let assets = root.appendingPathComponent("Assets")
     try manager.createDirectory(at: assets, withIntermediateDirectories: true)
     var layers: [[String: Any]] = []
     var parameters: [[String: Any]] = []
-    for (index, layer) in project.layers.reversed().enumerated() {
+    for (index, layer) in project.layers.reversed().filter(\.isVisible).enumerated() {
       try Task.checkCancellation()
       let stem = String(format: "layer-%02d", index + 1)
       let image = try asset(for: layer, project: project)

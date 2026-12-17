@@ -3,6 +3,10 @@ import IconKilnCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+extension IconProject {
+  var visibleLayerIDs: Set<UUID> { Set(layers.filter(\.isVisible).map(\.id)) }
+}
+
 private actor PreviewRenderer {
   func render(_ project: IconProject, edge: Int) throws -> (png: Data, crop: [UUID: Bool]) {
     try Task.checkCancellation()
@@ -22,7 +26,7 @@ final class EditorSession: ObservableObject {
   // the last layer of a real document still leaves work the user can recover.
   var needsSaveConfirmation: Bool {
     hasUnsavedChanges && (hasProjectContent || !savedProject.layers.isEmpty || !savedProject.appIconBackups.isEmpty
-      || previous.contains { !$0.layers.isEmpty })
+      || previous.contains { !$0.project.layers.isEmpty })
   }
   private(set) var restarting = false
   struct ProjectRequest {
@@ -103,8 +107,9 @@ final class EditorSession: ObservableObject {
     }
   }
   @Published private(set) var revision = 0
-  private var previous: [IconProject] = []
-  private var next: [IconProject] = []
+  private typealias HistoryEntry = (project: IconProject, selected: UUID?)
+  private var previous: [HistoryEntry] = []
+  private var next: [HistoryEntry] = []
   private var gestureStart: IconProject?
   private let renderer = PreviewRenderer()
   private var rendering: Task<Void, Never>?
@@ -128,6 +133,34 @@ final class EditorSession: ObservableObject {
   func editLayer(_ change: (inout IconLayer) -> Void) {
     guard let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
     edit { change(&$0.layers[index]) }
+  }
+
+  func toggleVisibility(of id: UUID) {
+    guard !busy, let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    edit { $0.layers[index].isVisible.toggle() }
+  }
+
+  var canDuplicate: Bool { !busy && layer != nil && project.layers.count < IconProject.layerLimit }
+
+  func duplicateSelectedLayer() {
+    guard canDuplicate, let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
+    var copy = project.layers[index].duplicated()
+    let name = localized("\(copy.name) copy")
+    if name.utf8.count <= 1024 { copy.name = name }
+    edit { $0.layers.insert(copy, at: index + 1) }
+    if project.layers.contains(where: { $0.id == copy.id }) { selected = copy.id }
+  }
+
+  static func layerName(_ draft: String) -> String? {
+    let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !name.isEmpty, name.utf8.count <= 1024, !name.contains(where: \.isNewline) else { return nil }
+    return name
+  }
+
+  func rename(_ id: UUID, to draft: String) {
+    guard !busy, let name = Self.layerName(draft),
+      let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    edit { $0.layers[index].name = name }
   }
 
   var canResetTransform: Bool {
@@ -155,7 +188,7 @@ final class EditorSession: ObservableObject {
   }
 
   private func remember(_ state: IconProject) {
-    previous.append(state)
+    previous.append((state, selected))
     if previous.count > 12 { previous.removeFirst() }
   }
 
@@ -181,18 +214,20 @@ final class EditorSession: ObservableObject {
 
   func undo() {
     guard canUndo, let state = previous.popLast() else { return }
-    next.append(project)
-    apply(state)
+    next.append((project, selected))
+    selected = state.selected
+    apply(state.project)
   }
 
   func redo() {
     guard canRedo, let state = next.popLast() else { return }
     remember(project)
-    apply(state)
+    selected = state.selected
+    apply(state.project)
   }
 
   private func apply(_ state: IconProject) {
-    if state.template != project.template { preview = nil }
+    if state.template != project.template || state.visibleLayerIDs != project.visibleLayerIDs { preview = nil }
     if state.template != project.template
       || state.layers.map(\.content) != project.layers.map(\.content)
     {
@@ -208,8 +243,9 @@ final class EditorSession: ObservableObject {
     rendering?.cancel()
     ready = false
     status = ""
-    guard !state.layers.isEmpty else {
+    guard state.hasVisibleLayers else {
       preview = nil
+      cropAvailability = [:]
       return
     }
     let previewStatus = localized("Generating preview…")

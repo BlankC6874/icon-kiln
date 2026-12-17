@@ -16,7 +16,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.3 (build 5). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
+**Project compatibility.** Hidden layers require format v4 and a v4-capable build of 1.0.4 or later. All layers in older projects start visible. Show all layers and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -37,9 +37,11 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 | A transparent PNG | Choose a template, arrange the layers, then select PNG and 64, 128, 256, 512 or 1024 px. The preview and saved image use the selected size. |
 | A multi-size Finder icon | Choose ICNS for one file, or iconset ZIP for ten PNGs with standard filenames. Both formats contain ten images ranging from 16 to 1024 px. The canvas shows the largest image. |
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
-| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the bottom image layer while keeping the text, overlays and composition. |
+| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the lowest visible image layer or adds a new bottom layer while keeping the text, overlays and composition. |
 
 ### Editing and previewing
+
+**Manage layers.** Click the eye beside a layer to hide or show it. Hidden layers stay in the project and count toward its limits. Previews, copying, batch jobs and exports skip them, including the original assets in layered ZIPs. Show at least one layer to preview and export the canvas. Press ⌘D to create an independently editable copy directly above the selection with the same visibility and settings. Double-click a name or press ⇧⌘R to rename the layer without changing its text. These commands are also available under **Edit**.
 
 **Reorder layers.** The top layer appears in front. Drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.
 

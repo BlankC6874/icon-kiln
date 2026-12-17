@@ -17,6 +17,31 @@ final class BatchExportTests: XCTestCase {
       try BatchInput.plan(Array(repeating: plan[0].source, count: 33), format: .png))
   }
 
+  func testBatchReplacesOnlyVisibleImagesAndIgnoresHiddenLayersAtCapacity() async throws {
+    let files = try BatchFiles()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let inputs = try BatchInput.plan([fixture, fixture], format: .png)
+    var project = IconProject()
+    project.template = .original
+    let image = try IconLayer.importing(fixture)
+    project.layers = [image]
+    let expected = try project.render(edge: project.size)
+    var hidden = image.duplicated()
+    hidden.isVisible = false
+    hidden.opacity = 0.1
+    project.layers = (0..<IconProject.layerLimit).map { _ in hidden.duplicated() }
+    XCTAssertNil(project.batchImageIndex)
+    _ = try await inputs[0].write(template: project, format: .png, to: files.directory)
+    XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(inputs[0].filename)), expected)
+    project.layers[3] = image
+    project.layers[3].scale = 0.7
+    XCTAssertEqual(project.batchImageIndex, 3)
+    _ = try await inputs[1].write(template: project, format: .png, to: files.directory)
+    XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(inputs[1].filename)),
+                   try project.render(edge: project.size))
+  }
+
   func testBatchUsesEachInputsOwnAppIconBounds() async throws {
     let files = try BatchFiles()
     let app = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")

@@ -14,6 +14,7 @@ public enum ClassicExport: String, Sendable {
   ]
 
   public func write(project: IconProject, preview: Data? = nil, to url: URL) throws {
+    guard project.layers.isEmpty || project.hasVisibleLayers else { throw PNGError.renderFailed }
     try write(size: project.size, to: url) { edge in
       // The editor's PNG preview is already the exact single-image output.
       // Each multi-size member is drawn from the composition at its own edge.

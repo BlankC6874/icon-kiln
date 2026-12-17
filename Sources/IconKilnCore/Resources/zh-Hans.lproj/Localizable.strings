@@ -244,7 +244,7 @@
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。无论预览时选了哪种外观，导出的 .icon 都是同一份设计，系统用它生成默认、深色和单色图标。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";
 "help.batch.setup" = "先导入一张照片，在上方加一层文字。在工作台调好模版和导出格式。例如选 PNG 和 256 px，就能批量得到一组 256 像素、都带相同文字的图标。";
-"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和要替换的图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的底部图像层，沿用它的位置与缩放。画布上没有图像层时，每项素材会成为新的底层。";
+"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和要替换的图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的最底部的可见图像层，沿用它的位置与缩放。画布上没有可见图像层时，每项素材会成为新的底层。";
 "help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
 "One camera logo, three source images" = "同一个相机标志，三种原图效果";
@@ -265,7 +265,7 @@
 "PNG · %lld px" = "PNG · %lld px";
 "%@ · 10 images (16–1024 px)" = "%@ · 含 10 张图像（16–1024 px）";
 "%@ · 1024 × 1024 px canvas" = "%@ · 1024 × 1024 px 画布";
-"None. Each image becomes a new bottom layer." = "无图片层，每张图片将放在最底层。";
+"None. Each image becomes a new bottom layer." = "无可见图片层，每张图片将放在最底层。";
 "Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB." = "每个文件生成一个图标，其他图层保持不变。每批最多选择 32 个文件，导出文件合计不能超过 256 MiB。";
 " · Click Save ZIP… to save the icons" = " · 点「保存 ZIP…」保存图标";
 "Save completed icons before continuing?" = "继续前保存已完成的图标？";
@@ -320,3 +320,17 @@
 "restore.keepBackup" = "保存项目可保留首次导入的图标。删除或替换图层后，备份仍随项目保存。";
 "help.finder.restoreDefault" = "在「文件」→「恢复应用图标」中选「恢复应用默认图标…」。选择可写的 .app，核对路径再点「恢复」。这会移除 Finder 自定义图标，显示当前版本自带的图标，无需项目。画布撤销不影响 Finder。";
 "help.finder.restoreImported" = "添加或替换图层时选择 .app，再按 ⇧⌘S 保存项目。即使删除图层，也会保留首次导入的图标。打开项目，在「文件」→「恢复应用图标」中选「恢复导入时的图标…」。如有多个备份，先选应用。选择匹配的 .app 并确认后，Finder 将使用静态 PNG 快照。旧项目没有备份时，重新导入只能保存当时的外观。Finder 自定义图标可能导致严格签名校验失败，分发前请恢复默认图标。";
+
+"Hide Layer" = "隐藏图层";
+"Show Layer" = "显示图层";
+"Visible" = "可见";
+"Hidden" = "已隐藏";
+"Duplicate Layer" = "复制图层";
+"%@ copy" = "%@ 副本";
+"Rename Layer…" = "重命名图层…";
+"Rename Layer" = "重命名图层";
+"Layer Name" = "图层名称";
+"Rename" = "重命名";
+"All layers are hidden. Show a layer to preview and export." = "所有图层均已隐藏。显示至少一层即可预览和导出。";
+"Hide, duplicate or rename a layer" = "隐藏、复制或重命名图层";
+"help.layers.manage" = "点眼睛隐藏图层，预览和导出都会跳过该层，项目仍保留它。按 ⌘D 在选中层上方复制一层。双击图层名称或按 ⇧⌘R 重命名，文字内容不变。";

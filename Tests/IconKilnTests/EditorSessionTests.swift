@@ -6,6 +6,69 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
+  func testLayerManagementKeepsSelectionIdentityAndIndependentEdits() async throws {
+    let session = EditorSession()
+    let a = IconLayer(name: "A", content: .text("A"))
+    let b = IconLayer(name: "B", content: .text("B"))
+    session.edit { $0.layers = [a, b] }
+    session.selected = a.id
+    session.duplicateSelectedLayer()
+    let copy = try XCTUnwrap(session.layer)
+    XCTAssertNotEqual(copy.id, a.id)
+    XCTAssertEqual(session.project.layers, [a, copy, b])
+    session.undo()
+    XCTAssertEqual(session.layer, a)
+    session.redo()
+    XCTAssertEqual(session.layer, copy)
+    let revision = session.revision
+    for invalid in ["  ", "a\nb", String(repeating: "字", count: 342)] {
+      session.rename(copy.id, to: invalid)
+    }
+    XCTAssertEqual(session.revision, revision)
+    session.rename(copy.id, to: "  标题  ")
+    XCTAssertEqual(session.layer?.name, "标题")
+    XCTAssertEqual(session.layer?.content, .text("A"))
+    session.undo()
+    XCTAssertEqual(session.layer, copy)
+    session.redo()
+    session.toggleVisibility(of: a.id)
+    session.toggleVisibility(of: b.id)
+    XCTAssertEqual(session.selected, copy.id)
+    try await waitForPreview(session)
+    let previous = session.revision
+    session.toggleVisibility(of: copy.id)
+    XCTAssertFalse(session.ready)
+    XCTAssertNil(session.preview)
+    XCTAssertFalse(session.canExport(revision: previous, appleReady: true))
+    XCTAssertFalse(session.canCopyIcon(revision: session.revision, appleReady: true))
+    XCTAssertTrue(session.needsSaveConfirmation)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iconkiln")
+    defer { try? FileManager.default.removeItem(at: file) }
+    session.saveProject(to: file) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertFalse(session.hasUnsavedChanges)
+    let saved = session.project
+    session.clear()
+    session.load([file])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project, saved)
+    session.toggleVisibility(of: copy.id)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.preview, try session.project.render(edge: saved.size))
+    session.undo()
+    XCTAssertNil(session.preview)
+    XCTAssertFalse(session.hasUnsavedChanges)
+    session.redo()
+    XCTAssertTrue(session.project.hasVisibleLayers)
+    for _ in 3..<IconProject.layerLimit { session.duplicateSelectedLayer() }
+    let full = session.project
+    XCTAssertEqual(full.layers.count, 16)
+    XCTAssertFalse(session.canDuplicate)
+    session.duplicateSelectedLayer()
+    XCTAssertEqual(session.project, full)
+  }
+
+  @MainActor
   func testFixedPNGPreviewCoversOnlyFolderDocumentAndStorageAtActualPixels() async throws {
     let session = EditorSession()
     XCTAssertNil(session.project.exportFormat)

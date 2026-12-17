@@ -34,6 +34,40 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(edited, try project.render(edge: 128))
   }
 
+  func testHiddenLayersRoundTripAndDoNotReachStaticOutput() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let old = root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln")
+    var project = try IconProject.open(old)
+    XCTAssertTrue(project.layers.allSatisfy(\.isVisible))
+    let original = try project.render(edge: project.size)
+    var label = IconLayer(name: "Title", content: .text("Kiln"))
+    label.ink = Ink(10, 20, 30)
+    label.opacity = 0.5
+    label.isVisible = false
+    project.layers.append(label)
+    XCTAssertEqual(project.version, 4)
+    try project.save(to: url)
+    XCTAssertEqual(try IconProject.open(url), project)
+    var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: url), format: nil) as? [String: Any])
+    fields["version"] = 1
+    try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: url)
+    XCTAssertThrowsError(try IconProject.open(url))
+    try ExportFormat.png.write(project: project, to: url)
+    XCTAssertEqual(try Data(contentsOf: url), original)
+    project.layers[1].isVisible = true
+    XCTAssertEqual(project.version, 1)
+    XCTAssertNotEqual(try project.render(edge: project.size), original)
+    project.layers[0].isVisible = false
+    project.layers[1].isVisible = false
+    XCTAssertFalse(project.hasVisibleLayers)
+    for format in ExportFormat.allCases {
+      XCTAssertThrowsError(try format.write(project: project, preview: original, to: url))
+    }
+    XCTAssertEqual(try Data(contentsOf: url), original)
+  }
+
   func testGalleryTemplatesKeepSourceAndProduceDistinctTransparentIcons() throws {
     let photo = try IconLayer.importing(
       root.appendingPathComponent("Experiments/AppleIcon/Samples/photo.png"))
@@ -205,6 +239,10 @@ final class IconProjectTests: XCTestCase {
     project.hasAppBackground = true
     try checkVersion(1)
     project.layers[0].appIconBounds = bounds
+    try checkVersion(2)
+    project.layers[0].isVisible = false
+    try checkVersion(4)
+    project.layers[0].isVisible = true
     try checkVersion(2)
     project.template = .application
     try checkVersion(2)
@@ -460,6 +498,53 @@ final class IconProjectTests: XCTestCase {
     try Artwork.png(XCTUnwrap(icon.makeImage()))
       .write(to: app.appendingPathComponent("Contents/Resources/Mark.png"))
     return app
+  }
+
+  func testHiddenAppCopyKeepsAdjustmentsAndOneIndependentBackup() throws {
+    let app = try sampleApp(identifier: "test.Hidden")
+    let file = app.appendingPathComponent("test.iconkiln")
+    var project = IconProject()
+    project.template = .application
+    project.background = Ink(40, 50, 60)
+    try project.importArtwork(from: app)
+    let backups = project.appIconBackups
+    var layer = project.layers[0]
+    layer.name = "图标"
+    layer.x = 0.25
+    layer.y = -0.34
+    layer.scale = 1.5
+    layer.composerTint = Ink(0, 0, 255)
+    layer.opacity = 0.75
+    layer.removeBackground = true
+    layer.fillFrame = true
+    layer.isVisible = false
+    let copy = layer.duplicated()
+    XCTAssertNotEqual(copy.id, layer.id)
+    XCTAssertEqual(copy.name, layer.name)
+    XCTAssertEqual(copy.content, layer.content)
+    XCTAssertEqual(copy.appIconBounds, layer.appIconBounds)
+    XCTAssertEqual(copy.x, layer.x)
+    XCTAssertEqual(copy.y, layer.y)
+    XCTAssertEqual(copy.scale, layer.scale)
+    XCTAssertEqual(copy.composerTint, layer.composerTint)
+    XCTAssertEqual(copy.opacity, layer.opacity)
+    XCTAssertEqual(copy.removeBackground, layer.removeBackground)
+    XCTAssertEqual(copy.fillFrame, layer.fillFrame)
+    XCTAssertFalse(copy.isVisible)
+    project.layers = [layer, copy]
+    XCTAssertTrue(project.hasAppBackground)
+    XCTAssertEqual(project.version, 4)
+    try project.save(to: file)
+    let reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    project = reopened
+    project.layers[1].isVisible = true
+    XCTAssertFalse(project.hasAppBackground)
+    project.layers[1].name = "Copy"
+    XCTAssertEqual(project.layers[0], layer)
+    project.layers.removeFirst()
+    XCTAssertEqual(project.version, 3)
+    XCTAssertEqual(project.appIconBackups, backups)
   }
 
   func testProjectKeepsFirstAppSnapshotAcrossReplacementDeletionAndReopening() throws {
@@ -944,7 +1029,7 @@ final class IconProjectTests: XCTestCase {
     let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 4
+    plist["version"] = 5
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))
