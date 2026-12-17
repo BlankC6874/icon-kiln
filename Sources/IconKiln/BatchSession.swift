@@ -166,7 +166,7 @@ final class BatchSession: ObservableObject {
         message += localized(" · Click Save ZIP… to save the icons")
       }
       task = nil
-      if NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp.keyWindow {
+      if NSWorkspace.shared.isVoiceOverEnabled, let window = NSApp?.keyWindow {
         NSAccessibility.post(
           element: window, notification: .announcementRequested,
           userInfo: [
