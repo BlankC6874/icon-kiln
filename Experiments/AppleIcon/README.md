@@ -18,7 +18,7 @@
 
 ## 复跑
 
-工作目录为仓库根目录。需要 Node.js 22.18+、npm、zip、unzip、完整 Xcode 和独立 Icon Composer。本次使用 arm64 macOS 27.2.1 (26B131)、Xcode 27.2 (27B52)、Icon Composer 和其 ictool 27.0 (129)。
+从仓库根目录运行。需要 Node.js 22.18+、npm、zip、unzip、完整 Xcode 和可用的 Icon Composer。Xcode 内置版可用时无需独立安装。2026-12-08 的原始基准使用 arm64 macOS 27.2.1 (26B131)、Xcode 27.2 (27B52)、独立 Icon Composer 和 ictool 27.0 (129)。
 
 ```sh
 npm ci
@@ -26,7 +26,13 @@ run=$(node Experiments/AppleIcon/Generate.ts)
 bash Experiments/AppleIcon/Verify.sh "$run"
 ```
 
-[生成器](Generate.ts)每次创建新的 `test-results/test-results-<目标版本>/apple-icon-<运行标识>/` 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](Verify.sh)运行独立应用内的 `/Applications/Icon Composer.app/Contents/Executables/ictool`。可用环境变量 ICTOOL 选择等效版本。用该工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。
+[生成器](Generate.ts)每次创建新的 `test-results/test-results-<目标版本>/apple-icon-<运行标识>/` 目录，写入三份 ZIP，并把各自解压的包直接放入示例工程。[验证脚本](Verify.sh)和[分层 ZIP 检查](../../Scripts/CheckLayeredExports.sh)都先用 `swift run --quiet CheckIconComposer` 试渲染 1024 px 的 27 Default 样本。该[命令](../../Scripts/CheckIconComposer/CheckIconComposer.swift)与[工作台](../../Sources/IconKilnCore/AppleIconPreview.swift)共用以下查找顺序，跳过重复路径和不可执行的工具。
+
+1. 若 `xcode-select -p` 指向 Xcode 包内的 `Contents/Developer`，在同级的 `Applications/Icon Composer.app/Contents/Executables/ictool` 查找。
+2. 检查 `/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool`。
+3. 检查 `/Applications/Icon Composer.app/Contents/Executables/ictool`。
+
+工作台按当前作品、样式和外观验证版本 JSON 和实际输出。每次渲染的版本探测和导出共用 20 秒，多个可执行工具依次平分剩余时间。验收脚本将试渲染通过的工具用于整组对照，任何组合失败即停止。如需固定版本，为验收命令设置 `ICTOOL` 指向其完整路径。显式指定的工具失败时不会自动改用另一版，工作台不读取此变量。用选中的工具的 `--help` 核对参数。本次使用 `--platform macOS --rendition Default|Dark|Mono --width 256 --height 256 --scale 1 --design-generation 26|27`。Xcode 的 `xcrun --find ictool` 在本机指向另一个程序。
 
 脚本检查三个 .app 的可执行文件、Assets.car 和 Info.plist 中的 CFBundleIconName，再用 [pngjs](CheckRenders.mjs) 独立解码 18 张 PNG，核对尺寸、角点透明、中心不透明、渲染世代间像素有差异和重叠区域颜色。原始 PNG 与构建日志在各样本的 renders/ 和 build.log。
 
@@ -47,6 +53,12 @@ macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 
 2026-12-14 在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下，将带方孔、半透明图案和 SVG 的三层设计以无色背景导出。在 Icon Composer 将第一层从 Automatic 改为 Solid / Azure，保存并重新打开。根层仍无 fill，仅前景增加 fill.solid，三个素材的 SHA-256 保持不变。按下方示例工程命令重新编译，运行后 Dock 显示蓝圆与方孔。用 NSWorkspace 获取的 Finder 图标与运行应用的 256 px 图标逐字节相同，主体宽 206 px。
 
 用 ictool 27.0 (129) 对照无色和着色两种背景、26 与 27 两个设计世代、Default / Dark / Mono 三种外观，共 12 张 256 px 图。四种 Mono 组合均保留方孔和圆形。对同一蓝色圆形前景，将不透明度从 40% 提高到 100%，比较 (150,144) 与 (60,144) 处绿色通道的绝对差，四组由 7–13 增至 25–28（每通道 0–255）。这组取样用于比较该素材，实际作品应按目标尺寸复核。
+
+### 1.0.4 的 Xcode 内置版回读
+
+2026-12-17 在 arm64 macOS 27.3 (26C62)、Xcode 27.3 (27C47) 上，不设置 `ICTOOL`，上述命令选中了标准路径中的内置 Icon Composer 27.3 (151)。三个示例工程均编译成功。三组样本与 2026-12-08 归档的 27.0 (129) 输入逐文件一致，18 张 256 px 渲染图用 pngjs 解码后的 RGBA 逐像素一致。单独指定 `xcrun --find ictool` 所指的 `Developer/usr/bin/ictool` 时，工具返回 XML 格式的资源目录版本信息，检查按预期失败。
+
+用与工作台导出文件内容相同的双层 SVG 副本，将前景从 Solid 改为 Automatic，保存、关闭并重新打开。前景仍位于后景上方，27.3 将填充写为 `"fill": "automatic"`，两个 SVG 哈希保持不变。2× 屏幕上以 100% 查看时，编辑画布为 512 × 512 点（1024 × 1024 像素）。重新编译后，三种外观的资源画布均为 1024 × 1024 像素。用 NSWorkspace 读取示例应用图标，按 Alpha ≥ 128 测得 1024 和 256 px 两档的主体边长分别为 824 和 206 px。未在 macOS 26 真机复验，本次未目视走查 Dock。
 
 ## 原生编辑与编译
 

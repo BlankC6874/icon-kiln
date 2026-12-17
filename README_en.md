@@ -65,7 +65,9 @@ Press ⇧⌘B to check the template, output size and replacement layer before se
 
 **Start with an existing app.** Drag a Mac app (`.app`) onto the canvas and select **App Icon**. The icon fits the frame proportionally and **Background** defaults to **None**. Choose **Color** under **Canvas** to set a custom background. Apple may still render a system backplate in transparent areas. To keep the original margins, turn off **Automatically fit app icons** under **Settings → Import** and drag the app onto a fresh canvas. The option is on by default. Saved projects keep their composition.
 
-Install a compatible Icon Composer in Applications, select **App Icon** and add a layer. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Icon Appearance** to switch between Default, Dark and Mono. The render status appears at the bottom of the preview pane. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check the silhouette in a 64 px PNG. PNG, ICNS and iconset capture the current appearance with a transparent outer margin that matches Mac system apps. A 1024 px file has an 824 × 824 px icon face with 100 px on each side. Edge Padding adjusts the artwork inside the icon. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
+**Builds from the 1.0.4 source** first try Icon Composer in the selected Xcode, then the standard Xcode installation, then the standalone app in Applications. A compatible Xcode installation is sufficient. The 1.0.3 download above still requires the standalone app.
+
+Select **App Icon** and add a layer. When **Apple render**, the tool version and the style appear below the preview, you can copy the icon or export a static file. If the preview is unavailable, install or update Xcode or standalone Icon Composer and click **Retry**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Icon Appearance** to switch between Default, Dark and Mono. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check the silhouette in a 64 px PNG. PNG, ICNS and iconset capture the current appearance with a transparent outer margin that matches Mac system apps. A 1024 px file has an 824 × 824 px icon face with 100 px on each side. Edge Padding adjusts the artwork inside the icon. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
 
 ### Inputs, language and help
 
@@ -84,12 +86,14 @@ bash Scripts/PackageMacOS.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
+To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
+
 <details>
 <summary>Verify classic and layered exports, batch output and legacy projects</summary>
 
 Run `npm ci` and `npm test`, then follow these steps in the unpacked app.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.3/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.4/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
@@ -102,6 +106,8 @@ node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
 Import the [back](Experiments/AppleIcon/Samples/back.svg) and [front](Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Icon Appearance** directly below it to compare Default, Dark and Mono. Choose **Color** under **Background** and click the swatch to set the color. Use **Edge Padding (All Layers)** to adjust the margin on all sides. Enable **Tint This Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. With **Background** set to **None**, both layered ZIPs omit the custom background. Apple may still show a system backplate in transparent areas and derives Dark and Mono from the same design.
 
 Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
+
+Before verifying app icons, run `swift run --quiet CheckIconComposer` at the repository root. It renders a 1024 px sample with the editor’s code and reports the tool path and version. Both layered verification scripts run this check automatically. To compare a specific installation, set `ICTOOL` for the check to the full path to `Contents/Executables/ictool` inside Icon Composer. A failed override stops the check. The app ignores this variable.
 
 Run `bash Scripts/CheckLayeredExports.sh "/path/to/exports"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](Experiments/AppleIcon/README.md#原生编辑与编译). See the [compatibility matrix](Experiments/AppleIcon/README.md#观察矩阵) for renderer generations and actual OS coverage.
 
@@ -165,6 +171,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── app-icon.png                        # Apple-rendered app artwork for the README and classic icon
 │   └── Info.plist                          # Bundle identity, version, minimum OS and project file type declaration
 ├── Scripts/                                # Packaging, independent verification and changelog tools
+│   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
+│   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
 │   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
 │   ├── CheckChangelog.mjs                  # Validates changelog entries and links in pull request descriptions
 │   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
@@ -196,7 +204,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       │   │   └── Localizable.strings     # English interface and status messages
 │       │   └── zh-Hans.lproj/              # Simplified Chinese resources
 │       │       └── Localizable.strings     # Simplified Chinese interface and status messages
-│       ├── AppleIconPreview.swift          # Renders the current layered artwork with Icon Composer
+│       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
 │       ├── BatchExport.swift               # Plans batch filenames, substitutes template inputs and archives outputs
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
@@ -230,7 +238,7 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── NOTICE.md                               # Artwork provenance and third-party dependency credits
 ├── package-lock.json                       # Pins dependency versions for the Node verification tools
 ├── package.json                            # Declares Node tool dependencies, the runtime requirement and npm test command
-├── Package.swift                           # SwiftPM modules, executable, tests and deployment target
+├── Package.swift                           # SwiftPM modules, executables, tests and deployment target
 ├── README.md                               # Installation, editing, export and build guide in Chinese
 └── README_en.md                            # Installation, editing, export and build guide in English
 ```

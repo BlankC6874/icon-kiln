@@ -87,7 +87,7 @@
 "Import" = "Import";
 "Automatically fit app icons" = "Automatically fit app icons";
 "In App Icon, fit newly imported .app icons to the frame and use no background color by default." = "In App Icon, fit newly imported .app icons to the frame and use no background color by default.";
-"Install a compatible version of Icon Composer in Applications." = "Install a compatible version of Icon Composer in Applications.";
+"Install or update Xcode or Icon Composer in Applications." = "Install or update Xcode or Icon Composer in Applications.";
 "Running version: %@ (build %@)" = "Running version: %@ (build %@)";
 "Invalid layer settings." = "Invalid layer settings.";
 "Invalid project dimensions, padding, or layer count (maximum 16 layers)." = "Invalid project dimensions, padding, or layer count (maximum 16 layers).";
@@ -244,7 +244,7 @@
 "help.formats.iconset" = "Choose iconset ZIP when you need the individual images. Unzip it to get ten PNGs with standard names inside Icon.iconset. Switching back to PNG restores your last PNG size.";
 "help.formats.editable" = "Use Save Project… to reopen the layers in Icon Kiln. To edit an app icon in Icon Composer, select the App Icon template and export App Icon ZIP. That template also offers Layer Assets ZIP for handing over the separate artwork.";
 "help.application.import" = "Drag a Mac app (.app) from Finder and select App Icon. The artwork fits the frame proportionally and Background defaults to None. To keep the original margins, turn off Automatically fit app icons under Settings → Import, then import the app on a fresh canvas. Changing this setting leaves existing layers and custom colors intact.";
-"help.application.layers" = "Open a background illustration, then use Add Layers… to place a foreground logo above it. Select App Icon in Templates. A compatible Icon Composer in Applications supplies the Apple preview. If rendering fails, install or update Icon Composer, then click Retry at the bottom of the preview pane. The two layered ZIP formats can still be exported without an Apple preview.";
+"help.application.layers" = "Open a background illustration, then use Add Layers… to place a foreground logo above it. Select App Icon in Templates. Apple previews use the copy of Icon Composer inside Xcode first, then try the standalone app in Applications if needed. After installing or updating either one, click Retry at the bottom of the preview pane. The two layered ZIP formats can still be exported without an Apple preview.";
 "help.application.colors" = "Under Canvas, set Background to None to let Apple render the backplate. Choose Color and click the swatch to set a background behind the layers. For a one-color logo, select only its layer, turn on Tint This Layer and pick a Layer Fill. The tint follows the visible shape of that layer.";
 "help.application.appearance" = "Once you add a layer to the App Icon template, look under Canvas in the inspector. For a dark macOS 27 icon, set Style to macOS 27 and Icon Appearance to Dark. When the preview finishes updating, export a PNG to save the dark icon. Copy Icon, ICNS and iconset use the same appearance. All three static formats include a transparent margin around the icon. Edge Padding adjusts the layers inside it.";
 "help.application.composer" = "Choose App Icon ZIP and export. Unzip it and open AppIcon.icon in Icon Composer to adjust the layers, or add it to your Xcode project. One design supplies Default, Dark and Mono, whichever appearance was on the canvas.";

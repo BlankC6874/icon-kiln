@@ -9,7 +9,7 @@ mkdir "$run/project"
 cp -R "$experiment/IconProbe" "$experiment/IconProbe.xcodeproj" "$run/project/"
 unzip -q "$input/app-icon.zip" -d "$run/project/IconProbe"
 unzip -q "$input/icon-layers.zip" -d "$run"
-tool=${ICTOOL:-/Applications/Icon Composer.app/Contents/Executables/ictool}
+tool=$(swift run --quiet CheckIconComposer)
 icon="$run/project/IconProbe/AppIcon.icon"
 python3 - "$icon" "$run/Icon-Layers" "$experiment/Samples" <<'PY'
 import json, pathlib, sys
