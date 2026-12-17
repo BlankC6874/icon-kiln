@@ -514,11 +514,10 @@ private struct EditorView: View {
     .overlay(alignment: .top) {
       if hasArtwork {
         Picker(localized("Preview Mode"), selection: $showingSizes) {
-          Text(localized("Edit")).tag(false)
+          Text(localized("Single Size")).tag(false)
           Text(localized("Multiple Sizes")).tag(true)
         }
         .pickerStyle(.segmented)
-        .labelsHidden()
         .controlSize(.small)
         .fixedSize()
         .frame(height: Self.previewMargin)

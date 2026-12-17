@@ -14,6 +14,9 @@ struct MultiSizePreview: View {
   @State private var failure: (revision: Int, reason: String)?
 
   private enum Backdrop { case checkerboard, light, dark }
+
+  private var canChooseBackground: Bool { project.template != .application }
+
   struct Tile: Sendable {
     let edge: Int
     let png: Data
@@ -36,13 +39,15 @@ struct MultiSizePreview: View {
     let waiting = project.template == .application && apple == nil
     VStack(spacing: 10) {
       HStack {
-        Picker(localized("Preview Background"), selection: $background) {
-          Text(localized("Checkerboard")).tag(Backdrop.checkerboard)
-          Text(localized("Light")).tag(Backdrop.light)
-          Text(localized("Dark")).tag(Backdrop.dark)
+        if canChooseBackground {
+          Picker(localized("Preview Background"), selection: $background) {
+            Text(localized("Checkerboard")).tag(Backdrop.checkerboard)
+            Text(localized("Light")).tag(Backdrop.light)
+            Text(localized("Dark")).tag(Backdrop.dark)
+          }
+          .pickerStyle(.menu)
+          .help(localized("Preview Background"))
         }
-        .pickerStyle(.menu)
-        .help(localized("Preview Background"))
         Picker(localized("Preview Zoom"), selection: $zoom) {
           ForEach([1, 2, 4], id: \.self) { Text("\($0)×").tag($0) }
         }
@@ -134,7 +139,7 @@ struct MultiSizePreview: View {
           .padding(8)
           .frame(minWidth: 60, minHeight: 60)
           .background {
-            switch background {
+            switch canChooseBackground ? background : .checkerboard {
             case .checkerboard: Checkerboard()
             case .light: Color.white
             case .dark: Color.black
