@@ -2,6 +2,28 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Read the displayed percentages and icon preview details with VoiceOver · cb06b29
+
+### Changes
+
+All five [inspector sliders](Sources/IconKiln/IconKilnApp.swift) share their spoken percentages with the visible text. The main image label includes composition, format and applicable size or appearance. Each [multiple-size preview](Sources/IconKiln/MultiSizePreview.swift) identifies the composition and pixel size. See the [walkthrough](DESIGN.md#工作台界面走查) and [percentage tests](Tests/IconKilnTests/EditorSessionTests.swift).
+
+### Verification
+
+On 2026-12-17 we reproduced the issue in the published 1.0.4 build on macOS 27.3. VoiceOver read 23.1% and 28.1% at 100% and 120% scale, reported a centered horizontal position as 50% and omitted the details of the main preview. We ran `bash Scripts/PackageMacOS.sh`, unpacked the fixed build and used the keyboard with VoiceOver in both Chinese and English. Scale read 100% and 120%, the center read 0%, the main preview identified PNG at 256 px and all five sizes from 16 to 256 px were distinguishable.
+
+The walkthrough covered hiding, duplicating and renaming layers, trimming and restoring bounds, undo and redo, reopening projects, canceling a close, inspecting batch previews and retrying. `node Scripts/CheckBatchExports.mjs` confirmed that the first two images kept identical pixels and one result was added. All 81 tests passed with VoiceOver enabled in `swift test`. These results apply to the fixed build. The published 1.0.4 remains unchanged. A physical 1× display and Macs running macOS 14 and 26 remain untested.
+
+## 2026-12-17 · Complete batches safely without a VoiceOver notification window · 4d7979f
+
+### Changes
+
+The [batch session](Sources/IconKiln/BatchSession.swift) checks for an application and a key window before posting a completion announcement. If either is missing, the session keeps the outputs and status message.
+
+### Verification
+
+With VoiceOver enabled on macOS 27.3, `swift test` crashed in the [hostless batch tests](Tests/IconKilnTests/BatchSessionTests.swift) when the application instance was nil. All three batch session tests and the full suite of 81 Swift tests passed after the fix. In the unpacked app, VoiceOver reported two of three completed with a retry suggestion and three of three after correcting the input.
+
 ## 2026-12-17 · Center the title and navigation in both READMEs · ac549da
 
 ### Changes

@@ -2,6 +2,28 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 让旁白读准滑块百分比和图标预览 · cb06b29
+
+### 工作内容
+
+[工作台](Sources/IconKiln/IconKilnApp.swift)的五个滑块与可见文字共用百分比读数。主预览将构图、格式和适用的尺寸或外观写入图像标签，[多尺寸预览](Sources/IconKiln/MultiSizePreview.swift)逐张读出构图和像素尺寸。见[旁白走查步骤](DESIGN.md#工作台界面走查)和[百分比测试](Tests/IconKilnTests/EditorSessionTests.swift)。
+
+### 验证
+
+2026-12-17 在 macOS 27.3 复测已发布的 1.0.4，缩放为 100% 和 120% 时旁白读成 23.1% 和 28.1%，水平居中读成 50%，主预览只读出图像名称。用 `bash Scripts/PackageMacOS.sh` 构建修复包并解压，开启系统旁白，在中英文界面用键盘走查。缩放读出 100% 和 120%，居中读出 0%，主预览读出 PNG 和 256 px，五档小图从 16 到 256 px 均可辨认。
+
+图层显隐、复制和改名、透明裁边与恢复、撤销重做、项目重开、取消关闭及批量预览和重试通过。`node Scripts/CheckBatchExports.mjs` 确认重试保留前两项像素，新增一项。旁白开启时 `swift test` 通过 81 项。实测针对本次修复包，已发布的 1.0.4 未变。物理 1× 屏及 macOS 14、26 实机待验。
+
+## 2026-12-17 · 无窗口时安全完成旁白批量处理 · 4d7979f
+
+### 工作内容
+
+[批量会话](Sources/IconKiln/BatchSession.swift)在完成任务时检查应用和焦点窗口是否存在。开启旁白但没有可接收通知的窗口时跳过播报，保留成品和状态文字。
+
+### 验证
+
+在 macOS 27.3 开启旁白后运行 `swift test`，无宿主应用的 [XCTest 批量测试](Tests/IconKilnTests/BatchSessionTests.swift)曾因读取空的应用实例中断。修复后 3 项批量会话测试和完整的 81 项 Swift 测试通过。在解压的应用中听到 3 项完成 2 项的重试提示，修复输入后能听到 3 项全部完成。
+
 ## 2026-12-17 · 居中双语 README 标题与导航 · ac549da
 
 ### 工作内容
