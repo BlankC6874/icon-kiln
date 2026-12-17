@@ -6,7 +6,7 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.3 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.3/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3)
+**[Download 1.0.4 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
@@ -14,9 +14,9 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.3 (build 5). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.4 (build 6). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Hidden layers or trimmed edges require format v4 and a v4-capable build of 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
+**Project compatibility.** Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -80,7 +80,7 @@ Before saving, click a completed thumbnail to enlarge it. Press Esc or ⌘W to r
 
 **Start with an existing app.** Drag a Mac app (`.app`) onto the canvas and select **App Icon**. The icon fits the frame proportionally and **Background** defaults to **None**. Choose **Color** under **Canvas** to set a custom background. Apple may still render a system backplate in transparent areas. To keep the original margins, turn off **Automatically fit app icons** under **Settings → Import** and drag the app onto a fresh canvas. The option is on by default. Saved projects keep their composition.
 
-**Builds from the 1.0.4 source** first try Icon Composer in the selected Xcode, then the standard Xcode installation, then the standalone app in Applications. A compatible Xcode installation is sufficient. The 1.0.3 download above still requires the standalone app.
+**Icon Kiln 1.0.4** first tries Icon Composer in the selected Xcode, then the standard Xcode installation, then the standalone app in Applications. A compatible Xcode installation is sufficient.
 
 Select **App Icon** and add a layer. When **Apple render**, the tool version and the style appear below the preview, you can copy the icon or export a static file. If the preview is unavailable, install or update Xcode or standalone Icon Composer and click **Retry**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27, then use **Icon Appearance** to switch between Default, Dark and Mono. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check the silhouette in a 64 px PNG. PNG, ICNS and iconset capture the current appearance with a transparent outer margin that matches Mac system apps. A 1024 px file has an 824 × 824 px icon face with 100 px on each side. Edge Padding adjusts the artwork inside the icon. App Icon ZIP preserves a single editable design for all appearances. Layer Assets ZIP contains artwork on a 1024 × 1024 canvas, the original inputs and a `layers.json` manifest. Both layered ZIP formats can also be exported when the Apple preview is unavailable.
 
