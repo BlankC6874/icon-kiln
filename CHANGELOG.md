@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 统一四类模版的样式标签 · 990b5c3
+
+### 工作内容
+
+[画布](Sources/IconKiln/IconKilnApp.swift)中，应用图标、文件夹、文档和存储介质共用「样式」标签。原有选项、分段控件和下拉菜单保持不变。[帮助](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)、[使用说明](README.md#编辑与保存)和[设计说明](DESIGN.md#预览和验收)同步更新。
+
+### 验证
+
+在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，55 项通过。`bash Scripts/PackageMacOS.sh` 验包通过。解压后以简体中文和英文分别切换四类模版，在 990 × 810 和 650 × 560 点窗口中共核对 16 个界面，均显示「样式」或「Style」。分段选项与下拉菜单均能切换并切回，菜单支持方向键和回车。已核对辅助功能标签，未完整走查 VoiceOver。
+
 ## 2026-12-17 · 应用图标优先使用 Xcode 内置的 Icon Composer · 15f4278
 
 ### 工作内容

@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Use one Style label across all four templates · 990b5c3
+
+### Changes
+
+[Canvas](Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](README_en.md) and the [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and `bash Scripts/PackageMacOS.sh` verified the archive. In the extracted app, all four templates displayed **Style** or **样式** in English and Simplified Chinese at 990 × 810 and 650 × 560 points, covering 16 views. Segments and menus could switch choices and return to the original selection. The menus accepted arrow keys and Return. Accessibility labels were checked without a full VoiceOver walkthrough.
+
 ## 2026-12-17 · Prefer Icon Composer bundled with Xcode for app icons · 15f4278
 
 ### Changes
