@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Restore the default app icon or the first imported icon · 82b9ddc
+
+### Changes
+
+Under File → Restore App Icon, choose Restore Default App Icon… to remove a custom Finder icon without a project. Restore Imported Icon… uses the [first 1024 × 1024 PNG snapshot](Sources/IconKilnCore/AppIconBackup.swift), including any custom icon present on import. Backups survive replacement or removal of all layers and a project save and reopen. Both actions require [choosing and confirming an app](Sources/IconKiln/EditorSession.swift) and [recheck its identity and icon before writing](Sources/IconKiln/AppIconRestoration.swift). See the [user guide](README_en.md#saving-projects-and-using-icons) and [design notes](DESIGN.md#恢复应用图标).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed 66 tests, `npm test` passed 14, and `npm run check:readme` and `bash Scripts/PackageMacOS.sh` passed. Checked both languages in the extracted app, including 650-point windows, Escape to cancel, Return without accidental writes, mismatched targets and both restore actions. Restored snapshots matched the temporary apps’ imported icons pixel for pixel at 1024, 256 and 32 px. Default restoration cleared the custom flag and resource fork. System redraws varied by up to 5/255 in RGB with identical alpha. Contents hashes stayed unchanged. A 128 px PNG exported from a legacy project sampled 0, 0, 128 and 255 alpha. No installed apps were modified. Full VoiceOver and physical macOS 14 checks remain outstanding.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) with backups use v3 and require 1.0.4 or later. Version 1.0.3 and the new build exchanged v1 and v2 projects with matching compositions. Version 1.0.3 rejected v3. Older projects cannot recover unrecorded icons. Sharing a project includes backups from removed layers. Snapshots are static. On a signed copy, normal signature checks passed with a custom icon, but strict verification failed on Finder metadata until the default icon was restored.
+
 ## 2026-12-17 · Check bilingual changelog links before updating a PR · 7473e5a
 
 ### Changes

@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 恢复应用默认图标或首次导入的图标 · 82b9ddc
+
+### 工作内容
+
+在「文件」→「恢复应用图标」中选择「恢复应用默认图标…」可移除 Finder 自定义图标，无需项目。「恢复导入时的图标…」使用[项目首次备份](Sources/IconKilnCore/AppIconBackup.swift)的 1024 × 1024 PNG，包括导入时已有的自定义图标。替换或删光图层仍能保存并重开备份。两种操作均需[选择并确认目标应用](Sources/IconKiln/EditorSession.swift)，[写入前复核身份和图标状态](Sources/IconKiln/AppIconRestoration.swift)。见[使用说明](README.md#保存项目与使用图标)与[界面设计](DESIGN.md#恢复应用图标)。
+
+### 验证
+
+arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`npm run check:readme` 和 `bash Scripts/PackageMacOS.sh` 通过。用解压应用走查中英文、650 点窄窗、Esc 取消、回车防误写、拒绝不匹配目标及两种恢复。临时应用的导入快照恢复后，1024、256、32 px 回读均与导入时逐像素一致。恢复默认时自定义标志和资源分支均清除，系统重绘最大 RGB 差 5/255，透明度不变。测试应用的 Contents 哈希未变。旧项目 128 px PNG 的 Alpha 采样为 0、0、128、255。未向已安装应用写入，未完整走查 VoiceOver 或 macOS 14 实机。
+
+### 兼容与迁移
+
+含备份的[项目](Sources/IconKilnCore/IconProject.swift)写 v3，需 1.0.4 或更新版本。1.0.3 与新版已互读 v1、v2 并核对构图，1.0.3 明确拒绝 v3。旧项目无法追溯没有记录的图标。分享项目也会分享已删除图层的备份。快照为静态图标。签名副本设置自定义图标后普通签名校验通过，严格校验因 Finder 元数据失败，恢复默认后重新通过。
+
 ## 2026-12-17 · 推送前核对已有 PR 的双语日志链接 · 7473e5a
 
 ### 工作内容
