@@ -2,6 +2,26 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Prefer Icon Composer bundled with Xcode for app icons · 15f4278
+
+### Changes
+
+Removing standalone Icon Composer prevented 1.0.3 from generating a new Apple preview even when Xcode included a working copy. In [1.0.4 (build 6)](macos/Info.plist), the [renderer](Sources/IconKilnCore/AppleIconPreview.swift) tries the selected Xcode, the standard Xcode installation and then standalone Composer. A failed version probe, invalid image or timeout allows the next available tool to run. Each attempt writes a separate output.
+
+The [layered archive check](Scripts/CheckLayeredExports.sh) and [appearance experiment](Experiments/AppleIcon/Verify.sh) run the [same rendering check](Scripts/CheckIconComposer/CheckIconComposer.swift). Updated the [usage guide](README_en.md#layered-app-icons), [editor feedback](DESIGN.md#预览和验收) and [experiment matrix](Experiments/AppleIcon/README.md#104-的-xcode-内置版回读).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, bundled Icon Composer 27.3 (151) and Node.js 26.15.0, a clean build passed all 55 tests under `swift test`, all 12 under `npm test` and `bash Scripts/PackageMacOS.sh`. The extracted app rendered all three appearances for generations 26 and 27. Checks covered both interface languages, keyboard controls and narrow windows. Both layered ZIPs, six renders and the sample build passed. All 18 PNGs from the three experiments matched the December 8, 2026 baseline from 27.0 pixel for pixel.
+
+The legacy 128 px PNG had alpha samples of 0, 0, 128 and 255. Independent decoding checked margins and pixels across all ten ICNS and iconset representations. Reopening, an isolated pasteboard and batch output matched the single PNG. Batch cancellation, retry after repair and duplicate names passed. Temporary layouts using the real 27.3 tool selected the expected path with both copies, standalone only and a broken bundled copy.
+
+NSWorkspace matched Finder at seven sizes with separate temporary apps and in descending order. In ascending order on one temporary app, the 1024 px image peaked at alpha 34. A 1.0.2 export and a system iconutil control reproduced this result. The cause remains unknown. Standalone 27.0 was not reinstalled. Physical Macs on macOS 14 and 26, a complete VoiceOver walkthrough and Dock inspection remain unverified.
+
+### Compatibility and migration
+
+Existing projects and exports require no migration. A compatible Xcode installation is sufficient. Standalone Composer in Applications remains supported. Use `swift run IconKiln` to launch the editor and `swift run --quiet CheckIconComposer` to check local rendering. Only verification commands honor `ICTOOL`.
+
 ## 2026-12-17 · Find contributor checks by change type · 2b76775
 
 ### Changes
