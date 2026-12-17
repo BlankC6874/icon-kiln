@@ -49,7 +49,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Preview PNGs at actual size.** In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
 
-**Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. App Icon uses the same checkerboard as **Single Size**. Folder, Document and Storage Media also offer light and dark preview backgrounds. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view, background and zoom affect only the preview and are never saved in the project.
+**Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. Both preview modes use a checkerboard to show transparent areas in every template. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view and zoom affect only the preview and are never saved in the project.
 
 ### Saving projects and using icons
 
@@ -196,7 +196,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
 │   │   ├── LayerDrag.swift                 # Handles local layer drags and highlights the destination row
-│   │   ├── MultiSizePreview.swift          # Renders static icon sizes with preview backgrounds and zoom
+│   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
 │   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests
 │       ├── Resources/                      # Localized text shipped with the app

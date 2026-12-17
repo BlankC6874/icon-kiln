@@ -8,14 +8,9 @@ struct MultiSizePreview: View {
   let appleFailed: Bool
 
   @Environment(\.displayScale) private var displayScale
-  @State private var background = Backdrop.checkerboard
   @State private var zoom = 1
   @State private var rendered: (revision: Int, tiles: [Tile])?
   @State private var failure: (revision: Int, reason: String)?
-
-  private enum Backdrop { case checkerboard, light, dark }
-
-  private var canChooseBackground: Bool { project.template != .application }
 
   struct Tile: Sendable {
     let edge: Int
@@ -38,22 +33,11 @@ struct MultiSizePreview: View {
   var body: some View {
     let waiting = project.template == .application && apple == nil
     VStack(spacing: 10) {
-      HStack {
-        if canChooseBackground {
-          Picker(localized("Preview Background"), selection: $background) {
-            Text(localized("Checkerboard")).tag(Backdrop.checkerboard)
-            Text(localized("Light")).tag(Backdrop.light)
-            Text(localized("Dark")).tag(Backdrop.dark)
-          }
-          .pickerStyle(.menu)
-          .help(localized("Preview Background"))
-        }
-        Picker(localized("Preview Zoom"), selection: $zoom) {
-          ForEach([1, 2, 4], id: \.self) { Text("\($0)×").tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .help(localized("At 1×, one image pixel equals one display pixel."))
+      Picker(localized("Preview Zoom"), selection: $zoom) {
+        ForEach([1, 2, 4], id: \.self) { Text("\($0)×").tag($0) }
       }
+      .pickerStyle(.segmented)
+      .help(localized("At 1×, one image pixel equals one display pixel."))
       .labelsHidden()
       .controlSize(.small)
       .fixedSize()
@@ -138,13 +122,7 @@ struct MultiSizePreview: View {
           .frame(width: edge, height: edge)
           .padding(8)
           .frame(minWidth: 60, minHeight: 60)
-          .background {
-            switch canChooseBackground ? background : .checkerboard {
-            case .checkerboard: Checkerboard()
-            case .light: Color.white
-            case .dark: Color.black
-            }
-          }
+          .background { Checkerboard() }
           .overlay(Rectangle().strokeBorder(.separator))
       }
       Text("\(tile.edge) px").font(.caption.monospacedDigit())
