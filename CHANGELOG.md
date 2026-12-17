@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 更新 1.0.4 下载与安装说明 · 78b2abc
+
+### 工作内容
+
+[安装、更新与回退](README.md#安装更新与回退)指向 1.0.4 的 Apple 芯片安装包，说明如何核对构建 6、保留旧项目和回退。同步[内置 Icon Composer 的使用说明](README.md#分层应用图标)。
+
+### 验证
+
+在 arm64 macOS 27.3 上，对照[应用清单](macos/Info.plist)和打包脚本核对版本、构建号与 ZIP 名。`npm run check:readme` 与 `git diff --check` 通过。正式下载和附件校验在发布后复核。
+
 ## 2026-12-17 · 保存前放大检查批量成品 · a8c9856
 
 ### 工作内容

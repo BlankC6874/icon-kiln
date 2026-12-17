@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Update the 1.0.4 download and installation guide · 78b2abc
+
+### Changes
+
+The [installation and rollback guide](README_en.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](README_en.md#layered-app-icons) covers Icon Composer bundled with Xcode.
+
+### Verification
+
+On arm64 macOS 27.3, checked the version, build number and ZIP name against the [app metadata](macos/Info.plist) and packaging script. `npm run check:readme` and `git diff --check` passed. The published download and attachment digests will be checked after release.
+
 ## 2026-12-17 · Inspect batch results before saving · a8c9856
 
 ### Changes
