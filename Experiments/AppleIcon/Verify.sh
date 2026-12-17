@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 run=${1:?Pass the directory printed by Generate.ts}
-tool=${ICTOOL:-/Applications/Icon Composer.app/Contents/Executables/ictool}
+tool=$(swift run --quiet CheckIconComposer)
 "$tool" --version
 for sample in layered logo photo; do
   dir="$run/$sample"

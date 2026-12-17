@@ -2,6 +2,26 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-17 · 应用图标优先使用 Xcode 内置的 Icon Composer · 15f4278
+
+### 工作内容
+
+移走独立版 Icon Composer 后，即使 Xcode 自带可用版本，1.0.3 也无法生成新的 Apple 预览。[1.0.4（构建 6）](macos/Info.plist)的[渲染入口](Sources/IconKilnCore/AppleIconPreview.swift)先尝试当前选中的 Xcode，再检查标准位置的 Xcode 和独立版。版本探测失败、图像无效或工具超时会尝试下一个可用版本。每次尝试使用独立输出文件。
+
+[分层验收](Scripts/CheckLayeredExports.sh)和[外观实验](Experiments/AppleIcon/Verify.sh)都通过[同一检查命令](Scripts/CheckIconComposer/CheckIconComposer.swift)试渲染。更新了[使用说明](README.md#分层应用图标)、[界面反馈](DESIGN.md#预览和验收)和[实验矩阵](Experiments/AppleIcon/README.md#104-的-xcode-内置版回读)。
+
+### 验证
+
+在 arm64 macOS 27.3、Xcode 27.3、内置 Icon Composer 27.3 (151)、Node.js 26.15.0 上，干净构建的 `swift test` 55 项、`npm test` 12 项和 `bash Scripts/PackageMacOS.sh` 均通过。解压后走查中英文界面、键盘和窄窗口，26 与 27 样式的三种外观均完成 Apple 渲染。两份分层 ZIP、六张渲染和示例编译通过。三组实验样本的 18 张 PNG 与 2026-12-08 的 27.0 基准逐像素一致。
+
+旧项目 128 px PNG 的 Alpha 为 0、0、128、255。独立解码核对 ICNS 和 iconset 十档边距及像素。重开、专用剪贴板和批量输出均与单项 PNG 一致。批量取消、修复重试和重名保留通过。用真实 27.3 工具模拟两版共存、仅有独立版和内置版损坏，均选中预期路径。
+
+NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Finder 图标一致。对同一临时应用从小到大读取时，1024 px 档最大 Alpha 为 34，1.0.2 的输出和系统 iconutil 对照文件也可复现。未确认原因。未重装独立版 27.0，未覆盖 macOS 14、26 真机、完整 VoiceOver 和 Dock 走查。
+
+### 兼容与迁移
+
+原有项目与导出格式无需迁移。有兼容的 Xcode 时无需单装 Icon Composer。仍支持「应用程序」中的独立版。直接运行工作台用 `swift run IconKiln`，检查本机渲染用 `swift run --quiet CheckIconComposer`。`ICTOOL` 只供验收命令指定路径。
+
 ## 2026-12-17 · 按改动范围查找开发与验收步骤 · 2b76775
 
 ### 工作内容

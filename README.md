@@ -65,7 +65,9 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 **从现有应用开始。** 把 Mac 应用（`.app`）拖到画布上，选「应用图标」。图标主体会等比放大到画框边缘，背景默认选「无色」。在「画布」里选「颜色」可自行设置底色。Apple 渲染仍可能在透明处显示系统底板。若想保留原始外边距，在「设置…」→「导入」中关闭「自动贴合应用图标」，再把应用拖到新画布上。开关默认开启，已保存的项目沿用原构图。
 
-将兼容的 Icon Composer 放在「应用程序」，选「应用图标」并添加图层。在右侧「画布」中，用「样式」选择 macOS 26 或 27，再用「图标外观」切换默认、深色或单色。左侧预览底部显示渲染状态。如果半透明图案在「单色」外观里太淡，先提高前景图层的不透明度，再用 64 px PNG 检查轮廓。PNG、ICNS 和 iconset 保存当前外观，图标外侧自动留出与 Mac 系统应用一致的透明边距。以 1024 px 成品为例，图标主体为 824 × 824 px，四边各留 100 px。「边缘留白」调节图标内部的构图。「应用图标 ZIP」保留一份供所有外观使用的设计。「分层素材 ZIP」包含 1024 × 1024 画布上的图层素材、原始输入和 `layers.json`。仅需两种分层 ZIP 时，Apple 预览不可用也可导出。
+**从 1.0.4 源码构建的版本**优先使用当前 Xcode 内置的 Icon Composer，再尝试标准位置的 Xcode 和「应用程序」中的独立版。已有兼容的 Xcode 时，无需另装独立版。上方下载的 1.0.3 仍需要独立版。
+
+选「应用图标」并添加图层。左侧底部显示「Apple 渲染」、实际工具版本和样式后，即可拷贝或静态导出。若预览不可用，安装或更新 Xcode 或独立版 Icon Composer，点「重试」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，再用「图标外观」切换默认、深色或单色。如果半透明图案在「单色」外观里太淡，先提高前景图层的不透明度，再用 64 px PNG 检查轮廓。PNG、ICNS 和 iconset 保存当前外观，图标外侧自动留出与 Mac 系统应用一致的透明边距。以 1024 px 成品为例，图标主体为 824 × 824 px，四边各留 100 px。「边缘留白」调节图标内部的构图。「应用图标 ZIP」保留一份供所有外观使用的设计。「分层素材 ZIP」包含 1024 × 1024 画布上的图层素材、原始输入和 `layers.json`。仅需两种分层 ZIP 时，Apple 预览不可用也可导出。
 
 ### 素材、语言与帮助
 
@@ -84,12 +86,14 @@ bash Scripts/PackageMacOS.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
+直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
+
 <details>
 <summary>复跑经典格式、分层图标、批量与旧项目验收</summary>
 
 先运行 `npm ci` 和 `npm test`，再从解压后的分发包走查以下操作。
 
-**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.3/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.4/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/验收目录"
@@ -102,6 +106,8 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 依次导入[后景](Experiments/AppleIcon/Samples/back.svg)与[前景](Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。选中前景，勾选「为此图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。「背景」选「无色」时，两个分层 ZIP 均省略自定义底色。Apple 渲染仍可能在透明处显示系统底板，深色和单色外观由系统派生。
 
 解压第一份得到可在 Icon Composer 编辑的 `AppIcon.icon`。一组内按前到后排列图层。未变换的 1024 方形 SVG 保留为矢量；位移、缩放、裁切、透明度、文字及其他尺寸的素材分别绘入独立的 1024 像素透明 PNG。图层填色和背景保留为 Composer 参数。第二份 ZIP 含相同顺序的素材、原始输入及记录变换的 `layers.json`。
+
+应用图标验收前，在仓库根目录运行 `swift run --quiet CheckIconComposer`。它会用工作台的渲染代码检查 1024 px 样本，打印工具路径和版本。两份分层验收脚本会自动运行这项检查。若需对照特定版本，可为验收命令设置 `ICTOOL`，值为 Icon Composer 包中 `Contents/Executables/ictool` 的完整路径。指定的工具失败时验收会停止。应用本身不读取此变量。
 
 从仓库根目录运行 `bash Scripts/CheckLayeredExports.sh "/验收目录"`，核对两份示例导出、六张渲染图和 Xcode 编译。在生成的示例工程中用 Icon Composer 打开图标，将前景填充从 Solid 切回 Automatic，保存、重开并按 [Apple 工具链实验](Experiments/AppleIcon/README.md#原生编辑与编译)重新编译。26/27 渲染世代与真实系统的覆盖范围见[兼容矩阵](Experiments/AppleIcon/README.md#观察矩阵)。
 
@@ -165,6 +171,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── app-icon.png                        # Apple 渲染的应用图标，用于 README 与经典图标
 │   └── Info.plist                          # 应用标识、版本、最低系统及项目文件类型声明
 ├── Scripts/                                # 打包、独立验收和变更日志工具
+│   ├── CheckIconComposer/                  # 应用图标工具链的本机检查
+│   │   └── CheckIconComposer.swift         # 调用工作台渲染样本，输出可用的工具路径和版本
 │   ├── CheckBatchExports.mjs               # 比对批量重试前后的 ZIP、输出命名和像素
 │   ├── CheckChangelog.mjs                  # 校验变更条目与 PR 描述中的链接
 │   ├── CheckChangelog.test.mjs             # 变更日志格式、路径与链接的正反例
@@ -196,7 +204,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       │   │   └── Localizable.strings     # 英文界面及状态提示
 │       │   └── zh-Hans.lproj/              # 简体中文资源
 │       │       └── Localizable.strings     # 简体中文界面及状态提示
-│       ├── AppleIconPreview.swift          # 调用 Icon Composer 渲染当前分层作品
+│       ├── AppleIconPreview.swift          # 查找可用的 Icon Composer 并渲染当前分层作品
 │       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
 │       ├── BatchExport.swift               # 规划批量文件名、替换模板素材并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP

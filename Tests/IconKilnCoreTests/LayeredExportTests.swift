@@ -14,6 +14,70 @@ final class LayeredExportTests: XCTestCase {
     XCTAssertEqual(unzip.terminationStatus, 0)
   }
 
+  func testComposerSearchPrefersSelectedXcodeThenStandardXcodeThenStandalone() {
+    let suffix = "/Icon Composer.app/Contents/Executables/ictool"
+    let standard = "/Applications/Xcode.app/Contents/Applications" + suffix
+    let standalone = "/Applications" + suffix
+    func paths(_ developer: String?) -> [String] {
+      AppleIconPreview.candidateTools(developerDirectory: developer).map(\.path)
+    }
+    XCTAssertEqual(paths("/Volumes/Dev/Xcode Beta.app/Contents/Developer"),
+      ["/Volumes/Dev/Xcode Beta.app/Contents/Applications" + suffix, standard, standalone])
+    for developer in [nil, "/Library/Developer/CommandLineTools", "/Applications/Xcode.app/Contents/Developer"] {
+      XCTAssertEqual(paths(developer), [standard, standalone])
+    }
+  }
+
+  func testComposerFallsBackOnlyWhenNeededAndNeverReusesAnotherToolsOutput() async throws {
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? manager.removeItem(at: root) }
+    let tools = AppleIconPreview.candidateTools(developerDirectory: nil, applications: root)
+    var project = IconProject()
+    project.template = .application
+    project.layers = [IconLayer(name: "K", content: .text("K"))]
+    let copy = #"/bin/cp "$1/Assets/layer-01.png" "$4""#
+    func install(_ tool: URL, build: Int, export: String, valid: Bool = true) throws {
+      try manager.createDirectory(at: tool.deletingLastPathComponent(), withIntermediateDirectories: true)
+      let body = """
+        #!/bin/sh
+        if [ "$1" = "--version" ]; then
+          echo '{"short-bundle-version":"27","bundle-version":"\(build)"}'
+          exit \(valid ? 0 : 1)
+        fi
+        \(export)
+        """
+      try Data(body.utf8).write(to: tool, options: .atomic)
+      try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: tool.path)
+    }
+    func check(_ index: Int, _ build: Int) async throws {
+      let result = try await AppleIconPreview.renderWithTool(
+        project, generation: 27, appearance: .standard, tools: tools)
+      XCTAssertEqual(result.tool, tools[index])
+      XCTAssertEqual(result.preview.version, "27 (\(build))")
+    }
+    try install(tools[1], build: 129, export: copy)
+    try await check(1, 129)
+    try install(tools[0], build: 151, export: copy)
+    try await check(0, 151)
+    try install(tools[0], build: 151, export: copy, valid: false)
+    try await check(1, 129)
+    try install(tools[0], build: 151, export: "echo invalid > \"$4\"")
+    try await check(1, 129)
+    try install(tools[0], build: 151, export: "exec /bin/sleep 10")
+    let fallback = try await AppleIconPreview.renderWithTool(
+      project, generation: 27, appearance: .standard, tools: tools, timeout: .seconds(2))
+    XCTAssertEqual(fallback.tool, tools[1])
+    try install(tools[0], build: 151, export: copy + "\nexit 1")
+    try install(tools[1], build: 129, export: "exit 0")
+    do {
+      _ = try await AppleIconPreview.renderWithTool(project, generation: 27, appearance: .standard, tools: tools)
+      XCTFail("Accepted output from a failed tool")
+    } catch {
+      XCTAssertEqual(error.localizedDescription, localized("Icon Composer could not render the selected style or appearance."))
+    }
+  }
+
   func testComposerFailuresBlockStaticExportsButKeepBothLayeredArchivesAndRetry() async throws {
     let manager = FileManager.default
     let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -40,15 +104,15 @@ final class LayeredExportTests: XCTestCase {
     }
     func expectFailure(_ message: String, timeout: Duration = .seconds(5)) async {
       do {
-        _ = try await AppleIconPreview.render(project, generation: 27, appearance: .mono,
-                                              tool: tool, timeout: timeout)
+        _ = try await AppleIconPreview.renderWithTool(
+          project, generation: 27, appearance: .mono, tools: [tool], timeout: timeout)
         XCTFail("Unexpected render")
       } catch {
         XCTAssertEqual(error.localizedDescription, message)
       }
     }
 
-    let incompatible = localized("Install a compatible version of Icon Composer in Applications.")
+    let incompatible = localized("Install or update Xcode or Icon Composer in Applications.")
     let failed = localized("Icon Composer could not render the selected style or appearance.")
     await expectFailure(incompatible)
     try install("echo 'unknown version'")
@@ -60,7 +124,7 @@ final class LayeredExportTests: XCTestCase {
     try install("exec /bin/sleep 10")
     await expectFailure(localized("Apple rendering timed out."), timeout: .milliseconds(100))
     let stale = Task { [project] in
-      try await AppleIconPreview.render(project, generation: 26, appearance: .dark, tool: tool)
+      try await AppleIconPreview.renderWithTool(project, generation: 26, appearance: .dark, tools: [tool])
     }
     try await Task.sleep(for: .milliseconds(100))
     stale.cancel()
@@ -85,11 +149,11 @@ final class LayeredExportTests: XCTestCase {
       }
     }
     try install(probe + #"/bin/cp "$1/Assets/layer-01.png" "$4""#)
-    let retry = try await AppleIconPreview.render(project, generation: 27, appearance: .mono, tool: tool)
-    XCTAssertEqual(retry.version, "27 (42)")
+    let retry = try await AppleIconPreview.renderWithTool(project, generation: 27, appearance: .mono, tools: [tool])
+    XCTAssertEqual(retry.preview.version, "27 (42)")
     let png = root.appendingPathComponent("retry.png")
-    try ExportFormat.png.write(project: project, applePreview: retry, to: png)
-    XCTAssertEqual(try Data(contentsOf: png), try retry.png(at: project.size))
+    try ExportFormat.png.write(project: project, applePreview: retry.preview, to: png)
+    XCTAssertEqual(try Data(contentsOf: png), try retry.preview.png(at: project.size))
   }
 
   func testAppBackgroundCanBeOmittedAndRestoredIndependentlyOfStaticTransparency() throws {
