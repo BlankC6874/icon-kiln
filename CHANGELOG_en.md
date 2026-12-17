@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-17 · Use a checkerboard for all multi-size previews · 182f4d4
+
+### Changes
+
+Folder, Document and Storage Media now use a fixed checkerboard in [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift). The preview background menu and its light and dark options are gone. All four templates retain 1×, 2× and 4× zoom. Folder tint, Icon Appearance and export settings are unchanged. Updated the in-app help, [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+
+### Verification
+
+On arm64 macOS 27.3 with Xcode 27.3, `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh` passed all 55 Swift tests, 12 Node tests and package checks. Checked both languages at window widths of 990 and 650 points in the extracted app. All four templates showed a checkerboard at all five sizes at 1× with no background menu. Checked image dimensions at each zoom level and sampled only visible checkerboards at 4×. Reverting folder tint and dark icon appearance restored the original previews. Checked accessibility labels without a full VoiceOver walkthrough.
+
 ## 2026-12-17 · Label preview modes and keep app icon previews on a checkerboard · 41b9edf
 
 ### Changes
