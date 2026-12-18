@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 将旁白修复纳入 1.0.4 构建 7 · 0990627
+
+### 工作内容
+
+将[应用构建号](macos/Info.plist)从 6 提升到 7，版本号仍为 1.0.4。构建 7 包含[旁白百分比和预览修复](https://github.com/BlankC6874/icon-kiln/pull/45)。[安装说明](README.md#安装更新与回退)补充了手动更新和核对构建号的步骤。
+
+### 验证
+
+在 macOS 27.3（arm64、Xcode 27.3）从干净的源码副本运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，81 项测试及打包检查通过。解压后打开 [v1 项目](Tests/fixtures/alpha-bands-v1.iconkiln)，「设置…」→「更新」显示 1.0.4（构建 7）。辅助功能标签包含 PNG、128 px、缩放 100% 和居中 0%。应用源码与 2026-12-17 [中英文旁白走查](#2026-12-17--让旁白读准滑块百分比和图标预览--cb06b29)的提交一致。`npm test` 的 14 项测试、`npm run check:readme` 和 `git diff --check` 通过。物理 1× 屏及 macOS 14、26 实机待验。
+
+### 兼容与迁移
+
+[更新检查](Sources/IconKiln/AppSettings.swift)只比较版本号。构建 6 用户需手动下载构建 7 及其新校验值。使用已拉取的 `v1.0.4` 标签时请核对提交，构建 6 对应 `7c876f9`。项目格式和导出设置保持不变。
+
 ## 2026-12-17 · 让旁白读准滑块百分比和图标预览 · cb06b29
 
 ### 工作内容
@@ -12,7 +26,7 @@
 
 2026-12-17 在 macOS 27.3 复测已发布的 1.0.4，缩放为 100% 和 120% 时旁白读成 23.1% 和 28.1%，水平居中读成 50%，主预览只读出图像名称。用 `bash Scripts/PackageMacOS.sh` 构建修复包并解压，开启系统旁白，在中英文界面用键盘走查。缩放读出 100% 和 120%，居中读出 0%，主预览读出 PNG 和 256 px，五档小图从 16 到 256 px 均可辨认。
 
-图层显隐、复制和改名、透明裁边与恢复、撤销重做、项目重开、取消关闭及批量预览和重试通过。`node Scripts/CheckBatchExports.mjs` 确认重试保留前两项像素，新增一项。旁白开启时 `swift test` 通过 81 项。实测针对本次修复包，已发布的 1.0.4 未变。物理 1× 屏及 macOS 14、26 实机待验。
+图层显隐、复制和改名、透明裁边与恢复、撤销重做、项目重开、取消关闭及批量预览和重试通过。`node Scripts/CheckBatchExports.mjs` 确认重试保留前两项像素，新增一项。旁白开启时 `swift test` 通过 81 项。实测针对本次修复包，当时发布页仍提供 1.0.4（构建 6）。物理 1× 屏及 macOS 14、26 实机待验。
 
 ## 2026-12-17 · 无窗口时安全完成旁白批量处理 · 4d7979f
 
@@ -42,7 +56,7 @@
 
 ### 验证
 
-[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.4` 指向 `7c876f9`。从 [1.0.4 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名，源码 ZIP 内 89 个文件与该提交逐字节一致。在 macOS 27.3 上验证安装、升级和回退，手动检查更新时 1.0.3 提示有 1.0.4 可用，1.0.4 显示已是最新版本。`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.5 下创建新目录。`npm test`、`npm run check:readme` 和 `git diff --check` 通过。其他平台待验范围见[发布日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.4/CHANGELOG.md)。
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.4` 当时指向 `7c876f9`。从 [1.0.4 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名，源码 ZIP 内 89 个文件与该提交逐字节一致。在 macOS 27.3 上验证安装、升级和回退，手动检查更新时 1.0.3 提示有 1.0.4 可用，1.0.4 显示已是最新版本。`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.5 下创建新目录。`npm test`、`npm run check:readme` 和 `git diff --check` 通过。其他平台待验范围见[发布日志](https://github.com/BlankC6874/icon-kiln/blob/7c876f92b00fab76689d47480a39507407e2b1d8/CHANGELOG.md)。
 
 ## 2026-12-17 · 提高隐藏图层名称的对比度 · ba429e4
 
