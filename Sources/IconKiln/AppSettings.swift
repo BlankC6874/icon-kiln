@@ -4,25 +4,45 @@ import SwiftUI
 
 @MainActor
 final class ReleaseUpdates: ObservableObject {
+  struct Update: Equatable {
+    let version: String
+    let build: String?
+    let url: URL
+
+    var message: String {
+      if let build { return localized("Version \(version) (build \(build)) is available.") }
+      return localized("Version \(version) is available.")
+    }
+  }
+
   enum Result: Equatable {
-    case idle, checking, current(String), available(String, URL), unavailable
+    case idle, checking, current(String), available(Update), unavailable
   }
 
   static let automaticKey = "checkForUpdatesAtLaunch"
   let installedVersion: String?
-  private let response: (URLRequest) async throws -> URLResponse
+  let installedBuild: String?
+  private let response: (URLRequest) async throws -> (Data, URLResponse)
   private let preferences: UserDefaults
   @Published private(set) var result = Result.idle
   private var checkedAtLaunch = false
 
   init(
     installedVersion: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+    installedBuild: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
     preferences: UserDefaults = .standard,
-    response: @escaping (URLRequest) async throws -> URLResponse = {
-      try await URLSession.shared.data(for: $0).1
+    response: @escaping (URLRequest) async throws -> (Data, URLResponse) = { request in
+      let (bytes, reply) = try await URLSession.shared.bytes(for: request)
+      var data = Data()
+      for try await byte in bytes {
+        guard data.count < 64 * 1024 else { throw URLError(.dataLengthExceedsMaximum) }
+        data.append(byte)
+      }
+      return (data, reply)
     }
   ) {
     self.installedVersion = installedVersion
+    self.installedBuild = installedBuild
     self.preferences = preferences
     self.response = response
   }
@@ -36,34 +56,60 @@ final class ReleaseUpdates: ObservableObject {
   func check() async {
     if case .checking = result { return }
     result = .checking
-    let latest = URL(string: "https://github.com/BlankC6874/icon-kiln/releases/latest")!
-    var request = URLRequest(url: latest, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-    request.httpMethod = "HEAD"
     do {
-      let reply = try await response(request)
-      guard let http = reply as? HTTPURLResponse, http.statusCode == 200,
-        let url = http.url, url.scheme == "https", url.host == latest.host,
-        url.deletingLastPathComponent().path == "/BlankC6874/icon-kiln/releases/tag",
-        let installedVersion, let installed = versionNumbers(installedVersion),
-        url.lastPathComponent.hasPrefix("v"),
-        let published = versionNumbers(String(url.lastPathComponent.dropFirst()))
-      else {
-        result = .unavailable
-        return
-      }
-      result = installed.lexicographicallyPrecedes(published)
-        ? .available(url.lastPathComponent, url) : .current(installedVersion)
+      result = try await latestRelease()
     } catch {
       result = .unavailable
     }
   }
 
-  private func versionNumbers(_ version: String) -> [Int]? {
-    let parts = version.split(separator: ".", omittingEmptySubsequences: false)
-    guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } })
+  private func latestRelease() async throws -> Result {
+    let releases = "https://github.com/BlankC6874/icon-kiln/releases"
+    var request = URLRequest(url: URL(string: releases + "/latest")!,
+      cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+    request.httpMethod = "HEAD"
+    let (_, reply) = try await response(request)
+    guard let http = reply as? HTTPURLResponse, http.statusCode == 200, let url = http.url,
+      let installedVersion, let installed = numbers(installedVersion),
+      url.lastPathComponent.hasPrefix("v"),
+      url.absoluteString == releases + "/tag/" + url.lastPathComponent
+    else { return .unavailable }
+
+    let tag = url.lastPathComponent
+    let version = String(tag.dropFirst())
+    guard let published = numbers(version) else { return .unavailable }
+    if installed.lexicographicallyPrecedes(published) {
+      return .available(Update(version: tag, build: nil, url: url))
+    }
+    guard installed == published else { return .current(installedVersion) }
+
+    // Same-version releases reuse their tag. Check the plist packaged from that tag, never main.
+    guard let installedBuild, let local = numbers(installedBuild, isBuild: true),
+      let metadata = URL(string: "https://raw.githubusercontent.com/BlankC6874/icon-kiln/refs/tags/\(tag)/macos/Info.plist")
+    else { return .unavailable }
+    var lookup = URLRequest(url: metadata, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+    lookup.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+    let (data, metadataReply) = try await response(lookup)
+    guard let file = metadataReply as? HTTPURLResponse, file.statusCode == 200, file.url == metadata,
+      let info = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+      info["CFBundleIdentifier"] as? String == "io.github.blankc6874.iconkiln",
+      info["CFBundleShortVersionString"] as? String == version,
+      let build = info["CFBundleVersion"] as? String,
+      let remote = numbers(build, isBuild: true)
+    else { return .unavailable }
+    return local.lexicographicallyPrecedes(remote)
+      ? .available(Update(version: version, build: build, url: url)) : .current(installedVersion)
+  }
+
+  private func numbers(_ value: String, isBuild: Bool = false) -> [Int]? {
+    let parts = value.split(separator: ".", omittingEmptySubsequences: false)
+    guard (isBuild ? (1...3).contains(parts.count) : parts.count == 3),
+      parts.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } })
     else { return nil }
     let numbers = parts.compactMap { Int($0) }
-    return numbers.count == parts.count ? numbers : nil
+    guard numbers.count == parts.count else { return nil }
+    // CFBundleVersion permits omitted minor and patch components.
+    return numbers + Array(repeating: 0, count: 3 - numbers.count)
   }
 }
 
@@ -196,8 +242,7 @@ struct AppSettings: View {
       Section {
         Toggle(localized("Check for updates at launch"), isOn: $automatic)
         HStack {
-          if let version = updates.installedVersion,
-            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+          if let version = updates.installedVersion, let build = updates.installedBuild {
             Text(localized("Running version: \(version) (build \(build))"))
           }
           Spacer()
@@ -208,10 +253,10 @@ struct AppSettings: View {
         case .idle: EmptyView()
         case .checking: Text(localized("Checking for updates…"))
         case .current(let version): Text(localized("Icon Kiln \(version) is up to date."))
-        case .available(let version, let url):
+        case .available(let update):
           HStack {
-            Text(localized("Version \(version) is available."))
-            Link(localized("View Release"), destination: url)
+            Text(update.message)
+            Link(localized("View Release"), destination: update.url)
           }
         case .unavailable: Text(localized("Could not check for updates. Try again later."))
         }

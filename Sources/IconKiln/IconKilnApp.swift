@@ -301,8 +301,8 @@ private struct EditorView: View {
       HStack {
         FinderIconHelp(inEditor: true)
         VStack(alignment: .leading, spacing: 2) {
-          if case .available(let version, let url) = updates.result {
-            Link(localized("Version \(version) is available."), destination: url)
+          if case .available(let update) = updates.result {
+            Link(update.message, destination: update.url)
           }
           if session.busy || !session.status.isEmpty {
             Text(session.busy ? localized("Processing…") : session.status)

@@ -12,7 +12,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 
 ## Install, update and roll back
 
-**If you use 1.0.4 (build 6), update manually.** The app compares version numbers only, so checking for updates will not offer build 7. To get the VoiceOver fixes, keep your previous ZIP and download the new ZIP and checksum together into an empty folder. The filenames are the same for both builds, but the checksums differ.
+**If you use 1.0.4 (build 6), update manually.** The published builds 6 and 7 compare version numbers only, so build 6 cannot offer build 7. To get the VoiceOver fixes, keep your previous ZIP and download the new ZIP and checksum together into an empty folder. The filenames are the same for both builds, but the checksums differ.
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
@@ -92,6 +92,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 - Edge Padding applies to all layers. Scale, position and opacity apply to the selected layer. **Fill and Crop** fills a frame of different proportions. Folder covers crop automatically. **Remove Top-Left Color Everywhere** makes every fully opaque pixel of the sampled color transparent, including matches inside the artwork. The top-left pixel must be fully opaque.
 - Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All seven topics and their examples work offline.
 - Open **Icon Kiln → Settings…** (⌘,). You can switch between four tabs, **Language**, **Import**, **Preview** and **Updates**. In Language, choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Updates offers manual release checks by default and an option to check at launch.
+- **Check for a newer build of the same version (current source).** Click **Check Now** in **Updates**. Icon Kiln first compares the version number of the latest GitHub release. If the versions match, it reads `macos/Info.plist` from that release tag and compares build numbers numerically. If a higher build is available, both **Updates** and the editor footer show its version and build number. Click **View Release** or the footer link to download it yourself. If the build information cannot be verified, try again later.
 
 ## Build from source
 

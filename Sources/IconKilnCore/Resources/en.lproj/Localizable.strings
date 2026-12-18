@@ -162,6 +162,7 @@
 "Updates" = "Updates";
 "Updating. Showing the previous Apple preview…" = "Updating. Showing the previous Apple preview…";
 "Updating…" = "Updating…";
+"Version %@ (build %@) is available." = "%@ (build %@) is available.";
 "Version %@ is available." = "Version %@ is available.";
 "Vertical Position" = "Vertical Position";
 "View Release" = "View Release";

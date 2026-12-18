@@ -162,6 +162,7 @@
 "Updates" = "更新";
 "Updating. Showing the previous Apple preview…" = "正在更新，当前显示上次的 Apple 预览…";
 "Updating…" = "正在更新…";
+"Version %@ (build %@) is available." = "可更新至 %@（构建 %@）。";
 "Version %@ is available." = "有可用的新版本 %@。";
 "Vertical Position" = "垂直位置";
 "View Release" = "查看发布页";
