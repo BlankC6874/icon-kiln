@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 统一 Icon Kiln 深色主题的琥珀黄强调色 · f6d4f2b
+
+### 工作内容
+
+「Icon Kiln」主题下，[窗口配色](Sources/IconKiln/WindowAppearance.swift)在深色时统一使用 sRGB `#FFAE41`。分段选中项与「导出…」按钮沿用滑块、勾选标识和缩略图的琥珀黄。浅色主题与 macOS 原生配色保持原样。见[外观约定](DESIGN.md#原生操作)。
+
+### 验证
+
+macOS 27.3 arm64、Xcode 27.3 上从干净源码执行 `swift test`、`npm test`、`bash Scripts/PackageMacOS.sh`，93 项 Swift、14 项 Node 及打包校验通过。[外观断言](Tests/IconKilnTests/AppSettingsTests.swift)覆盖跟随系统和手动模式的颜色。用解压应用的独立测试副本检查了外观页、单一尺寸与多尺寸、倍率、文件夹和应用图标分段、留白滑块和导出按钮，激活时选中项为琥珀黄底深色字。其他 macOS 版本的控件字色待实机检查。
+
 ## 2026-12-18 · 提高深色主题控件文字对比度 · a560b7c
 
 ### 工作内容

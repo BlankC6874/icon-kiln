@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Unify dark Icon Kiln accents in amber · f6d4f2b
+
+### Changes
+
+The dark Icon Kiln [window palette](Sources/IconKiln/WindowAppearance.swift) now uses sRGB `#FFAE41` for selected segments and the Export button, matching sliders, checkmarks and theme previews. Light mode and native macOS colors are unchanged. See the [appearance guidelines](DESIGN.md#原生操作).
+
+### Verification
+
+On macOS 27.3 arm64 with Xcode 27.3, a clean source build passed 93 Swift tests, 14 Node tests and packaging checks using `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh`. [Palette assertions](Tests/IconKilnTests/AppSettingsTests.swift) cover system and manual modes. In an isolated copy of the extracted app, checked Appearance, Single Size, Multiple Sizes, zoom, Folder and App Icon segments, the padding slider and Export. Active selected segments and Export showed dark text on amber. Label colors on other macOS versions still need visual checks.
+
 ## 2026-12-18 · Improve dark theme control contrast · a560b7c
 
 ### Changes
