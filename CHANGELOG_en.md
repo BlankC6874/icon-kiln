@@ -2,6 +2,112 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Improve dark theme control contrast · a560b7c
+
+### Changes
+
+Regular buttons in the dark Icon Kiln theme now use [amber text](Sources/IconKiln/WindowAppearance.swift). The [Export button and segmented pickers](Sources/IconKiln/IconKilnApp.swift) and [multi-size zoom picker](Sources/IconKiln/MultiSizePreview.swift) retain white labels on deep orange fills.
+
+### Verification
+
+On macOS 27.3, all seven tests in `swift test --filter AppSettingsTests` passed. Checked Settings, the inspector and buttons in a dark test build. With VoiceOver on, Tab moved from the scale field to its slider and both reported 120% through accessibility. Audio capture did not confirm the spoken values. A full spoken walkthrough remains open.
+
+## 2026-12-18 · Expand offline help for appearance, pasting and batch selection · ef600dd
+
+### Changes
+
+[English](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) and [Chinese help](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) distinguish window settings from Icon Appearance and cover pasting images and choosing inputs. The [batch instructions](README_en.md#batch-export) explain when Next Batch is available.
+
+### Verification
+
+On macOS 27.3, all seven tests in `swift test --filter AppSettingsTests` passed. [Search coverage](Tests/IconKilnTests/AppSettingsTests.swift) checks the topics returned for Appearance, ⌘V, Choose Inputs and Option. Third-party input methods remain untested.
+
+## 2026-12-18 · Commit edits before layer commands and recheck snapping on release · dca52e3
+
+### Changes
+
+[Menu and drag handling](Sources/IconKiln/IconKilnApp.swift) commits pending edits before changing selection or centering, ignores stale bindings and checks Option again on mouse-up.
+
+### Verification
+
+On macOS 27.3, changing layers from the menu kept 26% on the intended layer. Centering after entering −14% and undoing restored both offsets. Option on release preserved a two-point offset on Original and Folder. Other physical trackpads remain untested.
+
+## 2026-12-18 · Choose a batch replacement layer and browse completed icons · 90ebc97
+
+### Changes
+
+Select a visible image by row and name in the [batch panel](Sources/IconKiln/BatchView.swift). Each [input](Sources/IconKilnCore/BatchExport.swift) retains its layer ID. Arrow keys in the [enlarged preview](Sources/IconKiln/BatchSession.swift) skip unfinished items. See [batch export](README_en.md#batch-export).
+
+### Verification
+
+On macOS 27.3, all 13 tests in `swift test --filter Batch` passed. With three identically named images, one hidden, selected row 2 and checked navigation, Esc, ⌘W, save prompts and retry after repair. `node Scripts/CheckBatchExports.mjs "$run"` verified two unchanged results and one addition. Outputs matched two 256 px references with the same layer replaced manually. Also cancelled and retried 12 items. A full 32-item run remains untested.
+
+### Compatibility and migration
+
+The lowest visible image remains the default. Inputs add a bottom layer when none is visible. Next Batch leaves retries unchanged. Selection stays out of project files.
+
+## 2026-12-18 · Paste an image as a new layer · 3f43c81
+
+### Changes
+
+The [editor](Sources/IconKiln/IconKilnApp.swift) reads image data only on Paste, then adds and selects a new layer. Text fields retain normal paste. [Import](Sources/IconKiln/EditorSession.swift) preserves transparency and applies the existing format, byte, pixel and project limits. See [pasting images](README_en.md#editing-and-previewing).
+
+### Verification
+
+On macOS 27.3, `swift test --filter EditorSessionTests` passed 25 tests covering PNG, JPEG, static SVG, TIFF, invalid input and stale results. A test copy wired to an isolated pasteboard passed ⌘V, undo, redo and v1 save and reopen. The 256 px exports matched pixel for pixel. Text, rename and numeric fields routed paste to NSTextView. The general pasteboard was untouched. Universal Clipboard remains untested.
+
+### Compatibility and migration
+
+[TIFF](Sources/IconKilnCore/Artwork.swift) becomes PNG for storage. The existing v1–v4 selection rules apply without migration.
+
+## 2026-12-18 · Snap and center layers in the template artwork frame · 27f41a0
+
+### Changes
+
+[Centering commands](Sources/IconKiln/LayerDrag.swift) reset either or both offsets while preserving scale. The [canvas](Sources/IconKiln/IconKilnApp.swift) uses the [renderer’s](Sources/IconKilnCore/Artwork.swift) frame center and displayed size. Hold Option to drag freely. See the [interaction notes](DESIGN.md#原生操作).
+
+### Verification
+
+On macOS 27.3, `swift test --filter EditorSessionTests` passed. Checks with Original, Folder and System Drive retained 120% scale and covered centering, nudges, single-drag undo, narrow actual-size previews and Option. Independently decoded 128 px PNGs differed after a move and matched exactly after snapping back. A physical 1× display remains untested.
+
+## 2026-12-18 · Edit five percentages and reset them individually · c215e71
+
+### Changes
+
+Click a [percentage](Sources/IconKiln/PercentageField.swift) in the [inspector](Sources/IconKiln/IconKilnApp.swift), enter an integer and step with ↑ or ↓. Press Return or leave the field to commit, Esc to cancel. Double-click to reset only that field. Sliders and the full reset remain. See the [editing guide](README_en.md#editing-and-previewing).
+
+### Verification
+
+On macOS 27.3, `swift test --filter EditorSessionTests` passed. Entered 120% scale, −27% and 21% offsets, 72% opacity and 15% padding. Verified Tab, Esc, invalid input, the 400% limit, double-click, single undo and a 650-point window. Accessibility values matched the display. Other regional number formats remain untested.
+
+## 2026-12-18 · Choose the window theme and display mode independently · 102b9d8
+
+### Changes
+
+In [Settings](Sources/IconKiln/AppSettings.swift) → Appearance, select macOS Native or Icon Kiln and separately choose System Default, Light or Dark. The [palette and previews](Sources/IconKiln/WindowAppearance.swift) draw on the [app icon](macos/AppIcon.icon) and keep the checkerboard neutral. See [preferences](README_en.md#inputs-language-and-help).
+
+### Verification
+
+On macOS 27.3, `swift test --filter AppSettingsTests` passed. Checked all six combinations across English and Chinese windows, 650-point width, the batch sheet and persistence on restart. Fixed and retested a stale background when returning from Dark to System Default. Scheduled system transitions remain untested.
+
+### Compatibility and migration
+
+The default is native with System Default. Preferences stay out of projects and history and do not affect Icon Appearance, copying or exports.
+
+## 2026-12-18 · Identify the local 1.0.5 build 8 candidate · 0516358
+
+### Changes
+
+[Candidate metadata](macos/Info.plist) specifies 1.0.5 build 8. The [English](README_en.md) and [Chinese instructions](README.md) retain the public 1.0.4 build 7 download.
+
+### Verification
+
+On macOS 27.3 arm64 with Xcode 27.3 and Node 26.15.0, ran `swift test`, `npm test`, `npm run check:readme`, `node --test Scripts/CheckChangelog.test.mjs` and `bash Scripts/PackageMacOS.sh` from a clean source snapshot and the checkout. Passed 93 Swift tests, 14 Node tests, 8 changelog examples, both trees, signing and resource checks. The extracted app exported the legacy fixture with 128 px alpha samples 0, 0, 128, 255. All ten classic sizes matched. Physical Macs running macOS 14 and 26 and a 1× display remain untested.
+
+### Compatibility and migration
+
+Version 1.0.4 build 7 and candidate sources exchanged v1–v4 projects with identical 256 px readback renders. Ad hoc signed, unnotarized and unreleased.
+
 ## 2026-12-18 · Detect newer builds of the same release · 1255ce4
 
 ### Changes
