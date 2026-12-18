@@ -190,6 +190,94 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testImagePastePreservesTransparencyHistoryAndPortableProjects() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let png = try Data(contentsOf: fixture)
+    let rep = try XCTUnwrap(NSBitmapImageRep(data: png))
+    let tiff = try XCTUnwrap(rep.tiffRepresentation)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iconkiln")
+    defer { try? FileManager.default.removeItem(at: file) }
+
+    session.edit { $0.template = .original }
+    let empty = session.project
+    for type in [NSPasteboard.PasteboardType.png, .tiff] {
+      board.clearContents()
+      board.setData(tiff, forType: .tiff)
+      if type == .png { board.setData(png, forType: .png) }
+      let change = board.changeCount
+      session.pasteImage(from: board)
+      try await waitForFileOperation(session)
+      XCTAssertEqual(board.changeCount, change)
+      XCTAssertEqual(session.project.layers.count, 1)
+      guard case .image(let stored) = session.layer?.content else { return XCTFail(session.status) }
+      XCTAssertTrue(stored.starts(with: [0x89, 0x50, 0x4e, 0x47]))
+      if type == .png { XCTAssertEqual(stored, png) }
+      let pasted = session.project
+      try pasted.save(to: file)
+      XCTAssertEqual(try IconProject.open(file), pasted)
+      var direct = empty
+      try direct.importArtwork(from: fixture)
+      XCTAssertEqual(try direct.render(edge: 128), try pasted.render(edge: 128))
+      session.undo()
+      XCTAssertEqual(session.project, empty)
+      session.redo()
+      XCTAssertEqual(session.project, pasted)
+      session.undo()
+    }
+  }
+
+  @MainActor
+  func testPasteRejectsUnsupportedOversizedAndStaleImages() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    for (type, bytes) in [(NSPasteboard.PasteboardType.string, Data("file:///example.png".utf8)),
+                          (.tiff, Data([1, 2])), (.png, Data(repeating: 0, count: PNGIcon.maxBytes + 1)),
+                          (.init("public.svg-image"), Data("<svg><script/></svg>".utf8))] {
+      board.clearContents()
+      board.setData(bytes, forType: type)
+      session.pasteImage(from: board)
+      try await waitForFileOperation(session)
+      XCTAssertFalse(session.status.isEmpty)
+      XCTAssertFalse(session.canUndo)
+      XCTAssertTrue(session.project.layers.isEmpty)
+    }
+    let sample = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let bitmap = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: sample)))
+    let jpeg = try XCTUnwrap(bitmap.representation(using: .jpeg, properties: [:]))
+    board.clearContents()
+    board.setData(jpeg, forType: .init("public.jpeg"))
+    session.pasteImage(from: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, .image(jpeg))
+    session.undo()
+    let svg = Data(#"<svg width="16" height="16"><rect width="16" height="16"/></svg>"#.utf8)
+    board.clearContents()
+    board.setData(svg, forType: .init("public.svg-image"))
+    session.pasteImage(from: board)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    XCTAssertTrue(session.project.layers.isEmpty)
+    session.pasteImage(from: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, .image(svg))
+    session.edit { project in
+      while project.layers.count < IconProject.layerLimit {
+        project.layers.append(IconLayer(name: "K", content: .text("K")))
+      }
+    }
+    let revision = session.revision
+    session.pasteImage(from: board)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertFalse(session.busy)
+  }
+
+  @MainActor
   func testCopyIconUsesFullResolutionWithoutEditingProjectOrClobberingNewerCopies() async throws {
     let board = NSPasteboard.withUniqueName()
     defer { board.releaseGlobally() }

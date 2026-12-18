@@ -1013,8 +1013,8 @@ private struct EditorView: View {
   }
 }
 
-// Keep SwiftUI's existing window delegate in charge of everything except the
-// extra save check. Closing Help or Settings never enters the editor guard.
+// Keep SwiftUI's existing window delegate in charge of ordinary window behavior.
+// Only the editor handles image paste and the extra save check. Closing Help or Settings never enters the editor guard.
 private final class EditorCloseGuard: NSObject, NSWindowDelegate {
   weak var original: NSWindowDelegate?
   weak var session: EditorSession?
@@ -1025,6 +1025,15 @@ private final class EditorCloseGuard: NSObject, NSWindowDelegate {
 
   override func forwardingTarget(for selector: Selector!) -> Any? {
     original?.responds(to: selector) == true ? original : super.forwardingTarget(for: selector)
+  }
+
+  // NSTextView (including the field editor) gets the system Paste command
+  // first. Never query pasteboard contents while validating menus.
+  @MainActor @objc func paste(_ sender: Any?) {
+    guard let window = NSApp.keyWindow, window.delegate === self,
+      window.attachedSheet == nil, NSApp.modalWindow == nil,
+      !(window.firstResponder is NSText), let session else { return }
+    session.pasteImage()
   }
 
   func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -1048,6 +1057,7 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
   func updateNSView(_ view: ToolbarView, context: Context) {}
 
   final class ToolbarView: NSView {
+    override var acceptsFirstResponder: Bool { true }
     let closeGuard = EditorCloseGuard()
     private var observation: NSKeyValueObservation?
 
@@ -1063,6 +1073,8 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
         configure(nil)
         return
       }
+      // Start on the canvas so the first ⌘V cannot edit Edge Padding.
+      window.initialFirstResponder = self
       if window.delegate !== closeGuard {
         closeGuard.original = window.delegate
         window.delegate = closeGuard

@@ -215,7 +215,7 @@
 "Export a PNG for Finder" = "Export a PNG for Finder";
 "Copy the image and paste it in Get Info" = "Copy the image and paste it in Get Info";
 "Start from an App Icon ZIP" = "Start from an App Icon ZIP";
-"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Style.";
+"help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Style. To paste a copied image as a layer, leave any text field and press ⌘V.";
 "help.start.layouts" = "Select Folder, then choose Badge under Style for a small picture on the system folder. Choose Tinted, then Folder Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
 "help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Open the PNG in Preview to see your finished 256 × 256 icon.";
 "Save your changes before clearing the canvas?" = "Save your changes before clearing the canvas?";
@@ -361,3 +361,5 @@
 "Center Vertically" = "Center Vertically";
 "Center Both Axes" = "Center Both Axes";
 "Drag near the center to snap. Hold Option to move freely." = "Drag near the center to snap. Hold Option to move freely.";
+"Pasted Image" = "Pasted Image";
+"Copy a PNG, JPEG, static SVG or TIFF image, then paste again." = "Copy a PNG, JPEG, static SVG or TIFF image, then paste again.";

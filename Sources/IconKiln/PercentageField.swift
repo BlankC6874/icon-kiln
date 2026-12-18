@@ -85,6 +85,11 @@ struct PercentageField: NSViewRepresentable {
             window?.makeFirstResponder(nil)
           }
         } else if event.modifierFlags.contains(.command) {
+          // Command-Delete belongs to the draft, never to Delete Selected Layer.
+          if event.keyCode == 51 {
+            editor.deleteToBeginningOfLine(nil)
+            return nil
+          }
           switch event.charactersIgnoringModifiers?.lowercased() {
           case "a", "x", "c", "v":
             if event.modifierFlags.contains(.shift) { window?.makeFirstResponder(nil) }

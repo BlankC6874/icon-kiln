@@ -45,6 +45,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 ### Editing and previewing
 
+**Paste an image (1.0.5).** Copy an image or capture a screenshot to the clipboard. Leave any text field and press ⌘V. The editor adds and selects a **Pasted Image** layer, preserving transparency. Undo removes it and saving a project keeps it. PNG, JPEG, static SVG and TIFF image data are supported. TIFF is converted to PNG. The input and layer limits below still apply. The app reads the clipboard only on Paste and never opens paths from it. Text, rename and percentage fields keep standard paste behavior.
+
 **Manage layers.** Click the eye beside a layer to hide or show it. Hidden layers stay in the project and count toward its limits. Previews, copying, batch jobs and exports skip them, including the original assets in layered ZIPs. Show at least one layer to preview and export the canvas. Press ⌘D to create an independently editable copy directly above the selection with the same visibility and settings. Double-click a name or press ⇧⌘R to rename the layer without changing its text. These commands are also available under **Edit**.
 
 **Reorder layers.** The top layer appears in front. Drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.

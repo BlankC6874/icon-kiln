@@ -422,7 +422,24 @@ final class EditorSession: ObservableObject {
     }
   }
 
+  func pasteImage(from board: NSPasteboard = .general) {
+    guard !busy, pendingProject == nil else { return }
+    guard project.layers.count < IconProject.layerLimit else {
+      status = localized("A project can contain up to 16 layers.")
+      return
+    }
+    let types: [NSPasteboard.PasteboardType] = [
+      .png, .init(UTType.jpeg.identifier), .init(UTType.svg.identifier), .tiff,
+    ]
+    guard let type = board.availableType(from: types), let data = board.data(forType: type) else {
+      status = localized("Copy a PNG, JPEG, static SVG or TIFF image, then paste again.")
+      return
+    }
+    importFiles(.paste(data, isTIFF: type == .tiff))
+  }
+
   private enum ImportAction: Sendable {
+    case paste(Data, isTIFF: Bool)
     case project(URL)
     case add([URL])
     case replace(Int, URL)
@@ -442,6 +459,9 @@ final class EditorSession: ObservableObject {
           switch action {
           case .project(let url):
             return try IconProject.open(url)
+          case .paste(let data, let isTIFF):
+            result.layers.append(try IconLayer.pasted(data, isTIFF: isTIFF))
+            try result.validated()
           case .add(let urls):
             for url in urls {
               try result.importArtwork(from: url, fitAppIcons: fitAppIcons)
@@ -456,7 +476,8 @@ final class EditorSession: ObservableObject {
           replaceDocument(with: result)
         } else {
           edit { $0 = result }
-          if case .add = action { selected = result.layers.last?.id }
+          if case .replace = action { return }
+          selected = result.layers.last?.id
         }
       } catch {
         guard documentID == sourceID, revision == sourceRevision else { return }
