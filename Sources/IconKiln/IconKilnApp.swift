@@ -73,10 +73,10 @@ struct IconKilnApp: App {
             Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
               .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(session.busy || session.layer == nil)
             Divider()
-            Button(localized("Select Previous Layer")) { session.selectRelative(1) }
+            Button(localized("Select Previous Layer")) { finishEntry { session.selectRelative(1) } }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.project.layers.isEmpty)
-            Button(localized("Select Next Layer")) { session.selectRelative(-1) }
+            Button(localized("Select Next Layer")) { finishEntry { session.selectRelative(-1) } }
               .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.project.layers.isEmpty)
             Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
@@ -86,10 +86,10 @@ struct IconKilnApp: App {
               .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.layer == nil)
             ForEach(Centering.allCases, id: \.self) { action in
-              Button(action.title) { session.editLayer(action.apply) }
+              Button(action.title) { finishEntry { session.editLayer(action.apply) } }
                 .disabled(session.busy || session.layer == nil)
             }
-            Button(localized("Reset Position and Scale"), action: session.resetTransform)
+            Button(localized("Reset Position and Scale")) { finishEntry(session.resetTransform) }
               .disabled(!session.canResetTransform)
           }.disabled(editorActions == nil)
         }
@@ -108,6 +108,14 @@ struct IconKilnApp: App {
       HelpGuide(location: $helpLocation).modifier(WindowAppearance())
     }
     .defaultSize(width: 820, height: 540)
+  }
+
+  // Mouse-selected menu items bypass the field's key and click handling.
+  private func finishEntry(_ action: () -> Void) {
+    if NSApp.keyWindow?.firstResponder is NSTextView {
+      NSApp.keyWindow?.makeFirstResponder(nil)
+    }
+    action()
   }
 
   private func registerHelpSearch() {
@@ -517,25 +525,13 @@ private struct EditorView: View {
             if let canvasDrag { CenterGuides(drag: canvasDrag, center: session.layerCenter) }
           }
           .gesture(
-            DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
-              guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
-              if dragOrigin == nil {
-                dragOrigin = CGPoint(x: layer.x, y: layer.y)
-                session.groupEdits(true)
+            DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1)
+              .onChanged { updateDrag($0, edge: edge) }
+              .onEnded { drag in
+                // Option can change after the last mouse movement.
+                updateDrag(drag, edge: edge)
+                finishDrag()
               }
-              guard let start = dragOrigin else { return }
-              // Layer offsets are relative to the editable face, inside the Mac icon margin.
-              let pixels = session.format.previewEdge(pngSize: session.project.size)
-              let layerEdge = session.project.template == .application
-                ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
-              let movement = CanvasDrag(origin: start, translation: drag.translation, faceEdge: layerEdge,
-                option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
-              canvasDrag = movement
-              session.editLayer {
-                $0.x = movement.position.x
-                $0.y = movement.position.y
-              }
-            }.onEnded { _ in finishDrag() }
           )
           .onDisappear { finishDrag() }
           .help(localized("Drag near the center to snap. Hold Option to move freely."))
@@ -615,6 +611,26 @@ private struct EditorView: View {
       }
       .padding(.horizontal, 12)
       .frame(height: Self.previewMargin)
+    }
+  }
+
+  private func updateDrag(_ drag: DragGesture.Value, edge: CGFloat) {
+    guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
+    if dragOrigin == nil {
+      dragOrigin = CGPoint(x: layer.x, y: layer.y)
+      session.groupEdits(true)
+    }
+    guard let start = dragOrigin else { return }
+    // Layer offsets are relative to the editable face, inside the Mac icon margin.
+    let pixels = session.format.previewEdge(pngSize: session.project.size)
+    let layerEdge = session.project.template == .application
+      ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
+    let movement = CanvasDrag(origin: start, translation: drag.translation, faceEdge: layerEdge,
+      option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
+    canvasDrag = movement
+    session.editLayer {
+      $0.x = movement.position.x
+      $0.y = movement.position.y
     }
   }
 
@@ -974,9 +990,13 @@ private struct EditorView: View {
   private func layerSetting<T>(_ key: WritableKeyPath<IconLayer, T>, _ layer: IconLayer) -> Binding<
     T
   > {
-    Binding(
+    let document = session.documentID
+    return Binding(
       get: { (session.layer ?? layer)[keyPath: key] },
-      set: { value in session.editLayer { $0[keyPath: key] = value } })
+      set: { value in
+        guard session.documentID == document, session.selected == layer.id else { return }
+        session.editLayer { $0[keyPath: key] = value }
+      })
   }
 
   private func color(_ ink: Binding<Ink>) -> Binding<Color> {
