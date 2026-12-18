@@ -23,7 +23,11 @@ final class AppSettingsTests: XCTestCase {
         let kiln = WindowPalette(theme: .kiln, scheme: effective)
         XCTAssertNil(native.controlTint)
         XCTAssertEqual(native.base, .clear)
-        XCTAssertNotNil(kiln.controlTint)
+        XCTAssertEqual(kiln.controlTint, kiln.accent)
+        let expected = effective == .dark
+          ? Color(.sRGB, red: 1, green: 0xAE / 255, blue: 0x41 / 255)
+          : Color(red: 0.67, green: 0.225, blue: 0.09)
+        XCTAssertEqual(kiln.accent, expected)
         XCTAssertNotEqual(kiln.base, kiln.panel)
       }
     }

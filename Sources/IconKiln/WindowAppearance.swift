@@ -54,15 +54,11 @@ struct WindowPalette {
                 : Color(red: 0.983, green: 0.93, blue: 0.858)
   }
 
-  // Segmented controls and prominent buttons draw white labels in both modes.
-  var controlTint: Color? {
-    guard theme == .kiln else { return nil }
-    return dark ? Color(red: 0.74, green: 0.285, blue: 0.095) : accent
-  }
+  var controlTint: Color? { theme == .kiln ? accent : nil }
 
   var accent: Color {
     guard theme == .kiln else { return .accentColor }
-    return dark ? Color(red: 1, green: 0.68, blue: 0.255)
+    return dark ? Color(.sRGB, red: 1, green: 174 / 255, blue: 65 / 255)
                 : Color(red: 0.67, green: 0.225, blue: 0.09)
   }
 }
@@ -89,7 +85,7 @@ struct WindowAppearance: ViewModifier {
     let palette = WindowPalette(theme: theme, scheme: mode.scheme ?? systemScheme)
     content
       .environment(\.windowPalette, palette)
-      .tint(theme == .kiln ? palette.accent : nil)
+      .tint(palette.controlTint)
       .background(palette.base.ignoresSafeArea())
       .toolbarBackground(palette.panel, for: .windowToolbar)
       .toolbarBackground(theme == .kiln ? .visible : .automatic, for: .windowToolbar)
