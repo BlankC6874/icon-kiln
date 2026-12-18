@@ -5,6 +5,44 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testSnapToleranceIsInPointsAndLimitedOnTinyPreviews() {
+    for edge in [32.0, 128.0, 824.0] {
+      let delta = CGSize(width: 2, height: -6)
+      let moved = CanvasDrag(origin: .zero, translation: delta, faceEdge: edge, option: false)
+      XCTAssertTrue(moved.snapX)
+      XCTAssertFalse(moved.snapY)
+      XCTAssertEqual(moved.position, CGPoint(x: 0, y: -6 / edge))
+      let free = CanvasDrag(origin: .zero, translation: delta, faceEdge: edge, option: true)
+      XCTAssertFalse(free.snapX)
+      XCTAssertEqual(free.position.x, 2 / edge)
+    }
+    let tiny = CanvasDrag(origin: .zero, translation: CGSize(width: 1, height: 30), faceEdge: 8, option: false)
+    XCTAssertEqual(tiny.position, CGPoint(x: 0.125, y: 1))
+  }
+
+  @MainActor
+  func testCenteringUsesTheRenderedFrameAndRetainsScale() async throws {
+    let session = EditorSession()
+    var layer = IconLayer(name: "Letter", content: .text("K"))
+    layer.x = -0.2
+    layer.y = 0.4
+    layer.scale = 1.24
+    session.edit {
+      $0.layers = [layer]
+      $0.template = .systemDisk
+    }
+    try await waitForPreview(session)
+    XCTAssertEqual(session.layerCenter, CGPoint(x: 0.5, y: 458.0 / 1024))
+    for action in Centering.allCases {
+      session.editLayer(action.apply)
+      XCTAssertEqual(session.layer?.x, action == .vertical ? layer.x : 0)
+      XCTAssertEqual(session.layer?.y, action == .horizontal ? layer.y : 0)
+      XCTAssertEqual(session.layer?.scale, layer.scale)
+      session.undo()
+      XCTAssertEqual(session.layer, layer)
+    }
+  }
+
   func testPercentageEntryRejectsInvalidOrOutOfRangeDrafts() {
     for invalid in ["", "  ", "10%%", "NaN", "1e2", "-1", "100.5", "101%", "1 2"] {
       XCTAssertNil(PercentageField.parse(invalid, range: 0...1))

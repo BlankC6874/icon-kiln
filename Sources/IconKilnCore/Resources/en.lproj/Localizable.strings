@@ -229,7 +229,7 @@
 "help.artwork.app" = "For a full App Icon background, aim for a sharp original with 1024 × 1024 pixels left after cropping. Small screenshots can blur when enlarged. Put a transparent logo on its own layer above the background, clear of the rounded corners. Check Dark and Mono in Icon Appearance.";
 "help.artwork.check" = "Drag in the artwork or open it with ⌘O. Under Preview Mode, choose Multiple Sizes and inspect the 64 px image at 1×. The checkerboard shows transparent areas. If the subject looks tiny, select its layer and increase Scale. If thin lines and letters run together, try a simpler image. Choose the format and size you need for the final export.";
 "help.layers.text" = "With a photo on the canvas, click Add Text…, enter a name or emoji and click Apply. In Layers, the top row is in front. If a picture covers the text, drag the text layer onto the picture’s row, or select the text layer and click Move Up until it appears.";
-"help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template.";
+"help.layers.position" = "Select a layer in the list, then drag on the preview to move it. Scale and Opacity affect that layer. Increase Edge Padding (All Layers) to give everything a wider margin inside the template. Click a percentage to type it, or double-click it to reset. Use the centering buttons to keep the scale. Hold Option while dragging to bypass center snapping.";
 "help.layers.crop" = "On an image layer, turn on Fill and Crop to enlarge a photo until it fills the frame. Drag in the preview to choose which part stays visible. When the proportions already match, the option is dimmed. Folder Cover crops automatically.";
 "help.layers.replace" = "Select an image layer, click Replace Artwork… and choose an image or Mac app. The layer takes the new file name and keeps its order, position, scale, crop settings and opacity. Check the framing if the aspect ratio changes. Press ⌘Z to bring back the previous artwork.";
 "help.layers.transparent" = "For a logo on a solid white square, select its image layer and turn on Remove Top-Left Color Everywhere. If the top-left pixel is opaque, every pixel of that exact color and opacity becomes transparent, including matching parts inside the logo. Toggle it off to restore them. The checkerboard marks transparent areas in the finished icon.";
@@ -356,3 +356,8 @@
 "Appearance" = "Appearance";
 "These settings change windows only. Icon Appearance, copied icons and exported files stay the same." = "These settings change windows only. Icon Appearance, copied icons and exported files stay the same.";
 "Enter a whole percentage. Use ↑ or ↓ to adjust, Esc to cancel or double-click to reset." = "Enter a whole percentage. Use ↑ or ↓ to adjust, Esc to cancel or double-click to reset.";
+"Center" = "Center";
+"Center Horizontally" = "Center Horizontally";
+"Center Vertically" = "Center Vertically";
+"Center Both Axes" = "Center Both Axes";
+"Drag near the center to snap. Hold Option to move freely." = "Drag near the center to snap. Hold Option to move freely.";

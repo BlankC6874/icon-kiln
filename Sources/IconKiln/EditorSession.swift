@@ -8,11 +8,17 @@ extension IconProject {
 }
 
 private actor PreviewRenderer {
-  func render(_ project: IconProject, edge: Int) throws -> (png: Data, crop: [UUID: Bool]) {
+  func render(_ project: IconProject, edge: Int) throws -> (png: Data, crop: [UUID: Bool], center: CGPoint) {
     try Task.checkCancellation()
     var crop: [UUID: Bool] = [:]
-    let png = try project.render(edge: edge, layeredPreview: project.template == .application) { crop[$0] = $1 }
-    return (png, crop)
+    var center = CGPoint(x: 0.5, y: 0.5)
+    let png = try project.render(edge: edge, layeredPreview: project.template == .application,
+      cropAvailability: { crop[$0] = $1 },
+      layerFrame: { frame in
+        // Convert the renderer’s bottom-left origin to a normalized screen position.
+        center = CGPoint(x: frame.midX / 1024, y: 1 - frame.midY / 1024)
+      })
+    return (png, crop, center)
   }
 }
 
@@ -71,6 +77,7 @@ final class EditorSession: ObservableObject {
   }
   private(set) var documentID = UUID()
   @Published var selected: UUID?
+  private(set) var layerCenter = CGPoint(x: 0.5, y: 0.5)
   @Published private(set) var preview: Data?
   @Published private(set) var cropAvailability: [UUID: Bool] = [:]
   @Published private(set) var ready = false
@@ -257,6 +264,7 @@ final class EditorSession: ObservableObject {
         let result = try await renderer.render(state, edge: edge)
         guard revision == request else { return }
         cropAvailability = result.crop
+        layerCenter = result.center
         preview = result.png
         ready = true
         if status == previewStatus { status = "" }

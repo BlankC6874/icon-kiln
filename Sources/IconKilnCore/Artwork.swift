@@ -315,7 +315,8 @@ extension IconProject {
   // All formats use this canvas. Coordinates are normalized; positive y in the editor is down.
   public func render(
     edge: Int, layeredPreview: Bool = false,
-    cropAvailability: ((UUID, Bool) -> Void)? = nil
+    cropAvailability: ((UUID, Bool) -> Void)? = nil,
+    layerFrame: ((CGRect) -> Void)? = nil
   ) throws -> Data {
     guard (1...1024).contains(edge) else { throw PNGError.invalidSize }
     let ctx = try Artwork.bitmap(edge, edge)
@@ -332,6 +333,7 @@ extension IconProject {
       frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
+    layerFrame?(area)
     for layer in layers where layer.isVisible {
       try Task.checkCancellation()
       ctx.saveGState()

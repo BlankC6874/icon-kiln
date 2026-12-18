@@ -55,6 +55,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Enter percentages (1.0.5).** Click a value above its slider and type a whole number. Scale accepts 10%–400%, each position −100%–100%, opacity 0%–100% and global edge padding 0%–40%. ↑ and ↓ step by one percentage point. Press Return or move focus to commit, or Esc to cancel. Invalid or out-of-range entries revert. Double-click a value to reset it alone. Press ⌘Z once to undo the entire edit.
 
+**Center a layer (1.0.5).** Choose **Center Horizontally**, **Center Vertically** or **Center Both Axes** in the inspector or Edit menu to retain the scale. Drag near the center of the template’s artwork frame to snap on either axis. Hold Option to drag freely. Guides disappear on release. Use ⌥⌘← or ⌥⌘→ to nudge horizontally.
+
 **Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
 
 **Preview PNGs at actual size.** In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
@@ -221,7 +223,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
-│   │   ├── LayerDrag.swift                 # Handles local layer drags and highlights the destination row
+│   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
 │   │   ├── PercentageField.swift           # Percentage entry, keyboard steps and individual reset
 │   │   ├── TemplateBrowser.swift           # Displays selectable live artwork thumbnails

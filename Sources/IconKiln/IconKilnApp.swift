@@ -85,6 +85,10 @@ struct IconKilnApp: App {
             Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
               .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.layer == nil)
+            ForEach(Centering.allCases, id: \.self) { action in
+              Button(action.title) { session.editLayer(action.apply) }
+                .disabled(session.busy || session.layer == nil)
+            }
             Button(localized("Reset Position and Scale"), action: session.resetTransform)
               .disabled(!session.canResetTransform)
           }.disabled(editorActions == nil)
@@ -231,6 +235,7 @@ private struct EditorView: View {
   @State private var confirmClear = false
   @State private var editingText: UUID?
   @State private var dragOrigin: CGPoint?
+  @State private var canvasDrag: CanvasDrag?
 
   @State private var renderAttempt = 0
   @State private var hoveringAppearance = false
@@ -508,6 +513,9 @@ private struct EditorView: View {
           .accessibilityLabel(
             iconPreviewLabel(showsAppleStatus && !isCurrent ? localized("Preview Out of Date") : previewDescription)
           )
+          .overlay {
+            if let canvasDrag { CenterGuides(drag: canvasDrag, center: session.layerCenter) }
+          }
           .gesture(
             DragGesture(minimumDistance: fixedEdge == nil ? 10 : 1).onChanged { drag in
               guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
@@ -520,15 +528,17 @@ private struct EditorView: View {
               let pixels = session.format.previewEdge(pngSize: session.project.size)
               let layerEdge = session.project.template == .application
                 ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
+              let movement = CanvasDrag(origin: start, translation: drag.translation, faceEdge: layerEdge,
+                option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
+              canvasDrag = movement
               session.editLayer {
-                $0.x = max(-1, min(1, start.x + drag.translation.width / layerEdge))
-                $0.y = max(-1, min(1, start.y + drag.translation.height / layerEdge))
+                $0.x = movement.position.x
+                $0.y = movement.position.y
               }
-            }.onEnded { _ in
-              dragOrigin = nil
-              session.groupEdits(false)
-            }
+            }.onEnded { _ in finishDrag() }
           )
+          .onDisappear { finishDrag() }
+          .help(localized("Drag near the center to snap. Hold Option to move freely."))
           if fixedEdge != nil && (edge > geometry.size.width || edge > geometry.size.height) {
             ScrollViewReader { proxy in
               ScrollView([.horizontal, .vertical]) {
@@ -606,6 +616,13 @@ private struct EditorView: View {
       .padding(.horizontal, 12)
       .frame(height: Self.previewMargin)
     }
+  }
+
+  private func finishDrag() {
+    guard dragOrigin != nil else { return }
+    dragOrigin = nil
+    canvasDrag = nil
+    session.groupEdits(false)
   }
 
   @ViewBuilder private func appleRenderStatus(apple: AppleIconPreview?, isCurrent: Bool, failure: String?) -> some View {
@@ -834,6 +851,14 @@ private struct EditorView: View {
                   get: { layer.composerTint ?? tint },
                   set: { ink in session.editLayer { $0.composerTint = ink } })),
               supportsOpacity: false)
+          }
+        }
+        HStack {
+          Text(localized("Center"))
+          Spacer()
+          ForEach(Centering.allCases, id: \.self) { action in
+            Button(action.title, systemImage: action.symbol) { session.editLayer(action.apply) }
+              .labelStyle(.iconOnly).help(action.title)
           }
         }
         Button(localized("Reset Position and Scale"), action: session.resetTransform)
