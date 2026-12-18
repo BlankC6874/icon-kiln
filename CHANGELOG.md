@@ -2,6 +2,22 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 检查更新时识别同一版本的新构建 · 1255ce4
+
+### 工作内容
+
+[更新检查](Sources/IconKiln/AppSettings.swift)先比较版本号，版本相同再读取正式发布标签下的 [Info.plist](macos/Info.plist)，核对应用标识和版本号，按数字比较构建号。发现更高构建时，「设置…」→「更新」和[工作台底栏](Sources/IconKiln/IconKilnApp.swift)都显示目标版本、构建号和发布页入口。无法核实构建信息时可重试。见[操作说明](README.md#素材语言与帮助)和[交互约定](DESIGN.md#原生操作)。
+
+### 验证
+
+在 macOS 27.3（arm64、Xcode 27.3）运行 `swift test`、`npm test`、`npm run check:readme`、`bash Scripts/PackageMacOS.sh` 和 `git diff --check`，84 项 Swift 测试、14 项 Node 测试和打包检查均通过。[更新测试](Tests/IconKilnTests/AppSettingsTests.swift)覆盖跨版本优先级、构建 9 到 10、同号和旧构建、错误元数据、启动检查和断网重试。
+
+解压后用新代码的临时副本模拟 1.0.4（构建 6），连接真实发布页。中文手动检查和英文启动检查都提示构建 7，最窄窗口的底栏及设置页均指向正确发布页。构建 7 副本显示已是最新。已检查辅助功能标签，旁白语音、物理 1× 屏及 macOS 14、26 实机待验。
+
+### 兼容与迁移
+
+已发布的 1.0.4 构建 6、7 仍只比较版本号。安装包含此改动的版本后才能收到同版本更新提示。启动检查仍默认关闭。后续同版重发时，正式标签与下载包的版本号及构建号须一致。
+
 ## 2026-12-18 · 将旁白修复纳入 1.0.4 构建 7 · 0990627
 
 ### 工作内容

@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Detect newer builds of the same release · 1255ce4
+
+### Changes
+
+[Update checks](Sources/IconKiln/AppSettings.swift) compare versions first. When they match, Icon Kiln reads [Info.plist](macos/Info.plist) from the release tag, verifies the bundle identifier and version, and compares numeric build components. Settings → Updates and the [editor footer](Sources/IconKiln/IconKilnApp.swift) show the available version and build and link to the release. Users can retry if the build cannot be verified. See the [update guide](README_en.md#inputs-language-and-help) and [interaction notes](DESIGN.md#原生操作).
+
+### Verification
+
+On macOS 27.3 (arm64, Xcode 27.3), `swift test`, `npm test`, `npm run check:readme`, `bash Scripts/PackageMacOS.sh` and `git diff --check` passed, including 84 Swift tests, 14 Node tests and package verification. [Update tests](Tests/IconKilnTests/AppSettingsTests.swift) covered version precedence, build 9 to 10, equal and older builds, invalid metadata, startup checks and retrying after a network failure.
+
+Temporary copies of the unpacked app ran the new code with a simulated version of 1.0.4 (build 6) against the live release. A manual check in Chinese and a startup check in English both offered build 7. Settings and the footer at minimum window width linked to the correct release. A build 7 copy reported that it was up to date. Accessibility labels were checked. Spoken VoiceOver output, a physical 1× display and Macs running macOS 14 and 26 remain unverified.
+
+### Compatibility and migration
+
+Published 1.0.4 builds 6 and 7 still compare version numbers only. Install a version containing this change to receive same-version build notifications. Startup checks remain off by default. For future replacement builds, the release tag and the downloadable app must carry the same version and build numbers.
+
 ## 2026-12-18 · Ship VoiceOver fixes in 1.0.4 build 7 · 0990627
 
 ### Changes
