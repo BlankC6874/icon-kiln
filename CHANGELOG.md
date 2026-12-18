@@ -2,6 +2,18 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 归档 1.0.5 发布验证并推进验收目录 · a9c30e2
+
+### 工作内容
+
+[验收目录脚本](Scripts/NewTestRun.mjs)将后续本机测试归入 1.0.6。[中文](README.md#从源码构建和检查)和[英文](README_en.md)示例随之更新。应用仍为 1.0.5（构建 8），历史验收目录保留原名。
+
+### 验证
+
+[正式提交](https://github.com/BlankC6874/icon-kiln/commit/15707792800aeba42c425f141eea566015024d03)通过 [macOS 15 和 26 的测试及打包](https://github.com/BlankC6874/icon-kiln/actions/runs/50250465920)。从 [1.0.5 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5)下载四个附件，SHA-256 和应用签名通过，源码 ZIP 的 91 个文件与标签提交逐字节相同。在 macOS 27.3 的临时目录验证安装、升级与回退。实测 1.0.4 构建 7 的更新逻辑提示 1.0.5，模拟 1.0.5 构建 7 提示构建 8，构建 8 显示已是最新版本。
+
+`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.6 目录下创建新运行，`npm test`、`npm run check:readme` 和 `git diff --check` 通过。macOS 14、26 实机、物理 1× 屏和完整旁白语音走查仍待验。
+
 ## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · 432aa71
 
 ### 工作内容

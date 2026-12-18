@@ -2,6 +2,18 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Archive 1.0.5 verification and advance the test directory · a9c30e2
+
+### Changes
+
+The [test directory script](Scripts/NewTestRun.mjs) groups new local runs under 1.0.6. The [English](README_en.md) and [Chinese](README.md#从源码构建和检查) examples follow the new path. The app remains at 1.0.5 (build 8) and existing run directories keep their names.
+
+### Verification
+
+The [release commit](https://github.com/BlankC6874/icon-kiln/commit/15707792800aeba42c425f141eea566015024d03) passed [tests and packaging on macOS 15 and 26](https://github.com/BlankC6874/icon-kiln/actions/runs/50250465920). We downloaded all four [1.0.5 assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5), verified SHA-256 and the app signature, and matched all 91 source ZIP files byte for byte with the tagged commit. Temporary installation, upgrade and rollback passed on macOS 27.3. Against the published release, the 1.0.4 build 7 update logic offered 1.0.5, a simulated 1.0.5 build 7 offered build 8, and build 8 reported it was current.
+
+`node Scripts/NewTestRun.mjs cycle-start` created a new 1.0.6 directory. `npm test`, `npm run check:readme` and `git diff --check` passed. Physical Macs running macOS 14 and 26, a physical 1× display and a full spoken VoiceOver walkthrough remain untested.
+
 ## 2026-12-18 · Update download and upgrade instructions for 1.0.5 · 432aa71
 
 ### Changes
