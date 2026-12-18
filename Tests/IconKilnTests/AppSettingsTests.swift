@@ -1,8 +1,16 @@
 import XCTest
 import SwiftUI
+import IconKilnCore
 @testable import IconKiln
 
 final class AppSettingsTests: XCTestCase {
+  func testOfflineHelpFindsEditorPasteBatchSelectionAndWindowAppearance() {
+    for (topic, term) in [(HelpTopic.start, "⌘V"), (.batch, localized("Choose Inputs…")),
+                          (.application, localized("Appearance")), (.layers, "Option")] {
+      XCTAssertTrue(HelpTopic.matches(for: term).contains { $0.topic == topic }, term)
+    }
+  }
+
   func testWindowThemeAndModeAreIndependent() {
     XCTAssertNil(WindowMode.system.appearance)
     XCTAssertNil(WindowMode.system.scheme)
