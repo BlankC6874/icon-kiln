@@ -4,6 +4,40 @@ import XCTest
 @testable import IconKilnCore
 
 final class BatchExportTests: XCTestCase {
+  func testExplicitTargetFollowsReorderingAndFailsClosedIfUnavailable() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let svg = fixture.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let files = try BatchFiles()
+    var project = IconProject()
+    project.template = .original
+    let first = try IconLayer.importing(fixture)
+    var other = first.duplicated()
+    other.x = 0.3
+    project.layers = [first, other]
+    let input = try BatchInput.plan([svg], format: .png, replacementID: first.id)[0]
+    project.layers.swapAt(0, 1)
+    _ = try await input.write(template: project, format: .png, to: files.directory)
+    var expected = project
+    try expected.layers[1].replaceImage(from: svg, fitAppIcons: true)
+    let image = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
+    XCTAssertEqual(image, try expected.render(edge: expected.size))
+    for i in 0..<3 {
+      var invalid = project
+      if i == 0 { invalid.layers[1].isVisible = false }
+      if i == 1 { invalid.layers[1].content = .text("X") }
+      if i == 2 { invalid.layers.removeLast() }
+      do {
+        let fresh = try BatchFiles()
+        _ = try await input.write(template: invalid, format: .png, to: fresh.directory)
+        XCTFail("An explicit target cannot silently fall back to another layer.")
+      } catch let EditorError.message(reason) {
+        XCTAssertEqual(reason, localized("The chosen layer must be a visible image."))
+      }
+    }
+  }
+
   func testBatchOrderingNamesAndLimit() throws {
     let names = ["logo.png", "LOGO.svg", "logo-2.jpg", "logo.png"]
     let plan = try BatchInput.plan(names.map { URL(fileURLWithPath: $0) }, format: .png)

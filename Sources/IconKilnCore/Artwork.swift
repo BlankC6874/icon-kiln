@@ -264,14 +264,33 @@ enum Artwork {
     try rasterInfo(data).source
   }
 
-  private static func rasterInfo(_ data: Data) throws -> (source: CGImageSource, size: CGSize) {
+  // TIFF is a clipboard transport only. Store an orientation-correct PNG so
+  // project readers and transparency trimming see the same supported formats.
+  static func clipboardPNG(fromTIFF data: Data) throws -> Data {
+    guard data.count <= PNGIcon.maxBytes else { throw PNGError.sizeLimit }
+    let (source, size) = try rasterInfo(data, types: [.tiff])
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: Int(max(size.width, size.height)),
+      kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+      CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
+    else { throw PNGError.invalidFile }
+    return try png(image)
+  }
+
+  private static func rasterInfo(_ data: Data, types: [UTType] = [.png, .jpeg]) throws
+    -> (source: CGImageSource, size: CGSize)
+  {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
       CGImageSourceGetCount(source) > 0, CGImageSourceGetStatus(source) == .statusComplete
     else {
       throw PNGError.invalidFile
     }
     guard let type = CGImageSourceGetType(source) as String?,
-      [UTType.png.identifier, UTType.jpeg.identifier].contains(type),
+      types.contains(where: { $0.identifier == type }),
       let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
       let w = props[kCGImagePropertyPixelWidth] as? Int, w > 0,
       let h = props[kCGImagePropertyPixelHeight] as? Int, h > 0
@@ -315,7 +334,8 @@ extension IconProject {
   // All formats use this canvas. Coordinates are normalized; positive y in the editor is down.
   public func render(
     edge: Int, layeredPreview: Bool = false,
-    cropAvailability: ((UUID, Bool) -> Void)? = nil
+    cropAvailability: ((UUID, Bool) -> Void)? = nil,
+    layerFrame: ((CGRect) -> Void)? = nil
   ) throws -> Data {
     guard (1...1024).contains(edge) else { throw PNGError.invalidSize }
     let ctx = try Artwork.bitmap(edge, edge)
@@ -332,6 +352,7 @@ extension IconProject {
       frame = try drawTemplate(in: ctx)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
+    layerFrame?(area)
     for layer in layers where layer.isVisible {
       try Task.checkCancellation()
       ctx.saveGState()

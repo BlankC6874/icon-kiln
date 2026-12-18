@@ -5,6 +5,55 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testSnapToleranceIsInPointsAndLimitedOnTinyPreviews() {
+    for edge in [32.0, 128.0, 824.0] {
+      let delta = CGSize(width: 2, height: -6)
+      let moved = CanvasDrag(origin: .zero, translation: delta, faceEdge: edge, option: false)
+      XCTAssertTrue(moved.snapX)
+      XCTAssertFalse(moved.snapY)
+      XCTAssertEqual(moved.position, CGPoint(x: 0, y: -6 / edge))
+      let free = CanvasDrag(origin: .zero, translation: delta, faceEdge: edge, option: true)
+      XCTAssertFalse(free.snapX)
+      XCTAssertEqual(free.position.x, 2 / edge)
+    }
+    let tiny = CanvasDrag(origin: .zero, translation: CGSize(width: 1, height: 30), faceEdge: 8, option: false)
+    XCTAssertEqual(tiny.position, CGPoint(x: 0.125, y: 1))
+  }
+
+  @MainActor
+  func testCenteringUsesTheRenderedFrameAndRetainsScale() async throws {
+    let session = EditorSession()
+    var layer = IconLayer(name: "Letter", content: .text("K"))
+    layer.x = -0.2
+    layer.y = 0.4
+    layer.scale = 1.24
+    session.edit {
+      $0.layers = [layer]
+      $0.template = .systemDisk
+    }
+    try await waitForPreview(session)
+    XCTAssertEqual(session.layerCenter, CGPoint(x: 0.5, y: 458.0 / 1024))
+    for action in Centering.allCases {
+      session.editLayer(action.apply)
+      XCTAssertEqual(session.layer?.x, action == .vertical ? layer.x : 0)
+      XCTAssertEqual(session.layer?.y, action == .horizontal ? layer.y : 0)
+      XCTAssertEqual(session.layer?.scale, layer.scale)
+      session.undo()
+      XCTAssertEqual(session.layer, layer)
+    }
+  }
+
+  func testPercentageEntryRejectsInvalidOrOutOfRangeDrafts() {
+    for invalid in ["", "  ", "10%%", "NaN", "1e2", "-1", "100.5", "101%", "1 2"] {
+      XCTAssertNil(PercentageField.parse(invalid, range: 0...1))
+    }
+    XCTAssertEqual(PercentageField.parse(" −27 % ", range: -1...1), -0.27)
+    XCTAssertEqual(PercentageField.parse("400%", range: 0.1...4), 4)
+    XCTAssertEqual(PercentageField.parse("10", range: 0.1...4), 0.1)
+    XCTAssertNil(PercentageField.parse("9", range: 0.1...4))
+    XCTAssertNil(PercentageField.parse("41%", range: 0...0.4))
+  }
+
   func testInspectorPercentagesUseTheActualAdjustmentValue() {
     for language in ["zh-Hans", "en"] {
       let locale = Locale(identifier: language)
@@ -138,6 +187,94 @@ final class EditorSessionTests: XCTestCase {
         }
       }
     }
+  }
+
+  @MainActor
+  func testImagePastePreservesTransparencyHistoryAndPortableProjects() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let png = try Data(contentsOf: fixture)
+    let rep = try XCTUnwrap(NSBitmapImageRep(data: png))
+    let tiff = try XCTUnwrap(rep.tiffRepresentation)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iconkiln")
+    defer { try? FileManager.default.removeItem(at: file) }
+
+    session.edit { $0.template = .original }
+    let empty = session.project
+    for type in [NSPasteboard.PasteboardType.png, .tiff] {
+      board.clearContents()
+      board.setData(tiff, forType: .tiff)
+      if type == .png { board.setData(png, forType: .png) }
+      let change = board.changeCount
+      session.pasteImage(from: board)
+      try await waitForFileOperation(session)
+      XCTAssertEqual(board.changeCount, change)
+      XCTAssertEqual(session.project.layers.count, 1)
+      guard case .image(let stored) = session.layer?.content else { return XCTFail(session.status) }
+      XCTAssertTrue(stored.starts(with: [0x89, 0x50, 0x4e, 0x47]))
+      if type == .png { XCTAssertEqual(stored, png) }
+      let pasted = session.project
+      try pasted.save(to: file)
+      XCTAssertEqual(try IconProject.open(file), pasted)
+      var direct = empty
+      try direct.importArtwork(from: fixture)
+      XCTAssertEqual(try direct.render(edge: 128), try pasted.render(edge: 128))
+      session.undo()
+      XCTAssertEqual(session.project, empty)
+      session.redo()
+      XCTAssertEqual(session.project, pasted)
+      session.undo()
+    }
+  }
+
+  @MainActor
+  func testPasteRejectsUnsupportedOversizedAndStaleImages() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let session = EditorSession()
+    for (type, bytes) in [(NSPasteboard.PasteboardType.string, Data("file:///example.png".utf8)),
+                          (.tiff, Data([1, 2])), (.png, Data(repeating: 0, count: PNGIcon.maxBytes + 1)),
+                          (.init("public.svg-image"), Data("<svg><script/></svg>".utf8))] {
+      board.clearContents()
+      board.setData(bytes, forType: type)
+      session.pasteImage(from: board)
+      try await waitForFileOperation(session)
+      XCTAssertFalse(session.status.isEmpty)
+      XCTAssertFalse(session.canUndo)
+      XCTAssertTrue(session.project.layers.isEmpty)
+    }
+    let sample = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("fixtures/alpha-bands.png")
+    let bitmap = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: sample)))
+    let jpeg = try XCTUnwrap(bitmap.representation(using: .jpeg, properties: [:]))
+    board.clearContents()
+    board.setData(jpeg, forType: .init("public.jpeg"))
+    session.pasteImage(from: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, .image(jpeg))
+    session.undo()
+    let svg = Data(#"<svg width="16" height="16"><rect width="16" height="16"/></svg>"#.utf8)
+    board.clearContents()
+    board.setData(svg, forType: .init("public.svg-image"))
+    session.pasteImage(from: board)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    XCTAssertTrue(session.project.layers.isEmpty)
+    session.pasteImage(from: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.layer?.content, .image(svg))
+    session.edit { project in
+      while project.layers.count < IconProject.layerLimit {
+        project.layers.append(IconLayer(name: "K", content: .text("K")))
+      }
+    }
+    let revision = session.revision
+    session.pasteImage(from: board)
+    XCTAssertEqual(session.revision, revision)
+    XCTAssertFalse(session.busy)
   }
 
   @MainActor

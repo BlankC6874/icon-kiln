@@ -6,17 +6,17 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.4 (build 7) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
+**[Download 1.0.5 (build 8) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.5/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
 ## Install, update and roll back
 
-**If you use 1.0.4 (build 6), update manually.** The app compares version numbers only, so checking for updates will not offer build 7. To get the VoiceOver fixes, keep your previous ZIP and download the new ZIP and checksum together into an empty folder. The filenames are the same for both builds, but the checksums differ.
+**Upgrading from 1.0.4?** Builds 6 and 7 can detect 1.0.5. In **Settings → Updates**, click **Check Now** or use the download above. If you tested 1.0.5, replace that copy manually. The test and release packages both report build 8.
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.4 (build 7). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.5 (build 8). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
 **Project compatibility.** Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
@@ -39,9 +39,11 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 | A transparent PNG | Choose a template, arrange the layers, then select PNG and 64, 128, 256, 512 or 1024 px. The preview and saved image use the selected size. |
 | A multi-size Finder icon | Choose ICNS for one file, or iconset ZIP for ten PNGs with standard filenames. Both formats contain ten images ranging from 16 to 1024 px. The canvas shows the largest image. |
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
-| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the lowest visible image layer or adds a new bottom layer while keeping the text, overlays and composition. |
+| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Inputs replace the lowest visible image layer by default or add a new bottom layer if none is visible. In 1.0.5 you can pick another visible image layer. Other layers and framing stay in place. |
 
 ### Editing and previewing
+
+**Paste an image (1.0.5).** Copy an image or capture a screenshot to the clipboard. Leave any text field and press ⌘V. The editor adds and selects a **Pasted Image** layer, preserving transparency. Undo removes it and saving a project keeps it. PNG, JPEG, static SVG and TIFF image data are supported. TIFF is converted to PNG. The input and layer limits below still apply. The app reads the clipboard only on Paste and never opens paths from it. Text, rename and percentage fields keep standard paste behavior.
 
 **Manage layers.** Click the eye beside a layer to hide or show it. Hidden layers stay in the project and count toward its limits. Previews, copying, batch jobs and exports skip them, including the original assets in layered ZIPs. Show at least one layer to preview and export the canvas. Press ⌘D to create an independently editable copy directly above the selection with the same visibility and settings. Double-click a name or press ⇧⌘R to rename the layer without changing its text. These commands are also available under **Edit**.
 
@@ -50,6 +52,10 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 **Trim transparent edges.** Select a PNG or static SVG and click **Trim Transparent Edges**. The visible area fits the frame, retaining translucent edges and interior holes. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins. Replacing a trimmed layer or using it for batch export measures each new input. JPEGs and Mac apps skip this step. App icons keep their own import fitting preference. Older snapshots saved as plain PNGs with no app metadata are treated as images.
 
 **Replace artwork.** Select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
+
+**Enter percentages (1.0.5).** Click a value above its slider and type a whole number. Scale accepts 10%–400%, each position −100%–100%, opacity 0%–100% and global edge padding 0%–40%. ↑ and ↓ step by one percentage point. Press Return or move focus to commit, or Esc to cancel. Invalid or out-of-range entries revert. Double-click a value to reset it alone. Press ⌘Z once to undo the entire edit.
+
+**Center a layer (1.0.5).** Choose **Center Horizontally**, **Center Vertically** or **Center Both Axes** in the inspector or Edit menu to retain the scale. Drag near the center of the template’s artwork frame to snap on either axis. Hold Option to drag freely. Guides disappear on release. Use ⌥⌘← or ⌥⌘→ to nudge horizontally.
 
 **Reset a layer.** Select an image or text layer and click **Reset Position and Scale** to center it at 100% scale. The crop, tint, opacity, edge padding and other layers stay the same. Press ⌘Z to restore both the previous position and scale.
 
@@ -74,9 +80,9 @@ To keep the backup, add an app as a layer or use **Replace Artwork…**, then pr
 
 ### Batch export
 
-Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
+Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. In 1.0.5, use **Layer to Replace** to choose another visible image. Numbers count from the top of the layer list, including hidden layers and text, so you can distinguish duplicate names. After processing finishes or is cancelled, use **Next Batch** to set the target for new inputs. This control is unavailable while saving. Current results and retries keep their original target. A single eligible layer is shown by name. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
 
-Before saving, click a completed thumbnail to enlarge it. Press Esc or ⌘W to return to the list. The heading shows the output filename after resolving duplicates. PNG shows the exported image. ICNS and iconset show their 1024 px member. Both layered ZIP formats use a 1024 px **Approximate Preview** without Apple materials. No extra preview files enter the archive. You can still save completed files if a preview fails.
+Before saving, click a completed thumbnail to enlarge it. Press ← or → to browse adjacent completed icons (1.0.5). Press Esc or ⌘W to return to the list. The heading shows the output filename after resolving duplicates. PNG shows the exported image. ICNS and iconset show their 1024 px member. Both layered ZIP formats use a 1024 px **Approximate Preview** without Apple materials. No extra preview files enter the archive. You can still save completed files if a preview fails.
 
 ### Layered app icons
 
@@ -91,7 +97,9 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 - Import PNG, JPEG, static SVG or a Mac app (`.app`). Raster images may be up to 8 MiB and 16 million pixels. Static SVGs may be up to 1 MiB and support basic shapes, paths, groups, transforms and solid fills. Dragging in an app adds a 1024 × 1024 PNG layer. Custom Finder icons take priority. Icon Kiln can read circular and other irregularly shaped artwork from an app’s asset catalog or standalone icon file to preserve transparency. If a saved layer already contains a gray background, import the app again and check the new layer before removing the old one. A project can hold 16 layers and 32 MiB of original artwork.
 - Edge Padding applies to all layers. Scale, position and opacity apply to the selected layer. **Fill and Crop** fills a frame of different proportions. Folder covers crop automatically. **Remove Top-Left Color Everywhere** makes every fully opaque pixel of the sampled color transparent, including matches inside the artwork. The top-left pixel must be fully opaque.
 - Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All seven topics and their examples work offline.
-- Open **Icon Kiln → Settings…** (⌘,). You can switch between four tabs, **Language**, **Import**, **Preview** and **Updates**. In Language, choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Updates offers manual release checks by default and an option to check at launch.
+- Open **Icon Kiln → Settings…** (⌘,). You can switch between five tabs in 1.0.5, **Language**, **Appearance**, **Import**, **Preview** and **Updates**. In Language, choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Updates offers manual release checks by default and an option to check at launch.
+- **Window appearance (1.0.5).** In **Settings → Appearance**, select the **macOS Native** or **Icon Kiln** thumbnail. Separately choose **System Default**, **Light** or **Dark**. The default is the native theme with System Default. Windows change immediately and remember both choices. Icon Appearance, projects, undo history, copies and exports are unaffected.
+- **Check for a newer build of the same version (1.0.5).** Click **Check Now** in **Updates**. Icon Kiln first compares the version number of the latest GitHub release. If the versions match, it reads `macos/Info.plist` from that release tag and compares build numbers numerically. If a higher build is available, both **Updates** and the editor footer show its version and build number. Click **View Release** or the footer link to download it yourself. If the build information cannot be verified, try again later.
 
 ## Build from source
 
@@ -112,7 +120,7 @@ To start the editor directly from SwiftPM, specify `swift run IconKiln`. The oth
 
 Run `npm ci` and `npm test`, then follow these steps in the unpacked app.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.4/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.5/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
@@ -215,9 +223,11 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
 │   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
-│   │   ├── LayerDrag.swift                 # Handles local layer drags and highlights the destination row
+│   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
-│   │   └── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
+│   │   ├── PercentageField.swift           # Percentage entry, keyboard steps and individual reset
+│   │   ├── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
+│   │   └── WindowAppearance.swift          # Window themes, light and dark modes and settings previews
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests
 │       ├── Resources/                      # Localized text shipped with the app
 │       │   ├── en.lproj/                   # English resources

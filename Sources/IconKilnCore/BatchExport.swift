@@ -1,7 +1,7 @@
 import Foundation
 
 extension IconProject {
-  /// Batch inputs replace the first visible image in the back-to-front layer order.
+  /// Default to the first visible image in back-to-front layer order.
   public var batchImageIndex: Int? {
     layers.firstIndex { layer in
       if case .image = layer.content { return layer.isVisible }
@@ -14,8 +14,9 @@ public struct BatchInput: Identifiable, Sendable {
   public let id = UUID()
   public let source: URL
   public let filename: String
+  public let replacementID: UUID?
 
-  public static func plan(_ urls: [URL], format: ExportFormat) throws -> [Self] {
+  public static func plan(_ urls: [URL], format: ExportFormat, replacementID: UUID? = nil) throws -> [Self] {
     guard !urls.isEmpty, urls.count <= 32 else {
       throw EditorError.message(localized("Choose between 1 and 32 files per batch."))
     }
@@ -32,7 +33,7 @@ public struct BatchInput: Identifiable, Sendable {
         index += 1
         name = "\(stem)-\(index).\(format.suffix)"
       }
-      return Self(source: url, filename: name)
+      return Self(source: url, filename: name, replacementID: replacementID)
     }
   }
 
@@ -60,7 +61,17 @@ public struct BatchInput: Identifiable, Sendable {
     var project = template
     // Hidden originals remain in the editor and do not consume the batch's layer or byte budget.
     project.layers.removeAll { !$0.isVisible }
-    if let index = project.batchImageIndex {
+    let target: Int?
+    if let replacementID {
+      guard let found = project.layers.firstIndex(where: { $0.id == replacementID }),
+        case .image = project.layers[found].content else {
+        throw EditorError.message(localized("The chosen layer must be a visible image."))
+      }
+      target = found
+    } else {
+      target = project.batchImageIndex
+    }
+    if let index = target {
       try project.layers[index].replaceImage(from: source, fitAppIcons: fitAppIcons)
     } else {
       project.layers.insert(try IconLayer.importing(source, fitAppIcons: fitAppIcons), at: 0)

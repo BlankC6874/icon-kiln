@@ -2,6 +2,7 @@ import IconKilnCore
 import SwiftUI
 
 struct TemplateBrowser: View {
+  @Environment(\.windowPalette) private var palette
   @Environment(\.colorSchemeContrast) private var contrast
   @ObservedObject var session: EditorSession
   let appImage: Data?
@@ -99,7 +100,7 @@ struct TemplateBrowser: View {
       }
       .frame(maxWidth: .infinity, minHeight: 78)
       .background(
-        selected ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.07),
+        selected ? palette.accent.opacity(0.14) : Color.secondary.opacity(0.07),
         in: RoundedRectangle(cornerRadius: 8)
       )
       .overlay {
@@ -110,7 +111,7 @@ struct TemplateBrowser: View {
       .overlay(alignment: .topTrailing) {
         if selected {
           Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(contrast == .increased ? Color.primary : Color.accentColor)
+            .foregroundStyle(contrast == .increased ? Color.primary : palette.accent)
             .background(.background, in: Circle()).padding(3)
         }
       }

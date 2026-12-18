@@ -108,6 +108,12 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
   public static let importTypes: [UTType] = [.png, .jpeg, .svg, .applicationBundle]
 
+  public static func pasted(_ data: Data, isTIFF: Bool) throws -> Self {
+    let bytes = isTIFF ? try Artwork.clipboardPNG(fromTIFF: data) : data
+    _ = try Artwork.image(bytes, maximum: 256)
+    return Self(name: localized("Pasted Image"), content: .image(bytes))
+  }
+
   public static func importing(_ url: URL, fitAppIcons: Bool = true) throws -> Self {
     try read(url, fitAppIcons: fitAppIcons).layer
   }

@@ -2,6 +2,152 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · 432aa71
+
+### 工作内容
+
+[中文说明](README.md#安装更新与回退)和[英文说明](README_en.md#install-update-and-roll-back)指向 1.0.5（构建 8）的应用 ZIP、校验值与源码。说明如何从 1.0.4 检查更新，以及如何替换同构建号的测试版。
+
+### 验证
+
+在 macOS 27.3、Node 26.15.0 上对照[应用元数据](macos/Info.plist)及[打包脚本](Scripts/PackageMacOS.sh)核对版本号和文件名。`npm test` 的 14 项测试、`npm run check:readme` 与 `git diff --check` 通过。发布后需从 GitHub 下载四个附件复核。
+
+### 兼容与迁移
+
+沿用 v1–v4 项目格式。测试版和正式版均为构建 8，测试用户需手动下载正式包并退出旧进程后替换。
+
+## 2026-12-18 · 统一 Icon Kiln 深色主题的琥珀黄强调色 · f6d4f2b
+
+### 工作内容
+
+「Icon Kiln」主题下，[窗口配色](Sources/IconKiln/WindowAppearance.swift)在深色时统一使用 sRGB `#FFAE41`。分段选中项与「导出…」按钮沿用滑块、勾选标识和缩略图的琥珀黄。浅色主题与 macOS 原生配色保持原样。见[外观约定](DESIGN.md#原生操作)。
+
+### 验证
+
+macOS 27.3 arm64、Xcode 27.3 上从干净源码执行 `swift test`、`npm test`、`bash Scripts/PackageMacOS.sh`，93 项 Swift、14 项 Node 及打包校验通过。[外观断言](Tests/IconKilnTests/AppSettingsTests.swift)覆盖跟随系统和手动模式的颜色。用解压应用的独立测试副本检查了外观页、单一尺寸与多尺寸、倍率、文件夹和应用图标分段、留白滑块和导出按钮，激活时选中项为琥珀黄底深色字。其他 macOS 版本的控件字色待实机检查。
+
+## 2026-12-18 · 提高深色主题控件文字对比度 · a560b7c
+
+### 工作内容
+
+Icon Kiln 深色主题的普通按钮文字改用[琥珀色](Sources/IconKiln/WindowAppearance.swift)。[导出按钮与分段选择器](Sources/IconKiln/IconKilnApp.swift)和[多尺寸缩放选择器](Sources/IconKiln/MultiSizePreview.swift)保留深橙色选中背景与白字。
+
+### 验证
+
+在 macOS 27.3 运行 `swift test --filter AppSettingsTests`，7 项通过。用深色测试副本核对设置、检查器和操作按钮。旁白开启时从缩放输入框按 Tab 到滑块，两处辅助功能值均为 120%。采听未能确认控件的实际朗读，完整语音走查待验。
+
+## 2026-12-18 · 补全外观、粘贴和批量选择的离线帮助 · ef600dd
+
+### 工作内容
+
+[中文帮助](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)和[英文帮助](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings)区分窗口主题与图标外观，补充图片粘贴和选材入口。[批量说明](README.md#批量导出)标明「下一批」可用的时机。
+
+### 验证
+
+在 macOS 27.3 运行 `swift test --filter AppSettingsTests`，7 项通过。[搜索测试](Tests/IconKilnTests/AppSettingsTests.swift)核对外观、⌘V、选择素材和 Option 返回的主题。第三方输入法待验。
+
+## 2026-12-18 · 菜单切层前确认输入并在松手时复核吸附 · dca52e3
+
+### 工作内容
+
+[编辑菜单与拖动](Sources/IconKiln/IconKilnApp.swift)在切层或居中前提交当前输入，忽略过期绑定。松手时再次读取 Option 状态。
+
+### 验证
+
+macOS 27.3 上在两层之间用菜单切换，26% 留在原层。输入 −14% 后从菜单完全居中，撤销恢复两轴。拖动结束时才按 Option，原图与文件夹均保留 2 点偏移。不同实体触控板待验。
+
+## 2026-12-18 · 选择批量替换图层并浏览已完成项 · 90ebc97
+
+### 工作内容
+
+[批量面板](Sources/IconKiln/BatchView.swift)按行号和名称选择可见图片。每个[批量输入](Sources/IconKilnCore/BatchExport.swift)固定图层标识。[放大预览](Sources/IconKiln/BatchSession.swift)用左右键跳过未完成项。见[使用方法](README.md#批量导出)。
+
+### 验证
+
+macOS 27.3 上 `swift test --filter Batch` 通过 13 项。三层同名图片中一层隐藏，改选第 2 行后，放大浏览、Esc、⌘W、保存提醒、损坏输入修复与重试通过。`node Scripts/CheckBatchExports.mjs "$run"` 确认保留两项、新增一项，并与手动替换同层的两份 256 px PNG 逐像素对照。另实测取消和重试 12 项。32 项满负载待验。
+
+### 兼容与迁移
+
+仍默认替换最底部可见图片，无可见图片时新增底层。更改「下一批」不影响重试，选择不写入项目。
+
+## 2026-12-18 · 从剪贴板粘贴图片为新图层 · 3f43c81
+
+### 工作内容
+
+[工作台](Sources/IconKiln/IconKilnApp.swift)仅在主动粘贴时读取图片，新增并选中一层。输入框优先处理文本。[导入](Sources/IconKiln/EditorSession.swift)复用格式、字节、像素与项目限制，保留透明度。见[粘贴操作](README.md#编辑与预览)。
+
+### 验证
+
+macOS 27.3 上 `swift test --filter EditorSessionTests` 通过 25 项，包括 PNG、JPEG、静态 SVG、TIFF、无效输入与过期结果。测试副本接入独立剪贴板，⌘V、撤销、重做、v1 保存重开通过，256 px 导出逐像素一致。文字、改名和数字框的粘贴目标均为 NSTextView，未向通用剪贴板写入。跨设备剪贴板待验。
+
+### 兼容与迁移
+
+[TIFF](Sources/IconKilnCore/Artwork.swift) 转为 PNG 保存。沿用 v1–v4 版本选择，无需迁移。
+
+## 2026-12-18 · 按模版素材框居中并在拖动时吸附 · 27f41a0
+
+### 工作内容
+
+[居中命令](Sources/IconKiln/LayerDrag.swift)单独或同时归零两轴，保留缩放。[画布](Sources/IconKiln/IconKilnApp.swift)从[渲染器](Sources/IconKilnCore/Artwork.swift)取得素材框中心，按显示尺寸吸附，按住 Option 自由拖动。见[交互约定](DESIGN.md#原生操作)。
+
+### 验证
+
+macOS 27.3 上通过 `swift test --filter EditorSessionTests`。原图、文件夹和系统盘测试保留 120% 缩放，逐轴居中、微调、整次拖动撤销、窄窗实际像素预览及 Option 通过。独立解码 128 px PNG，移开时像素改变，吸附后与原位完全一致。物理 1× 屏待验。
+
+## 2026-12-18 · 直接编辑五项百分比并单独重置 · c215e71
+
+### 工作内容
+
+在[检查器](Sources/IconKiln/IconKilnApp.swift)中点[百分比](Sources/IconKiln/PercentageField.swift)输入整数，↑↓ 微调，回车或移开焦点确认，Esc 取消。双击只重置当前数值。原滑块和整体重置保留。见[编辑说明](README.md#编辑与预览)。
+
+### 验证
+
+macOS 27.3 上通过 `swift test --filter EditorSessionTests`。实测 120% 缩放、−27% 和 21% 位置、72% 不透明度与 15% 留白。Tab、Esc、非法输入、400% 上限、双击、单次撤销和 650 点宽窗口通过。辅助功能值与显示一致。其他数字区域格式待验。
+
+## 2026-12-18 · 独立选择窗口主题和明暗模式 · 102b9d8
+
+### 工作内容
+
+在[设置](Sources/IconKiln/AppSettings.swift)的「外观」页选择原生或 Icon Kiln 主题，独立设置跟随系统、浅色或深色。[配色与预览](Sources/IconKiln/WindowAppearance.swift)取自[应用图标](macos/AppIcon.icon)，保留中性棋盘格。见[设置说明](README.md#素材语言与帮助)。
+
+### 验证
+
+macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检查了六种组合、650 点窄窗、批量面板和重启保留。修复从深色回到跟随系统时的背景残留并复验。系统定时切换待验。
+
+### 兼容与迁移
+
+默认原生并跟随系统。偏好不写入项目或历史，不改变图标外观、拷贝与导出。
+
+## 2026-12-18 · 标明 1.0.5 构建 8 本机候选版本 · 0516358
+
+### 工作内容
+
+[候选元数据](macos/Info.plist)使用 1.0.5 构建 8。[中文说明](README.md)和[英文说明](README_en.md)保留正式版 1.0.4 构建 7 下载入口。
+
+### 验证
+
+在 macOS 27.3 arm64、Xcode 27.3、Node 26.15.0 上，最终干净源码执行 `swift test`、`npm test`、`npm run check:readme`、`node --test Scripts/CheckChangelog.test.mjs` 和 `bash Scripts/PackageMacOS.sh`。93 项 Swift、14 项 Node、8 项日志样例、目录树、签名及资源检查通过。解压后导出旧项目，128 px Alpha 为 0、0、128、255。经典格式十档一致。macOS 14、26 实机与物理 1× 屏待验。
+
+### 兼容与迁移
+
+1.0.4 构建 7 与候选源码双向读写 v1–v4 项目通过，回读 256 px 图像一致。临时签名，未公证、未发布。
+
+## 2026-12-18 · 检查更新时识别同一版本的新构建 · 1255ce4
+
+### 工作内容
+
+[更新检查](Sources/IconKiln/AppSettings.swift)先比较版本号，版本相同再读取正式发布标签下的 [Info.plist](macos/Info.plist)，核对应用标识和版本号，按数字比较构建号。发现更高构建时，「设置…」→「更新」和[工作台底栏](Sources/IconKiln/IconKilnApp.swift)都显示目标版本、构建号和发布页入口。无法核实构建信息时可重试。见[操作说明](README.md#素材语言与帮助)和[交互约定](DESIGN.md#原生操作)。
+
+### 验证
+
+在 macOS 27.3（arm64、Xcode 27.3）运行 `swift test`、`npm test`、`npm run check:readme`、`bash Scripts/PackageMacOS.sh` 和 `git diff --check`，84 项 Swift 测试、14 项 Node 测试和打包检查均通过。[更新测试](Tests/IconKilnTests/AppSettingsTests.swift)覆盖跨版本优先级、构建 9 到 10、同号和旧构建、错误元数据、启动检查和断网重试。
+
+解压后用新代码的临时副本模拟 1.0.4（构建 6），连接真实发布页。中文手动检查和英文启动检查都提示构建 7，最窄窗口的底栏及设置页均指向正确发布页。构建 7 副本显示已是最新。已检查辅助功能标签，旁白语音、物理 1× 屏及 macOS 14、26 实机待验。
+
+### 兼容与迁移
+
+已发布的 1.0.4 构建 6、7 仍只比较版本号。安装包含此改动的版本后才能收到同版本更新提示。启动检查仍默认关闭。后续同版重发时，正式标签与下载包的版本号及构建号须一致。
+
 ## 2026-12-18 · 将旁白修复纳入 1.0.4 构建 7 · 0990627
 
 ### 工作内容
