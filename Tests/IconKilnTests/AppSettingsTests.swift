@@ -1,7 +1,26 @@
 import XCTest
+import SwiftUI
 @testable import IconKiln
 
 final class AppSettingsTests: XCTestCase {
+  func testWindowThemeAndModeAreIndependent() {
+    XCTAssertNil(WindowMode.system.appearance)
+    XCTAssertNil(WindowMode.system.scheme)
+    XCTAssertEqual(WindowMode.dark.appearance?.name, .darkAqua)
+    XCTAssertEqual(WindowMode.light.appearance?.name, .aqua)
+    for mode in WindowMode.allCases {
+      for scheme in [ColorScheme.light, .dark] {
+        let effective = mode.scheme ?? scheme
+        let native = WindowPalette(theme: .native, scheme: effective)
+        let kiln = WindowPalette(theme: .kiln, scheme: effective)
+        XCTAssertNil(native.controlTint)
+        XCTAssertEqual(native.base, .clear)
+        XCTAssertNotNil(kiln.controlTint)
+        XCTAssertNotEqual(kiln.base, kiln.panel)
+      }
+    }
+  }
+
   private let releases = "https://github.com/BlankC6874/icon-kiln/releases"
   private let metadata = "https://raw.githubusercontent.com/BlankC6874/icon-kiln/refs/tags/v1.0.4/macos/Info.plist"
 

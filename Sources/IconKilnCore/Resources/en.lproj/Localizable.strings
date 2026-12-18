@@ -350,3 +350,8 @@
 "Loading preview…" = "Loading preview…";
 "Preview unavailable. You can still save this result." = "Preview unavailable. You can still save this result.";
 "help.batch.preview" = "Click a completed thumbnail before saving the ZIP. PNG shows the exported size. ICNS and iconset show the 1024 px image. Both layered ZIP formats show an approximate composite without Apple materials. Press Esc to return to the batch.";
+"macOS Native" = "macOS Native";
+"Light" = "Light";
+"Mode" = "Mode";
+"Appearance" = "Appearance";
+"These settings change windows only. Icon Appearance, copied icons and exported files stay the same." = "These settings change windows only. Icon Appearance, copied icons and exported files stay the same.";

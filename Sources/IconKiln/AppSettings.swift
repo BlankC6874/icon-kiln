@@ -151,6 +151,7 @@ enum AppIconImport {
 }
 
 struct AppSettings: View {
+  @Environment(\.windowPalette) private var palette
   @ObservedObject var updates: ReleaseUpdates
   @ObservedObject var session: EditorSession
   let launchLanguage: InterfaceLanguage
@@ -165,6 +166,8 @@ struct AppSettings: View {
     TabView {
       languageSettings
         .tabItem { Label(localized("Language"), systemImage: "globe") }
+      AppearanceSettings()
+        .tabItem { Label(localized("Appearance"), systemImage: "paintpalette") }
       importSettings
         .tabItem { Label(localized("Import"), systemImage: "square.and.arrow.down") }
       previewSettings
@@ -173,6 +176,7 @@ struct AppSettings: View {
         .tabItem { Label(localized("Updates"), systemImage: "arrow.triangle.2.circlepath") }
     }
     .formStyle(.grouped)
+    .scrollContentBackground(.hidden)
     .frame(width: 460)
     .fixedSize(horizontal: false, vertical: true)
   }
@@ -256,7 +260,7 @@ struct AppSettings: View {
         case .available(let update):
           HStack {
             Text(update.message)
-            Link(localized("View Release"), destination: update.url)
+            Link(localized("View Release"), destination: update.url).tint(palette.accent)
           }
         case .unavailable: Text(localized("Could not check for updates. Try again later."))
         }

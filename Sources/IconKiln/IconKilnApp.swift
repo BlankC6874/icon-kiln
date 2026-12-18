@@ -22,6 +22,7 @@ struct IconKilnApp: App {
           registerHelpSearch()
         }
         .task { await updates.checkAtLaunch() }
+        .modifier(WindowAppearance())
     }
       .windowToolbarStyle(.unified)
       .defaultSize(width: 920, height: 650)
@@ -97,9 +98,10 @@ struct IconKilnApp: App {
     Settings {
       AppSettings(updates: updates, session: session, launchLanguage: launchLanguage,
                   previewPNGAtActualSize: $previewPNGAtActualSize)
+        .modifier(WindowAppearance())
     }
     Window(localized("Icon Kiln Help"), id: HelpGuide.windowID) {
-      HelpGuide(location: $helpLocation)
+      HelpGuide(location: $helpLocation).modifier(WindowAppearance())
     }
     .defaultSize(width: 820, height: 540)
   }
@@ -212,6 +214,7 @@ func adjustmentPercentage(_ value: Double, locale: Locale) -> String {
 }
 
 private struct EditorView: View {
+  @Environment(\.windowPalette) private var palette
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.displayScale) private var displayScale
   @Environment(\.locale) private var locale
@@ -295,6 +298,7 @@ private struct EditorView: View {
           .frame(minWidth: halfWidth)
           inspectorPane(appImage: apple?.png, appCaption: caption)
             .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
+            .background(palette.panel)
         }
       }
       Divider()
@@ -302,7 +306,7 @@ private struct EditorView: View {
         FinderIconHelp(inEditor: true)
         VStack(alignment: .leading, spacing: 2) {
           if case .available(let update) = updates.result {
-            Link(update.message, destination: update.url)
+            Link(update.message, destination: update.url).tint(palette.accent)
           }
           if session.busy || !session.status.isEmpty {
             Text(session.busy ? localized("Processing…") : session.status)
@@ -326,7 +330,7 @@ private struct EditorView: View {
         Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
           .help(localized("Save the finished icon in the selected format."))
           .disabled(!canExport)
-      }.padding(12)
+      }.padding(12).background(palette.panel)
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil ? nil : EditorActions(
@@ -419,6 +423,7 @@ private struct EditorView: View {
     }
     .sheet(isPresented: $batchSheet) {
       BatchView(batch: BatchSession(template: session.project, format: session.format))
+        .modifier(WindowAppearance())
     }
     .sheet(item: $renaming) { layer in
       VStack(alignment: .leading, spacing: 14) {
@@ -432,7 +437,7 @@ private struct EditorView: View {
             renaming = nil
           }.keyboardShortcut(.defaultAction).disabled(EditorSession.layerName(nameDraft) == nil)
         }
-      }.padding(20).frame(width: 340)
+      }.padding(20).frame(width: 340).modifier(WindowAppearance())
     }
     .sheet(isPresented: $textSheet) {
       VStack(alignment: .leading, spacing: 16) {
@@ -457,7 +462,7 @@ private struct EditorView: View {
           }.keyboardShortcut(.defaultAction).disabled(
             textDraft.isEmpty || textDraft.utf8.count > 512)
         }
-      }.padding(20).frame(width: 320)
+      }.padding(20).frame(width: 320).modifier(WindowAppearance())
     }
   }
 
@@ -567,7 +572,7 @@ private struct EditorView: View {
     .padding(.vertical, Self.previewMargin)
     .frame(maxWidth: fixedEdge == nil ? canvasWidth : .infinity)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .overlay(Rectangle().stroke(isTargeted ? Color.accentColor : .clear, lineWidth: 2))
+    .overlay(Rectangle().stroke(isTargeted ? palette.accent : .clear, lineWidth: 2))
     .dropDestination(for: URL.self) { urls, _ in
       guard !session.busy, !urls.isEmpty else { return false }
       session.load(urls)
@@ -906,7 +911,7 @@ private struct EditorView: View {
       .accessibilityLabel(action + " · " + layer.name)
     }
     .padding(.horizontal, 6)
-    .background(selected ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+    .background(selected ? palette.accent.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
     .overlay {
       if selected && contrast == .increased {
         RoundedRectangle(cornerRadius: 5).strokeBorder(.primary, lineWidth: 2)
@@ -1064,6 +1069,7 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
 }
 
 struct FinderIconHelp: View {
+  @Environment(\.windowPalette) private var palette
   var inEditor = false
   @State private var showingHelp = false
 
@@ -1071,6 +1077,7 @@ struct FinderIconHelp: View {
     Button(localized("How to Use an Icon in Finder"), systemImage: "questionmark.circle") { showingHelp.toggle() }
       .labelStyle(.iconOnly)
       .buttonStyle(.borderless)
+      .tint(palette.accent)
       .help(localized("How to Use an Icon in Finder"))
       .popover(isPresented: $showingHelp, arrowEdge: .top) {
         VStack(alignment: .leading, spacing: 10) {

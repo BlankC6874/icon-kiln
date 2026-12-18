@@ -82,7 +82,7 @@ struct BatchView: View {
       }
       .onChange(of: batch.rows.first?.id) { inspecting = nil }
       .sheet(item: $inspecting) { row in
-        BatchPreview(batch: batch, row: row)
+        BatchPreview(batch: batch, row: row).modifier(WindowAppearance())
       }
       .alert(localized("Save completed icons before continuing?"), isPresented: Binding(
         get: { pendingAction != nil }, set: { if !$0 { pendingAction = nil } }

@@ -350,3 +350,8 @@
 "Loading preview…" = "正在载入预览…";
 "Preview unavailable. You can still save this result." = "预览不可用，仍可保存这项成品。";
 "help.batch.preview" = "保存 ZIP 前点已完成项的缩略图放大检查。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示未应用 Apple 材质的近似预览。按 Esc 返回批量列表。";
+"macOS Native" = "macOS 原生";
+"Light" = "浅色";
+"Mode" = "明暗模式";
+"Appearance" = "外观";
+"These settings change windows only. Icon Appearance, copied icons and exported files stay the same." = "仅更改窗口外观。作品的「图标外观」、拷贝和导出结果保持不变。";
