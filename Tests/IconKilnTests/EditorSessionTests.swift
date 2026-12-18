@@ -5,6 +5,17 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testPercentageEntryRejectsInvalidOrOutOfRangeDrafts() {
+    for invalid in ["", "  ", "10%%", "NaN", "1e2", "-1", "100.5", "101%", "1 2"] {
+      XCTAssertNil(PercentageField.parse(invalid, range: 0...1))
+    }
+    XCTAssertEqual(PercentageField.parse(" −27 % ", range: -1...1), -0.27)
+    XCTAssertEqual(PercentageField.parse("400%", range: 0.1...4), 4)
+    XCTAssertEqual(PercentageField.parse("10", range: 0.1...4), 0.1)
+    XCTAssertNil(PercentageField.parse("9", range: 0.1...4))
+    XCTAssertNil(PercentageField.parse("41%", range: 0...0.4))
+  }
+
   func testInspectorPercentagesUseTheActualAdjustmentValue() {
     for language in ["zh-Hans", "en"] {
       let locale = Locale(identifier: language)

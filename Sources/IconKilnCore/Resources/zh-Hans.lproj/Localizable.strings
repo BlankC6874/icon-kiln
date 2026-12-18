@@ -355,3 +355,4 @@
 "Mode" = "明暗模式";
 "Appearance" = "外观";
 "These settings change windows only. Icon Appearance, copied icons and exported files stay the same." = "仅更改窗口外观。作品的「图标外观」、拷贝和导出结果保持不变。";
+"Enter a whole percentage. Use ↑ or ↓ to adjust, Esc to cancel or double-click to reset." = "输入整数百分比。用 ↑ 或 ↓ 微调，Esc 取消，双击重置。";

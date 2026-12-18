@@ -839,10 +839,10 @@ private struct EditorView: View {
         Button(localized("Reset Position and Scale"), action: session.resetTransform)
           .disabled(!session.canResetTransform)
           .help(localized("Center the selected layer and set its scale to 100%."))
-        adjustment(localized("Scale (Selected Layer)"), layerSetting(\.scale, layer), 0.1...4)
+        adjustment(localized("Scale (Selected Layer)"), layerSetting(\.scale, layer), 0.1...4, reset: 1)
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
-        adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1)
+        adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1, reset: 1)
       }
       if !session.project.appIconBackups.isEmpty {
         Divider()
@@ -967,7 +967,7 @@ private struct EditorView: View {
     }
   }
 
-  private func adjustment(_ name: String, _ value: Binding<Double>, _ range: ClosedRange<Double>)
+  private func adjustment(_ name: String, _ value: Binding<Double>, _ range: ClosedRange<Double>, reset: Double = 0)
     -> some View
   {
     // VoiceOver otherwise reports the thumb position within the range, e.g. 23% at 100% scale.
@@ -976,9 +976,12 @@ private struct EditorView: View {
       HStack {
         Text(name)
         Spacer()
-        percentage.monospacedDigit()
+        PercentageField(name: name, value: value, range: range, reset: reset)
+          .frame(width: 68, height: 22)
+          .id(session.selected)
       }
       Slider(value: value, in: range, onEditingChanged: session.groupEdits)
+        .tint(palette.accent)
         .accessibilityLabel(name)
         .accessibilityValue(percentage)
     }

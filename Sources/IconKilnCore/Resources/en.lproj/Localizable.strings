@@ -355,3 +355,4 @@
 "Mode" = "Mode";
 "Appearance" = "Appearance";
 "These settings change windows only. Icon Appearance, copied icons and exported files stay the same." = "These settings change windows only. Icon Appearance, copied icons and exported files stay the same.";
+"Enter a whole percentage. Use ↑ or ↓ to adjust, Esc to cancel or double-click to reset." = "Enter a whole percentage. Use ↑ or ↓ to adjust, Esc to cancel or double-click to reset.";
