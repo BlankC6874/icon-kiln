@@ -6,15 +6,17 @@
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
-**[下载 1.0.4 · Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
+**[下载 1.0.4（构建 7）· Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
 
 ![在 Icon Kiln 中用陶碗照片制作文件夹封面](docs/images/editor-zh.jpg)
 
 ## 安装、更新与回退
 
+**1.0.4（构建 6）用户请手动更新。** 应用只比较版本号，检查更新时不会提示同版本的构建 7。要获得旁白修复，请保留旧版 ZIP，将新版 ZIP 和校验文件下载到同一个空文件夹。两版文件名相同，校验值不同。
+
 1. 在发布页下载应用 ZIP 和同名的 `.sha256` 文件。在下载目录运行下方命令，看到 `OK` 后解压，将 **Icon Kiln.app** 拖入「应用程序」。
 2. **正式包仅适用于搭载 Apple 芯片（arm64）的 Mac，最低系统要求为 macOS 14。** 已在 macOS 27.3 实机验收，macOS 14 和 26 实机待验。应用使用临时签名，未经 Apple 公证。若 macOS 阻止首次启动，核对来源和校验值后，可按系统说明在「隐私与安全性」中确认打开。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
-3. 升级前，先备份项目和旧版 ZIP。按 ⌘Q 退出所有正在运行的 Icon Kiln，再用 1.0.4 替换旧版。重新打开后，在「设置…」→「更新」核对当前运行版本为 1.0.4（构建 6）。旧项目会保留原有构图。需要回退时，请换回旧版并打开升级前的项目备份。
+3. 升级前，先备份项目和旧版 ZIP。按 ⌘Q 退出所有正在运行的 Icon Kiln，再用新版替换旧版。重新打开后，在「设置…」→「更新」核对当前运行版本为 1.0.4（构建 7）。旧项目会保留原有构图。需要回退时，请换回旧版并打开升级前的项目备份。
 
 **项目兼容性。** 隐藏图层或自动裁除透明空边时使用 v4 格式，需要 Icon Kiln 1.0.4 或更新版本。旧项目中的图层默认可见。显示全部图层并恢复所有裁边层的原始范围后再另存，项目会按以下规则选择格式。含应用图标备份的项目使用 v3 格式，需要 Icon Kiln 1.0.4 或更新版本。若需回退到 1.0.3，导入应用前请另存一份旧项目。没有备份时，DMG 安装包、新的盘面对齐方式、自动贴合的应用图层或手选「无色」背景仍写 v2（需要 1.0.2 或更新版本），其余项目写 v1。
 
