@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Ship VoiceOver fixes in 1.0.4 build 7 · 0990627
+
+### Changes
+
+Incremented the [app build number](macos/Info.plist) from 6 to 7 while keeping version 1.0.4. Build 7 includes the [VoiceOver percentage and preview fixes](https://github.com/BlankC6874/icon-kiln/pull/45). The [installation guide](README_en.md#install-update-and-roll-back) explains how to update manually and confirm the running build.
+
+### Verification
+
+On macOS 27.3 (arm64, Xcode 27.3), all 81 tests in `swift test` and the packaging checks in `bash Scripts/PackageMacOS.sh` passed from a clean source copy. The unpacked app opened the [v1 project](Tests/fixtures/alpha-bands-v1.iconkiln) and showed 1.0.4 (build 7) in **Settings → Updates**. The accessibility labels included PNG, 128 px, 100% scale and 0% for the centered position. The app sources match the commit used for the [bilingual VoiceOver walkthrough](#2026-12-17--read-the-displayed-percentages-and-icon-preview-details-with-voiceover--cb06b29) on 2026-12-17. All 14 tests in `npm test`, `npm run check:readme` and `git diff --check` passed. A physical 1× display and Macs running macOS 14 and 26 remain untested.
+
+### Compatibility and migration
+
+The [update check](Sources/IconKiln/AppSettings.swift) compares version numbers only. Build 6 users need to download build 7 and its new checksum manually. If you already fetched the `v1.0.4` tag, check the commit ID. Build 6 corresponds to `7c876f9`. Project formats and export settings are unchanged.
+
 ## 2026-12-17 · Read the displayed percentages and icon preview details with VoiceOver · cb06b29
 
 ### Changes
@@ -12,7 +26,7 @@ All five [inspector sliders](Sources/IconKiln/IconKilnApp.swift) share their spo
 
 On 2026-12-17 we reproduced the issue in the published 1.0.4 build on macOS 27.3. VoiceOver read 23.1% and 28.1% at 100% and 120% scale, reported a centered horizontal position as 50% and omitted the details of the main preview. We ran `bash Scripts/PackageMacOS.sh`, unpacked the fixed build and used the keyboard with VoiceOver in both Chinese and English. Scale read 100% and 120%, the center read 0%, the main preview identified PNG at 256 px and all five sizes from 16 to 256 px were distinguishable.
 
-The walkthrough covered hiding, duplicating and renaming layers, trimming and restoring bounds, undo and redo, reopening projects, canceling a close, inspecting batch previews and retrying. `node Scripts/CheckBatchExports.mjs` confirmed that the first two images kept identical pixels and one result was added. All 81 tests passed with VoiceOver enabled in `swift test`. These results apply to the fixed build. The published 1.0.4 remains unchanged. A physical 1× display and Macs running macOS 14 and 26 remain untested.
+The walkthrough covered hiding, duplicating and renaming layers, trimming and restoring bounds, undo and redo, reopening projects, canceling a close, inspecting batch previews and retrying. `node Scripts/CheckBatchExports.mjs` confirmed that the first two images kept identical pixels and one result was added. All 81 tests passed with VoiceOver enabled in `swift test`. These results apply to the fixed build. The public release at that time was still 1.0.4 (build 6). A physical 1× display and Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-17 · Complete batches safely without a VoiceOver notification window · 4d7979f
 
@@ -38,11 +52,11 @@ The GitHub Markdown API preserved center alignment on both level-one headings an
 
 ### Changes
 
-The [test directory script](Scripts/NewTestRun.mjs) places new runs under 1.0.5. Existing 1.0.4 runs keep their names. The app remains at version 1.0.4 (build 6).
+The [test directory script](Scripts/NewTestRun.mjs) places new runs under 1.0.5. Existing 1.0.4 runs keep their names. The app version at the time was 1.0.4 (build 6).
 
 ### Verification
 
-[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245) passed tests and packaging on macOS 15 and 26. Tag `v1.0.4` points to `7c876f9`. We downloaded all four [1.0.4 assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) again and verified SHA-256 digests and the arm64 app’s ad hoc signature. All 89 source ZIP files matched the tagged commit byte for byte. On macOS 27.3 we checked installation, upgrade and rollback. A manual update check offered 1.0.4 in 1.0.3 and reported 1.0.4 as current. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.5. The commands `npm test`, `npm run check:readme` and `git diff --check` passed. See the [release changelog](https://github.com/BlankC6874/icon-kiln/blob/v1.0.4/CHANGELOG_en.md) for remaining platform checks.
+[Release CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245) passed tests and packaging on macOS 15 and 26. Tag `v1.0.4` then pointed to `7c876f9`. We downloaded all four [1.0.4 assets](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) again and verified SHA-256 digests and the arm64 app’s ad hoc signature. All 89 source ZIP files matched the tagged commit byte for byte. On macOS 27.3 we checked installation, upgrade and rollback. A manual update check offered 1.0.4 in 1.0.3 and reported 1.0.4 as current. Running `node Scripts/NewTestRun.mjs cycle-start` created a directory under 1.0.5. The commands `npm test`, `npm run check:readme` and `git diff --check` passed. See the [release changelog](https://github.com/BlankC6874/icon-kiln/blob/7c876f92b00fab76689d47480a39507407e2b1d8/CHANGELOG_en.md) for remaining platform checks.
 
 ## 2026-12-17 · Improve contrast for hidden layer names · ba429e4
 

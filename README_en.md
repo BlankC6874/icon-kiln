@@ -6,15 +6,17 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.4 for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
+**[Download 1.0.4 (build 7) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
 ## Install, update and roll back
 
+**If you use 1.0.4 (build 6), update manually.** The app compares version numbers only, so checking for updates will not offer build 7. To get the VoiceOver fixes, keep your previous ZIP and download the new ZIP and checksum together into an empty folder. The filenames are the same for both builds, but the checksums differ.
+
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.4 (build 6). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.4 (build 7). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
 **Project compatibility.** Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
