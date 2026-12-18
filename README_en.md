@@ -6,19 +6,17 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.4 (build 7) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.4/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)
-
-**This source builds the unreleased 1.0.5 (build 8) candidate.** Features marked 1.0.5 require a local build. The download above is still the published 1.0.4 release.
+**[Download 1.0.5 (build 8) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.5/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
 ## Install, update and roll back
 
-**If you use 1.0.4 (build 6), update manually.** The published builds 6 and 7 compare version numbers only, so build 6 cannot offer build 7. To get the VoiceOver fixes, keep your previous ZIP and download the new ZIP and checksum together into an empty folder. The filenames are the same for both builds, but the checksums differ.
+**Upgrading from 1.0.4?** Builds 6 and 7 can detect 1.0.5. In **Settings → Updates**, click **Check Now** or use the download above. If you tested 1.0.5, replace that copy manually. The test and release packages both report build 8.
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.4 (build 7). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.5 (build 8). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
 **Project compatibility.** Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
@@ -101,7 +99,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 - Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All seven topics and their examples work offline.
 - Open **Icon Kiln → Settings…** (⌘,). You can switch between five tabs in 1.0.5, **Language**, **Appearance**, **Import**, **Preview** and **Updates**. In Language, choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Updates offers manual release checks by default and an option to check at launch.
 - **Window appearance (1.0.5).** In **Settings → Appearance**, select the **macOS Native** or **Icon Kiln** thumbnail. Separately choose **System Default**, **Light** or **Dark**. The default is the native theme with System Default. Windows change immediately and remember both choices. Icon Appearance, projects, undo history, copies and exports are unaffected.
-- **Check for a newer build of the same version (current source).** Click **Check Now** in **Updates**. Icon Kiln first compares the version number of the latest GitHub release. If the versions match, it reads `macos/Info.plist` from that release tag and compares build numbers numerically. If a higher build is available, both **Updates** and the editor footer show its version and build number. Click **View Release** or the footer link to download it yourself. If the build information cannot be verified, try again later.
+- **Check for a newer build of the same version (1.0.5).** Click **Check Now** in **Updates**. Icon Kiln first compares the version number of the latest GitHub release. If the versions match, it reads `macos/Info.plist` from that release tag and compares build numbers numerically. If a higher build is available, both **Updates** and the editor footer show its version and build number. Click **View Release** or the footer link to download it yourself. If the build information cannot be verified, try again later.
 
 ## Build from source
 
