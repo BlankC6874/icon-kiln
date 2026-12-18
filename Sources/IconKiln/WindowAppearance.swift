@@ -89,7 +89,7 @@ struct WindowAppearance: ViewModifier {
     let palette = WindowPalette(theme: theme, scheme: mode.scheme ?? systemScheme)
     content
       .environment(\.windowPalette, palette)
-      .tint(palette.controlTint)
+      .tint(theme == .kiln ? palette.accent : nil)
       .background(palette.base.ignoresSafeArea())
       .toolbarBackground(palette.panel, for: .windowToolbar)
       .toolbarBackground(theme == .kiln ? .visible : .automatic, for: .windowToolbar)
@@ -104,6 +104,7 @@ struct WindowAppearance: ViewModifier {
 }
 
 struct AppearanceSettings: View {
+  @Environment(\.windowPalette) private var palette
   @AppStorage(WindowAppearance.themeKey) private var theme = WindowTheme.native
   @AppStorage(WindowAppearance.modeKey) private var mode = WindowMode.system
   @Environment(\.colorScheme) private var scheme
@@ -139,7 +140,7 @@ struct AppearanceSettings: View {
       }.padding(.vertical, 4)
       Picker(localized("Mode"), selection: $mode) {
         ForEach(WindowMode.allCases, id: \.self) { Text($0.title).tag($0) }
-      }.pickerStyle(.segmented)
+      }.pickerStyle(.segmented).tint(palette.controlTint)
       Text(localized("These settings change windows only. Icon Appearance, copied icons and exported files stay the same."))
         .font(.callout).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)

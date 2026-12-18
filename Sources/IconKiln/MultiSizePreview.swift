@@ -2,6 +2,7 @@ import IconKilnCore
 import SwiftUI
 
 struct MultiSizePreview: View {
+  @Environment(\.windowPalette) private var palette
   let project: IconProject
   let revision: Int
   let apple: AppleIconPreview?
@@ -36,7 +37,7 @@ struct MultiSizePreview: View {
       Picker(localized("Preview Zoom"), selection: $zoom) {
         ForEach([1, 2, 4], id: \.self) { Text("\($0)×").tag($0) }
       }
-      .pickerStyle(.segmented)
+      .pickerStyle(.segmented).tint(palette.controlTint)
       .help(localized("At 1×, one image pixel equals one display pixel."))
       .labelsHidden()
       .controlSize(.small)

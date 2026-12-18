@@ -341,6 +341,7 @@ private struct EditorView: View {
           .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
           .disabled(!canCopy)
         Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+          .tint(palette.controlTint)
           .help(localized("Save the finished icon in the selected format."))
           .disabled(!canExport)
       }.padding(12).background(palette.panel)
@@ -593,7 +594,7 @@ private struct EditorView: View {
           Text(localized("Single Size")).tag(false)
           Text(localized("Multiple Sizes")).tag(true)
         }
-        .pickerStyle(.segmented)
+        .pickerStyle(.segmented).tint(palette.controlTint)
         .controlSize(.small)
         .fixedSize()
         .frame(height: Self.previewMargin)
@@ -671,7 +672,7 @@ private struct EditorView: View {
     let picker = Picker(title, selection: setting(\.appearance)) {
       ForEach(AppleIconPreview.Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
     }
-    .pickerStyle(.segmented)
+    .pickerStyle(.segmented).tint(palette.controlTint)
     .accessibilityHint(appearanceHelp)
     // Apply hover feedback to the picker itself. A hit region around the stacked
     // label and control can make AppKit draw the segments over the label.
@@ -691,7 +692,7 @@ private struct EditorView: View {
       Text(localized("None")).tag(false)
       Text(localized("Color")).tag(true)
     }
-    .pickerStyle(.segmented)
+    .pickerStyle(.segmented).tint(palette.controlTint)
     .accessibilityHint(hint)
     .help(hint)
     let controls = HStack {
@@ -764,7 +765,7 @@ private struct EditorView: View {
         Picker(styleLabel, selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
           Text("macOS 27").tag(27)
-        }.pickerStyle(.segmented)
+        }.pickerStyle(.segmented).tint(palette.controlTint)
         if !session.project.layers.isEmpty {
           appearancePicker
         }
@@ -775,7 +776,7 @@ private struct EditorView: View {
             Text(localized("Badge")).tag(IconTemplate.finderBadge)
             Text(localized("Tinted")).tag(IconTemplate.finderTinted)
             Text(localized("Cover")).tag(IconTemplate.finderCover)
-          }.pickerStyle(.segmented)
+          }.pickerStyle(.segmented).tint(palette.controlTint)
         } else if let family = session.project.template.family, family == .document || family == .storage {
           let picker = Picker(styleLabel, selection: setting(\.template)) {
             ForEach(family.styles, id: \.self) { style in
