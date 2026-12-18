@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-18 · Update download and upgrade instructions for 1.0.5 · 432aa71
+
+### Changes
+
+The [English](README_en.md#install-update-and-roll-back) and [Chinese](README.md#安装更新与回退) guides link to the 1.0.5 (build 8) app ZIP, checksums and source. They explain how to check for updates from 1.0.4 and replace test copies with the same build number.
+
+### Verification
+
+On macOS 27.3 with Node 26.15.0, checked versions and filenames against the [bundle metadata](macos/Info.plist) and [packaging script](Scripts/PackageMacOS.sh). All 14 tests in `npm test`, both trees in `npm run check:readme` and `git diff --check` passed. The four GitHub assets still need download verification after publication.
+
+### Compatibility and migration
+
+Project formats remain v1–v4. Both test and release copies report build 8. Test users should download the release manually and quit running copies before replacing the app.
+
 ## 2026-12-18 · Unify dark Icon Kiln accents in amber · f6d4f2b
 
 ### Changes

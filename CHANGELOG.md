@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · 432aa71
+
+### 工作内容
+
+[中文说明](README.md#安装更新与回退)和[英文说明](README_en.md#install-update-and-roll-back)指向 1.0.5（构建 8）的应用 ZIP、校验值与源码。说明如何从 1.0.4 检查更新，以及如何替换同构建号的测试版。
+
+### 验证
+
+在 macOS 27.3、Node 26.15.0 上对照[应用元数据](macos/Info.plist)及[打包脚本](Scripts/PackageMacOS.sh)核对版本号和文件名。`npm test` 的 14 项测试、`npm run check:readme` 与 `git diff --check` 通过。发布后需从 GitHub 下载四个附件复核。
+
+### 兼容与迁移
+
+沿用 v1–v4 项目格式。测试版和正式版均为构建 8，测试用户需手动下载正式包并退出旧进程后替换。
+
 ## 2026-12-18 · 统一 Icon Kiln 深色主题的琥珀黄强调色 · f6d4f2b
 
 ### 工作内容
