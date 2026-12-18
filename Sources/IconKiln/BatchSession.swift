@@ -70,14 +70,38 @@ final class BatchSession: ObservableObject {
     }
   }
 
+  struct Target: Identifiable {
+    let id: UUID
+    let title: String
+  }
+
+  // This selection belongs to the next input panel. Rows retain their own
+  // identity even if the next selection changes or the panel is cancelled.
+  @Published var replacementID: UUID?
+  let targets: [Target]
+
   var replacementDescription: String {
-    guard let index = template.batchImageIndex else { return localized("None. Each image becomes a new bottom layer.") }
-    return template.layers[index].name
+    let current = rows.first?.input.replacementID ?? replacementID
+    return targets.first { $0.id == current }?.title
+      ?? localized("None. Each image becomes a new bottom layer.")
+  }
+
+  func adjacentSuccess(to id: UUID, step: Int) -> Row? {
+    let completed = rows.filter { $0.state == .success }
+    guard let index = completed.firstIndex(where: { $0.id == id }),
+      completed.indices.contains(index + step) else { return nil }
+    return completed[index + step]
   }
 
   init(template: IconProject, format: ExportFormat) {
     self.template = template
     self.format = format
+    let candidates = template.layers.reversed().enumerated().compactMap { offset, layer -> Target? in
+      guard layer.isVisible, case .image = layer.content else { return nil }
+      return Target(id: layer.id, title: "\(offset + 1) · \(layer.name)")
+    }
+    targets = candidates
+    replacementID = candidates.last?.id
   }
 
   func choose() {
@@ -92,7 +116,7 @@ final class BatchSession: ObservableObject {
   func begin(with urls: [URL]) {
     guard !running, !saving else { return }
     do {
-      let entries = try BatchInput.plan(urls, format: format)
+      let entries = try BatchInput.plan(urls, format: format, replacementID: replacementID)
       files = try BatchFiles()
       fitAppIcons = AppIconImport.fitEnabled
       rows = entries.map { Row(input: $0) }

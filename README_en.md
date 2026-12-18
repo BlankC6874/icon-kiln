@@ -41,7 +41,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 | A transparent PNG | Choose a template, arrange the layers, then select PNG and 64, 128, 256, 512 or 1024 px. The preview and saved image use the selected size. |
 | A multi-size Finder icon | Choose ICNS for one file, or iconset ZIP for ten PNGs with standard filenames. Both formats contain ten images ranging from 16 to 1024 px. The canvas shows the largest image. |
 | A layered icon for Xcode | Choose App Icon, add images from the back layer to the front and export App Icon ZIP. Unzip it to open `AppIcon.icon` in Icon Composer or add it to Xcode. |
-| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Each input replaces the lowest visible image layer or adds a new bottom layer while keeping the text, overlays and composition. |
+| A matching set of icons | Arrange a photo with a name or emoji and open Batch Export. Inputs replace the lowest visible image layer by default or add a new bottom layer if none is visible. In 1.0.5 you can pick another visible image layer. Other layers and framing stay in place. |
 
 ### Editing and previewing
 
@@ -82,9 +82,9 @@ To keep the backup, add an app as a layer or use **Replace Artwork…**, then pr
 
 ### Batch export
 
-Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
+Press ⇧⌘B to check the template, output size and replacement layer before selecting inputs. In 1.0.5, use **Layer to Replace** to choose another visible image. Numbers count from the top of the layer list, including hidden layers and text, so you can distinguish duplicate names. **Next Batch** sets the target for new inputs. Current results and retries keep their original target. A single eligible layer is shown by name. Choose 1–32 items. Icon Kiln works through the queue and appends `-2`, `-3` and so on to duplicate names. Names the disk considers identical also get separate files. Cancelling keeps completed icons. Save them, repair failed inputs and retry in the same window. Retries use the app icon fitting preference from the start of the batch. If there are completed icons still to save when you close the panel or start another batch, you can save the ZIP before continuing. Combined output is limited to 256 MiB.
 
-Before saving, click a completed thumbnail to enlarge it. Press Esc or ⌘W to return to the list. The heading shows the output filename after resolving duplicates. PNG shows the exported image. ICNS and iconset show their 1024 px member. Both layered ZIP formats use a 1024 px **Approximate Preview** without Apple materials. No extra preview files enter the archive. You can still save completed files if a preview fails.
+Before saving, click a completed thumbnail to enlarge it. Press ← or → to browse adjacent completed icons (1.0.5). Press Esc or ⌘W to return to the list. The heading shows the output filename after resolving duplicates. PNG shows the exported image. ICNS and iconset show their 1024 px member. Both layered ZIP formats use a 1024 px **Approximate Preview** without Apple materials. No extra preview files enter the archive. You can still save completed files if a preview fails.
 
 ### Layered app icons
 

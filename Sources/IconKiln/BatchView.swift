@@ -33,7 +33,24 @@ struct BatchView: View {
       Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
         summaryRow(localized("Template"), batch.templateDescription)
         summaryRow(localized("Format"), batch.formatDescription)
-        summaryRow(localized("Layer to Replace"), batch.replacementDescription)
+        if !batch.rows.isEmpty || batch.targets.count < 2 {
+          summaryRow(localized("Layer to Replace"), batch.replacementDescription)
+        }
+        if batch.targets.count > 1 {
+          GridRow {
+            let label = batch.rows.isEmpty ? localized("Layer to Replace") : localized("Next Batch")
+            Text(label).foregroundStyle(.secondary)
+            Picker(label, selection: $batch.replacementID) {
+              ForEach(batch.targets) { target in
+                Text(target.title).lineLimit(1).truncationMode(.middle).tag(Optional(target.id))
+              }
+            }
+            .labelsHidden().pickerStyle(.menu)
+            .frame(maxWidth: 300, alignment: .leading)
+            .help(localized("Numbers match the layer list from top to bottom. Retries keep the original choice."))
+            .disabled(batch.running || batch.saving)
+          }
+        }
       }
       Text(localized("Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB."))
         .font(.callout).foregroundStyle(.secondary)
@@ -140,23 +157,30 @@ struct BatchView: View {
 }
 
 private struct BatchPreview: View {
-  let batch: BatchSession
-  let row: BatchSession.Row
+  @ObservedObject var batch: BatchSession
+  @State var row: BatchSession.Row
   @Environment(\.dismiss) private var dismiss
-  @State private var image: NSImage?
-  @State private var failed = false
+  @State private var loaded: (id: UUID, image: NSImage?)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text(row.input.filename).font(.headline).lineLimit(1).truncationMode(.middle)
-        .help(row.input.filename)
+      HStack {
+        Text(row.input.filename).font(.headline).lineLimit(1).truncationMode(.middle)
+          .help(row.input.filename)
+        Spacer()
+        navigate(-1)
+        navigate(1)
+      }
+      .frame(width: 384)
       ZStack {
-        if let image {
-          Checkerboard()
-          Image(nsImage: image).resizable().scaledToFit()
-            .accessibilityLabel(localized("Preview \(row.input.filename)"))
-        } else if failed {
-          Text(localized("Preview unavailable. You can still save this result."))
+        if let loaded, loaded.id == row.id {
+          if let image = loaded.image {
+            Checkerboard()
+            Image(nsImage: image).resizable().scaledToFit()
+              .accessibilityLabel(localized("Preview \(row.input.filename)"))
+          } else {
+            Text(localized("Preview unavailable. You can still save this result."))
+          }
         } else {
           ProgressView(localized("Loading preview…"))
         }
@@ -172,13 +196,24 @@ private struct BatchPreview: View {
     .padding(18)
     .focusedSceneValue(\.closeBatch) { dismiss() }
     .task(id: row.id) {
-      image = nil
-      failed = false
-      let data = await batch.preview(for: row.id)
-      guard !Task.isCancelled else { return }
-      image = data.flatMap { NSImage(data: $0) }
-      failed = image == nil
+      let id = row.id
+      loaded = nil
+      let data = await batch.preview(for: id)
+      guard !Task.isCancelled, id == row.id else { return }
+      loaded = (id, data.flatMap { NSImage(data: $0) })
     }
+  }
+
+  private func navigate(_ step: Int) -> some View {
+    let label = step < 0 ? localized("Previous Completed Icon") : localized("Next Completed Icon")
+    let target = batch.adjacentSuccess(to: row.id, step: step)
+    return Button(label, systemImage: step < 0 ? "chevron.left" : "chevron.right") {
+      if let target { row = target }
+    }
+    .keyboardShortcut(step < 0 ? .leftArrow : .rightArrow, modifiers: [])
+    .labelStyle(.iconOnly)
+    .help(label)
+    .disabled(target == nil)
   }
 
   private var caption: String {

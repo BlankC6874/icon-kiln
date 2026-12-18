@@ -245,7 +245,7 @@
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。无论预览时选了哪种外观，导出的 .icon 都是同一份设计，系统用它生成默认、深色和单色图标。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";
 "help.batch.setup" = "先导入一张照片，在上方加一层文字。在工作台调好模版和导出格式。例如选 PNG 和 256 px，就能批量得到一组 256 像素、都带相同文字的图标。";
-"help.batch.inputs" = "点「批量导出…」（⇧⌘B）。先核对列表上方的模版、输出尺寸和要替换的图层，再点「选择素材…」，最多可选 32 项。每项素材替换摘要中列出的最底部的可见图像层，沿用它的位置与缩放。画布上没有可见图像层时，每项素材会成为新的底层。";
+"help.batch.inputs" = "打开「批量导出…」（⇧⌘B），核对模版和尺寸，选择要替换的可见图片层。序号按全部图层从上到下计算。默认替换最底部的可见图片，没有时新增底层。一次最多选 32 项。切换「下一批」不改变本批重试对象。";
 "help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
 "One camera logo, three source images" = "同一个相机标志，三种原图效果";
@@ -349,7 +349,7 @@
 "Approximate Preview" = "近似预览";
 "Loading preview…" = "正在载入预览…";
 "Preview unavailable. You can still save this result." = "预览不可用，仍可保存这项成品。";
-"help.batch.preview" = "保存 ZIP 前点已完成项的缩略图放大检查。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示未应用 Apple 材质的近似预览。按 Esc 返回批量列表。";
+"help.batch.preview" = "保存 ZIP 前点已完成项的缩略图放大检查。PNG 显示实际导出图像，ICNS 和 iconset 显示 1024 px 档。两种分层 ZIP 显示未应用 Apple 材质的近似预览。用 ← 和 → 浏览已完成项。按 Esc 返回批量列表。";
 "macOS Native" = "macOS 原生";
 "Light" = "浅色";
 "Mode" = "明暗模式";
@@ -363,3 +363,8 @@
 "Drag near the center to snap. Hold Option to move freely." = "拖到中心附近时自动吸附。按住 Option 可自由移动。";
 "Pasted Image" = "粘贴的图片";
 "Copy a PNG, JPEG, static SVG or TIFF image, then paste again." = "请先拷贝 PNG、JPEG、静态 SVG 或 TIFF 图片，再粘贴。";
+"Next Batch" = "下一批";
+"Previous Completed Icon" = "上一个已完成图标";
+"Next Completed Icon" = "下一个已完成图标";
+"Numbers match the layer list from top to bottom. Retries keep the original choice." = "序号对应图层列表从上到下的位置。重试仍替换本批原先选中的图层。";
+"The chosen layer must be a visible image." = "请选择可见的图片层。";

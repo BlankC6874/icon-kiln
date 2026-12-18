@@ -245,7 +245,7 @@
 "help.application.composer" = "Choose App Icon ZIP and export. Unzip it and open AppIcon.icon in Icon Composer to adjust the layers, or add it to your Xcode project. One design supplies Default, Dark and Mono, whichever appearance was on the canvas.";
 "help.application.assets" = "Choose Layer Assets ZIP to get separate artwork on a 1024 × 1024 canvas, the original image files and a layers.json file describing the order and settings. Use it to hand the parts to someone who will assemble the icon.";
 "help.batch.setup" = "Try a photo with a text layer above it. Set the template and export format in the editor. For example, choose PNG and 256 px to make a set of 256-pixel icons, each with the same text.";
-"help.batch.inputs" = "Open Batch Export… (⇧⌘B). Check the template, output size and layer to replace above the list, then click Choose Inputs… and select up to 32 items. Each input replaces the named bottom visible image layer and keeps its position and scale. If there is no visible image layer, each input becomes a new bottom layer.";
+"help.batch.inputs" = "Open Batch Export… (⇧⌘B). Check the template and size, then choose the visible image layer to replace. Numbers count all layers from the top. The lowest visible image is the default. Without a visible image, inputs become new bottom layers. Choose up to 32 inputs. Retries keep the same layer even if you change Next Batch.";
 "help.batch.retry" = "Click Save ZIP… to keep the completed icons. Duplicate names get -2, -3 and so on. Fix a failed source and click Retry, then save the ZIP again to include the recovered icon. If you close or choose new inputs with unsaved results, choose whether to save them, discard them or stay in this batch.";
 "help.finder.export" = "In the editor, choose PNG, select 1024 px and click Export…. Save the file somewhere easy to find. In the next steps, you will apply it to a file or folder in Finder.";
 "One camera logo, three source images" = "One camera logo, three source images";
@@ -349,7 +349,7 @@
 "Approximate Preview" = "Approximate Preview";
 "Loading preview…" = "Loading preview…";
 "Preview unavailable. You can still save this result." = "Preview unavailable. You can still save this result.";
-"help.batch.preview" = "Click a completed thumbnail before saving the ZIP. PNG shows the exported size. ICNS and iconset show the 1024 px image. Both layered ZIP formats show an approximate composite without Apple materials. Press Esc to return to the batch.";
+"help.batch.preview" = "Click a completed thumbnail before saving the ZIP. PNG shows the exported size. ICNS and iconset show the 1024 px image. Both layered ZIP formats show an approximate composite without Apple materials. Use ← and → to browse completed items. Press Esc to return to the batch.";
 "macOS Native" = "macOS Native";
 "Light" = "Light";
 "Mode" = "Mode";
@@ -363,3 +363,8 @@
 "Drag near the center to snap. Hold Option to move freely." = "Drag near the center to snap. Hold Option to move freely.";
 "Pasted Image" = "Pasted Image";
 "Copy a PNG, JPEG, static SVG or TIFF image, then paste again." = "Copy a PNG, JPEG, static SVG or TIFF image, then paste again.";
+"Next Batch" = "Next Batch";
+"Previous Completed Icon" = "Previous Completed Icon";
+"Next Completed Icon" = "Next Completed Icon";
+"Numbers match the layer list from top to bottom. Retries keep the original choice." = "Numbers match the layer list from top to bottom. Retries keep the original choice.";
+"The chosen layer must be a visible image." = "The chosen layer must be a visible image.";

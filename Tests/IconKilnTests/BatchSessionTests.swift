@@ -28,7 +28,7 @@ final class BatchSessionTests: XCTestCase {
                        IconLayer(name: "Original Photo", content: .image(Data())),
                        IconLayer(name: "Foreground", content: .image(Data()))]
     let png = BatchSession(template: template, format: .png)
-    XCTAssertEqual(png.replacementDescription, "Original Photo")
+    XCTAssertEqual(png.replacementDescription, "2 · Original Photo")
     XCTAssertEqual(png.templateDescription, localized("Folder") + " · " + localized("Cover"))
     XCTAssertTrue(png.formatDescription.contains("128 px"))
     for family in [TemplateFamily.document, .storage] {
@@ -57,6 +57,52 @@ final class BatchSessionTests: XCTestCase {
       let batch = BatchSession(template: template, format: .png)
       XCTAssertEqual(batch.replacementDescription, localized("None. Each image becomes a new bottom layer."))
     }
+  }
+
+  func testChosenLayerIsFrozenForRetriesAndNavigationSkipsFailures() async throws {
+    var template = IconProject()
+    template.template = .original
+    let bottom = try IconLayer.importing(fixture)
+    var hidden = bottom.duplicated()
+    hidden.isVisible = false
+    var top = bottom.duplicated()
+    top.x = 0.2
+    top.opacity = 0.55
+    template.layers = [bottom, hidden, top, IconLayer(name: "Caption", content: .text("K"))]
+    let batch = BatchSession(template: template, format: .png)
+    XCTAssertEqual(batch.targets.map(\.id), [top.id, bottom.id])
+    XCTAssertEqual(batch.replacementID, bottom.id)
+    batch.replacementID = top.id
+    let svg = fixture.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let repair = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".svg")
+    defer { try? FileManager.default.removeItem(at: repair) }
+    batch.begin(with: [svg, repair, svg])
+    try await waitForBatch(batch)
+    XCTAssertEqual(batch.successes, 2)
+    let ids = batch.rows.map(\.id)
+    XCTAssertEqual(batch.adjacentSuccess(to: ids[0], step: 1)?.id, ids[2])
+    XCTAssertNil(batch.adjacentSuccess(to: ids[0], step: -1))
+    XCTAssertEqual(batch.adjacentSuccess(to: ids[2], step: -1)?.id, ids[0])
+    XCTAssertNil(batch.adjacentSuccess(to: ids[2], step: 1))
+    batch.replacementID = bottom.id
+    batch.begin(with: [])
+    XCTAssertEqual(batch.rows.map(\.id), ids)
+    XCTAssertEqual(batch.replacementDescription, "2 · " + top.name)
+    try FileManager.default.copyItem(at: svg, to: repair)
+    batch.retry()
+    try await waitForBatch(batch)
+    XCTAssertEqual(batch.adjacentSuccess(to: ids[0], step: 1)?.id, ids[1])
+    try template.layers[2].replaceImage(from: svg, fitAppIcons: true)
+    let expected = try template.render(edge: template.size)
+    for id in ids {
+      let image = await batch.preview(for: id)
+      XCTAssertEqual(image, expected)
+    }
+    batch.begin(with: [svg])
+    try await waitForBatch(batch)
+    XCTAssertEqual(batch.rows.first?.input.replacementID, bottom.id)
+    XCTAssertNil(batch.adjacentSuccess(to: ids[0], step: 1))
   }
 
   func testCancellationPreservesSavedRowsAndRetriesOnlyUnfinishedItems() async throws {
