@@ -432,7 +432,9 @@ extension IconProject {
       generation = project.designGeneration
       appearance = project.previewAppearance
       background = project.background
-      appBackground = project.appBackgroundChoice
+      // Automatic fill depends on the source artwork. Capture the choice the
+      // user sees on the app canvas before swapping between apps and images.
+      appBackground = template == .application ? project.hasAppBackground : project.appBackgroundChoice
       transparent = project.transparent
       padding = project.padding
       format = project.exportFormat

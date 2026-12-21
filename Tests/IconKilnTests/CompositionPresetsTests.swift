@@ -122,7 +122,7 @@ final class CompositionPresetsTests: XCTestCase {
   }
 
   @MainActor
-  func testApplyingPresetRespectsLockedLayersWithoutPartialEdits() throws {
+  func testApplyingPresetRespectsLockedLayersWithoutPartialEdits() async throws {
     let library = CompositionPresets(defaults: try preferences())
     var source = IconProject()
     source.layers = [try artwork(), IconLayer(name: "Caption", content: .text("K"))]
@@ -152,6 +152,23 @@ final class CompositionPresetsTests: XCTestCase {
     XCTAssertEqual(session.project.version, 5)
     session.undo()
     XCTAssertEqual(session.project, before)
+  }
+
+  func testPresetKeepsVisibleAppBackgroundWhenArtworkChanges() throws {
+    var regular = IconProject()
+    regular.template = .application
+    regular.layers = [try artwork("macos/app-icon.png")]
+    var fitted = regular
+    fitted.layers[0].appIconBounds = CGRect(x: 100, y: 100, width: 824, height: 824)
+    XCTAssertFalse(fitted.hasAppBackground)
+    XCTAssertTrue(regular.hasAppBackground)
+    let clear = try IconProject.Preset(fitted).applying(to: regular)
+    XCTAssertFalse(clear.hasAppBackground)
+    XCTAssertEqual(clear.layers, regular.layers)
+    XCTAssertEqual(clear.version, 2)
+    let colored = try IconProject.Preset(regular).applying(to: fitted)
+    XCTAssertTrue(colored.hasAppBackground)
+    XCTAssertEqual(colored.layers, fitted.layers)
   }
 
   func testCanvasOnlyPresetAcceptsDifferentLayerCountsAndPreservesFitting() throws {
