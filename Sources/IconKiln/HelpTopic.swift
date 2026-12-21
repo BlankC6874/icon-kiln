@@ -71,6 +71,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Trim Transparent Edges"), localized("help.layers.trim")),
         (localized("Fill the frame with a photo"), localized("help.layers.crop")),
         (localized("Replace Artwork…"), localized("help.layers.replace")),
+        (localized("Save Preset…"), localized("help.layers.presets")),
         (localized("Remove a solid background from a logo"), localized("help.layers.transparent")),
         (localized("Undo a change or put it back"), localized("help.layers.undo")),
       ]

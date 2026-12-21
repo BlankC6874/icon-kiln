@@ -373,3 +373,104 @@ public struct IconProject: Codable, Equatable, Sendable {
     return project
   }
 }
+
+extension IconProject {
+  // Explicitly list reusable settings. Source data, names, IDs, fitted bounds
+  // and app icon backups belong exclusively to the destination project.
+  public struct Preset: Codable, Sendable {
+    private struct Layer: Codable, Sendable {
+      let isText: Bool
+      let scale, x, y, opacity: Double
+      let fillFrame, removeBackground: Bool
+      let ink: Ink
+      let composerTint: Ink?
+
+      static func containsText(_ layer: IconLayer) -> Bool {
+        if case .text = layer.content { return true }
+        return false
+      }
+
+      init(_ layer: IconLayer) {
+        isText = Self.containsText(layer)
+        scale = layer.scale
+        x = layer.x
+        y = layer.y
+        opacity = layer.opacity
+        fillFrame = layer.fillFrame
+        removeBackground = layer.removeBackground
+        ink = layer.ink
+        composerTint = layer.composerTint
+      }
+
+      func apply(to layer: inout IconLayer) {
+        layer.scale = scale
+        layer.x = x
+        layer.y = y
+        layer.opacity = opacity
+        layer.fillFrame = fillFrame
+        layer.removeBackground = removeBackground
+        layer.ink = ink
+        layer.composerTint = composerTint
+      }
+    }
+
+    private let template: IconTemplate
+    private let centersOnDriveFace: Bool?
+    private let generation: Int?
+    private let appearance: AppleIconPreview.Appearance?
+    private let background: Ink
+    private let appBackground: Bool?
+    private let transparent: Bool
+    private let padding: Double
+    private let format: ExportFormat?
+    private let size: Int
+    private let layers: [Layer]
+
+    public init(_ project: IconProject) {
+      template = project.template
+      centersOnDriveFace = project.centersOnDriveFace
+      generation = project.designGeneration
+      appearance = project.previewAppearance
+      background = project.background
+      appBackground = project.appBackgroundChoice
+      transparent = project.transparent
+      padding = project.padding
+      format = project.exportFormat
+      size = project.size
+      layers = project.layers.map(Layer.init)
+    }
+
+    public func applying(to project: IconProject) throws -> IconProject {
+      var result = project
+      if !layers.isEmpty {
+        guard layers.map(\.isText) == project.layers.map(Layer.containsText) else {
+          let order = layers.reversed().map { $0.isText ? localized("Text") : localized("Image") }
+            .joined(separator: " · ")
+          throw EditorError.message(localized("Match these layers from top to bottom, including hidden layers.\n\(order)"))
+        }
+        for index in layers.indices {
+          layers[index].apply(to: &result.layers[index])
+          let original = project.layers[index]
+          if original.isLocked && result.layers[index] != original {
+            throw EditorError.message(localized("Unlock “\(original.name)” before applying this preset."))
+          }
+        }
+      }
+      result.centersOnDriveFace = centersOnDriveFace
+      result.template = template
+      result.designGeneration = generation
+      result.previewAppearance = appearance
+      result.background = background
+      result.appBackgroundChoice = appBackground
+      result.transparent = transparent
+      result.padding = padding
+      result.exportFormat = format
+      result.size = size
+      guard result.availableFormats.contains(format ?? .png) else {
+        throw EditorError.message(localized("Unrecognized export format."))
+      }
+      try result.validated()
+      return result
+    }
+  }
+}

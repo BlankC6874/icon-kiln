@@ -286,6 +286,7 @@ private struct EditorView: View {
   @State private var textDraft = ""
   @State private var renaming: IconLayer?
   @State private var nameDraft = ""
+  @State private var savingPreset = false
   @State private var textSheet = false
   @State private var batchSheet = false
   @State private var confirmClear = false
@@ -400,7 +401,7 @@ private struct EditorView: View {
       }.padding(12).background(palette.panel)
     }
     .frame(minWidth: 650, minHeight: 470)
-    .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil ? nil : EditorActions(
+    .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil || savingPreset ? nil : EditorActions(
       addText: { editText(nil) },
       renameLayer: { if let layer = session.layer { beginRename(layer) } },
       openBatch: { batchSheet = true },
@@ -813,7 +814,11 @@ private struct EditorView: View {
   @ViewBuilder private var inspector: some View {
     let styleLabel = localized("Style")
     VStack(alignment: .leading, spacing: 12) {
-      Text(localized("Canvas")).font(.headline)
+      HStack {
+        Text(localized("Canvas")).font(.headline)
+        Spacer()
+        CompositionPresetMenu(session: session, saving: $savingPreset)
+      }
       if session.project.template == .application {
         Picker(styleLabel, selection: setting(\.generation)) {
           Text("macOS 26").tag(26)

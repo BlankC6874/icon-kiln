@@ -55,6 +55,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Replace artwork.** Select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
 
+**Reuse a layout (source builds).** Next to **Canvas**, choose **Presets → Save Preset…** and enter a name. In another project, arrange the same number of image and text layers in the same order, including hidden layers. Click the name under **Presets** to apply the template, background, padding, export options and layer transforms, cropping and colors. Press ⌘Z to undo in one step. If the layers do not match, the message shows the required order and your project stays unchanged. A preset saved without layers applies only canvas and export settings to any project. Presets stay on this Mac. Images, text, layer names and app icon backups stay in the project. To remove a preset, choose **Delete Preset…**, select the name and confirm. If the preset would change a locked layer, unlock it first. No part of the preset is applied until the conflict is resolved.
+
 **Enter percentages (1.0.5).** Click a value above its slider and type a whole number. Scale accepts 10%–400%, each position −100%–100%, opacity 0%–100% and global edge padding 0%–40%. ↑ and ↓ step by one percentage point. Press Return or move focus to commit, or Esc to cancel. Invalid or out-of-range entries revert. Double-click a value to reset it alone. Press ⌘Z once to undo the entire edit.
 
 **Center a layer (1.0.5).** Choose **Center Horizontally**, **Center Vertically** or **Center Both Axes** in the inspector or Edit menu to retain the scale. Drag near the center of the template’s artwork frame to snap on either axis. Hold Option to drag freely. Guides disappear on release. Use ⌥⌘← or ⌥⌘→ to nudge horizontally.
@@ -226,6 +228,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── AppSettings.swift               # Language, import and preview preferences and release checks
 │   │   ├── BatchSession.swift              # Manages the batch queue, preview loading, cancellation, retries and saving
 │   │   ├── BatchView.swift                 # Batch inputs, status, thumbnails, enlarged previews and save controls
+│   │   ├── CompositionPresets.swift        # Manages local composition presets and their inspector menu
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
 │   │   ├── ExportNames.swift               # Suggest names for projects, individual exports and batch archives
 │   │   ├── FolderLayoutExamples.swift      # Compares folder layouts, logo backgrounds and margins on the native folder icon
@@ -251,7 +254,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
 │       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
-│       ├── IconProject.swift               # Defines canvas and layers and validates, saves and restores projects
+│       ├── IconProject.swift               # Defines canvas, layer and preset settings and validates, saves and restores projects
 │       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
 │       ├── Localization.swift              # Loads translations from the app or SwiftPM resources
 │       ├── PNGIcon.swift                   # Validates PNG input and renders icons at supported sizes
@@ -271,6 +274,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── AppIconRestorationTests.swift   # Checks icon restoration, app identity and target changes on temporary apps
 │       ├── AppSettingsTests.swift          # Checks launch preferences, offline retry and release detection
 │       ├── BatchSessionTests.swift         # Checks batch summaries, partial success, retry and ZIP save state
+│       ├── CompositionPresetsTests.swift   # Checks preset persistence, layer matching, artwork retention and undo
 │       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria

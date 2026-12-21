@@ -55,6 +55,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 **更换素材。** 选中图片层，点「替换素材…」，选择另一张图片或 Mac 应用。图层名称跟随新文件，顺序、缩放、位置、不透明度、裁切和着色设置都会保留。新素材比例不同时，请在预览中检查取景。按 ⌘Z 可以换回原图。
 
+**复用构图（源码构建版）。** 在「画布」旁点「构图预设」→「保存预设…」并命名。在另一份项目中按相同的上下顺序放好图片和文字层，包含隐藏层。在「构图预设」中点预设名，模版、背景、留白、导出选项与各层的变换、裁切和颜色设置会一起生效。按 ⌘Z 可一次撤销。层数或类型不符时按提示调整顺序再试，当前项目保持不变。没有图层时保存的预设只套用画布和导出选项，适用于任何项目。预设保存在这台 Mac 上，图片、文字内容、图层名称和应用图标备份留在项目中。选「删除预设…」后点名称并确认即可删除。预设需要改动锁定层时会提示先解锁，整份预设暂不生效。
+
 **直接输入百分比（1.0.5）。** 点滑块上方的数值，输入整数。缩放为 10%–400%，水平和垂直位置为 −100%–100%，不透明度为 0%–100%，全局边缘留白为 0%–40%。用 ↑ 或 ↓ 调整一个百分点，回车或移开焦点确认，Esc 取消。无效或越界的输入恢复原值。双击数值只重置该项，按 ⌘Z 一次撤销整次修改。
 
 **居中（1.0.5）。** 从检查器或「编辑」菜单选择「水平居中」「垂直居中」或「完全居中」，缩放保持不变。拖动到模版素材框的中心附近时，对齐的轴会显示临时辅助线。按住 Option 可自由拖动，松手后辅助线消失。可用 ⌥⌘← 或 ⌥⌘→ 微调水平位置。
@@ -226,6 +228,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── AppSettings.swift               # 语言、导入和预览偏好及正式版本检查
 │   │   ├── BatchSession.swift              # 管理批量队列、预览读取、取消、重试和保存
 │   │   ├── BatchView.swift                 # 批量素材选择、逐项状态、缩略图、放大预览和保存界面
+│   │   ├── CompositionPresets.swift        # 管理本机构图预设与检查器菜单
 │   │   ├── EditorSession.swift             # 管理导入、图层编辑、预览、撤销及保存
 │   │   ├── ExportNames.swift               # 为项目、单项导出和批量 ZIP 建议文件名
 │   │   ├── FolderLayoutExamples.swift      # 用本机文件夹底图对照构图、标志背景与留白
@@ -251,7 +254,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── BatchExport.swift               # 规划批量文件名、替换模版素材、生成预览并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器
-│       ├── IconProject.swift               # 定义画布和图层，校验、保存及恢复项目
+│       ├── IconProject.swift               # 定义画布、图层和预设参数，校验、保存及恢复项目
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
 │       ├── Localization.swift              # 从应用或 SwiftPM 资源中读取译文
 │       ├── PNGIcon.swift                   # 检查 PNG 输入并按支持的尺寸渲染图标
@@ -271,6 +274,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── AppIconRestorationTests.swift   # 用临时应用验证恢复效果、身份匹配与目标变更
 │       ├── AppSettingsTests.swift          # 检查启动更新开关、离线重试和正式版本识别
 │       ├── BatchSessionTests.swift         # 核对批量摘要、部分成功、重试与 ZIP 保存状态
+│       ├── CompositionPresetsTests.swift   # 核对预设持久化、图层匹配、素材保留与撤销
 │       └── EditorSessionTests.swift        # 核对保存保护、项目撤销记录和预览更新
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录
 ├── AGENTS.md                               # 开发规范、里程碑和验收要求
