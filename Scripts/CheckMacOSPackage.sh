@@ -23,6 +23,7 @@ for language in zh-Hans en; do
 done
 cmp "$repo/LICENSE" "$app/Contents/Resources/LICENSE"
 cmp "$repo/NOTICE.md" "$app/Contents/Resources/NOTICE.md"
+cmp "$repo/macos/IconKilnProject.icns" "$app/Contents/Resources/IconKilnProject.icns"
 plist="$app/Contents/Info.plist"
 project=io.github.blankc6874.iconkiln.project
 test "$(plutil -extract CFBundleDocumentTypes.0.CFBundleTypeRole raw "$plist")" = Editor

@@ -34,32 +34,20 @@ if (( ${sdk_version%%.*} >= 27 )); then
 else
   /usr/libexec/PlistBuddy -c 'Delete :CFBundleIconName' "$app/Contents/Info.plist"
 fi
-build_icon() {
-  local name=$1 source=$2 iconset edge scale suffix pixels
-  iconset="$scratch/$name.iconset"
-  mkdir "$iconset"
-  for edge in 16 32 128 256 512; do
-    for scale in 1 2; do
-      suffix=""
-      if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
-      pixels=$((edge * scale))
-      sips -z "$pixels" "$pixels" "$source" \
-        --out "$iconset/icon_${edge}x${edge}${suffix}.png" > /dev/null
-    done
+iconset="$scratch/AppIcon.iconset"
+mkdir "$iconset"
+for edge in 16 32 128 256 512; do
+  for scale in 1 2; do
+    suffix=""
+    if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
+    pixels=$((edge * scale))
+    sips -z "$pixels" "$pixels" macos/app-icon.png \
+      --out "$iconset/icon_${edge}x${edge}${suffix}.png" > /dev/null
   done
-  iconutil -c icns "$iconset" -o "$app/Contents/Resources/$name.icns"
-}
-build_icon AppIcon macos/app-icon.png
-# AppKit supports SVG gradients and reusable paths that sips may fail to decode.
-swift - macos/project-icon.svg "$scratch/project-icon.png" <<'SWIFT'
-import AppKit
-guard let image = NSImage(contentsOfFile: CommandLine.arguments[1]),
-      let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
-      let png = bitmap.representation(using: .png, properties: [:])
-else { fatalError("Could not render the project icon") }
-try png.write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
-SWIFT
-build_icon IconKilnProject "$scratch/project-icon.png"
+done
+iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
+# Preserve all ten sizes rendered by Icon Kiln's Plain Document template.
+cp macos/IconKilnProject.icns "$app/Contents/Resources/"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 zip="icon-kiln-macos-$(uname -m).zip"
