@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-21 · Open projects from Finder with a kiln document icon · 50bc53a
+
+### Changes
+
+Previously, the app declared a project type without registering a handler for Finder. The [packaged app](macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](Sources/IconKiln/IconKilnApp.swift). [Project loading](Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](macos/project-icon.svg). See the [opening instructions](README_en.md#saving-projects-and-using-icons).
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, all 94 tests passed with `swift test` from a clean source copy. `bash Scripts/PackageMacOS.sh` verified the signature, file association and ten representations of each icon. Double-clicking a legacy project in Finder loaded its layers in the unzipped app at launch and while running. Checked both languages, a 650-point window, restoring a minimized or closed editor, saving before switching, cancellation, undo after a corrupt file and keyboard focus in sheets. Alpha samples were 0, 0, 128 and 255. Reopening the classic project preserved PNG pixels and all ten ICNS and iconset sizes matched.
+
+Finder showed the kiln icon but retained the first test design in its local cache. The final ICNS was decoded and verified independently. A Finder refresh to the final artwork, physical Macs on macOS 14 and 26 and a full VoiceOver listening pass remain unverified.
+
+### Compatibility and migration
+
+The project format is unchanged. Existing files need no conversion. Use an app bundle with this change. If Finder still launches another app, choose the new Icon Kiln build under **Get Info → Open with**.
+
 ## 2026-12-18 · Update download and upgrade instructions for 1.0.5 · 432aa71
 
 ### Changes

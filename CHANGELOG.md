@@ -2,6 +2,22 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-21 · 从 Finder 双击打开项目并显示窑炉文档图标 · 50bc53a
+
+### 工作内容
+
+原来应用只声明了项目文件类型，Finder 无法直接交给工作台打开。现在[打包应用](macos/Info.plist)注册为 `.iconkiln` 编辑器，双击一个项目可[启动或唤回工作台](Sources/IconKiln/IconKilnApp.swift)。[项目读取](Sources/IconKiln/EditorSession.swift)沿用保存、放弃和取消流程。项目使用专属的[折角纸窑炉图标](macos/project-icon.svg)。详见[打开步骤](README.md#保存项目与使用图标)。
+
+### 验证
+
+在 macOS 27.3、Apple Silicon、Xcode 27.3 上从干净源码运行 `swift test`，94 项通过。`bash Scripts/PackageMacOS.sh` 通过签名、项目关联与两份图标各十档校验。解压后从 Finder 双击旧项目，冷启动与运行中均显示保存的图层。复验中英文、650 点窄窗口、最小化、关闭工作台后重开、保存后切换、取消、损坏文件后撤销和面板键盘焦点。透明度采样为 0、0、128、255，经典格式重开后 PNG 像素一致，ICNS 与 iconset 十档匹配。
+
+Finder 显示窑炉图标，但本机缓存沿用了首轮测试图稿。最终 ICNS 已独立解码核对。Finder 刷新至最终图稿、macOS 14 和 26 实机及完整 VoiceOver 朗读待验。
+
+### 兼容与迁移
+
+项目格式不变，无需重存。使用包含此变更的应用包。若 Finder 仍选用其他程序，可在「显示简介」的「打开方式」中选择新版 Icon Kiln。
+
 ## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · 432aa71
 
 ### 工作内容
