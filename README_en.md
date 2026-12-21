@@ -69,6 +69,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
+**The save panel suggests a name.** It uses the last project you successfully opened or saved. For new work it uses the lowest visible image layer’s name without a common artwork extension. For `Logo.iconkiln`, the suggestions are `Logo-256.png` at 256 px, `Logo.icns`, `Logo-iconset.zip`, `Logo-app-icon.zip` and `Logo-layers.zip`. The batch archive defaults to `Logo-batch.zip`. The files inside still use their input names. You can change the name and location before saving.
+
 **Use an icon in Finder.** Click **Copy Icon** (⇧⌘C) to copy a 1024 px image of the current appearance without changing the PNG export size. For App Icon, wait for the Apple render. If you already have a PNG, open it in Preview, press ⌘A and then ⌘C. Select the destination file, folder or app in Finder, press ⌘I, click the small icon at the top left of Get Info and press ⌘V.
 
 **Restore an app icon (1.0.4).** Choose **File → Restore App Icon**. Select a writable `.app`, verify the full path in the confirmation dialog and click **Restore**. This changes the app’s Finder icon. Canvas Undo cannot reverse it.
@@ -221,6 +223,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── BatchSession.swift              # Manages the batch queue, preview loading, cancellation, retries and saving
 │   │   ├── BatchView.swift                 # Batch inputs, status, thumbnails, enlarged previews and save controls
 │   │   ├── EditorSession.swift             # Coordinates imports, layer edits, previews, undo and saving
+│   │   ├── ExportNames.swift               # Suggest names for projects, individual exports and batch archives
 │   │   ├── FolderLayoutExamples.swift      # Compares folder layouts, logo backgrounds and margins on the native folder icon
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search

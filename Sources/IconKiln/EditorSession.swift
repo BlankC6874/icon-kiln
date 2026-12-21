@@ -25,6 +25,8 @@ private actor PreviewRenderer {
 @MainActor
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
+  @Published private(set) var projectURL: URL?
+  var exportNames: ExportNames { ExportNames(project: project, projectURL: projectURL) }
   private var savedProject = IconProject()
   var hasUnsavedChanges: Bool { project != savedProject }
   var hasProjectContent: Bool { !project.layers.isEmpty || !project.appIconBackups.isEmpty }
@@ -205,7 +207,8 @@ final class EditorSession: ObservableObject {
     status = localized("Cleared the canvas and undo history.")
   }
 
-  private func replaceDocument(with document: IconProject) {
+  private func replaceDocument(with document: IconProject, url: URL? = nil) {
+    projectURL = url
     previous.removeAll()
     next.removeAll()
     gestureStart = nil
@@ -484,8 +487,8 @@ final class EditorSession: ObservableObject {
           return result
         }.value
         guard documentID == sourceID, revision == sourceRevision else { return }
-        if case .project = action {
-          replaceDocument(with: result)
+        if case .project(let url) = action {
+          replaceDocument(with: result, url: url)
         } else {
           edit { $0 = result }
           if case .replace = action { return }
@@ -568,7 +571,7 @@ final class EditorSession: ObservableObject {
     guard !busy else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [Self.projectType]
-    panel.nameFieldStringValue = "Icon.iconkiln"
+    panel.nameFieldStringValue = exportNames.project
     guard panel.runModal() == .OK, let url = panel.url else { return }
     saveProject(to: url, onSaved: onSaved)
   }
@@ -579,6 +582,7 @@ final class EditorSession: ObservableObject {
     let snapshot = project
     write(to: url, onSaved: { savedURL in
       guard self.documentID == document else { return }
+      self.projectURL = savedURL
       self.savedProject = snapshot
       if self.project == snapshot { onSaved(savedURL) }
     }) { try snapshot.save(to: url) }
@@ -633,13 +637,7 @@ final class EditorSession: ObservableObject {
     let format = format
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
-    switch format {
-    case .png: panel.nameFieldStringValue = "icon-\(snapshot.size).png"
-    case .icns: panel.nameFieldStringValue = "icon.icns"
-    case .iconset: panel.nameFieldStringValue = "iconset.zip"
-    case .composer: panel.nameFieldStringValue = "app-icon.zip"
-    case .materials: panel.nameFieldStringValue = "icon-layers.zip"
-    }
+    panel.nameFieldStringValue = exportNames.export(format)
     guard panel.runModal() == .OK, let url = panel.url, expected == revision, !busy else { return }
     write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }

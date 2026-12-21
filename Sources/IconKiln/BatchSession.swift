@@ -34,6 +34,7 @@ final class BatchSession: ObservableObject {
 
   let template: IconProject
   let format: ExportFormat
+  let suggestedFilename: String
   @Published private(set) var rows: [Row] = []
   @Published private(set) var running = false
   @Published private(set) var message = ""
@@ -93,9 +94,10 @@ final class BatchSession: ObservableObject {
     return completed[index + step]
   }
 
-  init(template: IconProject, format: ExportFormat) {
+  init(template: IconProject, format: ExportFormat, projectURL: URL? = nil) {
     self.template = template
     self.format = format
+    suggestedFilename = ExportNames(project: template, projectURL: projectURL).batch
     let candidates = template.layers.reversed().enumerated().compactMap { offset, layer -> Target? in
       guard layer.isVisible, case .image = layer.content else { return nil }
       return Target(id: layer.id, title: "\(offset + 1) · \(layer.name)")
@@ -204,7 +206,7 @@ final class BatchSession: ObservableObject {
     guard !running, !saving, successes > 0 else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.zip]
-    panel.nameFieldStringValue = "icons.zip"
+    panel.nameFieldStringValue = suggestedFilename
     guard panel.runModal() == .OK, let url = panel.url else { return }
     save(to: url, then: onSaved)
   }

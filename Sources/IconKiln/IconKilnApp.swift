@@ -474,7 +474,7 @@ private struct EditorView: View {
       Text(localized("Save a project to keep your layers and settings. Unsaved changes will be lost."))
     }
     .sheet(isPresented: $batchSheet) {
-      BatchView(batch: BatchSession(template: session.project, format: session.format))
+      BatchView(batch: BatchSession(template: session.project, format: session.format, projectURL: session.projectURL))
         .modifier(WindowAppearance())
     }
     .sheet(item: $renaming) { layer in

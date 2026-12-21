@@ -5,6 +5,41 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testExportNamesPreferProjectThenBottomVisibleImage() {
+    var project = IconProject()
+    var hidden = IconLayer(name: "Hidden.png", content: .image(Data()))
+    hidden.isVisible = false
+    project.layers = [hidden, IconLayer(name: "Caption", content: .text("Private text"))]
+    XCTAssertEqual(ExportNames(project: project, projectURL: nil).export(.png), "icon-256.png")
+    project.layers.append(IconLayer(name: "标志.dark.SVG", content: .image(Data())))
+    project.layers.append(IconLayer(name: "Top.png", content: .image(Data())))
+    project.size = 128
+    let names = ExportNames(project: project, projectURL: nil)
+    XCTAssertEqual(names.project, "标志.dark.iconkiln")
+    XCTAssertEqual(names.export(.png), "标志.dark-128.png")
+    XCTAssertEqual(names.export(.icns), "标志.dark.icns")
+    XCTAssertEqual(names.export(.iconset), "标志.dark-iconset.zip")
+    XCTAssertEqual(names.export(.composer), "标志.dark-app-icon.zip")
+    XCTAssertEqual(names.export(.materials), "标志.dark-layers.zip")
+    XCTAssertEqual(names.batch, "标志.dark-batch.zip")
+    let saved = ExportNames(project: project, projectURL: URL(fileURLWithPath: "/tmp/Work.v2.iconkiln"))
+    XCTAssertEqual(saved.export(.png), "Work.v2-128.png")
+    XCTAssertEqual(saved.project, "Work.v2.iconkiln")
+  }
+
+  func testExportSuggestionsStayInOneVisibleFilenameComponent() {
+    var project = IconProject()
+    project.layers = [IconLayer(name: "../..:Test/文件\nname.svg", content: .image(Data()))]
+    let name = ExportNames(project: project, projectURL: nil).project
+    XCTAssertEqual(name, "Test-文件-name.iconkiln")
+    project.layers[0].name = String(repeating: "🪴", count: 100) + ".png"
+    let zip = ExportNames(project: project, projectURL: nil).export(.composer)
+    XCTAssertLessThan(zip.utf8.count, 255)
+    XCTAssertTrue(zip.hasSuffix("-app-icon.zip"))
+    project.layers[0].name = "."
+    XCTAssertEqual(ExportNames(project: project, projectURL: nil).project, "Icon.iconkiln")
+  }
+
   func testSnapToleranceIsInPointsAndLimitedOnTinyPreviews() {
     for edge in [32.0, 128.0, 824.0] {
       let delta = CGSize(width: 2, height: -6)
@@ -682,8 +717,10 @@ final class EditorSessionTests: XCTestCase {
     session.load([fixture])
     try await waitForFileOperation(session)
     XCTAssertTrue(session.hasUnsavedChanges)
+    XCTAssertEqual(session.exportNames.project, "alpha-bands.iconkiln")
     session.saveProject(to: url) { _ in }
     try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportNames.project, url.lastPathComponent)
     XCTAssertFalse(session.hasUnsavedChanges)
     XCTAssertEqual(try IconProject.open(url), session.project)
 
@@ -701,6 +738,9 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertEqual(try IconProject.open(url), session.project)
     XCTAssertFalse(session.canUndo)
     XCTAssertFalse(session.canRedo)
+    XCTAssertEqual(session.exportNames.project, url.lastPathComponent)
+    session.clear()
+    XCTAssertEqual(session.exportNames.project, "Icon.iconkiln")
   }
 
   @MainActor
