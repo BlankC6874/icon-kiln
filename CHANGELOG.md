@@ -2,6 +2,92 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-21 · 预设保留应用图标的背景选择 · c3dd906
+
+### 工作内容
+
+保存应用图标预设时，[构图设置](Sources/IconKilnCore/IconProject.swift)记住当前显示的「无色」或「颜色」。这样从自动贴合的应用图标切换到 PNG 时，预设不会意外加上底色。
+
+### 验证
+
+在 macOS 27.3 上运行 `swift test --filter CompositionPresetsTests`，7 项通过。核对两个方向的互换，背景随预设，贴合范围和图片随目标图层。
+
+## 2026-12-21 · 区分 1.0.6 测试包与正式版 · 219dfc6
+
+### 工作内容
+
+[打包版本](macos/Info.plist)为 1.0.6 构建 9。按[源码构建步骤](README.md#从源码构建和检查)验收，下载链接仍提供 1.0.5。
+
+### 验证
+
+在 macOS 27.3、Apple Silicon、Xcode 27.3 上从干净源码运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`。解压核对版本、arm64、签名、项目关联和两份图标各十档。最终整合版 110 项 Swift 测试和 14 项 Node 测试通过。macOS 14、26 实机、物理 1× 显示器和完整 VoiceOver 朗读待验。
+
+### 兼容与迁移
+
+本次仅提供测试包，未发布正式版。
+
+## 2026-12-21 · 保存和套用本机构图预设 · c63ebae
+
+### 工作内容
+
+在「画布」旁打开[构图预设](Sources/IconKiln/CompositionPresets.swift)并命名保存。按图层类型和顺序复用[构图参数](Sources/IconKilnCore/IconProject.swift)，或在空画布保存通用画布设置。套用后按 ⌘Z 一次还原。删除预设须确认。
+
+### 验证
+
+在 macOS 27.3 解压应用中保存预设，重启后将照片构图套用到另一张标志图。核对模版、位置、128 px 尺寸、原始图片及撤销重做。图层顺序不匹配或预设需要修改锁定层时，提示原因并保留作品。
+
+### 兼容与迁移
+
+预设仅保存在这台 Mac 上，不含图片、文字内容、图层名称和应用图标备份。
+
+## 2026-12-21 · 锁定图层并保护批量替换目标 · c388e8f
+
+### 工作内容
+
+点击[图层锁](Sources/IconKiln/IconKilnApp.swift)或按 ⌘L 切换锁定。锁定层保留在成品中，禁止修改、删除或跨层排序。[批量替换](Sources/IconKilnCore/BatchExport.swift)跳过锁定图片，所有可见图片均锁定时提示先解锁。
+
+### 验证
+
+在 macOS 27.3 用 1.0.5 保存照片项目，在测试包重开、锁定、撤销、重做、保存和重开。锁定前后 PNG 逐字节一致。1.0.5 拒绝带锁项目，解锁另存后可读，导出 PNG 与原图一致。批量面板禁用了全部锁定时的选材入口。
+
+### 兼容与迁移
+
+有锁定图层时[项目](Sources/IconKilnCore/IconProject.swift)写为 v5。旧项目默认解锁。回退到 1.0.5 前请解锁全部图层并另存副本，按内容写为 v1–v4。
+
+## 2026-12-21 · 从文件菜单重开最近项目 · b0744db
+
+### 工作内容
+
+「文件」→「最近打开」在[本机列表](Sources/IconKiln/RecentProjects.swift)中保留最近成功打开或保存的 10 份项目。同名时显示目录。沿用[未保存确认](Sources/IconKiln/EditorSession.swift)，可清除菜单。
+
+### 验证
+
+在 macOS 27.3 上用解压应用切换两个项目。取消后保留复制的图层，撤销后正常切换，重启后菜单仍有记录。`swift test` 覆盖去重、同名、缺失和损坏文件、保存失败与清空列表。
+
+### 兼容与迁移
+
+仅记录本机项目路径。清除记录不删除文件。
+
+## 2026-12-21 · 在 Finder 中显示导出成品 · cc0a60d
+
+### 工作内容
+
+单项导出或[批量 ZIP](Sources/IconKiln/BatchView.swift)保存成功后，点[底栏按钮](Sources/IconKiln/IconKilnApp.swift)在 Finder 中选中成品。文件移走后提示原位置已不可用。
+
+### 验证
+
+在 macOS 27.3 的 650 点窗口导出 PNG，核对 Finder 实际选中该文件。移走文件后反馈位置不可用。批量重试时收起旧入口，保存后可在 Finder 选中新 ZIP。`swift test` 覆盖写入失败和编辑后过期的结果。
+
+## 2026-12-21 · 按项目名和素材名建议保存文件名 · e84d2de
+
+### 工作内容
+
+[保存面板](Sources/IconKiln/EditorSession.swift)优先采用项目名，新作品采用最底部可见图片层的名称。[命名规则](Sources/IconKiln/ExportNames.swift)为 PNG 追加尺寸，为各类 ZIP 区分用途。文件名和保存位置可修改。
+
+### 验证
+
+在 macOS 27.3 打包应用中导入 `logo.png`，建议项目名为 `logo.iconkiln`。改存为 `studio.iconkiln` 后，128 px PNG 建议为 `studio-128.png`。`swift test` 覆盖五种导出格式、批量 ZIP、超长名称及路径分隔符。
+
 ## 2026-12-21 · 用普通文档模版制作项目图标 · 51fd96e
 
 ### 工作内容

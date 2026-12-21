@@ -2,6 +2,92 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-21 · Keep the displayed app icon background in presets · c3dd906
+
+### Changes
+
+[App Icon presets](Sources/IconKilnCore/IconProject.swift) now capture the displayed None or Color setting. Switching from a fitted app icon to a PNG previously risked adding a background.
+
+### Verification
+
+All seven tests passed with `swift test --filter CompositionPresetsTests` on macOS 27.3. Both swap directions kept the preset background and the destination artwork and bounds.
+
+## 2026-12-21 · Distinguish the 1.0.6 test build from the release · 219dfc6
+
+### Changes
+
+The [app bundle](macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](README_en.md#build-from-source) to test it. The release download still offers 1.0.5.
+
+### Verification
+
+Ran `swift test` and `bash Scripts/PackageMacOS.sh` from clean sources on macOS 27.3 with Apple silicon and Xcode 27.3. Checked the unpacked version, arm64 binary, signature, association and ten sizes per icon. All 110 Swift and 14 Node tests passed after integration. Physical Macs on macOS 14 and 26, a physical 1× display and full VoiceOver speech remain unverified.
+
+### Compatibility and migration
+
+This build is for testing. No new release was published.
+
+## 2026-12-21 · Save and apply local composition presets · c63ebae
+
+### Changes
+
+Use [Presets](Sources/IconKiln/CompositionPresets.swift) beside Canvas to save a named [layout](Sources/IconKilnCore/IconProject.swift). Match the image and text layers in order or save a canvas-only preset without layers. Undo in one step with ⌘Z. Deleting a preset requires confirmation.
+
+### Verification
+
+Saved a preset in the unpacked app on macOS 27.3 and reused a photo layout with a logo after relaunching. Verified the template, position, 128 px size, original artwork, undo and redo. Mismatched stacks and changes to locked layers were rejected without partial edits.
+
+### Compatibility and migration
+
+Presets stay on this Mac and omit images, text content, layer names and app icon backups.
+
+## 2026-12-21 · Lock layers and protect batch replacement targets · c388e8f
+
+### Changes
+
+Click the [padlock](Sources/IconKiln/IconKilnApp.swift) or press ⌘L. Locked layers render normally and cannot be edited, deleted or crossed when reordering. [Batch replacement](Sources/IconKilnCore/BatchExport.swift) skips locked images and prompts for an unlock if all visible images are locked.
+
+### Verification
+
+On macOS 27.3, reopened a photo project from 1.0.5, toggled the lock, undid, redid, saved and reopened. PNGs matched byte for byte. Version 1.0.5 rejected the locked file, then read the unlocked copy and exported the original pixels. Batch input selection was disabled with all visible images locked.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) use v5 while any layer is locked. Older files open unlocked. To return to 1.0.5, unlock every layer and save a copy in the applicable v1–v4 format.
+
+## 2026-12-21 · Reopen recent projects from the File menu · b0744db
+
+### Changes
+
+File → Open Recent keeps a [local list](Sources/IconKiln/RecentProjects.swift) of the ten most recently opened or saved projects. Folders disambiguate identical names. Reopening uses the [existing unsaved-changes prompt](Sources/IconKiln/EditorSession.swift). Choose Clear Menu to remove the list.
+
+### Verification
+
+Switched between two projects in the unpacked app on macOS 27.3. Cancelling kept a duplicate layer, undo allowed switching, and entries survived relaunch. `swift test` covered duplicate paths and names, missing and corrupt files, failed saves and clearing the list.
+
+### Compatibility and migration
+
+Only local project paths are stored. Clearing the list leaves files intact.
+
+## 2026-12-21 · Reveal finished exports in Finder · cc0a60d
+
+### Changes
+
+After exporting one icon or saving a [batch ZIP](Sources/IconKiln/BatchView.swift), click [Show in Finder](Sources/IconKiln/IconKilnApp.swift) to select it. A message explains when the file has moved.
+
+### Verification
+
+On macOS 27.3 exported a PNG in a 650-point window and verified the selection in Finder. Moving the file produced a missing-file message. Retrying hid the previous shortcut and saving selected the new ZIP on request. `swift test` covered failed writes and stale results after edits.
+
+## 2026-12-21 · Suggest filenames from projects and artwork · e84d2de
+
+### Changes
+
+The [save panel](Sources/IconKiln/EditorSession.swift) uses the current project name or the lowest visible image layer for new work. [Filename suggestions](Sources/IconKiln/ExportNames.swift) add PNG sizes and distinguish ZIP contents. Both name and location remain editable.
+
+### Verification
+
+On macOS 27.3 the packaged app suggested `logo.iconkiln` for `logo.png`. After saving as `studio.iconkiln` it suggested `studio-128.png` at 128 px. `swift test` covered all five export formats, batch ZIPs, long names and path separators.
+
 ## 2026-12-21 · Use the Plain Document template for project icons · 51fd96e
 
 ### Changes
