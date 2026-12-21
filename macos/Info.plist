@@ -16,10 +16,19 @@
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key>
+  <array><dict>
+    <key>CFBundleTypeName</key><string>Icon Kiln Project</string>
+    <key>CFBundleTypeRole</key><string>Editor</string>
+    <key>LSHandlerRank</key><string>Owner</string>
+    <key>LSItemContentTypes</key><array><string>io.github.blankc6874.iconkiln.project</string></array>
+    <key>CFBundleTypeIconFile</key><string>IconKilnProject.icns</string>
+  </dict></array>
   <key>UTExportedTypeDeclarations</key>
   <array><dict>
     <key>UTTypeIdentifier</key><string>io.github.blankc6874.iconkiln.project</string>
     <key>UTTypeDescription</key><string>Icon Kiln Project</string>
+    <key>UTTypeIconFile</key><string>IconKilnProject.icns</string>
     <key>UTTypeConformsTo</key><array><string>public.data</string></array>
     <key>UTTypeTagSpecification</key><dict>
       <key>public.filename-extension</key><array><string>iconkiln</string></array>

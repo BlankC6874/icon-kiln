@@ -102,6 +102,7 @@
 "Nudge Right" = "Nudge Right";
 "Opacity" = "Opacity";
 "Open one project at a time." = "Open one project at a time.";
+"Finish the current action, then open the project again." = "Finish the current action, then open the project again.";
 "Open…" = "Open…";
 "Original" = "Original";
 "Photo Stack" = "Photo Stack";
@@ -222,7 +223,7 @@
 "Save Project and Clear…" = "Save Project and Clear…";
 "Clear Without Saving" = "Clear Without Saving";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "Clearing removes layers, app icon backups and undo history from the workspace. Save the project to keep your work.";
-"help.start.save" = "Save Project… (⇧⌘S) keeps your artwork, layers and settings in an .iconkiln file. Open it with ⌘O. Before clearing, opening another project, closing or quitting, save your changes or choose Cancel to stay. Exporting an icon does not save the project.";
+"help.start.save" = "Save Project… (⇧⌘S) keeps your artwork, layers and settings in an .iconkiln file. Double-click it in Finder or press ⌘O in Icon Kiln to reopen it. Before clearing, opening another project, closing or quitting, save your changes or choose Cancel to stay. Exporting an icon does not save the project.";
 "help.artwork.logo" = "Choose a transparent PNG or a simple static SVG with solid colors. A white background shows up as a box. Select the imported layer, click Trim Transparent Edges and adjust Edge Padding if needed.";
 "help.artwork.photo" = "Folder Cover crops photos to a wide strip, close to 16∶9. For a pet album, try an original JPEG or PNG with the cat’s face near the center and some space above its ears. If the ears get cut off, switch to Single Size and drag the photo to reframe it.";
 "help.artwork.badge" = "Folder badges, documents, DMG files and drives have little room for artwork. Look for a roughly square image with one clear subject and strong contrast. A dark blue camera stands out on a silver drive better than small gray lettering.";

@@ -102,6 +102,7 @@
 "Nudge Right" = "向右微调";
 "Opacity" = "不透明度";
 "Open one project at a time." = "请单独打开一个项目。";
+"Finish the current action, then open the project again." = "请先完成当前操作，再重新打开项目。";
 "Open…" = "打开…";
 "Original" = "原图";
 "Photo Stack" = "照片堆栈";
@@ -222,7 +223,7 @@
 "Save Project and Clear…" = "保存项目并清除…";
 "Clear Without Saving" = "直接清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除会移除工作台中的图层、应用图标备份和撤销记录。请先保存项目以保留作品和备份。";
-"help.start.save" = "点「保存项目…」（⇧⌘S）把素材、图层和设置存入 .iconkiln 文件。按 ⌘O 可重新打开。清除画布、打开另一个项目、关闭窗口或退出前，可保存改动，或选「取消」继续编辑。导出图标不会保存项目。";
+"help.start.save" = "点「保存项目…」（⇧⌘S）把素材、图层和设置存入 .iconkiln 文件。在 Finder 中双击文件，或在 Icon Kiln 中按 ⌘O 可重新打开。清除画布、打开另一个项目、关闭窗口或退出前，可保存改动，或选「取消」继续编辑。导出图标不会保存项目。";
 "help.artwork.logo" = "优先选透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会和 Logo 一起贴上去，透明空边也会占位置。导入后选中图层，点「自动裁除透明空边」，再按需调整边缘留白。";
 "help.artwork.photo" = "「文件夹」的「封面」会自动裁成接近 16∶9 的横幅。比如给宠物相册做封面，选一张猫脸靠中间、耳朵上方留有空间的 JPEG 或 PNG 原图。耳朵被裁掉了？切到「单一尺寸」，拖动照片调整取景。";
 "help.artwork.badge" = "文件夹「徽标」、文档、DMG 和存储介质上的图案都比较小。选接近正方形、主体单一、与底图明暗对比明显的素材。比如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";

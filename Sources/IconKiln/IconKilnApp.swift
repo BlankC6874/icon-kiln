@@ -18,7 +18,7 @@ struct IconKilnApp: App {
     Window("Icon Kiln", id: "editor") {
       EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize)
         .onAppear {
-          lifecycle.session = session
+          lifecycle.connect(session, openWindow: openWindow)
           registerHelpSearch()
         }
         .task { await updates.checkAtLaunch() }
@@ -157,7 +157,45 @@ private struct RestoreAppIconMenu: View {
 
 @MainActor
 private final class EditorLifecycle: NSObject, NSApplicationDelegate {
-  weak var session: EditorSession?
+  private weak var session: EditorSession?
+  private var openWindow: OpenWindowAction?
+  private var launchURLs: [URL] = []
+
+  func connect(_ session: EditorSession, openWindow: OpenWindowAction) {
+    self.session = session
+    self.openWindow = openWindow
+    openPendingProjects()
+  }
+
+  func application(_ application: NSApplication, open urls: [URL]) {
+    launchURLs.append(contentsOf: urls)
+    openPendingProjects()
+  }
+
+  private func openPendingProjects() {
+    guard let session, !launchURLs.isEmpty else { return }
+    let urls = launchURLs
+    launchURLs = []
+    // AppKit can hide the single SwiftUI window during event delivery.
+    // Bring it forward on the next turn, even if the scene is inactive.
+    DispatchQueue.main.async {
+      let panel = NSApp.modalWindow ?? NSApp.windows.compactMap(\.attachedSheet).first
+      if let panel {
+        // Ordering only the sheet leaves it hidden with its parent. Ordering
+        // only the parent takes Return and Escape away from the sheet.
+        panel.sheetParent?.makeKeyAndOrderFront(nil)
+        panel.makeKeyAndOrderFront(nil)
+      } else if let window = NSApp.windows.first(where: { $0.delegate is EditorCloseGuard }) {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        // Commit a percentage left in the field editor before checking for changes.
+        if window.firstResponder is NSTextView { window.makeFirstResponder(nil) }
+      } else {
+        self.openWindow?(id: "editor")
+      }
+      session.openFromFinder(urls, blockedByPanel: panel != nil)
+    }
+  }
 
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     guard let session, !session.restarting else { return .terminateNow }

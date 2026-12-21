@@ -65,6 +65,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ### 保存项目与使用图标
 
+**从 Finder 打开项目（源码构建版）。** 启动一次打包后的 Icon Kiln.app，再双击带有[窑炉折角纸图标](macos/project-icon.svg)的 `.iconkiln` 文件。工作台会显示保存的图层和设置。一次打开一个项目。若 Finder 使用了其他程序，可选中文件，按 ⌘I，在「打开方式」中选择这个版本的 Icon Kiln，点「全部更改…」。1.0.5 正式版仍需在应用内按 ⌘O 或拖入项目。
+
 **导出成品用 ⌘S，保存可续作的项目用 ⇧⌘S。** 项目保留原始素材、图层顺序和编辑参数。⌘O 可以打开素材或已有项目，⇧⌘Z 和 ⌘Z 分别重做和撤销，最多保留 12 步。清除画布、打开另一个项目、关闭窗口或退出前，应用会提醒你保存改动。取消或保存失败时保留当前作品。打开另一个项目后，撤销记录从新项目开始。退出前请先在批量面板保存成品并关闭面板。
 
 **把图标用到 Finder。** 点「拷贝图标」（⇧⌘C），按当前外观拷贝 1024 px 的静态图标，PNG 导出尺寸保持不变。应用图标需要等 Apple 渲染完成。如果手边已有 PNG，用「预览」打开成品，按 ⌘A、⌘C。在 Finder 选中文件、文件夹或应用，按 ⌘I，点选「显示简介」左上角的小图标，再按 ⌘V。
@@ -196,7 +198,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   │   └── tile.svg                    # 带釉面的方砖
 │   │   └── icon.json                       # 图标的背景、层序与玻璃材质参数
 │   ├── app-icon.png                        # Apple 渲染的应用图标，用于 README 与经典图标
-│   └── Info.plist                          # 应用标识、版本、最低系统及项目文件类型声明
+│   ├── Info.plist                          # 应用标识、版本、最低系统及 Finder 项目关联
+│   └── project-icon.svg                    # .iconkiln 项目文件的折角纸与窑炉图标
 ├── Scripts/                                # 打包、独立验收和变更日志工具
 │   ├── CheckIconComposer/                  # 应用图标工具链的本机检查
 │   │   └── CheckIconComposer.swift         # 调用工作台渲染样本，输出可用的工具路径和版本
@@ -205,7 +208,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckChangelog.test.mjs             # 变更日志格式、路径与链接的正反例
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
-│   ├── CheckMacOSPackage.sh                # 核验分发 ZIP 的校验和、签名、架构和随包资源
+│   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha
 │   ├── CheckReadmeTree.mjs                 # 按 Git 路径核对双语结构树、说明和列宽
 │   ├── CheckReadmeTree.test.mjs            # 覆盖漏项、错路径、空说明和错列等情况
@@ -222,7 +225,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── HelpGuide.swift                 # 提供帮助菜单、主题导航与离线搜索窗口
 │   │   ├── HelpMenuSearch.swift            # 将指南的主题和操作接入 macOS 帮助菜单搜索
 │   │   ├── HelpTopic.swift                 # 组织中英文新手操作步骤和预期结果
-│   │   ├── IconKilnApp.swift               # 应用入口、菜单、工作台画布和检查器
+│   │   ├── IconKilnApp.swift               # 应用入口、Finder 打开请求、菜单、工作台画布和检查器
 │   │   ├── LayerDrag.swift                 # 图层重排、居中、画布吸附和临时辅助线
 │   │   ├── MultiSizePreview.swift          # 在棋盘格上逐档预览静态成品，支持切换倍率
 │   │   ├── PercentageField.swift           # 百分比输入、键盘步进与单项重置

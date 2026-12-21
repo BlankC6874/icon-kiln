@@ -771,6 +771,44 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testFinderOpensOnlyOneLocalProjectAndProtectsPendingDecisions() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let saved = fixtures.appendingPathComponent("alpha-bands-v1.iconkiln")
+    let artwork = fixtures.appendingPathComponent("alpha-bands.png")
+    let session = EditorSession()
+    session.openFromFinder([saved], blockedByPanel: true)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.status, localized("Finish the current action, then open the project again."))
+    for urls in [[saved, saved], [artwork], [URL(string: "https://example.org/test.iconkiln")!]] {
+      session.openFromFinder(urls)
+      XCTAssertFalse(session.busy)
+      XCTAssertFalse(session.hasProjectContent)
+      XCTAssertNil(session.pendingProject)
+      XCTAssertFalse(session.status.isEmpty)
+    }
+
+    session.openFromFinder([saved])
+    XCTAssertTrue(session.busy)
+    session.openFromFinder([fixtures.appendingPathComponent("missing.iconkiln")])
+    XCTAssertEqual(session.status, localized("Finish the current action, then open the project again."))
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project, try IconProject.open(saved))
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.duplicateSelectedLayer()
+    let edited = session.project
+    let other = fixtures.appendingPathComponent("另一个项目.ICONKILN")
+    session.openFromFinder([other])
+    session.openFromFinder([saved])
+    let request = try XCTUnwrap(session.pendingProject)
+    XCTAssertEqual(request.url, other)
+    session.confirmOpen(request, decision: .cancel)
+    XCTAssertEqual(session.project, edited)
+    XCTAssertTrue(session.canUndo)
+    XCTAssertTrue(session.needsSaveConfirmation)
+  }
+
+  @MainActor
   func testCancelProtectsWorkAndOpeningOnlyReplacesHistoryAfterDecoding() async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().appendingPathComponent("fixtures")

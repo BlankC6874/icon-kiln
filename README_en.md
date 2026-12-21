@@ -65,6 +65,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 ### Saving projects and using icons
 
+**Open a project from Finder (source builds).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file with the [folded-page kiln icon](macos/project-icon.svg). The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
+
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
 **Use an icon in Finder.** Click **Copy Icon** (⇧⌘C) to copy a 1024 px image of the current appearance without changing the PNG export size. For App Icon, wait for the Apple render. If you already have a PNG, open it in Preview, press ⌘A and then ⌘C. Select the destination file, folder or app in Finder, press ⌘I, click the small icon at the top left of Get Info and press ⌘V.
@@ -196,7 +198,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   │   └── tile.svg                    # Glazed square tile
 │   │   └── icon.json                       # Background, layer order and glass material settings
 │   ├── app-icon.png                        # Apple-rendered app artwork for the README and classic icon
-│   └── Info.plist                          # Bundle identity, version, minimum OS and project file type declaration
+│   ├── Info.plist                          # Bundle identity, version, minimum OS and Finder project association
+│   └── project-icon.svg                    # Folded-page kiln icon for .iconkiln project files
 ├── Scripts/                                # Packaging, independent verification and changelog tools
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
 │   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
@@ -205,7 +208,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
-│   ├── CheckMacOSPackage.sh                # Checks the ZIP checksum, signature, architecture and bundled resources
+│   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha
 │   ├── CheckReadmeTree.mjs                 # Checks both trees against Git paths and validates descriptions and alignment
 │   ├── CheckReadmeTree.test.mjs            # Exercises missing paths, bad nesting, empty descriptions and column errors
@@ -222,7 +225,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
-│   │   ├── IconKilnApp.swift               # App entry point, menus, editor canvas and inspector
+│   │   ├── IconKilnApp.swift               # App entry point, Finder open requests, menus, editor canvas and inspector
 │   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
 │   │   ├── PercentageField.swift           # Percentage entry, keyboard steps and individual reset

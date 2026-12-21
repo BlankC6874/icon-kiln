@@ -23,15 +23,26 @@ for language in zh-Hans en; do
 done
 cmp "$repo/LICENSE" "$app/Contents/Resources/LICENSE"
 cmp "$repo/NOTICE.md" "$app/Contents/Resources/NOTICE.md"
-iconset="$scratch/AppIcon.iconset"
-iconutil -c iconset "$app/Contents/Resources/AppIcon.icns" -o "$iconset"
-for edge in 16 32 128 256 512; do
-  for scale in 1 2; do
-    suffix=""
-    if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
-    pixels=$((edge * scale))
-    dimensions=$(sips -g pixelWidth -g pixelHeight "$iconset/icon_${edge}x${edge}${suffix}.png" | awk '/pixel(Width|Height):/ {print $2}')
-    [[ "$dimensions" == "$pixels"$'\n'"$pixels" ]]
+plist="$app/Contents/Info.plist"
+project=io.github.blankc6874.iconkiln.project
+test "$(plutil -extract CFBundleDocumentTypes.0.CFBundleTypeRole raw "$plist")" = Editor
+test "$(plutil -extract CFBundleDocumentTypes.0.LSHandlerRank raw "$plist")" = Owner
+test "$(plutil -extract CFBundleDocumentTypes.0.LSItemContentTypes.0 raw "$plist")" = "$project"
+test "$(plutil -extract CFBundleDocumentTypes.0.CFBundleTypeIconFile raw "$plist")" = IconKilnProject.icns
+test "$(plutil -extract UTExportedTypeDeclarations.0.UTTypeIdentifier raw "$plist")" = "$project"
+test "$(plutil -extract UTExportedTypeDeclarations.0.UTTypeIconFile raw "$plist")" = IconKilnProject.icns
+test "$(/usr/libexec/PlistBuddy -c 'Print UTExportedTypeDeclarations:0:UTTypeTagSpecification:public.filename-extension:0' "$plist")" = iconkiln
+for name in AppIcon IconKilnProject; do
+  iconset="$scratch/$name.iconset"
+  iconutil -c iconset "$app/Contents/Resources/$name.icns" -o "$iconset"
+  for edge in 16 32 128 256 512; do
+    for scale in 1 2; do
+      suffix=""
+      if [[ "$scale" == 2 ]]; then suffix="@2x"; fi
+      pixels=$((edge * scale))
+      dimensions=$(sips -g pixelWidth -g pixelHeight "$iconset/icon_${edge}x${edge}${suffix}.png" | awk '/pixel(Width|Height):/ {print $2}')
+      [[ "$dimensions" == "$pixels"$'\n'"$pixels" ]]
+    done
   done
 done
 sdk=$(xcrun vtool -show-build "$bin" | awk '$1 == "sdk" {print $2}')
@@ -50,4 +61,4 @@ if not expected.issubset(appearances):
     sys.exit("Missing layered AppIcon appearances: " + str(expected - appearances))
 PY
 fi
-echo "Verified package metadata, $arch executable, signature, license, notices and icon."
+echo "Verified package metadata, $arch executable, signature, license, notices, project association and both icons."

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".45" stop-color="#fafcfd"/><stop offset="1" stop-color="#dee6ec"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".3" y1=".8" x2=".55" y2=".55">
+      <stop stop-color="#fff"/><stop offset=".9" stop-color="#e5edf2"/><stop offset="1" stop-color="#dae4eb"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#0d354c" stop-opacity=".5"/><stop offset=".54" stop-color="#0d354c" stop-opacity=".25"/>
+      <stop offset=".8" stop-color="#0d354c" stop-opacity=".07"/><stop offset="1" stop-color="#0d354c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glaze" x1=".1" y1="0" x2=".8" y2="1">
+      <stop stop-color="#628794"/><stop offset=".48" stop-color="#224a58"/><stop offset="1" stop-color="#0b2b37"/>
+    </linearGradient>
+    <linearGradient id="fire" x1=".3" y1="1" x2=".6" y2="0">
+      <stop stop-color="#f25a2d"/><stop offset=".52" stop-color="#ff9f2c"/><stop offset="1" stop-color="#ffcf57"/>
+    </linearGradient>
+    <linearGradient id="tile" x1=".15" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ffe8ae"/><stop offset=".48" stop-color="#ffca6b"/><stop offset="1" stop-color="#ff9a39"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2="0">
+      <stop stop-color="#e28344"/><stop offset=".47" stop-color="#f09658"/><stop offset=".56" stop-color="#ce6034"/><stop offset="1" stop-color="#c1512b"/>
+    </linearGradient>
+    <path id="page" d="M158 167Q158 80 245 80H596C627 80 644 86 666 108L838 280C860 302 866 319 866 350V857Q866 944 779 944H245Q158 944 158 857Z"/>
+    <clipPath id="paperBounds"><use href="#page"/></clipPath>
+    <path id="corner" d="M596 80C622 80 632 95 632 121V233Q632 314 713 314H825C851 314 866 324 866 350C866 319 860 302 838 280L666 108C644 86 627 80 596 80Z"/>
+    <path id="kiln" d="M267 628V538C267 389 366 288 512 288S757 389 757 538V628Q757 660 725 660H695Q663 660 663 628V538C663 447 602 383 512 383S361 447 361 538V628Q361 660 329 660H299Q267 660 267 628Z"/>
+    <path id="flame" d="M414 549C414 497 490 464 493 402C538 424 564 464 555 507C577 499 590 481 593 459C643 533 603 616 512 616C455 616 414 594 414 549Z"/>
+    <path id="layer" d="M294 695L486 637Q512 629 538 637L730 695C756 703 756 725 730 733L538 791Q512 799 486 791L294 733C268 725 268 703 294 695Z"/>
+  </defs>
+
+  <!-- Folded paper -->
+  <g fill="#162c3d" stroke="#162c3d">
+    <use href="#page" y="18" stroke-width="48" opacity=".012"/>
+    <use href="#page" y="15" stroke-width="36" opacity=".018"/>
+    <use href="#page" y="13" stroke-width="26" opacity=".025"/>
+    <use href="#page" y="11" stroke-width="18" opacity=".035"/>
+    <use href="#page" y="9" stroke-width="12" opacity=".05"/>
+    <use href="#page" y="7" stroke-width="7" opacity=".08"/>
+    <use href="#page" y="4" stroke-width="3" opacity=".21"/>
+  </g>
+  <use href="#page" fill="url(#paper)" stroke="#8da1ae" stroke-opacity=".5" stroke-width="2"/>
+  <use href="#page" transform="translate(7.168 6.144) scale(.986 .988)" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+  <g clip-path="url(#paperBounds)" fill="url(#shadow)" opacity=".82">
+    <ellipse cx="727" cy="244" rx="142" ry="129"/>
+    <ellipse cx="722" cy="246" rx="120" ry="99"/>
+  </g>
+  <use href="#corner" fill="url(#fold)" stroke="#b6c4cd" stroke-width="2"/>
+
+  <!-- Glazed arch and fire -->
+  <g transform="translate(41 45) scale(.92)">
+    <use href="#kiln" fill="#153340" y="15" opacity=".05"/>
+    <use href="#kiln" fill="#153340" y="11" opacity=".09"/>
+    <use href="#kiln" fill="#092734" y="7"/>
+    <use href="#kiln" fill="url(#glaze)"/>
+    <path d="M272 622V538C272 392 369 293 512 293S752 392 752 538V622" fill="none" stroke="#cce6ec" stroke-opacity=".37" stroke-width="6" stroke-linecap="round"/>
+    <path d="M399 312L441 398M625 312L583 398" fill="none" stroke="#122c36" stroke-opacity=".64" stroke-width="13"/>
+    <path d="M406 309L448 395M632 316L590 402" fill="none" stroke="#aac5ce" stroke-opacity=".45" stroke-width="4"/>
+
+    <!-- Two ceramic layers -->
+    <ellipse fill="url(#shadow)" cx="512" cy="780" rx="252" ry="74" opacity=".8"/>
+    <use href="#layer" fill="#153340" opacity=".09" y="27"/>
+    <use href="#layer" fill="#092734" y="19"/>
+    <use href="#layer" fill="url(#glaze)" y="6"/>
+    <path fill="url(#edge)" d="M288 687V670H736V687Q736 702 716 708L538 762Q512 770 486 762L308 708Q288 702 288 687Z"/>
+    <path fill="url(#tile)" stroke="#fff4dc" stroke-width="4" d="M308 652L486 598Q512 590 538 598L716 652C742 660 742 682 716 690L538 744Q512 752 486 744L308 690C282 682 282 660 308 652Z"/>
+    <ellipse fill="url(#shadow)" cx="512" cy="665" rx="115" ry="22" opacity=".33"/>
+    <g transform="translate(-53 1) scale(1.10 1.04)">
+      <use href="#flame" fill="#d45a28" y="5"/>
+      <use href="#flame" fill="url(#fire)"/>
+      <path fill="#fff0ba" d="M477 570C477 546 509 527 516 495C542 516 560 555 542 581C521 611 477 602 477 570Z"/>
+    </g>
+  </g>
+</svg>

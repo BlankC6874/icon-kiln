@@ -392,6 +392,18 @@ final class EditorSession: ObservableObject {
   static let projectType = UTType(
     exportedAs: "io.github.blankc6874.iconkiln.project", conformingTo: .data)
 
+  func openFromFinder(_ urls: [URL], blockedByPanel: Bool = false) {
+    guard !busy, pendingProject == nil, !blockedByPanel else {
+      status = localized("Finish the current action, then open the project again.")
+      return
+    }
+    guard urls.count == 1, urls[0].isFileURL, urls[0].pathExtension.lowercased() == "iconkiln" else {
+      status = localized("Open one project at a time.")
+      return
+    }
+    load(urls)
+  }
+
   func load(_ urls: [URL]) {
     guard !busy, !urls.isEmpty else { return }
     let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
