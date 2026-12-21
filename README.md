@@ -113,6 +113,8 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 ## 从源码构建和检查
 
+当前分支打包的是 **1.0.6 测试版（构建 9）**。在「设置…」→「更新」核对运行版本。测试版包含 Finder 项目关联、图层锁定、构图预设、最近打开、文件名建议和导出后定位。页首下载链接仍指向 1.0.5 正式版。
+
 在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
 
 ```sh
