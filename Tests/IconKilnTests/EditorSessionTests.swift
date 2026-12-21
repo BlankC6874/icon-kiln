@@ -367,6 +367,38 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testOnlySuccessfulCurrentExportOffersFinderAndKeepsEditsUnsaved() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .original
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    }
+    try await waitForPreview(session)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let url = root.appendingPathComponent("Logo.png")
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportedURL, url)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    XCTAssertEqual(try Data(contentsOf: url), session.preview)
+    session.export(to: root.appendingPathComponent("missing/Logo.png"), revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.exportedURL)
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.exportedURL)
+    try await waitForPreview(session)
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportedURL, url)
+    session.clear()
+    XCTAssertNil(session.exportedURL)
+  }
+
+  @MainActor
   func testRapidEditsCannotExportStaleCanvasOrAppleAppearance() async throws {
     let session = EditorSession()
     session.edit {

@@ -361,10 +361,15 @@ private struct EditorView: View {
           }
           if session.busy || !session.status.isEmpty {
             Text(session.busy ? localized("Processing…") : session.status)
-              .foregroundStyle(.secondary).lineLimit(3).help(session.status)
+              .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
           }
         }
         .font(.callout)
+        if let url = session.exportedURL, !session.busy {
+          RevealExportButton(url: url) {
+            session.status = localized("The exported file is no longer at the saved location.")
+          }
+        }
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
@@ -1164,6 +1169,30 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
         item.isNavigational = true
       }
     }
+  }
+}
+
+struct RevealExportButton: View {
+  let url: URL
+  let unavailable: () -> Void
+
+  var body: some View {
+    Button {
+      guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
+        unavailable()
+        return
+      }
+      NSWorkspace.shared.activateFileViewerSelecting([url])
+    } label: {
+      ViewThatFits(in: .horizontal) {
+        Label(localized("Show in Finder"), systemImage: "folder")
+        Image(systemName: "folder")
+      }
+    }
+    .controlSize(.small)
+    .accessibilityLabel(localized("Show in Finder"))
+    .accessibilityValue(url.lastPathComponent)
+    .help(localized("Show in Finder") + " · " + url.lastPathComponent)
   }
 }
 

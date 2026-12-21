@@ -130,6 +130,8 @@
 "SVG supports static paths, basic shapes and solid fills. Export other SVG artwork as PNG first." = "SVG supports static paths, basic shapes and solid fills. Export other SVG artwork as PNG first.";
 "Save Project…" = "Save Project…";
 "Save ZIP…" = "Save ZIP…";
+"Show in Finder" = "Show in Finder";
+"The exported file is no longer at the saved location." = "The exported file is no longer at the saved location.";
 "Saved %@" = "Saved %@";
 "Saved %@ · %lld items" = "Saved %@ · %lld items";
 "Scale (Selected Layer)" = "Scale (Selected Layer)";
@@ -218,7 +220,7 @@
 "Start from an App Icon ZIP" = "Start from an App Icon ZIP";
 "help.start.open" = "Click Open… (⌘O), or drag a PNG, JPEG or static SVG onto the canvas. Dragging in a Mac app adds its icon as a layer. A new canvas uses Folder, with your image as a badge on the front. For a DMG icon, select Document. Under Canvas, change Style from Plain Document to DMG Installer. For a drive icon, select Storage Media and choose System Drive or Removable Media under Style. To paste a copied image as a layer, leave any text field and press ⌘V.";
 "help.start.layouts" = "Select Folder, then choose Badge under Style for a small picture on the system folder. Choose Tinted, then Folder Color to recolor the folder behind the badge. Choose Cover to crop a photo across the wide front panel.";
-"help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Open the PNG in Preview to see your finished 256 × 256 icon.";
+"help.start.export" = "At the bottom, choose PNG and 256 px. Click Export… (⌘S), choose a location and save. Click Show in Finder to select the file. Open the PNG in Preview to see your finished 256 × 256 icon.";
 "Save your changes before clearing the canvas?" = "Save your changes before clearing the canvas?";
 "Save Project and Clear…" = "Save Project and Clear…";
 "Clear Without Saving" = "Clear Without Saving";

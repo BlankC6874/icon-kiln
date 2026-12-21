@@ -79,7 +79,10 @@ struct BatchView: View {
       }
       HStack {
         FinderIconHelp()
-        Text(batch.message).font(.callout)
+        Text(batch.message).font(.callout).lineLimit(3).truncationMode(.middle).help(batch.message)
+        if let url = batch.exportedURL, !batch.saving {
+          RevealExportButton(url: url, unavailable: batch.exportUnavailable)
+        }
         Spacer()
         if batch.running {
           Button(localized("Cancel Remaining")) { batch.cancel() }.keyboardShortcut(.cancelAction)

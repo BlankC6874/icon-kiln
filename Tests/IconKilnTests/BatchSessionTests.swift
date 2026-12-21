@@ -176,15 +176,18 @@ final class BatchSessionTests: XCTestCase {
     batch.save(to: root.appendingPathComponent("missing/icons.zip")) { continued = true }
     try await waitForBatch(batch)
     XCTAssertFalse(continued)
+    XCTAssertNil(batch.exportedURL)
     XCTAssertTrue(batch.hasUnsavedResults)
 
     let archive = root.appendingPathComponent("icons.zip")
     batch.save(to: archive) { continued = true }
     try await waitForBatch(batch)
     XCTAssertTrue(continued)
+    XCTAssertEqual(batch.exportedURL, archive)
     XCTAssertFalse(batch.hasUnsavedResults)
     batch.retry()
     try await waitForBatch(batch)
+    XCTAssertNil(batch.exportedURL)
     XCTAssertFalse(batch.hasUnsavedResults)
 
     try Data(contentsOf: fixture).write(to: bad)

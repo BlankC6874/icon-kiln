@@ -84,7 +84,10 @@ final class EditorSession: ObservableObject {
   @Published private(set) var cropAvailability: [UUID: Bool] = [:]
   @Published private(set) var ready = false
   @Published private(set) var busy = false
-  @Published var status = ""
+  @Published var status = "" {
+    didSet { exportedURL = nil }
+  }
+  private(set) var exportedURL: URL?
   private var selectedStyles: [TemplateFamily: IconTemplate] = [:]
   private var classicFormat = ExportFormat.png
   var format: ExportFormat {
@@ -632,27 +635,37 @@ final class EditorSession: ObservableObject {
   }
 
   func export(revision expected: Int, applePreview: AppleIconPreview?) {
-    guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
-    let snapshot = project
-    let format = format
+    guard canExport(revision: expected, appleReady: applePreview != nil) else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
     panel.nameFieldStringValue = exportNames.export(format)
-    guard panel.runModal() == .OK, let url = panel.url, expected == revision, !busy else { return }
-    write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    export(to: url, revision: expected, applePreview: applePreview)
+  }
+
+  func export(to url: URL, revision expected: Int, applePreview: AppleIconPreview?) {
+    guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
+    let snapshot = project
+    let format = format
+    write(to: url, onSaved: { savedURL in
+      if self.revision == expected { self.exportedURL = savedURL }
+    }) {
+      try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url)
+    }
   }
 
   private func write(to url: URL, onSaved: ((URL) -> Void)? = nil, operation: @escaping @Sendable () throws -> Void) {
+    let expected = revision
     busy = true
     Task {
       do {
         try await Task.detached(operation: operation).value
         busy = false
-        status = localized("Saved \(url.lastPathComponent)")
+        if expected == revision { status = localized("Saved \(url.lastPathComponent)") }
         onSaved?(url)
       } catch {
         busy = false
-        status = error.localizedDescription
+        if expected == revision { status = error.localizedDescription }
       }
     }
   }

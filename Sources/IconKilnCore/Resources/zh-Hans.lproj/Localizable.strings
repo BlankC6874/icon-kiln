@@ -130,6 +130,8 @@
 "SVG supports static paths, basic shapes and solid fills. Export other SVG artwork as PNG first." = "SVG 仅支持静态路径、基本形状及纯色填充；请将其他 SVG 导出为 PNG。";
 "Save Project…" = "保存项目…";
 "Save ZIP…" = "保存 ZIP…";
+"Show in Finder" = "在 Finder 中显示";
+"The exported file is no longer at the saved location." = "导出的文件已不在原保存位置。";
 "Saved %@" = "已保存 %@";
 "Saved %@ · %lld items" = "已保存 %@ · %lld 项";
 "Scale (Selected Layer)" = "缩放（所选图层）";
@@ -218,7 +220,7 @@
 "Start from an App Icon ZIP" = "手头已有「应用图标 ZIP」";
 "help.start.open" = "点「打开…」（⌘O），或将 PNG、JPEG、静态 SVG 拖进画布。拖入 Mac 应用会添加它的图标。新画布默认使用「文件夹」，图片会变成文件夹正面的徽标。要制作 DMG 图标，选「文档」，在「画布」的「样式」中把「普通文档」切换为「DMG 安装包」。要制作驱动器图标，选「存储介质」，在「样式」中选择「系统盘」或「可移动介质」。退出输入框后按 ⌘V 可将剪贴板中的图片粘贴为新图层。";
 "help.start.layouts" = "选「文件夹」，再在「样式」中选「徽标」，图片会贴在系统文件夹正面。选「换底色」再改「文件夹颜色」，变色的是徽标后面的文件夹。选「封面」，照片就会自动裁成横幅，铺在文件夹正面。";
-"help.start.export" = "在窗口底部选 PNG 和 256 px，点「导出…」（⌘S），选好位置后保存。用「预览」打开这张 PNG，就能看到做好的 256 × 256 像素图标。";
+"help.start.export" = "在窗口底部选 PNG 和 256 px，点「导出…」（⌘S），选好位置后保存。点「在 Finder 中显示」选中成品。用「预览」打开这张 PNG，就能看到做好的 256 × 256 像素图标。";
 "Save your changes before clearing the canvas?" = "清除画布前保存更改？";
 "Save Project and Clear…" = "保存项目并清除…";
 "Clear Without Saving" = "直接清除";

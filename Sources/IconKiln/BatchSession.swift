@@ -37,7 +37,10 @@ final class BatchSession: ObservableObject {
   let suggestedFilename: String
   @Published private(set) var rows: [Row] = []
   @Published private(set) var running = false
-  @Published private(set) var message = ""
+  @Published private(set) var message = "" {
+    didSet { exportedURL = nil }
+  }
+  private(set) var exportedURL: URL?
   @Published private(set) var saving = false
   private var task: Task<Void, Never>?
   private var files: BatchFiles?
@@ -211,6 +214,10 @@ final class BatchSession: ObservableObject {
     save(to: url, then: onSaved)
   }
 
+  func exportUnavailable() {
+    message = localized("The exported file is no longer at the saved location.")
+  }
+
   func save(to url: URL, then onSaved: (() -> Void)? = nil) {
     guard !running, !saving, successes > 0, let files else { return }
     saving = true
@@ -219,6 +226,7 @@ final class BatchSession: ObservableObject {
         try await Task.detached { try files.save(to: url) }.value
         savedSuccesses = successes
         message = localized("Saved \(url.lastPathComponent) · \(successes) items")
+        exportedURL = url
         saving = false
         onSaved?()
       } catch {
