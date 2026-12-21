@@ -2,11 +2,27 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-21 · Use the Plain Document template for project icons · 51fd96e
+
+### Changes
+
+In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](DESIGN.md#原生操作) for the settings.
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, all 94 tests passed with `swift test` from a clean source copy. After `bash Scripts/PackageMacOS.sh`, the unzipped app reopened the icon project and exported an ICNS byte-identical to the bundled resource. Independently decoded pixels matched the iconset at all ten sizes and the standalone PNG at 1024 px.
+
+The default handler opened both the legacy project and the new artwork. macOS displayed the new icon when the same ICNS was first registered for an isolated test type. This Mac still displayed the early test artwork for `.iconkiln`. Cache refresh and real-device checks on macOS 14 and 26 remain unverified.
+
+### Compatibility and migration
+
+The project format and file type identifier are unchanged. Use the app bundle with the new icon. Existing projects need no resaving.
+
 ## 2026-12-21 · Open projects from Finder with a kiln document icon · 50bc53a
 
 ### Changes
 
-Previously, the app declared a project type without registering a handler for Finder. The [packaged app](macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](Sources/IconKiln/IconKilnApp.swift). [Project loading](Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](macos/project-icon.svg). See the [opening instructions](README_en.md#saving-projects-and-using-icons).
+Previously, the app declared a project type without registering a handler for Finder. The [packaged app](macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](Sources/IconKiln/IconKilnApp.swift). [Project loading](Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](https://github.com/BlankC6874/icon-kiln/blob/50bc53a51b186b7a10a77540c83e88b3aa3c9e06/macos/project-icon.svg). See the [opening instructions](README_en.md#saving-projects-and-using-icons).
 
 ### Verification
 

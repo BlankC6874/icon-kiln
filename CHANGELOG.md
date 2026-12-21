@@ -2,11 +2,27 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-21 · 用普通文档模版制作项目图标 · 51fd96e
+
+### 工作内容
+
+在 Icon Kiln 里选择「文档」→「普通文档」，导入当前应用，以 100% 缩放导出[项目图标](macos/IconKilnProject.icns)。白色折角纸上保留完整的应用图标。[打包脚本](Scripts/PackageMacOS.sh)直接复制十档 ICNS。[制作步骤](DESIGN.md#原生操作)可用于更新图稿。
+
+### 验证
+
+在 macOS 27.3、Apple Silicon、Xcode 27.3 上从干净源码运行 `swift test`，94 项通过。运行 `bash Scripts/PackageMacOS.sh` 后，解压应用、重开图标工程、再次导出，ICNS 与包内资源逐字节一致。独立解码后与 iconset 十档逐像素一致，1024 px 档与单独导出的 PNG 一致。
+
+系统默认打开旧项目和新工程均成功。用独立测试文件类型首次注册同一份 ICNS，系统显示新图。本机 `.iconkiln` 仍显示早期测试图稿，缓存刷新与 macOS 14、26 实机显示待验。
+
+### 兼容与迁移
+
+项目格式与文件类型标识不变。使用包含新图标的应用包即可，现有项目无需重新保存。
+
 ## 2026-12-21 · 从 Finder 双击打开项目并显示窑炉文档图标 · 50bc53a
 
 ### 工作内容
 
-原来应用只声明了项目文件类型，Finder 无法直接交给工作台打开。现在[打包应用](macos/Info.plist)注册为 `.iconkiln` 编辑器，双击一个项目可[启动或唤回工作台](Sources/IconKiln/IconKilnApp.swift)。[项目读取](Sources/IconKiln/EditorSession.swift)沿用保存、放弃和取消流程。项目使用专属的[折角纸窑炉图标](macos/project-icon.svg)。详见[打开步骤](README.md#保存项目与使用图标)。
+原来应用只声明了项目文件类型，Finder 无法直接交给工作台打开。现在[打包应用](macos/Info.plist)注册为 `.iconkiln` 编辑器，双击一个项目可[启动或唤回工作台](Sources/IconKiln/IconKilnApp.swift)。[项目读取](Sources/IconKiln/EditorSession.swift)沿用保存、放弃和取消流程。项目使用专属的[折角纸窑炉图标](https://github.com/BlankC6874/icon-kiln/blob/50bc53a51b186b7a10a77540c83e88b3aa3c9e06/macos/project-icon.svg)。详见[打开步骤](README.md#保存项目与使用图标)。
 
 ### 验证
 
