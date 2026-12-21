@@ -16,12 +16,12 @@ struct LayerDrag: Codable, Transferable {
 
 struct LayerReordering: ViewModifier {
   @ObservedObject var session: EditorSession
-  let layer: UUID
+  let layer: IconLayer
   @State private var targeted = false
 
   func body(content: Content) -> some View {
-    if session.project.layers.count > 1 {
-      let drag = LayerDrag(document: session.documentID, revision: session.revision, layer: layer)
+    if session.project.layers.count > 1 && !layer.isLocked {
+      let drag = LayerDrag(document: session.documentID, revision: session.revision, layer: layer.id)
       let hint = localized("Drag onto another layer to move to its position.")
       content
         .overlay {
@@ -33,7 +33,7 @@ struct LayerReordering: ViewModifier {
         .help(hint)
         .accessibilityHint(hint)
         .draggable(drag)
-        .onDrop(of: [LayerDrag.type], delegate: LayerDrop(session: session, layer: layer, targeted: $targeted))
+        .onDrop(of: [LayerDrag.type], delegate: LayerDrop(session: session, layer: layer.id, targeted: $targeted))
     } else {
       content
     }

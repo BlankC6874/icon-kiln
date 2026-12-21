@@ -134,6 +134,68 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
+  func testLockBlocksLayerEditsAndReorderingWithoutConsumingUndo() async throws {
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let back = IconLayer(name: "Back", content: .text("B"))
+    var image = try IconLayer.importing(fixture)
+    image.scale = 1.3
+    let front = IconLayer(name: "Front", content: .text("F"))
+    session.edit { $0.layers = [back, image, front] }
+    let original = session.project
+    session.toggleLock(of: image.id)
+    XCTAssertEqual(session.selected, front.id)
+    XCTAssertFalse(session.canMove(-1))
+    session.move(-1)
+    session.selected = image.id
+    let fixed = session.project
+    XCTAssertEqual(fixed.version, 5)
+    XCTAssertEqual(TemplateBrowser.composition(original), TemplateBrowser.composition(fixed))
+    let revision = session.revision
+    XCTAssertFalse(session.canEditLayer)
+    XCTAssertFalse(session.canResetTransform)
+    XCTAssertNil(session.selectedImageIndex)
+    session.editLayer { $0.x = 0.2 }
+    session.resetTransform()
+    session.toggleVisibility(of: image.id)
+    session.toggleTransparencyTrim()
+    session.rename(image.id, to: "Other")
+    session.replaceSelectedImage(with: fixture)
+    session.deleteSelectedLayer()
+    session.move(1)
+    for (source, target) in [(image, back), (front, image), (back, front)] {
+      let drag = LayerDrag(document: session.documentID, revision: revision, layer: source.id)
+      session.move(drag, onto: target.id)
+    }
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project, fixed)
+    XCTAssertEqual(session.revision, revision)
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    XCTAssertEqual(session.selected, front.id)
+    session.redo()
+    XCTAssertEqual(session.layer?.isLocked, true)
+    session.duplicateSelectedLayer()
+    XCTAssertEqual(session.layer?.isLocked, false)
+    XCTAssertEqual(session.layer?.content, image.content)
+    XCTAssertTrue(session.project.layers[1].isLocked)
+    session.undo()
+    session.toggleLock(of: image.id)
+    XCTAssertEqual(session.project, original)
+    XCTAssertTrue(session.canMove(1))
+    XCTAssertTrue(session.canEditLayer)
+    session.toggleLock(of: back.id)
+    session.selected = back.id
+    session.editLayer { $0.content = .text("Changed") }
+    XCTAssertEqual(session.layer?.content, back.content)
+    session.edit { $0.padding = 0.2 }
+    try await waitForPreview(session)
+    XCTAssertEqual(session.project.padding, 0.2)
+    XCTAssertEqual(session.preview, try session.project.render(edge: session.project.size))
+  }
+
+  @MainActor
   func testLayerManagementKeepsSelectionIdentityAndIndependentEdits() async throws {
     let session = EditorSession()
     let a = IconLayer(name: "A", content: .text("A"))

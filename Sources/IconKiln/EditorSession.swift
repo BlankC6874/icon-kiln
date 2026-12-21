@@ -129,6 +129,7 @@ final class EditorSession: ObservableObject {
   var canUndo: Bool { !previous.isEmpty && !busy }
   var canRedo: Bool { !next.isEmpty && !busy }
   var layer: IconLayer? { project.layers.first { $0.id == selected } }
+  var canEditLayer: Bool { !busy && layer?.isLocked == false }
 
   func edit(_ change: (inout IconProject) -> Void) {
     var result = project
@@ -143,13 +144,22 @@ final class EditorSession: ObservableObject {
     apply(result)
   }
 
+  private func editableIndex(of id: UUID?) -> Int? {
+    project.layers.firstIndex { $0.id == id && !$0.isLocked }
+  }
+
   func editLayer(_ change: (inout IconLayer) -> Void) {
-    guard let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
+    guard let index = editableIndex(of: selected) else { return }
     edit { change(&$0.layers[index]) }
   }
 
-  func toggleVisibility(of id: UUID) {
+  func toggleLock(of id: UUID) {
     guard !busy, let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    edit { $0.layers[index].isLocked.toggle() }
+  }
+
+  func toggleVisibility(of id: UUID) {
+    guard !busy, let index = editableIndex(of: id) else { return }
     edit { $0.layers[index].isVisible.toggle() }
   }
 
@@ -171,13 +181,12 @@ final class EditorSession: ObservableObject {
   }
 
   func rename(_ id: UUID, to draft: String) {
-    guard !busy, let name = Self.layerName(draft),
-      let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    guard !busy, let name = Self.layerName(draft), let index = editableIndex(of: id) else { return }
     edit { $0.layers[index].name = name }
   }
 
   var canResetTransform: Bool {
-    guard !busy, let layer else { return false }
+    guard !busy, let layer, !layer.isLocked else { return false }
     return layer.scale != 1 || layer.x != 0 || layer.y != 0
   }
 
@@ -291,14 +300,14 @@ final class EditorSession: ObservableObject {
   }
 
   var selectedImageIndex: Int? {
-    guard let index = project.layers.firstIndex(where: { $0.id == selected }),
+    guard let index = editableIndex(of: selected),
       case .image = project.layers[index].content
     else { return nil }
     return index
   }
 
   func toggleTransparencyTrim() {
-    guard !busy, let layer, layer.canTrimTransparency else { return }
+    guard !busy, let layer, !layer.isLocked, layer.canTrimTransparency else { return }
     if layer.trimmedBounds != nil {
       editLayer { $0.restoreBounds() }
       return
@@ -525,22 +534,34 @@ final class EditorSession: ObservableObject {
   }
 
   func deleteSelectedLayer() {
-    guard !busy, let selected else { return }
-    edit { $0.layers.removeAll { $0.id == selected } }
+    guard !busy, let index = editableIndex(of: selected) else { return }
+    edit { $0.layers.remove(at: index) }
+  }
+
+  // Reordering must not push a locked row out of its position, even when
+  // dragging an unlocked row across several others.
+  private func canMove(from source: Int, to destination: Int) -> Bool {
+    guard !busy, pendingProject == nil, source != destination,
+      project.layers.indices.contains(destination) else { return false }
+    let range = min(source, destination)...max(source, destination)
+    return !project.layers[range].contains(where: \.isLocked)
+  }
+
+  func canMove(_ delta: Int) -> Bool {
+    guard let index = editableIndex(of: selected) else { return false }
+    return canMove(from: index, to: index + delta)
   }
 
   func move(_ delta: Int) {
-    guard let i = project.layers.firstIndex(where: { $0.id == selected }),
-      project.layers.indices.contains(i + delta)
-    else { return }
-    edit { $0.layers.swapAt(i, i + delta) }
+    guard let index = editableIndex(of: selected), canMove(from: index, to: index + delta) else { return }
+    edit { $0.layers.swapAt(index, index + delta) }
   }
 
   func move(_ drag: LayerDrag, onto target: UUID) {
-    guard !busy, pendingProject == nil, drag.document == documentID, drag.revision == revision,
+    guard drag.document == documentID, drag.revision == revision,
       let source = project.layers.firstIndex(where: { $0.id == drag.layer }),
       let destination = project.layers.firstIndex(where: { $0.id == target }),
-      source != destination
+      canMove(from: source, to: destination)
     else { return }
     // The inspector shows the stack in reverse. The target's original index puts
     // the dragged layer in that same visible row, in either direction.

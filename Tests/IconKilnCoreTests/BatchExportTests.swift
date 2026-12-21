@@ -23,19 +23,51 @@ final class BatchExportTests: XCTestCase {
     try expected.layers[1].replaceImage(from: svg, fitAppIcons: true)
     let image = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
     XCTAssertEqual(image, try expected.render(edge: expected.size))
-    for i in 0..<3 {
+    for i in 0..<4 {
       var invalid = project
       if i == 0 { invalid.layers[1].isVisible = false }
       if i == 1 { invalid.layers[1].content = .text("X") }
       if i == 2 { invalid.layers.removeLast() }
+      if i == 3 { invalid.layers[1].isLocked = true }
       do {
         let fresh = try BatchFiles()
         _ = try await input.write(template: invalid, format: .png, to: fresh.directory)
         XCTFail("An explicit target cannot silently fall back to another layer.")
       } catch let EditorError.message(reason) {
-        XCTAssertEqual(reason, localized("The chosen layer must be a visible image."))
+        XCTAssertEqual(reason, localized("Choose a visible, unlocked image layer."))
       }
     }
+  }
+
+  func testBatchSkipsLockedImagesAndNeverSilentlyAddsBehindOne() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let svg = fixture.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let files = try BatchFiles()
+    let inputs = try BatchInput.plan([svg, svg], format: .png)
+    var project = IconProject()
+    project.template = .original
+    var fixed = try IconLayer.importing(fixture)
+    fixed.isLocked = true
+    var variable = fixed.duplicated()
+    variable.x = 0.3
+    project.layers = [fixed, variable]
+    XCTAssertEqual(project.batchImageIndex, 1)
+    _ = try await inputs[0].write(template: project, format: .png, to: files.directory)
+    var expected = project
+    try expected.importArtwork(from: svg, replacing: 1)
+    XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(inputs[0].filename)),
+                   try expected.render(edge: expected.size))
+    project.layers[1].isLocked = true
+    XCTAssertNil(project.batchImageIndex)
+    do {
+      _ = try await inputs[1].write(template: project, format: .png, to: files.directory)
+      XCTFail("All visible images are locked.")
+    } catch let EditorError.message(reason) {
+      XCTAssertEqual(reason, localized("Unlock a visible image layer before choosing inputs."))
+    }
+    XCTAssertFalse(FileManager.default.fileExists(atPath: files.directory.appendingPathComponent(inputs[1].filename).path))
   }
 
   func testBatchOrderingNamesAndLimit() throws {

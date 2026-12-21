@@ -65,6 +65,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
       return [
         (localized("Put a name or emoji over a photo"), localized("help.layers.text")),
         (localized("Hide, duplicate or rename a layer"), localized("help.layers.manage")),
+        (localized("Lock Layer"), localized("help.layers.lock")),
         (localized("Move one layer or give all layers more room"), localized("help.layers.position")),
         (localized("Reset Position and Scale"), localized("help.layers.reset")),
         (localized("Trim Transparent Edges"), localized("help.layers.trim")),

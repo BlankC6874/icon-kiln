@@ -66,6 +66,12 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     get { hidden != true }
     set { hidden = newValue ? nil : true }
   }
+  // A lock protects edits. It never removes a layer from the composition.
+  private var locked: Bool?
+  public var isLocked: Bool {
+    get { locked == true }
+    set { locked = newValue ? true : nil }
+  }
   // Only the App Icon canvas uses this crop. Keep the complete PNG as the source.
   var appIconBounds: CGRect?
   // A snapshot imported with app fitting off is still an app, even after a rename.
@@ -79,13 +85,15 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
   @discardableResult
   public mutating func trimTransparency() throws -> Bool {
-    guard canTrimTransparency, case .image(let data) = content,
+    guard !isLocked, canTrimTransparency, case .image(let data) = content,
       let bounds = try Artwork.contentBounds(data) else { return false }
     trimmedBounds = bounds
     return true
   }
 
-  public mutating func restoreBounds() { trimmedBounds = nil }
+  public mutating func restoreBounds() {
+    if !isLocked { trimmedBounds = nil }
+  }
 
   public var scale = 1.0
   public var x = 0.0, y = 0.0
@@ -103,6 +111,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public func duplicated() -> Self {
     var copy = self
     copy.id = UUID()
+    copy.isLocked = false
     return copy
   }
 
@@ -135,7 +144,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
   // Fitting bounds belong to the source, while adjustments belong to the layer.
   public mutating func replaceImage(from url: URL, fitAppIcons: Bool) throws {
-    guard case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
+    guard !isLocked, case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
     try replaceImage(with: Self.importing(url, fitAppIcons: fitAppIcons))
   }
 
@@ -220,7 +229,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     from url: URL, replacing index: Int? = nil, fitAppIcons: Bool = true
   ) throws {
     if let index {
-      guard layers.indices.contains(index), case .image = layers[index].content else {
+      guard layers.indices.contains(index), !layers[index].isLocked, case .image = layers[index].content else {
         throw EditorError.message(localized("Invalid layer settings."))
       }
     } else if layers.count >= Self.layerLimit {
@@ -244,31 +253,29 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...4
+  private static let fileVersions = 1...5
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
-  private var needsVersion4: Bool { layers.contains { !$0.isVisible || $0.trimmedBounds != nil } }
+  private var requiredFileVersion: Int {
+    if layers.contains(where: \.isLocked) { return 5 }
+    if layers.contains(where: { !$0.isVisible || $0.trimmedBounds != nil }) { return 4 }
+    if backups != nil { return 3 }
+    let needsNewTemplate = template == .systemDiskImage ||
+      (template.family == .storage && centersOnDriveFace == true)
+    let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
+    return needsNewTemplate || needsAppSettings ? 2 : 1
+  }
 
   private func validateFileVersion() throws {
-    guard Self.fileVersions.contains(version), (version == 4) == needsVersion4,
-      version == 4 || (version == 3) == (backups != nil)
+    // Early v1 and v2 files can have interchangeable version tags.
+    let required = requiredFileVersion
+    guard Self.fileVersions.contains(version), version == required || (version <= 2 && required <= 2)
     else { throw EditorError.message(localized("This project version is not supported.")) }
   }
 
   private mutating func updateFileVersion() {
     guard Self.fileVersions.contains(version) else { return }
-    if needsVersion4 {
-      version = 4
-      return
-    }
-    if backups != nil {
-      version = 3
-      return
-    }
-    let needsNewTemplate = template == .systemDiskImage ||
-      (template.family == .storage && centersOnDriveFace == true)
-    let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
-    version = needsNewTemplate || needsAppSettings ? 2 : 1
+    version = requiredFileVersion
   }
 
   public func validated(checkImages: Bool = false) throws {

@@ -28,7 +28,7 @@ struct BatchView: View {
         Text(localized("Batch Export")).font(.title2)
         Spacer()
         Button(batch.rows.isEmpty ? localized("Choose Inputs…") : localized("Choose New Batch…")) { request(.choose) }
-          .keyboardShortcut("o").disabled(batch.running || batch.saving)
+          .keyboardShortcut("o").disabled(batch.running || batch.saving || batch.template.batchRequiresUnlock)
       }
       Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
         summaryRow(localized("Template"), batch.templateDescription)

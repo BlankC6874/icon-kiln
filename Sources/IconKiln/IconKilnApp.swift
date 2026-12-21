@@ -47,7 +47,7 @@ struct IconKilnApp: App {
               .disabled(session.selectedImageIndex == nil)
             Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
               .keyboardShortcut(.delete, modifiers: .command)
-              .disabled(session.layer == nil)
+              .disabled(!session.canEditLayer)
           }.disabled(editorActions == nil || session.busy)
         }
         CommandGroup(replacing: .saveItem) {
@@ -76,11 +76,14 @@ struct IconKilnApp: App {
             Divider()
             Button(session.layer?.isVisible == false ? localized("Show Layer") : localized("Hide Layer")) {
               if let id = session.selected { session.toggleVisibility(of: id) }
-            }.disabled(session.busy || session.layer == nil)
+            }.disabled(!session.canEditLayer)
+            Button(session.layer?.isLocked == true ? localized("Unlock Layer") : localized("Lock Layer")) {
+              if let id = session.selected { finishEntry { session.toggleLock(of: id) } }
+            }.keyboardShortcut("l").disabled(session.busy || session.layer == nil)
             Button(localized("Duplicate Layer"), action: session.duplicateSelectedLayer)
               .keyboardShortcut("d").disabled(!session.canDuplicate)
             Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
-              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(session.busy || session.layer == nil)
+              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(!session.canEditLayer)
             Divider()
             Button(localized("Select Previous Layer")) { finishEntry { session.selectRelative(1) } }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
@@ -89,14 +92,12 @@ struct IconKilnApp: App {
               .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.project.layers.isEmpty)
             Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
-              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.layer == nil)
+              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
             Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
-              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.layer == nil)
+              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
             ForEach(Centering.allCases, id: \.self) { action in
               Button(action.title) { finishEntry { session.editLayer(action.apply) } }
-                .disabled(session.busy || session.layer == nil)
+                .disabled(!session.canEditLayer)
             }
             Button(localized("Reset Position and Scale")) { finishEntry(session.resetTransform) }
               .disabled(!session.canResetTransform)
@@ -668,7 +669,7 @@ private struct EditorView: View {
   }
 
   private func updateDrag(_ drag: DragGesture.Value, edge: CGFloat) {
-    guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
+    guard let layer = session.layer, !layer.isLocked, layer.isVisible, edge > 0, !session.busy else { return }
     if dragOrigin == nil {
       dragOrigin = CGPoint(x: layer.x, y: layer.y)
       session.groupEdits(true)
@@ -865,12 +866,43 @@ private struct EditorView: View {
           }
         }
       }
-      if let layer = session.layer,
-        let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
-      {
+      layerControls
+      if !session.project.appIconBackups.isEmpty {
+        Divider()
+        RestoreAppIconMenu(session: session).fixedSize()
+        Text(localized("restore.keepBackup"))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if session.hasProjectContent {
+        Divider()
+        Button(localized("Clear Canvas")) {
+          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
+        }
+        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
+          Button(localized("Save Project and Clear…")) {
+            session.saveProjectThen { _ in session.clear() }
+          }
+          .keyboardShortcut(.defaultAction)
+          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
+          Button(localized("Cancel"), role: .cancel) {}
+        } message: {
+          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var layerControls: some View {
+    if let layer = session.layer {
+      if layer.isLocked {
+        Label(localized("Unlock this layer to edit it."), systemImage: "lock.fill")
+          .font(.callout).foregroundStyle(.secondary)
+      }
+      Group {
         HStack {
-          Button(localized("Move Up")) { session.move(1) }.disabled(index == session.project.layers.count - 1)
-          Button(localized("Move Down")) { session.move(-1) }.disabled(index == 0)
+          Button(localized("Move Up")) { session.move(1) }.disabled(!session.canMove(1))
+          Button(localized("Move Down")) { session.move(-1) }.disabled(!session.canMove(-1))
           Spacer()
           Button(localized("Delete Layer"), action: session.deleteSelectedLayer)
         }
@@ -937,42 +969,21 @@ private struct EditorView: View {
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1, reset: 1)
-      }
-      if !session.project.appIconBackups.isEmpty {
-        Divider()
-        RestoreAppIconMenu(session: session).fixedSize()
-        Text(localized("restore.keepBackup"))
-          .font(.callout).foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      if session.hasProjectContent {
-        Divider()
-        Button(localized("Clear Canvas")) {
-          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
-        }
-        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
-          Button(localized("Save Project and Clear…")) {
-            session.saveProjectThen { _ in session.clear() }
-          }
-          .keyboardShortcut(.defaultAction)
-          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
-          Button(localized("Cancel"), role: .cancel) {}
-        } message: {
-          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
-        }
-      }
+      }.disabled(layer.isLocked)
     }
   }
 
   private func layerRow(_ layer: IconLayer) -> some View {
     let selected = session.selected == layer.id
     let action = layer.isVisible ? localized("Hide Layer") : localized("Show Layer")
+    let lockAction = layer.isLocked ? localized("Unlock Layer") : localized("Lock Layer")
+    let visibility = layer.isVisible ? localized("Visible") : localized("Hidden")
     return HStack(spacing: 4) {
       Button {
         session.selected = layer.id
       } label: {
         HStack {
-          if session.project.layers.count > 1 {
+          if session.project.layers.count > 1 && !layer.isLocked {
             Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
           }
           Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
@@ -985,15 +996,24 @@ private struct EditorView: View {
       }
       .buttonStyle(.plain)
       .accessibilityAddTraits(selected ? .isSelected : [])
-      .accessibilityValue(layer.isVisible ? localized("Visible") : localized("Hidden"))
+      .accessibilityValue(layer.isLocked ? visibility + " · " + localized("Locked") : visibility)
       .simultaneousGesture(TapGesture(count: 2).onEnded { beginRename(layer) })
       .contextMenu {
-        Button(localized("Rename Layer…")) { beginRename(layer) }
+        Button(localized("Rename Layer…")) { beginRename(layer) }.disabled(layer.isLocked)
         Button(localized("Duplicate Layer")) {
           session.selected = layer.id
           session.duplicateSelectedLayer()
         }.disabled(session.project.layers.count >= IconProject.layerLimit)
       }
+      Button {
+        session.toggleLock(of: layer.id)
+      } label: {
+        Image(systemName: layer.isLocked ? "lock.fill" : "lock.open")
+          .frame(width: 26, height: 26).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .help(lockAction)
+      .accessibilityLabel(lockAction + " · " + layer.name)
       Button {
         session.toggleVisibility(of: layer.id)
       } label: {
@@ -1001,6 +1021,7 @@ private struct EditorView: View {
           .frame(width: 26, height: 26).contentShape(Rectangle())
       }
       .buttonStyle(.plain)
+      .disabled(layer.isLocked)
       .help(action)
       .accessibilityLabel(action + " · " + layer.name)
     }
@@ -1012,10 +1033,11 @@ private struct EditorView: View {
       }
     }
     .padding(.vertical, 4)
-    .modifier(LayerReordering(session: session, layer: layer.id))
+    .modifier(LayerReordering(session: session, layer: layer))
   }
 
   private func beginRename(_ layer: IconLayer) {
+    guard !layer.isLocked else { return }
     session.selected = layer.id
     nameDraft = layer.name
     renaming = layer

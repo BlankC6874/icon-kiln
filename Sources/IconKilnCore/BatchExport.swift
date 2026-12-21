@@ -1,12 +1,23 @@
 import Foundation
 
+extension IconLayer {
+  var isVisibleImage: Bool {
+    if case .image = content { return isVisible }
+    return false
+  }
+
+  public var canReplaceInBatch: Bool { isVisibleImage && !isLocked }
+}
+
 extension IconProject {
-  /// Default to the first visible image in back-to-front layer order.
+  /// Default to the first editable visible image in back-to-front layer order.
   public var batchImageIndex: Int? {
-    layers.firstIndex { layer in
-      if case .image = layer.content { return layer.isVisible }
-      return false
-    }
+    layers.firstIndex(where: \.canReplaceInBatch)
+  }
+
+  // Inserting below a locked image could hide every input behind the original.
+  public var batchRequiresUnlock: Bool {
+    batchImageIndex == nil && layers.contains(where: \.isVisibleImage)
   }
 }
 
@@ -64,8 +75,8 @@ public struct BatchInput: Identifiable, Sendable {
     let target: Int?
     if let replacementID {
       guard let found = project.layers.firstIndex(where: { $0.id == replacementID }),
-        case .image = project.layers[found].content else {
-        throw EditorError.message(localized("The chosen layer must be a visible image."))
+        project.layers[found].canReplaceInBatch else {
+        throw EditorError.message(localized("Choose a visible, unlocked image layer."))
       }
       target = found
     } else {
@@ -74,6 +85,9 @@ public struct BatchInput: Identifiable, Sendable {
     if let index = target {
       try project.layers[index].replaceImage(from: source, fitAppIcons: fitAppIcons)
     } else {
+      guard !project.batchRequiresUnlock else {
+        throw EditorError.message(localized("Unlock a visible image layer before choosing inputs."))
+      }
       project.layers.insert(try IconLayer.importing(source, fitAppIcons: fitAppIcons), at: 0)
     }
     try project.validated()

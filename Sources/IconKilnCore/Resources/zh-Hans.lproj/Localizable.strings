@@ -251,7 +251,7 @@
 "help.application.composer" = "选「应用图标 ZIP」并导出。解压后，用 Icon Composer 打开 AppIcon.icon 就能调整图层，也可将它加入 Xcode 项目。无论预览时选了哪种外观，导出的 .icon 都是同一份设计，系统用它生成默认、深色和单色图标。";
 "help.application.assets" = "选「分层素材 ZIP」，解压后能找到基于 1024 × 1024 画布的各层素材、导入的原图，以及记录图层顺序和参数的 layers.json。适合把素材交给接下来组装图标的人。";
 "help.batch.setup" = "先导入一张照片，在上方加一层文字。在工作台调好模版和导出格式。例如选 PNG 和 256 px，就能批量得到一组 256 像素、都带相同文字的图标。";
-"help.batch.inputs" = "打开「批量导出…」（⇧⌘B），核对模版和尺寸，选择要替换的可见图片层。序号按全部图层从上到下计算。默认替换最底部的可见图片，没有时新增底层。点「选择素材…」，一次最多选 32 项。处理结束后切换「下一批」不改变本批重试对象。";
+"help.batch.inputs" = "打开「批量导出…」（⇧⌘B），核对模版和尺寸。默认替换最底部可见且未锁定的图片层，序号按全部图层从上到下计算。若可见图片都已锁定，请先回到工作台解锁一层。没有可见图片时新增底层。点「选择素材…」，一次最多选 32 项。处理结束后切换「下一批」不改变本批重试对象。";
 "help.batch.retry" = "点「保存 ZIP…」即可保留已完成的图标。重名会自动加上 -2、-3 等后缀。修正失败项的原文件后点「重试」，再次保存 ZIP 可包含补做的图标。有尚未保存的成品时，关闭面板或选择新一批素材都会询问是否先保存，也可放弃或取消。";
 "help.finder.export" = "在工作台底部选 PNG 和 1024 px，点「导出…」，保存到方便找到的位置。接下来可以用这张图片更换 Finder 中文件或文件夹的图标。";
 "One camera logo, three source images" = "同一个相机标志，三种原图效果";
@@ -329,6 +329,11 @@
 "help.finder.restoreImported" = "添加或替换图层时选择 .app，再按 ⇧⌘S 保存项目。即使删除图层，也会保留首次导入的图标。打开项目，在「文件」→「恢复应用图标」中选「恢复导入时的图标…」。如有多个备份，先选应用。选择匹配的 .app 并确认后，Finder 将使用静态 PNG 快照。旧项目没有备份时，重新导入只能保存当时的外观。Finder 自定义图标可能导致严格签名校验失败，分发前请恢复默认图标。";
 
 "Hide Layer" = "隐藏图层";
+"Lock Layer" = "锁定图层";
+"Unlock Layer" = "解锁图层";
+"Locked" = "已锁定";
+"Unlock this layer to edit it." = "解锁后可编辑此图层。";
+"help.layers.lock" = "点图层旁的锁，或选中后按 ⌘L。锁定层保留设置、显隐和位置，其他层不能跨过它。按 ⌘D 仍可创建未锁定的副本。选中原图层再按 ⌘L 即可解锁。如需用 Icon Kiln 1.0.5 打开，请先解锁全部图层，再另存项目。";
 "Show Layer" = "显示图层";
 "Visible" = "可见";
 "Hidden" = "已隐藏";
@@ -373,4 +378,5 @@
 "Previous Completed Icon" = "上一个已完成图标";
 "Next Completed Icon" = "下一个已完成图标";
 "Numbers match the layer list from top to bottom. Retries keep the original choice." = "序号对应图层列表从上到下的位置。重试仍替换本批原先选中的图层。";
-"The chosen layer must be a visible image." = "请选择可见的图片层。";
+"Choose a visible, unlocked image layer." = "请选择可见且未锁定的图片层。";
+"Unlock a visible image layer before choosing inputs." = "请先解锁一个可见图片层，再选择素材。";
