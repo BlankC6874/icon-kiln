@@ -102,6 +102,9 @@
 "Nudge Right" = "向右微调";
 "Opacity" = "不透明度";
 "Open one project at a time." = "请单独打开一个项目。";
+"Open Recent" = "最近打开";
+"Clear Menu" = "清除菜单";
+"Could not find %@. Open the project from its new location." = "找不到「%@」。请从新位置打开项目。";
 "Finish the current action, then open the project again." = "请先完成当前操作，再重新打开项目。";
 "Open…" = "打开…";
 "Original" = "原图";

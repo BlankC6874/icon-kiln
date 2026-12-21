@@ -65,6 +65,8 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 ### Saving projects and using icons
 
+**Open Recent (source builds).** Choose a project from **File → Open Recent**. Icon Kiln keeps the paths of the last ten `.iconkiln` files you successfully opened or saved on this Mac, including across restarts. Projects with the same name show their folders. If a file is missing, Icon Kiln removes its entry and keeps the current canvas. Use ⌘O to reopen it from its new location. **Clear Menu** clears only the list and leaves the files and canvas intact.
+
 **Open a project from Finder (source builds).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file. Look for the Icon Kiln app icon on a white page with a folded corner. The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
@@ -232,6 +234,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
 │   │   ├── PercentageField.swift           # Percentage entry, keyboard steps and individual reset
+│   │   ├── RecentProjects.swift            # Stores recent project paths and distinguishes matching names
 │   │   ├── TemplateBrowser.swift           # Displays selectable live artwork thumbnails
 │   │   └── WindowAppearance.swift          # Window themes, light and dark modes and settings previews
 │   └── IconKilnCore/                       # Project, rendering and export code shared by the app and tests

@@ -102,6 +102,9 @@
 "Nudge Right" = "Nudge Right";
 "Opacity" = "Opacity";
 "Open one project at a time." = "Open one project at a time.";
+"Open Recent" = "Open Recent";
+"Clear Menu" = "Clear Menu";
+"Could not find %@. Open the project from its new location." = "Could not find %@. Open the project from its new location.";
 "Finish the current action, then open the project again." = "Finish the current action, then open the project again.";
 "Open…" = "Open…";
 "Original" = "Original";

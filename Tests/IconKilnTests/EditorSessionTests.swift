@@ -842,6 +842,90 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertTrue(session.canRedo)
   }
 
+  func testRecentProjectsPersistTenDistinctPathsAndDisambiguateSameName() throws {
+    let suite = "IconKilnTests.\(UUID())"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let files = (0...10).map { URL(fileURLWithPath: "/Examples/\($0)/样本 %20.iconkiln", isDirectory: false) }
+    defaults.set(["invalid.iconkiln", "https://example.org/icon.iconkiln", "/Examples/a.png",
+      files[0].path, files[0].path], forKey: "recentProjectPaths")
+    var history = RecentProjects(defaults: defaults)
+    XCTAssertEqual(history.urls, [files[0]])
+    XCTAssertEqual(history.title(for: files[0]), files[0].lastPathComponent)
+    for url in files { history.record(url) }
+    XCTAssertEqual(history.urls, Array(files[1...].reversed()))
+    history.record(files[1])
+    XCTAssertEqual(history.urls, [files[1]] + files[2...].reversed())
+    XCTAssertNotEqual(history.title(for: files[1]), history.title(for: files[2]))
+    var restored = RecentProjects(defaults: defaults)
+    XCTAssertEqual(restored.urls, history.urls)
+    restored.clear()
+    XCTAssertTrue(RecentProjects(defaults: defaults).urls.isEmpty)
+  }
+
+  @MainActor
+  func testRecentProjectSwitchPreservesEditsAndTracksOnlySuccessfulAccess() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let first = directory.appendingPathComponent("A.ICONKILN")
+    let second = directory.appendingPathComponent("B.iconkiln")
+    let session = EditorSession()
+    let image = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    session.load([image])
+    try await waitForFileOperation(session)
+    XCTAssertTrue(session.recentProjects.urls.isEmpty)
+    XCTAssertNil(session.projectURL)
+    session.saveProject(to: first) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, first)
+    session.saveProject(to: directory.appendingPathComponent("missing/file.iconkiln")) { _ in XCTFail() }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, first)
+    XCTAssertEqual(session.recentProjects.urls, [first])
+
+    try session.project.save(to: second)
+    session.openFromFinder([second])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.projectURL, second)
+    session.edit { $0.padding = 0.15 }
+    let edited = session.project
+    session.openRecentProject(first)
+    session.openRecentProject(second)
+    XCTAssertEqual(session.pendingProject?.url, first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .cancel)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.project, edited)
+
+    try Data("bad file".utf8).write(to: first)
+    session.openRecentProject(first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.project, edited)
+    try FileManager.default.removeItem(at: first)
+    session.openRecentProject(first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.recentProjects.urls, [second])
+    XCTAssertTrue(session.status.contains(first.lastPathComponent))
+    XCTAssertEqual(session.project, edited)
+    XCTAssertTrue(session.canUndo)
+
+    session.clear()
+    XCTAssertNil(session.projectURL)
+    session.openRecentProject(second)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertEqual(session.project, try IconProject.open(second))
+    session.recentProjects.clear()
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+  }
+
   @MainActor
   func testFinderOpensOnlyOneLocalProjectAndProtectsPendingDecisions() async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

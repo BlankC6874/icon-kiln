@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct IconKilnApp: App {
   @NSApplicationDelegateAdaptor(EditorLifecycle.self) private var lifecycle
-  @StateObject private var session = EditorSession()
+  @StateObject private var session = EditorSession(recentDefaults: .standard)
   @StateObject private var updates = ReleaseUpdates()
   @AppStorage("previewPNGAtActualSize") private var previewPNGAtActualSize = true
   @State private var helpLocation = HelpLocation()
@@ -31,6 +31,15 @@ struct IconKilnApp: App {
         CommandGroup(replacing: .newItem) {
           Group {
             Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
+            Menu(localized("Open Recent")) {
+              ForEach(session.recentProjects.urls, id: \.self) { url in
+                Button(session.recentProjects.title(for: url)) {
+                  finishEntry { session.openRecentProject(url) }
+                }
+              }
+              Divider()
+              Button(localized("Clear Menu")) { session.recentProjects.clear() }
+            }.disabled(session.pendingProject != nil || session.recentProjects.urls.isEmpty)
             Button(localized("Add Text Layer…")) { editorActions?.addText() }
               .keyboardShortcut("n", modifiers: [.command, .option])
               .disabled(session.project.layers.count >= IconProject.layerLimit)

@@ -27,6 +27,7 @@ final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   @Published private(set) var projectURL: URL?
   var exportNames: ExportNames { ExportNames(project: project, projectURL: projectURL) }
+  @Published var recentProjects: RecentProjects
   private var savedProject = IconProject()
   var hasUnsavedChanges: Bool { project != savedProject }
   var hasProjectContent: Bool { !project.layers.isEmpty || !project.appIconBackups.isEmpty }
@@ -210,13 +211,14 @@ final class EditorSession: ObservableObject {
     status = localized("Cleared the canvas and undo history.")
   }
 
-  private func replaceDocument(with document: IconProject, url: URL? = nil) {
-    projectURL = url
+  private func replaceDocument(with document: IconProject, at url: URL? = nil) {
     previous.removeAll()
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
     savedProject = document
+    projectURL = url
+    if let url { recentProjects.record(url) }
     selectedStyles = [:]
     classicFormat = .png
     preview = nil
@@ -410,6 +412,11 @@ final class EditorSession: ObservableObject {
     load(urls)
   }
 
+  func openRecentProject(_ url: URL) {
+    guard pendingProject == nil, recentProjects.urls.contains(url) else { return }
+    load([url])
+  }
+
   func load(_ urls: [URL]) {
     guard !busy, !urls.isEmpty else { return }
     let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
@@ -491,7 +498,7 @@ final class EditorSession: ObservableObject {
         }.value
         guard documentID == sourceID, revision == sourceRevision else { return }
         if case .project(let url) = action {
-          replaceDocument(with: result, url: url)
+          replaceDocument(with: result, at: url)
         } else {
           edit { $0 = result }
           if case .replace = action { return }
@@ -499,6 +506,13 @@ final class EditorSession: ObservableObject {
         }
       } catch {
         guard documentID == sourceID, revision == sourceRevision else { return }
+        if case .project(let url) = action, recentProjects.urls.contains(url.standardized),
+          let failure = error as? CocoaError, [.fileNoSuchFile, .fileReadNoSuchFile].contains(failure.code)
+        {
+          recentProjects.remove(url)
+          status = localized("Could not find \(url.lastPathComponent). Open the project from its new location.")
+          return
+        }
         status = error.localizedDescription
       }
     }
@@ -539,8 +553,9 @@ final class EditorSession: ObservableObject {
 
   private static let resumeArgument = "--resume-saved-project"
 
-  init(decision: ((Departure) -> Decision)? = nil) {
+  init(recentDefaults: UserDefaults? = nil, decision: ((Departure) -> Decision)? = nil) {
     self.decision = decision ?? Self.askBeforeLeaving
+    recentProjects = RecentProjects(defaults: recentDefaults)
     let arguments = CommandLine.arguments.dropFirst()
     if arguments.count == 2, arguments.first == Self.resumeArgument, let path = arguments.last,
       URL(fileURLWithPath: path).pathExtension.lowercased() == "iconkiln" {
@@ -585,8 +600,9 @@ final class EditorSession: ObservableObject {
     let snapshot = project
     write(to: url, onSaved: { savedURL in
       guard self.documentID == document else { return }
-      self.projectURL = savedURL
       self.savedProject = snapshot
+      self.projectURL = savedURL
+      self.recentProjects.record(savedURL)
       if self.project == snapshot { onSaved(savedURL) }
     }) { try snapshot.save(to: url) }
   }
