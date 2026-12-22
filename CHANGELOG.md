@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-22 · 手动导出自适应文档图标并说明使用限制 · 9764dcb
+
+### 工作内容
+
+在「文档」的「样式」中选择「自适应文档」并填写可选扩展名。[渲染器](Sources/IconKilnCore/AdaptiveDocument.swift)在 16 和 32 点放大图案、隐藏文字，大图为文字留白。[导出](Sources/IconKilnCore/ClassicExport.swift)和多尺寸预览共用十张图。工作台、保存面板、批量导出和[离线帮助](Sources/IconKiln/HelpTopic.swift)解释接收应用选图、Finder 粘贴和文件关联的限制。详见[使用说明](README.md#手动导出自适应文档图标106-测试版)。
+
+### 验证
+
+macOS 27.3、Apple Silicon、Xcode 27.3。121 项 Swift 测试和 14 项 Node 测试通过。解压构建 11，在 Finder 双击项目，核对中英文工作台、窄窗口和导出提示。ICNS 与 iconset ZIP 的十档图像逐像素一致。分别为项目副本设置 ICNS 和单张 PNG，NSWorkspace 读回时只有 ICNS 保留了两种版式。原生项目图标的 36 档读回和 10 档 Quick Look 对照通过。其他应用的取图行为、实体 1× 屏、macOS 14 和 26 及完整旁白流程待验。
+
+### 兼容与迁移
+
+选用自适应文档或保留扩展名标签时，项目保存为 v6。交给 1.0.5 前先清空标签，改选普通文档，解锁全部图层，再另存副本。原有 .iconkiln 的系统合成和打开方式保持不变。
+
 ## 2026-12-22 · 复查系统刷新后的项目文稿图标 · cdeaf6a
 
 ### 工作内容

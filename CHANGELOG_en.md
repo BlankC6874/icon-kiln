@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Export adaptive document icons and explain their limits · 9764dcb
+
+### Changes
+
+Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](README_en.md#export-an-adaptive-document-icon-106-test-build).
+
+### Verification
+
+On Apple silicon with macOS 27.3 and Xcode 27.3, 121 Swift and 14 Node tests passed. Unzipped build 11, double-clicked a project in Finder and checked the editor, narrow windows and export guidance in both languages. All ten images in ICNS and iconset ZIP matched pixel for pixel. After applying ICNS and a single PNG to separate test copies, only ICNS retained both layouts when read back through NSWorkspace. The native project icon passed 36 size checks and 10 Quick Look comparisons. Other apps, physical 1× screens, macOS 14 and 26 and a full VoiceOver walkthrough remain unverified.
+
+### Compatibility and migration
+
+Adaptive Document and any retained extension label require v6. To open a copy in 1.0.5, clear the label, switch to Plain Document, unlock all layers and save a copy. The native .iconkiln icon and file association are unchanged.
+
 ## 2026-12-22 · Recheck project icons after macOS refreshes them · cdeaf6a
 
 ### Changes
