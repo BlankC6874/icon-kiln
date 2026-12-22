@@ -123,6 +123,14 @@ bash Scripts/PackageMacOS.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
+**Check the Finder project icon.** In a logged-in Mac session, confirm that double-clicking an `.iconkiln` file opens `dist/macos/Icon Kiln.app`. Use the default full-color icon appearance and a fresh output directory for each run.
+
+```sh
+swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon)/frames"
+```
+
+The [check](Scripts/CheckProjectIcon.swift) reads the [sample project](Tests/fixtures/alpha-bands-v1.iconkiln) at 18 point sizes in both 1× and 2×. It checks for the kiln badge’s colors and compares both scales at 16, 32, 128, 256 and 512 pt with Quick Look. Intermediate sizes can use different layouts. After an upgrade the first draw may still show older artwork, so the check retries for up to three seconds. Compare the `first-`, `workspace-` and `reference-` PNGs. The script leaves default handlers and system caches intact.
+
 To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
 
 **Updating an existing PR.** Run `npm ci` and sign in to GitHub CLI. Commit both changelogs on the feature branch. Keep existing links and add each new entry in both languages. Check the proposed description with `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then update the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
@@ -219,6 +227,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha
+│   ├── CheckProjectIcon.swift              # Checks initial and refreshed project icons against Quick Look
 │   ├── CheckReadmeTree.mjs                 # Checks both trees against Git paths and validates descriptions and alignment
 │   ├── CheckReadmeTree.test.mjs            # Exercises missing paths, bad nesting, empty descriptions and column errors
 │   ├── NewTestRun.mjs                      # Creates a fresh run directory under the target release version

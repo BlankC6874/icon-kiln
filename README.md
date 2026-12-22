@@ -123,6 +123,14 @@ bash Scripts/PackageMacOS.sh
 open "dist/macos/Icon Kiln.app"
 ```
 
+**检查 Finder 项目图标。** 在已登录的 Mac 上，先确认双击 `.iconkiln` 会打开 `dist/macos/Icon Kiln.app`。在系统默认彩色图标外观下运行以下命令，每次使用新的输出目录。
+
+```sh
+swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon)/frames"
+```
+
+[检查脚本](Scripts/CheckProjectIcon.swift)用同一份[项目样本](Tests/fixtures/alpha-bands-v1.iconkiln)检查 18 种点尺寸的 1× 和 2× 图像。它检查窑炉徽标的颜色，并在 16、32、128、256、512 点两种倍率下与 Quick Look 对照。中间尺寸可能选用不同构图。升级后首次读取可能仍是旧图，脚本最多重试 3 秒。可比较 `first-`、`workspace-` 和 `reference-` 开头的 PNG。脚本不改默认打开方式，也不清空系统缓存。
+
 直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
 **更新已有 PR。** 运行 `npm ci` 并登录 GitHub CLI。在功能分支提交两份日志后，保留原有链接，补齐每条新日志的双语链接。用 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md` 检查候选描述，再更新 GitHub 上的描述。运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
@@ -219,6 +227,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha
+│   ├── CheckProjectIcon.swift              # 核对项目图标首帧、刷新结果及 Quick Look 对照
 │   ├── CheckReadmeTree.mjs                 # 按 Git 路径核对双语结构树、说明和列宽
 │   ├── CheckReadmeTree.test.mjs            # 覆盖漏项、错路径、空说明和错列等情况
 │   ├── NewTestRun.mjs                      # 在目标版本下为本次验收创建独立目录
