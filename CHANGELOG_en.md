@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Update download and upgrade instructions for 1.0.6 · d2a582c
+
+### Changes
+
+The [installation guide](README_en.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](README.md#安装更新与回退) and both Adaptive Document links are up to date.
+
+### Verification
+
+Checked [Info.plist](macos/Info.plist) against the packaged app on macOS 27.3. All 14 Node tests, both README tree checks and the diff check passed. Public downloads and update detection are checked after publication.
+
+### Compatibility and migration
+
+Use **Settings → Updates** in 1.0.5. Replace the 1.0.6 build 11 test app manually because it shares the release build number. To keep editing in 1.0.5, clear the Adaptive Document extension, switch to Plain Document, unlock all layers and save a copy.
+
 ## 2026-12-22 · Export adaptive document icons and explain their limits · 9764dcb
 
 ### Changes
