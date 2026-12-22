@@ -6,7 +6,7 @@
 
 ### 工作内容
 
-在「文档」的「样式」中选择「自适应文档」并填写可选扩展名。[渲染器](Sources/IconKilnCore/AdaptiveDocument.swift)在 16 和 32 点放大图案、隐藏文字，大图为文字留白。[导出](Sources/IconKilnCore/ClassicExport.swift)和多尺寸预览共用十张图。工作台、保存面板、批量导出和[离线帮助](Sources/IconKiln/HelpTopic.swift)解释接收应用选图、Finder 粘贴和文件关联的限制。详见[使用说明](README.md#手动导出自适应文档图标106-测试版)。
+在「文档」的「样式」中选择「自适应文档」并填写可选扩展名。[渲染器](Sources/IconKilnCore/AdaptiveDocument.swift)在 16 和 32 点放大图案、隐藏文字，大图为文字留白。[导出](Sources/IconKilnCore/ClassicExport.swift)和多尺寸预览共用十张图。工作台、保存面板、批量导出和[离线帮助](Sources/IconKiln/HelpTopic.swift)解释接收应用选图、Finder 粘贴和文件关联的限制。详见[使用说明](README.md#手动导出自适应文档图标106)。
 
 ### 验证
 

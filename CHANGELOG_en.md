@@ -6,7 +6,7 @@
 
 ### Changes
 
-Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](README_en.md#export-an-adaptive-document-icon-106-test-build).
+Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](README_en.md#export-an-adaptive-document-icon-106).
 
 ### Verification
 

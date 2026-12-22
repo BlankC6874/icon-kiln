@@ -6,17 +6,17 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.5 (build 8) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.5/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5)
+**[Download 1.0.6 (build 11) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6)
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](docs/images/editor-en.jpg)
 
 ## Install, update and roll back
 
-**Upgrading from 1.0.4?** Builds 6 and 7 can detect 1.0.5. In **Settings → Updates**, click **Check Now** or use the download above. If you tested 1.0.5, replace that copy manually. The test and release packages both report build 8.
+**Upgrading from 1.0.5?** In **Settings → Updates**, click **Check Now** or download the app above. If you tested 1.0.6 build 11, replace that copy manually. The release has the same version and build number.
 
 1. Download the app ZIP and its matching `.sha256` file from the release page. Run the command below in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
-3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.5 (build 8). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
+3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.6 (build 11). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
 **Project compatibility.** Version 1.0.6 build 11 saves v6 projects when Adaptive Document is selected or its extension label is still present. To share with an earlier build, clear the extension in Adaptive Document, switch to Plain Document and follow the steps below before saving a copy.
 
@@ -49,7 +49,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Manage layers.** Click the eye beside a layer to hide or show it. Hidden layers stay in the project and count toward its limits. Previews, copying, batch jobs and exports skip them, including the original assets in layered ZIPs. Show at least one layer to preview and export the canvas. Press ⌘D to create an independently editable copy directly above the selection with the same visibility and settings. Double-click a name or press ⇧⌘R to rename the layer without changing its text. These commands are also available under **Edit**.
 
-**Lock a layer (source builds).** Click its padlock or select it and press ⌘L. Repeat to unlock. A locked layer cannot be edited, hidden, renamed, replaced or deleted. Other layers cannot move across it. Press ⌘D to make an unlocked copy. Templates and edge padding still affect the entire canvas. Locks support undo and are saved in the project. They leave previews and exports unchanged.
+**Lock a layer (1.0.6).** Click its padlock or select it and press ⌘L. Repeat to unlock. A locked layer cannot be edited, hidden, renamed, replaced or deleted. Other layers cannot move across it. Press ⌘D to make an unlocked copy. Templates and edge padding still affect the entire canvas. Locks support undo and are saved in the project. They leave previews and exports unchanged.
 
 **Reorder layers.** The top layer appears in front. Drag a layer onto another row to move it to that row’s original position. You can also use **Move Up** and **Move Down**. Press ⌘Z to undo a drag in one step.
 
@@ -57,7 +57,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Replace artwork.** Select an image layer, click **Replace Artwork…** and choose an image or Mac app. The layer takes the new filename and keeps its order, scale, position, opacity, crop and tint settings. Check the framing if the aspect ratio changes. Press ⌘Z to restore the previous artwork.
 
-**Reuse a layout (source builds).** Next to **Canvas**, choose **Presets → Save Preset…** and enter a name. In another project, arrange the same number of image and text layers in the same order, including hidden layers. Click the name under **Presets** to apply the template, background, padding, export options and layer transforms, cropping and colors. Press ⌘Z to undo in one step. If the layers do not match, the message shows the required order and your project stays unchanged. A preset saved without layers applies only canvas and export settings to any project. Presets stay on this Mac. Images, text, layer names and app icon backups stay in the project. To remove a preset, choose **Delete Preset…**, select the name and confirm. If the preset would change a locked layer, unlock it first. No part of the preset is applied until the conflict is resolved. App Icon presets keep the displayed background choice (None or Color) even when the artwork changes.
+**Reuse a layout (1.0.6).** Next to **Canvas**, choose **Presets → Save Preset…** and enter a name. In another project, arrange the same number of image and text layers in the same order, including hidden layers. Click the name under **Presets** to apply the template, background, padding, export options and layer transforms, cropping and colors. Press ⌘Z to undo in one step. If the layers do not match, the message shows the required order and your project stays unchanged. A preset saved without layers applies only canvas and export settings to any project. Presets stay on this Mac. Images, text, layer names and app icon backups stay in the project. To remove a preset, choose **Delete Preset…**, select the name and confirm. If the preset would change a locked layer, unlock it first. No part of the preset is applied until the conflict is resolved. App Icon presets keep the displayed background choice (None or Color) even when the artwork changes.
 
 **Enter percentages (1.0.5).** Click a value above its slider and type a whole number. Scale accepts 10%–400%, each position −100%–100%, opacity 0%–100% and global edge padding 0%–40%. ↑ and ↓ step by one percentage point. Press Return or move focus to commit, or Esc to cancel. Invalid or out-of-range entries revert. Double-click a value to reset it alone. Press ⌘Z once to undo the entire edit.
 
@@ -69,7 +69,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. Adaptive Document shows all ten icon images or the five available PNG sizes, depending on the selected format. Both preview modes use a checkerboard to show transparent areas in every template. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view and zoom affect only the preview and are never saved in the project.
 
-### Export an Adaptive Document icon (1.0.6 test build)
+### Export an Adaptive Document icon (1.0.6)
 
 Import artwork or a Mac app. Choose **Document → Style → Adaptive Document**. Leave **Extension** blank or enter up to 12 characters. For example, `.pdf` displays as `PDF`. The style defaults to ICNS if you haven't selected a format. Choose **Multiple Sizes** to inspect each image.
 
@@ -81,9 +81,9 @@ The editor, save panel and batch window explain the selected format's limitation
 
 ### Saving projects and using icons
 
-**Open Recent (source builds).** Choose a project from **File → Open Recent**. Icon Kiln keeps the paths of the last ten `.iconkiln` files you successfully opened or saved on this Mac, including across restarts. Projects with the same name show their folders. If a file is missing, Icon Kiln removes its entry and keeps the current canvas. Use ⌘O to reopen it from its new location. **Clear Menu** clears only the list and leaves the files and canvas intact.
+**Open Recent (1.0.6).** Choose a project from **File → Open Recent**. Icon Kiln keeps the paths of the last ten `.iconkiln` files you successfully opened or saved on this Mac, including across restarts. Projects with the same name show their folders. If a file is missing, Icon Kiln removes its entry and keeps the current canvas. Use ⌘O to reopen it from its new location. **Clear Menu** clears only the list and leaves the files and canvas intact.
 
-**Open a project from Finder (source builds).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file. macOS displays the Icon Kiln app icon on a folded page. At larger Finder icon sizes, the app icon takes up less of the page and `ICONKILN` appears below it. The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
+**Open a project from Finder (1.0.6).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file. macOS displays the Icon Kiln app icon on a folded page. At larger Finder icon sizes, the app icon takes up less of the page and `ICONKILN` appears below it. The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
@@ -125,7 +125,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 
 ## Build from source
 
-This branch builds **1.0.6 for testing (build 11)**. Check the running version in **Settings… → Updates**. It includes Finder project support, layer locking, presets, recent projects, suggested filenames, Show in Finder after export and the Adaptive Document style. The download link at the top still points to the 1.0.5 release.
+The 1.0.6 release is **build 11**. Check the running version in **Settings… → Updates**.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
