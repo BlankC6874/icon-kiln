@@ -23,19 +23,51 @@ final class BatchExportTests: XCTestCase {
     try expected.layers[1].replaceImage(from: svg, fitAppIcons: true)
     let image = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
     XCTAssertEqual(image, try expected.render(edge: expected.size))
-    for i in 0..<3 {
+    for i in 0..<4 {
       var invalid = project
       if i == 0 { invalid.layers[1].isVisible = false }
       if i == 1 { invalid.layers[1].content = .text("X") }
       if i == 2 { invalid.layers.removeLast() }
+      if i == 3 { invalid.layers[1].isLocked = true }
       do {
         let fresh = try BatchFiles()
         _ = try await input.write(template: invalid, format: .png, to: fresh.directory)
         XCTFail("An explicit target cannot silently fall back to another layer.")
       } catch let EditorError.message(reason) {
-        XCTAssertEqual(reason, localized("The chosen layer must be a visible image."))
+        XCTAssertEqual(reason, localized("Choose a visible, unlocked image layer."))
       }
     }
+  }
+
+  func testBatchSkipsLockedImagesAndNeverSilentlyAddsBehindOne() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let svg = fixture.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    let files = try BatchFiles()
+    let inputs = try BatchInput.plan([svg, svg], format: .png)
+    var project = IconProject()
+    project.template = .original
+    var fixed = try IconLayer.importing(fixture)
+    fixed.isLocked = true
+    var variable = fixed.duplicated()
+    variable.x = 0.3
+    project.layers = [fixed, variable]
+    XCTAssertEqual(project.batchImageIndex, 1)
+    _ = try await inputs[0].write(template: project, format: .png, to: files.directory)
+    var expected = project
+    try expected.importArtwork(from: svg, replacing: 1)
+    XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(inputs[0].filename)),
+                   try expected.render(edge: expected.size))
+    project.layers[1].isLocked = true
+    XCTAssertNil(project.batchImageIndex)
+    do {
+      _ = try await inputs[1].write(template: project, format: .png, to: files.directory)
+      XCTFail("All visible images are locked.")
+    } catch let EditorError.message(reason) {
+      XCTAssertEqual(reason, localized("Unlock a visible image layer before choosing inputs."))
+    }
+    XCTAssertFalse(FileManager.default.fileExists(atPath: files.directory.appendingPathComponent(inputs[1].filename).path))
   }
 
   func testBatchOrderingNamesAndLimit() throws {
@@ -106,6 +138,37 @@ final class BatchExportTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: unpacked.path), ["Icons"])
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: unpacked.appendingPathComponent("Icons").path),
                        [input.filename])
+      }
+    }
+  }
+
+  func testBatchPreservesAdaptiveDocumentLabelAndRetinaLayout() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    var template = IconProject()
+    template.template = .adaptiveDocument
+    template.documentExtension = "STL"
+    template.size = 64
+    var expected = template
+    expected.layers = [try IconLayer.importing(fixture)]
+    let standalone = try expected.render(edge: 64)
+    let retina = try expected.render(edge: 64, pointSize: 32)
+    XCTAssertNotEqual(standalone, retina)
+    for format in [ExportFormat.png, .icns] {
+      let files = try BatchFiles()
+      let input = try BatchInput.plan([fixture], format: format)[0]
+      let result = try await input.writeWithPreview(template: template, format: format, to: files)
+      XCTAssertNotNil(result.thumbnail)
+      let output = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
+      let preview = try files.preview(for: input, format: format)
+      if format == .png {
+        XCTAssertEqual(output, standalone)
+        XCTAssertEqual(preview, standalone)
+      } else {
+        // ICNS stores the 32 pt @2x and 512 pt @2x PNGs verbatim.
+        XCTAssertNotNil(output.range(of: retina))
+        XCTAssertEqual(preview, try expected.render(edge: 1024))
+        XCTAssertEqual(output.suffix(preview.count), preview)
       }
     }
   }

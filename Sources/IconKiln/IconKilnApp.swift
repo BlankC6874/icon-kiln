@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct IconKilnApp: App {
   @NSApplicationDelegateAdaptor(EditorLifecycle.self) private var lifecycle
-  @StateObject private var session = EditorSession()
+  @StateObject private var session = EditorSession(recentDefaults: .standard)
   @StateObject private var updates = ReleaseUpdates()
   @AppStorage("previewPNGAtActualSize") private var previewPNGAtActualSize = true
   @State private var helpLocation = HelpLocation()
@@ -16,9 +16,12 @@ struct IconKilnApp: App {
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
-      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize)
+      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize) {
+        helpLocation = HelpLocation(topic: .adaptiveDocument)
+        openWindow(id: HelpGuide.windowID)
+      }
         .onAppear {
-          lifecycle.session = session
+          lifecycle.connect(session, openWindow: openWindow)
           registerHelpSearch()
         }
         .task { await updates.checkAtLaunch() }
@@ -31,6 +34,15 @@ struct IconKilnApp: App {
         CommandGroup(replacing: .newItem) {
           Group {
             Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
+            Menu(localized("Open Recent")) {
+              ForEach(session.recentProjects.urls, id: \.self) { url in
+                Button(session.recentProjects.title(for: url)) {
+                  finishEntry { session.openRecentProject(url) }
+                }
+              }
+              Divider()
+              Button(localized("Clear Menu")) { session.recentProjects.clear() }
+            }.disabled(session.pendingProject != nil || session.recentProjects.urls.isEmpty)
             Button(localized("Add Text Layer…")) { editorActions?.addText() }
               .keyboardShortcut("n", modifiers: [.command, .option])
               .disabled(session.project.layers.count >= IconProject.layerLimit)
@@ -38,7 +50,7 @@ struct IconKilnApp: App {
               .disabled(session.selectedImageIndex == nil)
             Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
               .keyboardShortcut(.delete, modifiers: .command)
-              .disabled(session.layer == nil)
+              .disabled(!session.canEditLayer)
           }.disabled(editorActions == nil || session.busy)
         }
         CommandGroup(replacing: .saveItem) {
@@ -67,11 +79,14 @@ struct IconKilnApp: App {
             Divider()
             Button(session.layer?.isVisible == false ? localized("Show Layer") : localized("Hide Layer")) {
               if let id = session.selected { session.toggleVisibility(of: id) }
-            }.disabled(session.busy || session.layer == nil)
+            }.disabled(!session.canEditLayer)
+            Button(session.layer?.isLocked == true ? localized("Unlock Layer") : localized("Lock Layer")) {
+              if let id = session.selected { finishEntry { session.toggleLock(of: id) } }
+            }.keyboardShortcut("l").disabled(session.busy || session.layer == nil)
             Button(localized("Duplicate Layer"), action: session.duplicateSelectedLayer)
               .keyboardShortcut("d").disabled(!session.canDuplicate)
             Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
-              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(session.busy || session.layer == nil)
+              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(!session.canEditLayer)
             Divider()
             Button(localized("Select Previous Layer")) { finishEntry { session.selectRelative(1) } }
               .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
@@ -80,14 +95,12 @@ struct IconKilnApp: App {
               .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
                 session.busy || session.project.layers.isEmpty)
             Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
-              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.layer == nil)
+              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
             Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
-              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.layer == nil)
+              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
             ForEach(Centering.allCases, id: \.self) { action in
               Button(action.title) { finishEntry { session.editLayer(action.apply) } }
-                .disabled(session.busy || session.layer == nil)
+                .disabled(!session.canEditLayer)
             }
             Button(localized("Reset Position and Scale")) { finishEntry(session.resetTransform) }
               .disabled(!session.canResetTransform)
@@ -157,7 +170,45 @@ private struct RestoreAppIconMenu: View {
 
 @MainActor
 private final class EditorLifecycle: NSObject, NSApplicationDelegate {
-  weak var session: EditorSession?
+  private weak var session: EditorSession?
+  private var openWindow: OpenWindowAction?
+  private var launchURLs: [URL] = []
+
+  func connect(_ session: EditorSession, openWindow: OpenWindowAction) {
+    self.session = session
+    self.openWindow = openWindow
+    openPendingProjects()
+  }
+
+  func application(_ application: NSApplication, open urls: [URL]) {
+    launchURLs.append(contentsOf: urls)
+    openPendingProjects()
+  }
+
+  private func openPendingProjects() {
+    guard let session, !launchURLs.isEmpty else { return }
+    let urls = launchURLs
+    launchURLs = []
+    // AppKit can hide the single SwiftUI window during event delivery.
+    // Bring it forward on the next turn, even if the scene is inactive.
+    DispatchQueue.main.async {
+      let panel = NSApp.modalWindow ?? NSApp.windows.compactMap(\.attachedSheet).first
+      if let panel {
+        // Ordering only the sheet leaves it hidden with its parent. Ordering
+        // only the parent takes Return and Escape away from the sheet.
+        panel.sheetParent?.makeKeyAndOrderFront(nil)
+        panel.makeKeyAndOrderFront(nil)
+      } else if let window = NSApp.windows.first(where: { $0.delegate is EditorCloseGuard }) {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        // Commit a percentage left in the field editor before checking for changes.
+        if window.firstResponder is NSTextView { window.makeFirstResponder(nil) }
+      } else {
+        self.openWindow?(id: "editor")
+      }
+      session.openFromFinder(urls, blockedByPanel: panel != nil)
+    }
+  }
 
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     guard let session, !session.restarting else { return .terminateNow }
@@ -233,11 +284,13 @@ private struct EditorView: View {
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   let previewPNGAtActualSize: Bool
+  let showDocumentHelp: () -> Void
   @State private var isTargeted = false
   @State private var showingSizes = false
   @State private var textDraft = ""
   @State private var renaming: IconLayer?
   @State private var nameDraft = ""
+  @State private var savingPreset = false
   @State private var textSheet = false
   @State private var batchSheet = false
   @State private var confirmClear = false
@@ -316,17 +369,22 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
-        FinderIconHelp(inEditor: true)
+        FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument)
         VStack(alignment: .leading, spacing: 2) {
           if case .available(let update) = updates.result {
             Link(update.message, destination: update.url).tint(palette.accent)
           }
           if session.busy || !session.status.isEmpty {
             Text(session.busy ? localized("Processing…") : session.status)
-              .foregroundStyle(.secondary).lineLimit(3).help(session.status)
+              .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
           }
         }
         .font(.callout)
+        if let url = session.exportedURL, !session.busy {
+          RevealExportButton(url: url) {
+            session.status = localized("The exported file is no longer at the saved location.")
+          }
+        }
         Spacer()
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
@@ -347,7 +405,7 @@ private struct EditorView: View {
       }.padding(12).background(palette.panel)
     }
     .frame(minWidth: 650, minHeight: 470)
-    .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil ? nil : EditorActions(
+    .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil || savingPreset ? nil : EditorActions(
       addText: { editText(nil) },
       renameLayer: { if let layer = session.layer { beginRename(layer) } },
       openBatch: { batchSheet = true },
@@ -436,7 +494,7 @@ private struct EditorView: View {
       Text(localized("Save a project to keep your layers and settings. Unsaved changes will be lost."))
     }
     .sheet(isPresented: $batchSheet) {
-      BatchView(batch: BatchSession(template: session.project, format: session.format))
+      BatchView(batch: BatchSession(template: session.project, format: session.format, projectURL: session.projectURL))
         .modifier(WindowAppearance())
     }
     .sheet(item: $renaming) { layer in
@@ -616,7 +674,7 @@ private struct EditorView: View {
   }
 
   private func updateDrag(_ drag: DragGesture.Value, edge: CGFloat) {
-    guard let layer = session.layer, layer.isVisible, edge > 0, !session.busy else { return }
+    guard let layer = session.layer, !layer.isLocked, layer.isVisible, edge > 0, !session.busy else { return }
     if dragOrigin == nil {
       dragOrigin = CGPoint(x: layer.x, y: layer.y)
       session.groupEdits(true)
@@ -760,7 +818,11 @@ private struct EditorView: View {
   @ViewBuilder private var inspector: some View {
     let styleLabel = localized("Style")
     VStack(alignment: .leading, spacing: 12) {
-      Text(localized("Canvas")).font(.headline)
+      HStack {
+        Text(localized("Canvas")).font(.headline)
+        Spacer()
+        CompositionPresetMenu(session: session, saving: $savingPreset)
+      }
       if session.project.template == .application {
         Picker(styleLabel, selection: setting(\.generation)) {
           Text("macOS 26").tag(26)
@@ -778,12 +840,16 @@ private struct EditorView: View {
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented).tint(palette.controlTint)
         } else if let family = session.project.template.family, family == .document || family == .storage {
-          let picker = Picker(styleLabel, selection: setting(\.template)) {
+          let selection = Binding(get: { session.project.template }, set: session.selectTemplate)
+          let picker = Picker(styleLabel, selection: selection) {
             ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)
           adaptivePicker(styleLabel, picker: picker)
+        }
+        if session.project.template == .adaptiveDocument {
+          documentControls
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))
@@ -813,12 +879,64 @@ private struct EditorView: View {
           }
         }
       }
-      if let layer = session.layer,
-        let index = session.project.layers.firstIndex(where: { $0.id == layer.id })
-      {
+      layerControls
+      if !session.project.appIconBackups.isEmpty {
+        Divider()
+        RestoreAppIconMenu(session: session).fixedSize()
+        Text(localized("restore.keepBackup"))
+          .font(.callout).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if session.hasProjectContent {
+        Divider()
+        Button(localized("Clear Canvas")) {
+          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
+        }
+        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
+          Button(localized("Save Project and Clear…")) {
+            session.saveProjectThen { _ in session.clear() }
+          }
+          .keyboardShortcut(.defaultAction)
+          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
+          Button(localized("Cancel"), role: .cancel) {}
+        } message: {
+          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
+        }
+      }
+    }
+  }
+
+  private var documentControls: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      let label = localized("Extension")
+      LabeledContent(label) {
+        TextField(label, text: Binding(
+          get: { session.project.documentExtension }, set: session.setDocumentExtension
+        ), prompt: Text(localized("adaptive.placeholder")))
+        .labelsHidden()
+        .textFieldStyle(.roundedBorder)
+        .help(localized("adaptive.extensionHint"))
+        .accessibilityHint(localized("adaptive.extensionHint"))
+      }
+      Text(localized("adaptive.layout"))
+      Text(HelpTopic.documentExportNote(session.format))
+      Button(localized("adaptive.learnMore"), action: showDocumentHelp)
+        .buttonStyle(.link).tint(palette.accent)
+    }
+    .font(.callout)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  @ViewBuilder private var layerControls: some View {
+    if let layer = session.layer {
+      if layer.isLocked {
+        Label(localized("Unlock this layer to edit it."), systemImage: "lock.fill")
+          .font(.callout).foregroundStyle(.secondary)
+      }
+      Group {
         HStack {
-          Button(localized("Move Up")) { session.move(1) }.disabled(index == session.project.layers.count - 1)
-          Button(localized("Move Down")) { session.move(-1) }.disabled(index == 0)
+          Button(localized("Move Up")) { session.move(1) }.disabled(!session.canMove(1))
+          Button(localized("Move Down")) { session.move(-1) }.disabled(!session.canMove(-1))
           Spacer()
           Button(localized("Delete Layer"), action: session.deleteSelectedLayer)
         }
@@ -885,42 +1003,21 @@ private struct EditorView: View {
         adjustment(localized("Horizontal Position"), layerSetting(\.x, layer), -1...1)
         adjustment(localized("Vertical Position"), layerSetting(\.y, layer), -1...1)
         adjustment(localized("Opacity"), layerSetting(\.opacity, layer), 0...1, reset: 1)
-      }
-      if !session.project.appIconBackups.isEmpty {
-        Divider()
-        RestoreAppIconMenu(session: session).fixedSize()
-        Text(localized("restore.keepBackup"))
-          .font(.callout).foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      if session.hasProjectContent {
-        Divider()
-        Button(localized("Clear Canvas")) {
-          if session.hasUnsavedChanges { confirmClear = true } else { session.clear() }
-        }
-        .alert(localized("Save your changes before clearing the canvas?"), isPresented: $confirmClear) {
-          Button(localized("Save Project and Clear…")) {
-            session.saveProjectThen { _ in session.clear() }
-          }
-          .keyboardShortcut(.defaultAction)
-          Button(localized("Clear Without Saving"), role: .destructive, action: session.clear)
-          Button(localized("Cancel"), role: .cancel) {}
-        } message: {
-          Text(localized("Clearing removes the layers and undo history. Save a project to keep editing this version later."))
-        }
-      }
+      }.disabled(layer.isLocked)
     }
   }
 
   private func layerRow(_ layer: IconLayer) -> some View {
     let selected = session.selected == layer.id
     let action = layer.isVisible ? localized("Hide Layer") : localized("Show Layer")
+    let lockAction = layer.isLocked ? localized("Unlock Layer") : localized("Lock Layer")
+    let visibility = layer.isVisible ? localized("Visible") : localized("Hidden")
     return HStack(spacing: 4) {
       Button {
         session.selected = layer.id
       } label: {
         HStack {
-          if session.project.layers.count > 1 {
+          if session.project.layers.count > 1 && !layer.isLocked {
             Image(systemName: "line.3.horizontal").foregroundStyle(.secondary).accessibilityHidden(true)
           }
           Label(layer.name, systemImage: symbol(layer)).lineLimit(1).truncationMode(.middle)
@@ -933,15 +1030,24 @@ private struct EditorView: View {
       }
       .buttonStyle(.plain)
       .accessibilityAddTraits(selected ? .isSelected : [])
-      .accessibilityValue(layer.isVisible ? localized("Visible") : localized("Hidden"))
+      .accessibilityValue(layer.isLocked ? visibility + " · " + localized("Locked") : visibility)
       .simultaneousGesture(TapGesture(count: 2).onEnded { beginRename(layer) })
       .contextMenu {
-        Button(localized("Rename Layer…")) { beginRename(layer) }
+        Button(localized("Rename Layer…")) { beginRename(layer) }.disabled(layer.isLocked)
         Button(localized("Duplicate Layer")) {
           session.selected = layer.id
           session.duplicateSelectedLayer()
         }.disabled(session.project.layers.count >= IconProject.layerLimit)
       }
+      Button {
+        session.toggleLock(of: layer.id)
+      } label: {
+        Image(systemName: layer.isLocked ? "lock.fill" : "lock.open")
+          .frame(width: 26, height: 26).contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .help(lockAction)
+      .accessibilityLabel(lockAction + " · " + layer.name)
       Button {
         session.toggleVisibility(of: layer.id)
       } label: {
@@ -949,6 +1055,7 @@ private struct EditorView: View {
           .frame(width: 26, height: 26).contentShape(Rectangle())
       }
       .buttonStyle(.plain)
+      .disabled(layer.isLocked)
       .help(action)
       .accessibilityLabel(action + " · " + layer.name)
     }
@@ -960,10 +1067,11 @@ private struct EditorView: View {
       }
     }
     .padding(.vertical, 4)
-    .modifier(LayerReordering(session: session, layer: layer.id))
+    .modifier(LayerReordering(session: session, layer: layer))
   }
 
   private func beginRename(_ layer: IconLayer) {
+    guard !layer.isLocked else { return }
     session.selected = layer.id
     nameDraft = layer.name
     renaming = layer
@@ -1129,9 +1237,34 @@ private struct EditorToolbarConfiguration: NSViewRepresentable {
   }
 }
 
+struct RevealExportButton: View {
+  let url: URL
+  let unavailable: () -> Void
+
+  var body: some View {
+    Button {
+      guard (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
+        unavailable()
+        return
+      }
+      NSWorkspace.shared.activateFileViewerSelecting([url])
+    } label: {
+      ViewThatFits(in: .horizontal) {
+        Label(localized("Show in Finder"), systemImage: "folder")
+        Image(systemName: "folder")
+      }
+    }
+    .controlSize(.small)
+    .accessibilityLabel(localized("Show in Finder"))
+    .accessibilityValue(url.lastPathComponent)
+    .help(localized("Show in Finder") + " · " + url.lastPathComponent)
+  }
+}
+
 struct FinderIconHelp: View {
   @Environment(\.windowPalette) private var palette
   var inEditor = false
+  var adaptive = false
   @State private var showingHelp = false
 
   var body: some View {
@@ -1144,7 +1277,10 @@ struct FinderIconHelp: View {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)
           ForEach(HelpTopic.finderSteps(inEditor: inEditor), id: \.self) { Text($0) }
-          if !inEditor {
+          if adaptive {
+            Text(localized("help.adaptive.finder"))
+              .font(.callout).foregroundStyle(.secondary)
+          } else if !inEditor {
             Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
               .font(.callout).foregroundStyle(.secondary)
           }

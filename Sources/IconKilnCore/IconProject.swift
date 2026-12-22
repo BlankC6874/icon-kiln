@@ -14,7 +14,7 @@ public enum EditorError: LocalizedError {
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
   case application, original, tile, folder, document
   case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
-  case systemDocument, systemDisk, systemRemovable, systemDiskImage
+  case systemDocument, adaptiveDocument, systemDisk, systemRemovable, systemDiskImage
   public var title: String {
     switch self {
     case .application: return localized("App Icon")
@@ -31,6 +31,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .sdCard: return localized("SD Card")
     case .photoStack: return localized("Photo Stack")
     case .systemDocument: return localized("Plain Document")
+    case .adaptiveDocument: return localized("Adaptive Document")
     case .systemDiskImage: return localized("DMG Installer")
     case .systemDisk: return localized("System Drive")
     case .systemRemovable: return localized("Removable Media")
@@ -66,6 +67,12 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
     get { hidden != true }
     set { hidden = newValue ? nil : true }
   }
+  // A lock protects edits. It never removes a layer from the composition.
+  private var locked: Bool?
+  public var isLocked: Bool {
+    get { locked == true }
+    set { locked = newValue ? true : nil }
+  }
   // Only the App Icon canvas uses this crop. Keep the complete PNG as the source.
   var appIconBounds: CGRect?
   // A snapshot imported with app fitting off is still an app, even after a rename.
@@ -79,13 +86,15 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
   @discardableResult
   public mutating func trimTransparency() throws -> Bool {
-    guard canTrimTransparency, case .image(let data) = content,
+    guard !isLocked, canTrimTransparency, case .image(let data) = content,
       let bounds = try Artwork.contentBounds(data) else { return false }
     trimmedBounds = bounds
     return true
   }
 
-  public mutating func restoreBounds() { trimmedBounds = nil }
+  public mutating func restoreBounds() {
+    if !isLocked { trimmedBounds = nil }
+  }
 
   public var scale = 1.0
   public var x = 0.0, y = 0.0
@@ -103,6 +112,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public func duplicated() -> Self {
     var copy = self
     copy.id = UUID()
+    copy.isLocked = false
     return copy
   }
 
@@ -135,7 +145,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
 
   // Fitting bounds belong to the source, while adjustments belong to the layer.
   public mutating func replaceImage(from url: URL, fitAppIcons: Bool) throws {
-    guard case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
+    guard !isLocked, case .image = content else { throw EditorError.message(localized("Invalid layer settings.")) }
     try replaceImage(with: Self.importing(url, fitAppIcons: fitAppIcons))
   }
 
@@ -169,6 +179,40 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var template: IconTemplate = .finderBadge {
     didSet { updateFileVersion() }
   }
+  // Store only nonempty labels. RawRepresentable rejects malformed strings
+  // during decoding, both in projects and in locally saved presets.
+  private struct DocumentLabel: RawRepresentable, Codable, Equatable, Sendable {
+    static let maxBytes = 128
+    let rawValue: String
+
+    init?(rawValue: String) {
+      guard !rawValue.isEmpty, rawValue.utf8.count <= Self.maxBytes,
+        IconProject.normalizedDocumentExtension(rawValue) == rawValue else { return nil }
+      self.rawValue = rawValue
+    }
+  }
+
+  public static func normalizedDocumentExtension(_ raw: String) -> String {
+    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".+-_"))
+    var label = ""
+    for character in raw.uppercased() where character.unicodeScalars.allSatisfy(allowed.contains) {
+      if label.isEmpty && character == "." { continue }
+      // A single displayed character can contain many combining marks.
+      guard label.utf8.count + character.utf8.count <= DocumentLabel.maxBytes else { break }
+      label.append(character)
+      if label.count == 12 { break }
+    }
+    return label
+  }
+
+  private var documentLabel: DocumentLabel? {
+    didSet { updateFileVersion() }
+  }
+  public var documentExtension: String {
+    get { documentLabel?.rawValue ?? "" }
+    set { documentLabel = DocumentLabel(rawValue: Self.normalizedDocumentExtension(newValue)) }
+  }
+
   // A missing value identifies projects saved before drive-face alignment.
   private(set) var centersOnDriveFace: Bool? = true
   public var exportFormat: ExportFormat?
@@ -220,7 +264,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     from url: URL, replacing index: Int? = nil, fitAppIcons: Bool = true
   ) throws {
     if let index {
-      guard layers.indices.contains(index), case .image = layers[index].content else {
+      guard layers.indices.contains(index), !layers[index].isLocked, case .image = layers[index].content else {
         throw EditorError.message(localized("Invalid layer settings."))
       }
     } else if layers.count >= Self.layerLimit {
@@ -244,31 +288,33 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...4
+  private static let fileVersions = 1...6
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
-  private var needsVersion4: Bool { layers.contains { !$0.isVisible || $0.trimmedBounds != nil } }
+  private var requiredFileVersion: Int {
+    if template == .adaptiveDocument || documentLabel != nil { return 6 }
+    if layers.contains(where: \.isLocked) { return 5 }
+    if layers.contains(where: { !$0.isVisible || $0.trimmedBounds != nil }) { return 4 }
+    if backups != nil { return 3 }
+    let needsNewTemplate = template == .systemDiskImage ||
+      (template.family == .storage && centersOnDriveFace == true)
+    let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
+    return needsNewTemplate || needsAppSettings ? 2 : 1
+  }
 
   private func validateFileVersion() throws {
-    guard Self.fileVersions.contains(version), (version == 4) == needsVersion4,
-      version == 4 || (version == 3) == (backups != nil)
+    // Early v1 and v2 files can have interchangeable version tags.
+    let required = requiredFileVersion
+    guard Self.fileVersions.contains(version), version == required || (version <= 2 && required <= 2)
     else { throw EditorError.message(localized("This project version is not supported.")) }
+    if version >= 6, template != .application, exportFormat?.layered == true {
+      throw EditorError.message(localized("Unrecognized export format."))
+    }
   }
 
   private mutating func updateFileVersion() {
     guard Self.fileVersions.contains(version) else { return }
-    if needsVersion4 {
-      version = 4
-      return
-    }
-    if backups != nil {
-      version = 3
-      return
-    }
-    let needsNewTemplate = template == .systemDiskImage ||
-      (template.family == .storage && centersOnDriveFace == true)
-    let needsAppSettings = appBackgroundChoice == false || layers.contains { $0.appIconBounds != nil }
-    version = needsNewTemplate || needsAppSettings ? 2 : 1
+    version = requiredFileVersion
   }
 
   public func validated(checkImages: Bool = false) throws {
@@ -350,7 +396,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     guard project.backups != nil || data.count <= legacyFileLimit
     else { throw EditorError.message(localized("Invalid app icon backup.")) }
     // Earlier projects identified the app canvas by its layered export format.
-    if project.exportFormat?.layered == true { project.template = .application }
+    if project.version < 6, project.exportFormat?.layered == true { project.template = .application }
     // Older app projects stored a chosen color without a separate fill setting.
     if project.version < 4, project.template == .application, project.appBackgroundChoice == nil,
       project.background != defaultBackground, project.hasAppBackground {
@@ -364,5 +410,111 @@ public struct IconProject: Codable, Equatable, Sendable {
     // settings under v1, so protect them on the next save too.
     project.updateFileVersion()
     return project
+  }
+}
+
+extension IconProject {
+  // Explicitly list reusable settings. Source data, names, IDs, fitted bounds
+  // and app icon backups belong exclusively to the destination project.
+  public struct Preset: Codable, Sendable {
+    private struct Layer: Codable, Sendable {
+      let isText: Bool
+      let scale, x, y, opacity: Double
+      let fillFrame, removeBackground: Bool
+      let ink: Ink
+      let composerTint: Ink?
+
+      static func containsText(_ layer: IconLayer) -> Bool {
+        if case .text = layer.content { return true }
+        return false
+      }
+
+      init(_ layer: IconLayer) {
+        isText = Self.containsText(layer)
+        scale = layer.scale
+        x = layer.x
+        y = layer.y
+        opacity = layer.opacity
+        fillFrame = layer.fillFrame
+        removeBackground = layer.removeBackground
+        ink = layer.ink
+        composerTint = layer.composerTint
+      }
+
+      func apply(to layer: inout IconLayer) {
+        layer.scale = scale
+        layer.x = x
+        layer.y = y
+        layer.opacity = opacity
+        layer.fillFrame = fillFrame
+        layer.removeBackground = removeBackground
+        layer.ink = ink
+        layer.composerTint = composerTint
+      }
+    }
+
+    private let template: IconTemplate
+    private let documentLabel: DocumentLabel?
+    private let centersOnDriveFace: Bool?
+    private let generation: Int?
+    private let appearance: AppleIconPreview.Appearance?
+    private let background: Ink
+    private let appBackground: Bool?
+    private let transparent: Bool
+    private let padding: Double
+    private let format: ExportFormat?
+    private let size: Int
+    private let layers: [Layer]
+
+    public init(_ project: IconProject) {
+      template = project.template
+      documentLabel = template == .adaptiveDocument ? project.documentLabel : nil
+      centersOnDriveFace = project.centersOnDriveFace
+      generation = project.designGeneration
+      appearance = project.previewAppearance
+      background = project.background
+      // Automatic fill depends on the source artwork. Capture the choice the
+      // user sees on the app canvas before swapping between apps and images.
+      appBackground = template == .application ? project.hasAppBackground : project.appBackgroundChoice
+      transparent = project.transparent
+      padding = project.padding
+      format = project.exportFormat
+      size = project.size
+      layers = project.layers.map(Layer.init)
+    }
+
+    public func applying(to project: IconProject) throws -> IconProject {
+      var result = project
+      if !layers.isEmpty {
+        guard layers.map(\.isText) == project.layers.map(Layer.containsText) else {
+          let order = layers.reversed().map { $0.isText ? localized("Text") : localized("Image") }
+            .joined(separator: " · ")
+          throw EditorError.message(localized("Match these layers from top to bottom, including hidden layers.\n\(order)"))
+        }
+        for index in layers.indices {
+          layers[index].apply(to: &result.layers[index])
+          let original = project.layers[index]
+          if original.isLocked && result.layers[index] != original {
+            throw EditorError.message(localized("Unlock “\(original.name)” before applying this preset."))
+          }
+        }
+      }
+      result.centersOnDriveFace = centersOnDriveFace
+      result.template = template
+      if template == .adaptiveDocument { result.documentLabel = documentLabel }
+      result.designGeneration = generation
+      result.previewAppearance = appearance
+      result.background = background
+      result.appBackgroundChoice = appBackground
+      result.transparent = transparent
+      result.padding = padding
+      result.exportFormat = format
+      result.size = size
+      guard result.availableFormats.contains(format ?? .png) else {
+        throw EditorError.message(localized("Unrecognized export format."))
+      }
+      try result.validated()
+      return result
+    }
   }
 }

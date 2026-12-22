@@ -59,6 +59,29 @@ final class BatchSessionTests: XCTestCase {
     }
   }
 
+  func testLockedBatchTargetsRespectVisibleAndEditableRows() async throws {
+    var project = IconProject()
+    var fixed = try IconLayer.importing(fixture)
+    fixed.isLocked = true
+    let variable = fixed.duplicated()
+    let caption = IconLayer(name: "Text", content: .text("A"))
+    project.layers = [fixed, variable, caption]
+    let mixed = BatchSession(template: project, format: .png)
+    XCTAssertEqual(mixed.targets.map(\.id), [variable.id])
+    XCTAssertEqual(mixed.replacementID, variable.id)
+    XCTAssertEqual(mixed.replacementDescription, "2 · " + variable.name)
+    project.layers[1].isVisible = false
+    let locked = BatchSession(template: project, format: .png)
+    XCTAssertTrue(locked.targets.isEmpty)
+    XCTAssertTrue(locked.template.batchRequiresUnlock)
+    XCTAssertEqual(locked.replacementDescription, localized("Unlock a visible image layer before choosing inputs."))
+    locked.begin(with: [fixture])
+    XCTAssertTrue(locked.rows.isEmpty)
+    XCTAssertFalse(locked.running)
+    project.layers[0].isVisible = false
+    XCTAssertFalse(project.batchRequiresUnlock)
+  }
+
   func testChosenLayerIsFrozenForRetriesAndNavigationSkipsFailures() async throws {
     var template = IconProject()
     template.template = .original
@@ -176,15 +199,18 @@ final class BatchSessionTests: XCTestCase {
     batch.save(to: root.appendingPathComponent("missing/icons.zip")) { continued = true }
     try await waitForBatch(batch)
     XCTAssertFalse(continued)
+    XCTAssertNil(batch.exportedURL)
     XCTAssertTrue(batch.hasUnsavedResults)
 
     let archive = root.appendingPathComponent("icons.zip")
     batch.save(to: archive) { continued = true }
     try await waitForBatch(batch)
     XCTAssertTrue(continued)
+    XCTAssertEqual(batch.exportedURL, archive)
     XCTAssertFalse(batch.hasUnsavedResults)
     batch.retry()
     try await waitForBatch(batch)
+    XCTAssertNil(batch.exportedURL)
     XCTAssertFalse(batch.hasUnsavedResults)
 
     try Data(contentsOf: fixture).write(to: bad)

@@ -43,12 +43,7 @@ public enum ExportFormat: String, Codable, CaseIterable, Sendable {
     guard let classic = ClassicExport(rawValue: rawValue) else {
       throw EditorError.message(localized("Unrecognized export format."))
     }
-    if project.template == .application {
-      guard project.hasVisibleLayers, let applePreview else { throw PNGError.renderFailed }
-      return try classic.write(applePreview: applePreview, size: project.size, to: url)
-    } else {
-      return try classic.write(project: project, preview: preview, to: url)
-    }
+    return try classic.write(project: project, preview: preview, applePreview: applePreview, to: url)
   }
 
   static func archive(_ directory: URL, to url: URL) throws {

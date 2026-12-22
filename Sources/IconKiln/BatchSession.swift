@@ -34,9 +34,13 @@ final class BatchSession: ObservableObject {
 
   let template: IconProject
   let format: ExportFormat
+  let suggestedFilename: String
   @Published private(set) var rows: [Row] = []
   @Published private(set) var running = false
-  @Published private(set) var message = ""
+  @Published private(set) var message = "" {
+    didSet { exportedURL = nil }
+  }
+  private(set) var exportedURL: URL?
   @Published private(set) var saving = false
   private var task: Task<Void, Never>?
   private var files: BatchFiles?
@@ -81,6 +85,9 @@ final class BatchSession: ObservableObject {
   let targets: [Target]
 
   var replacementDescription: String {
+    if template.batchRequiresUnlock {
+      return localized("Unlock a visible image layer before choosing inputs.")
+    }
     let current = rows.first?.input.replacementID ?? replacementID
     return targets.first { $0.id == current }?.title
       ?? localized("None. Each image becomes a new bottom layer.")
@@ -93,11 +100,12 @@ final class BatchSession: ObservableObject {
     return completed[index + step]
   }
 
-  init(template: IconProject, format: ExportFormat) {
+  init(template: IconProject, format: ExportFormat, projectURL: URL? = nil) {
     self.template = template
     self.format = format
+    suggestedFilename = ExportNames(project: template, projectURL: projectURL).batch
     let candidates = template.layers.reversed().enumerated().compactMap { offset, layer -> Target? in
-      guard layer.isVisible, case .image = layer.content else { return nil }
+      guard layer.canReplaceInBatch else { return nil }
       return Target(id: layer.id, title: "\(offset + 1) · \(layer.name)")
     }
     targets = candidates
@@ -105,7 +113,7 @@ final class BatchSession: ObservableObject {
   }
 
   func choose() {
-    guard !running, !saving else { return }
+    guard !running, !saving, !template.batchRequiresUnlock else { return }
     let panel = NSOpenPanel()
     panel.allowedContentTypes = IconLayer.importTypes
     panel.allowsMultipleSelection = true
@@ -114,7 +122,7 @@ final class BatchSession: ObservableObject {
   }
 
   func begin(with urls: [URL]) {
-    guard !running, !saving else { return }
+    guard !running, !saving, !template.batchRequiresUnlock else { return }
     do {
       let entries = try BatchInput.plan(urls, format: format, replacementID: replacementID)
       files = try BatchFiles()
@@ -204,9 +212,13 @@ final class BatchSession: ObservableObject {
     guard !running, !saving, successes > 0 else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.zip]
-    panel.nameFieldStringValue = "icons.zip"
+    panel.nameFieldStringValue = suggestedFilename
     guard panel.runModal() == .OK, let url = panel.url else { return }
     save(to: url, then: onSaved)
+  }
+
+  func exportUnavailable() {
+    message = localized("The exported file is no longer at the saved location.")
   }
 
   func save(to url: URL, then onSaved: (() -> Void)? = nil) {
@@ -217,6 +229,7 @@ final class BatchSession: ObservableObject {
         try await Task.detached { try files.save(to: url) }.value
         savedSuccesses = successes
         message = localized("Saved \(url.lastPathComponent) · \(successes) items")
+        exportedURL = url
         saving = false
         onSaved?()
       } catch {

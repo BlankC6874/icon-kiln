@@ -13,40 +13,72 @@ public enum ClassicExport: String, Sendable {
     (256, "ic08", "ic14"), (512, "ic09", "ic10"),
   ]
 
-  // Return the exact PNG written to disk or embedded in the largest slot.
-  @discardableResult
-  public func write(project: IconProject, preview: Data? = nil, to url: URL) throws -> Data? {
-    guard project.layers.isEmpty || project.hasVisibleLayers else { throw PNGError.renderFailed }
-    return try write(size: project.size, to: url) { edge in
-      // The editor's PNG preview is already the exact single-image output.
-      // Each multi-size member is drawn from the composition at its own edge.
-      if self == .png, let preview { return preview }
-      return try project.render(edge: edge)
+  private struct Member {
+    let points: Int
+    let scale: Int
+    let tag: String
+    let png: Data
+
+    var file: String {
+      let suffix = scale == 2 ? "@2x" : ""
+      return "icon_\(points)x\(points)\(suffix).png"
     }
   }
 
-  func write(applePreview: AppleIconPreview, size: Int, to url: URL) throws -> Data? {
-    try write(size: size, to: url, render: applePreview.png(at:))
+  // Use the same ten drawings for the size gallery, ICNS and iconset ZIP.
+  public static func renderRepresentations(project: IconProject, applePreview: AppleIconPreview? = nil)
+    throws -> [(points: Int, scale: Int, png: Data)]
+  {
+    try members(project: project, applePreview: applePreview).map { ($0.points, $0.scale, $0.png) }
   }
 
-  private func write(size: Int, to url: URL, render: (Int) throws -> Data) throws -> Data? {
+  private static func members(project: IconProject, applePreview: AppleIconPreview?) throws -> [Member] {
+    var images: [Int: Data] = [:]
+    var members: [Member] = []
+    for (points, standard, retina) in slots {
+      for (scale, tag) in [(1, standard), (2, retina)] {
+        try Task.checkCancellation()
+        let edge = points * scale
+        let png: Data
+        if project.template == .adaptiveDocument && points <= IconProject.compactDocumentMaxPoints {
+          // 16 pt @2x and 32 pt @1x share a pixel count but have different layouts.
+          png = try project.render(edge: edge, pointSize: points)
+        } else if let cached = images[edge] {
+          png = cached
+        } else {
+          png = try render(project, applePreview: applePreview, edge: edge, pointSize: points)
+          images[edge] = png
+        }
+        members.append(Member(points: points, scale: scale, tag: tag, png: png))
+      }
+    }
+    return members
+  }
+
+  private static func render(
+    _ project: IconProject, applePreview: AppleIconPreview?, edge: Int, pointSize: Int? = nil,
+    preview: Data? = nil
+  ) throws -> Data {
+    if project.template == .application {
+      guard project.hasVisibleLayers, let applePreview else { throw PNGError.renderFailed }
+      return try applePreview.png(at: edge)
+    }
+    return try preview ?? project.render(edge: edge, pointSize: pointSize)
+  }
+
+  // Return the exact PNG written to disk or embedded in the largest slot.
+  @discardableResult
+  public func write(
+    project: IconProject, preview: Data? = nil, applePreview: AppleIconPreview? = nil, to url: URL
+  ) throws -> Data? {
+    guard project.layers.isEmpty || project.hasVisibleLayers else { throw PNGError.renderFailed }
     if self == .png {
-      let png = try render(size)
+      // A standalone PNG uses the editor preview at its chosen pixel size.
+      let png = try Self.render(project, applePreview: applePreview, edge: project.size, preview: preview)
       try png.write(to: url, options: .atomic)
       return png
     }
-    var images: [Int: Data] = [:]
-    var members: [(file: String, tag: String, png: Data)] = []
-    for (base, standard, retina) in Self.slots {
-      for (scale, tag) in [(1, standard), (2, retina)] {
-        let edge = base * scale
-        try Task.checkCancellation()
-        let png = try images[edge] ?? render(edge)
-        images[edge] = png
-        let suffix = scale == 2 ? "@2x" : ""
-        members.append(("icon_\(base)x\(base)\(suffix).png", tag, png))
-      }
-    }
+    let members = try Self.members(project: project, applePreview: applePreview)
     if self == .icns {
       var payload = Data()
       for member in members {
@@ -60,7 +92,7 @@ public enum ClassicExport: String, Sendable {
         }
       }
       try Self.chunk("icns", data: payload).write(to: url, options: .atomic)
-      return images[IconProject.canvasEdge]
+      return members.last?.png
     }
     let manager = FileManager.default
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -69,7 +101,7 @@ public enum ClassicExport: String, Sendable {
     defer { try? manager.removeItem(at: scratch) }
     for member in members { try member.png.write(to: set.appendingPathComponent(member.file)) }
     try ExportFormat.archive(set, to: url)
-    return images[IconProject.canvasEdge]
+    return members.last?.png
   }
 
   private static func smallIconPlanes(_ png: Data) throws -> (rgb: Data, alpha: Data) {

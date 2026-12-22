@@ -208,6 +208,8 @@ final class LayeredExportTests: XCTestCase {
     project.layers = [back, front]
     let expected = try project.render(edge: 128, layeredPreview: true)
     project.layers.insert(hidden, at: 1)
+    project.layers[0].isLocked = true
+    project.layers[1].isLocked = true
     XCTAssertEqual(try project.render(edge: 128, layeredPreview: true), expected)
     for format in [ExportFormat.composer, .materials] {
       let archive = root.appendingPathComponent("\(format).zip")

@@ -25,6 +25,9 @@ private actor PreviewRenderer {
 @MainActor
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
+  @Published private(set) var projectURL: URL?
+  var exportNames: ExportNames { ExportNames(project: project, projectURL: projectURL) }
+  @Published var recentProjects: RecentProjects
   private var savedProject = IconProject()
   var hasUnsavedChanges: Bool { project != savedProject }
   var hasProjectContent: Bool { !project.layers.isEmpty || !project.appIconBackups.isEmpty }
@@ -82,7 +85,10 @@ final class EditorSession: ObservableObject {
   @Published private(set) var cropAvailability: [UUID: Bool] = [:]
   @Published private(set) var ready = false
   @Published private(set) var busy = false
-  @Published var status = ""
+  @Published var status = "" {
+    didSet { exportedURL = nil }
+  }
+  private(set) var exportedURL: URL?
   private var selectedStyles: [TemplateFamily: IconTemplate] = [:]
   private var classicFormat = ExportFormat.png
   var format: ExportFormat {
@@ -106,13 +112,19 @@ final class EditorSession: ObservableObject {
   func selectTemplate(_ template: IconTemplate) {
     edit { state in
       state.template = template
-      if template == .application && state.exportFormat == nil {
+      if template == .adaptiveDocument && state.exportFormat == nil {
+        state.exportFormat = .icns
+      } else if template == .application && state.exportFormat == nil {
         state.exportFormat = .composer
       } else if !state.availableFormats.contains(format) {
         state.exportFormat = classicFormat
       }
     }
   }
+  func setDocumentExtension(_ value: String) {
+    edit { $0.documentExtension = value }
+  }
+
   @Published private(set) var revision = 0
   private typealias HistoryEntry = (project: IconProject, selected: UUID?)
   private var previous: [HistoryEntry] = []
@@ -123,6 +135,7 @@ final class EditorSession: ObservableObject {
   var canUndo: Bool { !previous.isEmpty && !busy }
   var canRedo: Bool { !next.isEmpty && !busy }
   var layer: IconLayer? { project.layers.first { $0.id == selected } }
+  var canEditLayer: Bool { !busy && layer?.isLocked == false }
 
   func edit(_ change: (inout IconProject) -> Void) {
     var result = project
@@ -137,13 +150,22 @@ final class EditorSession: ObservableObject {
     apply(result)
   }
 
+  private func editableIndex(of id: UUID?) -> Int? {
+    project.layers.firstIndex { $0.id == id && !$0.isLocked }
+  }
+
   func editLayer(_ change: (inout IconLayer) -> Void) {
-    guard let index = project.layers.firstIndex(where: { $0.id == selected }) else { return }
+    guard let index = editableIndex(of: selected) else { return }
     edit { change(&$0.layers[index]) }
   }
 
-  func toggleVisibility(of id: UUID) {
+  func toggleLock(of id: UUID) {
     guard !busy, let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    edit { $0.layers[index].isLocked.toggle() }
+  }
+
+  func toggleVisibility(of id: UUID) {
+    guard !busy, let index = editableIndex(of: id) else { return }
     edit { $0.layers[index].isVisible.toggle() }
   }
 
@@ -165,13 +187,12 @@ final class EditorSession: ObservableObject {
   }
 
   func rename(_ id: UUID, to draft: String) {
-    guard !busy, let name = Self.layerName(draft),
-      let index = project.layers.firstIndex(where: { $0.id == id }) else { return }
+    guard !busy, let name = Self.layerName(draft), let index = editableIndex(of: id) else { return }
     edit { $0.layers[index].name = name }
   }
 
   var canResetTransform: Bool {
-    guard !busy, let layer else { return false }
+    guard !busy, let layer, !layer.isLocked else { return false }
     return layer.scale != 1 || layer.x != 0 || layer.y != 0
   }
 
@@ -205,12 +226,14 @@ final class EditorSession: ObservableObject {
     status = localized("Cleared the canvas and undo history.")
   }
 
-  private func replaceDocument(with document: IconProject) {
+  private func replaceDocument(with document: IconProject, at url: URL? = nil) {
     previous.removeAll()
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
     savedProject = document
+    projectURL = url
+    if let url { recentProjects.record(url) }
     selectedStyles = [:]
     classicFormat = .png
     preview = nil
@@ -283,14 +306,14 @@ final class EditorSession: ObservableObject {
   }
 
   var selectedImageIndex: Int? {
-    guard let index = project.layers.firstIndex(where: { $0.id == selected }),
+    guard let index = editableIndex(of: selected),
       case .image = project.layers[index].content
     else { return nil }
     return index
   }
 
   func toggleTransparencyTrim() {
-    guard !busy, let layer, layer.canTrimTransparency else { return }
+    guard !busy, let layer, !layer.isLocked, layer.canTrimTransparency else { return }
     if layer.trimmedBounds != nil {
       editLayer { $0.restoreBounds() }
       return
@@ -392,6 +415,23 @@ final class EditorSession: ObservableObject {
   static let projectType = UTType(
     exportedAs: "io.github.blankc6874.iconkiln.project", conformingTo: .data)
 
+  func openFromFinder(_ urls: [URL], blockedByPanel: Bool = false) {
+    guard !busy, pendingProject == nil, !blockedByPanel else {
+      status = localized("Finish the current action, then open the project again.")
+      return
+    }
+    guard urls.count == 1, urls[0].isFileURL, urls[0].pathExtension.lowercased() == "iconkiln" else {
+      status = localized("Open one project at a time.")
+      return
+    }
+    load(urls)
+  }
+
+  func openRecentProject(_ url: URL) {
+    guard pendingProject == nil, recentProjects.urls.contains(url) else { return }
+    load([url])
+  }
+
   func load(_ urls: [URL]) {
     guard !busy, !urls.isEmpty else { return }
     let openingProject = urls.contains { $0.pathExtension.lowercased() == "iconkiln" }
@@ -472,8 +512,8 @@ final class EditorSession: ObservableObject {
           return result
         }.value
         guard documentID == sourceID, revision == sourceRevision else { return }
-        if case .project = action {
-          replaceDocument(with: result)
+        if case .project(let url) = action {
+          replaceDocument(with: result, at: url)
         } else {
           edit { $0 = result }
           if case .replace = action { return }
@@ -481,6 +521,13 @@ final class EditorSession: ObservableObject {
         }
       } catch {
         guard documentID == sourceID, revision == sourceRevision else { return }
+        if case .project(let url) = action, recentProjects.urls.contains(url.standardized),
+          let failure = error as? CocoaError, [.fileNoSuchFile, .fileReadNoSuchFile].contains(failure.code)
+        {
+          recentProjects.remove(url)
+          status = localized("Could not find \(url.lastPathComponent). Open the project from its new location.")
+          return
+        }
         status = error.localizedDescription
       }
     }
@@ -493,22 +540,34 @@ final class EditorSession: ObservableObject {
   }
 
   func deleteSelectedLayer() {
-    guard !busy, let selected else { return }
-    edit { $0.layers.removeAll { $0.id == selected } }
+    guard !busy, let index = editableIndex(of: selected) else { return }
+    edit { $0.layers.remove(at: index) }
+  }
+
+  // Reordering must not push a locked row out of its position, even when
+  // dragging an unlocked row across several others.
+  private func canMove(from source: Int, to destination: Int) -> Bool {
+    guard !busy, pendingProject == nil, source != destination,
+      project.layers.indices.contains(destination) else { return false }
+    let range = min(source, destination)...max(source, destination)
+    return !project.layers[range].contains(where: \.isLocked)
+  }
+
+  func canMove(_ delta: Int) -> Bool {
+    guard let index = editableIndex(of: selected) else { return false }
+    return canMove(from: index, to: index + delta)
   }
 
   func move(_ delta: Int) {
-    guard let i = project.layers.firstIndex(where: { $0.id == selected }),
-      project.layers.indices.contains(i + delta)
-    else { return }
-    edit { $0.layers.swapAt(i, i + delta) }
+    guard let index = editableIndex(of: selected), canMove(from: index, to: index + delta) else { return }
+    edit { $0.layers.swapAt(index, index + delta) }
   }
 
   func move(_ drag: LayerDrag, onto target: UUID) {
-    guard !busy, pendingProject == nil, drag.document == documentID, drag.revision == revision,
+    guard drag.document == documentID, drag.revision == revision,
       let source = project.layers.firstIndex(where: { $0.id == drag.layer }),
       let destination = project.layers.firstIndex(where: { $0.id == target }),
-      source != destination
+      canMove(from: source, to: destination)
     else { return }
     // The inspector shows the stack in reverse. The target's original index puts
     // the dragged layer in that same visible row, in either direction.
@@ -521,8 +580,9 @@ final class EditorSession: ObservableObject {
 
   private static let resumeArgument = "--resume-saved-project"
 
-  init(decision: ((Departure) -> Decision)? = nil) {
+  init(recentDefaults: UserDefaults? = nil, decision: ((Departure) -> Decision)? = nil) {
     self.decision = decision ?? Self.askBeforeLeaving
+    recentProjects = RecentProjects(defaults: recentDefaults)
     let arguments = CommandLine.arguments.dropFirst()
     if arguments.count == 2, arguments.first == Self.resumeArgument, let path = arguments.last,
       URL(fileURLWithPath: path).pathExtension.lowercased() == "iconkiln" {
@@ -556,7 +616,7 @@ final class EditorSession: ObservableObject {
     guard !busy else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [Self.projectType]
-    panel.nameFieldStringValue = "Icon.iconkiln"
+    panel.nameFieldStringValue = exportNames.project
     guard panel.runModal() == .OK, let url = panel.url else { return }
     saveProject(to: url, onSaved: onSaved)
   }
@@ -568,6 +628,8 @@ final class EditorSession: ObservableObject {
     write(to: url, onSaved: { savedURL in
       guard self.documentID == document else { return }
       self.savedProject = snapshot
+      self.projectURL = savedURL
+      self.recentProjects.record(savedURL)
       if self.project == snapshot { onSaved(savedURL) }
     }) { try snapshot.save(to: url) }
   }
@@ -608,7 +670,9 @@ final class EditorSession: ObservableObject {
         guard board.writeObjects([item]) else {
           throw EditorError.message(localized("Could not copy the icon. Try again."))
         }
-        status = localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
+        status = snapshot.template == .adaptiveDocument
+          ? localized("adaptive.copied")
+          : localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
       } catch {
         if revision == expected { status = error.localizedDescription }
       }
@@ -616,33 +680,40 @@ final class EditorSession: ObservableObject {
   }
 
   func export(revision expected: Int, applePreview: AppleIconPreview?) {
+    guard canExport(revision: expected, appleReady: applePreview != nil) else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
+    panel.nameFieldStringValue = exportNames.export(format)
+    if project.template == .adaptiveDocument {
+      panel.message = HelpTopic.documentExportNote(format)
+    }
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    export(to: url, revision: expected, applePreview: applePreview)
+  }
+
+  func export(to url: URL, revision expected: Int, applePreview: AppleIconPreview?) {
     guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
     let snapshot = project
     let format = format
-    let panel = NSSavePanel()
-    panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
-    switch format {
-    case .png: panel.nameFieldStringValue = "icon-\(snapshot.size).png"
-    case .icns: panel.nameFieldStringValue = "icon.icns"
-    case .iconset: panel.nameFieldStringValue = "iconset.zip"
-    case .composer: panel.nameFieldStringValue = "app-icon.zip"
-    case .materials: panel.nameFieldStringValue = "icon-layers.zip"
+    write(to: url, onSaved: { savedURL in
+      if self.revision == expected { self.exportedURL = savedURL }
+    }) {
+      try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url)
     }
-    guard panel.runModal() == .OK, let url = panel.url, expected == revision, !busy else { return }
-    write(to: url) { try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url) }
   }
 
   private func write(to url: URL, onSaved: ((URL) -> Void)? = nil, operation: @escaping @Sendable () throws -> Void) {
+    let expected = revision
     busy = true
     Task {
       do {
         try await Task.detached(operation: operation).value
         busy = false
-        status = localized("Saved \(url.lastPathComponent)")
+        if expected == revision { status = localized("Saved \(url.lastPathComponent)") }
         onSaved?(url)
       } catch {
         busy = false
-        status = error.localizedDescription
+        if expected == revision { status = error.localizedDescription }
       }
     }
   }

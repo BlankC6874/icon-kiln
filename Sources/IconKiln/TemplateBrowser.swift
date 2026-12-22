@@ -14,6 +14,10 @@ struct TemplateBrowser: View {
   // do not change what the same source looks like at thumbnail size.
   static func composition(_ project: IconProject) -> IconProject {
     var snapshot = project
+    // Locks only affect editing. Avoid invalidating Apple renders and gallery thumbnails.
+    for i in snapshot.layers.indices where snapshot.layers[i].isLocked {
+      snapshot.layers[i].isLocked = false
+    }
     snapshot.template = .original
     snapshot.size = 128
     snapshot.exportFormat = nil

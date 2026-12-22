@@ -2,6 +2,176 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Update download and upgrade instructions for 1.0.6 · d2a582c
+
+### Changes
+
+The [installation guide](README_en.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](README.md#安装更新与回退) and both Adaptive Document links are up to date.
+
+### Verification
+
+Checked [Info.plist](macos/Info.plist) against the packaged app on macOS 27.3. All 14 Node tests, both README tree checks and the diff check passed. Public downloads and update detection are checked after publication.
+
+### Compatibility and migration
+
+Use **Settings → Updates** in 1.0.5. Replace the 1.0.6 build 11 test app manually because it shares the release build number. To keep editing in 1.0.5, clear the Adaptive Document extension, switch to Plain Document, unlock all layers and save a copy.
+
+## 2026-12-22 · Export adaptive document icons and explain their limits · 9764dcb
+
+### Changes
+
+Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](README_en.md#export-an-adaptive-document-icon-106).
+
+### Verification
+
+On Apple silicon with macOS 27.3 and Xcode 27.3, 121 Swift and 14 Node tests passed. Unzipped build 11, double-clicked a project in Finder and checked the editor, narrow windows and export guidance in both languages. All ten images in ICNS and iconset ZIP matched pixel for pixel. After applying ICNS and a single PNG to separate test copies, only ICNS retained both layouts when read back through NSWorkspace. The native project icon passed 36 size checks and 10 Quick Look comparisons. Other apps, physical 1× screens, macOS 14 and 26 and a full VoiceOver walkthrough remain unverified.
+
+### Compatibility and migration
+
+Adaptive Document and any retained extension label require v6. To open a copy in 1.0.5, clear the label, switch to Plain Document, unlock all layers and save a copy. The native .iconkiln icon and file association are unchanged.
+
+## 2026-12-22 · Recheck project icons after macOS refreshes them · cdeaf6a
+
+### Changes
+
+The new [project icon check](Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](README_en.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
+
+### Verification
+
+On macOS 27.3 the earlier probe exited before the icon refreshed. Isolated types reproduced cached blank and static pages. Both updated after redrawing, and a persistent blank correctly failed. Two fresh processes each found a badge on the first read of all 36 `.iconkiln` sizes. A separate comparison against Quick Look passed at ten standard sizes. The same reader sampled Preview STL files, Xcode Swift files and Xcode projects. Other macOS versions and third-party attachment views remain unverified.
+
+## 2026-12-22 · Let macOS adapt project icons to the display size · 5bacebe
+
+### Changes
+
+Version 1.0.6 build 10 keeps the [project type and Finder editor](macos/Info.plist). macOS combines the app badge, folded page and extension at the requested size. The [packaging script](Scripts/PackageMacOS.sh) drops the static document icon. The [archive check](Scripts/CheckMacOSPackage.sh) rejects the old overrides and resource. The [editor’s Plain Document template](DESIGN.md#原生操作) is unchanged.
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, `swift test` passed 110 tests and `npm test` passed 14. After running `bash Scripts/PackageMacOS.sh` and extracting the app, double-clicking a legacy project in Finder launched the editor at 128 px. A second double-click restored a locked layer at 256 px in the same window. Finder hid the text at 16, 24 and 32 pt and showed ICONKILN at 48, 64 and 128 pt. Quick Look also adapted the icon to its size. A separate command-line probe using `NSWorkspace.icon(forFile:)` still returned a blank folded page. Other apps, a physical 1× display and Macs running macOS 14 and 26 remain unverified.
+
+### Compatibility and migration
+
+The project format and identifier are unchanged. Existing files need no resave. See [opening projects in Finder](README_en.md#saving-projects-and-using-icons) to select this build.
+
+## 2026-12-21 · Keep the displayed app icon background in presets · c3dd906
+
+### Changes
+
+[App Icon presets](Sources/IconKilnCore/IconProject.swift) now capture the displayed None or Color setting. Switching from a fitted app icon to a PNG previously risked adding a background.
+
+### Verification
+
+All seven tests passed with `swift test --filter CompositionPresetsTests` on macOS 27.3. Both swap directions kept the preset background and the destination artwork and bounds.
+
+## 2026-12-21 · Distinguish the 1.0.6 test build from the release · 219dfc6
+
+### Changes
+
+The [app bundle](macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](README_en.md#build-from-source) to test it. The release download still offers 1.0.5.
+
+### Verification
+
+Ran `swift test` and `bash Scripts/PackageMacOS.sh` from clean sources on macOS 27.3 with Apple silicon and Xcode 27.3. Checked the unpacked version, arm64 binary, signature, association and ten sizes per icon. All 110 Swift and 14 Node tests passed after integration. Physical Macs on macOS 14 and 26, a physical 1× display and full VoiceOver speech remain unverified.
+
+### Compatibility and migration
+
+This build is for testing. No new release was published.
+
+## 2026-12-21 · Save and apply local composition presets · c63ebae
+
+### Changes
+
+Use [Presets](Sources/IconKiln/CompositionPresets.swift) beside Canvas to save a named [layout](Sources/IconKilnCore/IconProject.swift). Match the image and text layers in order or save a canvas-only preset without layers. Undo in one step with ⌘Z. Deleting a preset requires confirmation.
+
+### Verification
+
+Saved a preset in the unpacked app on macOS 27.3 and reused a photo layout with a logo after relaunching. Verified the template, position, 128 px size, original artwork, undo and redo. Mismatched stacks and changes to locked layers were rejected without partial edits.
+
+### Compatibility and migration
+
+Presets stay on this Mac and omit images, text content, layer names and app icon backups.
+
+## 2026-12-21 · Lock layers and protect batch replacement targets · c388e8f
+
+### Changes
+
+Click the [padlock](Sources/IconKiln/IconKilnApp.swift) or press ⌘L. Locked layers render normally and cannot be edited, deleted or crossed when reordering. [Batch replacement](Sources/IconKilnCore/BatchExport.swift) skips locked images and prompts for an unlock if all visible images are locked.
+
+### Verification
+
+On macOS 27.3, reopened a photo project from 1.0.5, toggled the lock, undid, redid, saved and reopened. PNGs matched byte for byte. Version 1.0.5 rejected the locked file, then read the unlocked copy and exported the original pixels. Batch input selection was disabled with all visible images locked.
+
+### Compatibility and migration
+
+[Projects](Sources/IconKilnCore/IconProject.swift) use v5 while any layer is locked. Older files open unlocked. To return to 1.0.5, unlock every layer and save a copy in the applicable v1–v4 format.
+
+## 2026-12-21 · Reopen recent projects from the File menu · b0744db
+
+### Changes
+
+File → Open Recent keeps a [local list](Sources/IconKiln/RecentProjects.swift) of the ten most recently opened or saved projects. Folders disambiguate identical names. Reopening uses the [existing unsaved-changes prompt](Sources/IconKiln/EditorSession.swift). Choose Clear Menu to remove the list.
+
+### Verification
+
+Switched between two projects in the unpacked app on macOS 27.3. Cancelling kept a duplicate layer, undo allowed switching, and entries survived relaunch. `swift test` covered duplicate paths and names, missing and corrupt files, failed saves and clearing the list.
+
+### Compatibility and migration
+
+Only local project paths are stored. Clearing the list leaves files intact.
+
+## 2026-12-21 · Reveal finished exports in Finder · cc0a60d
+
+### Changes
+
+After exporting one icon or saving a [batch ZIP](Sources/IconKiln/BatchView.swift), click [Show in Finder](Sources/IconKiln/IconKilnApp.swift) to select it. A message explains when the file has moved.
+
+### Verification
+
+On macOS 27.3 exported a PNG in a 650-point window and verified the selection in Finder. Moving the file produced a missing-file message. Retrying hid the previous shortcut and saving selected the new ZIP on request. `swift test` covered failed writes and stale results after edits.
+
+## 2026-12-21 · Suggest filenames from projects and artwork · e84d2de
+
+### Changes
+
+The [save panel](Sources/IconKiln/EditorSession.swift) uses the current project name or the lowest visible image layer for new work. [Filename suggestions](Sources/IconKiln/ExportNames.swift) add PNG sizes and distinguish ZIP contents. Both name and location remain editable.
+
+### Verification
+
+On macOS 27.3 the packaged app suggested `logo.iconkiln` for `logo.png`. After saving as `studio.iconkiln` it suggested `studio-128.png` at 128 px. `swift test` covered all five export formats, batch ZIPs, long names and path separators.
+
+## 2026-12-21 · Use the Plain Document template for project icons · 51fd96e
+
+### Changes
+
+In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/DESIGN.md#原生操作) for the settings.
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, all 94 tests passed with `swift test` from a clean source copy. After `bash Scripts/PackageMacOS.sh`, the unzipped app reopened the icon project and exported an ICNS byte-identical to the bundled resource. Independently decoded pixels matched the iconset at all ten sizes and the standalone PNG at 1024 px.
+
+The default handler opened both the legacy project and the new artwork. macOS displayed the new icon when the same ICNS was first registered for an isolated test type. This Mac still displayed the early test artwork for `.iconkiln`. Cache refresh and real-device checks on macOS 14 and 26 remain unverified.
+
+### Compatibility and migration
+
+The project format and file type identifier are unchanged. Use the app bundle with the new icon. Existing projects need no resaving.
+
+## 2026-12-21 · Open projects from Finder with a kiln document icon · 50bc53a
+
+### Changes
+
+Previously, the app declared a project type without registering a handler for Finder. The [packaged app](macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](Sources/IconKiln/IconKilnApp.swift). [Project loading](Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](https://github.com/BlankC6874/icon-kiln/blob/50bc53a51b186b7a10a77540c83e88b3aa3c9e06/macos/project-icon.svg). See the [opening instructions](README_en.md#saving-projects-and-using-icons).
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, all 94 tests passed with `swift test` from a clean source copy. `bash Scripts/PackageMacOS.sh` verified the signature, file association and ten representations of each icon. Double-clicking a legacy project in Finder loaded its layers in the unzipped app at launch and while running. Checked both languages, a 650-point window, restoring a minimized or closed editor, saving before switching, cancellation, undo after a corrupt file and keyboard focus in sheets. Alpha samples were 0, 0, 128 and 255. Reopening the classic project preserved PNG pixels and all ten ICNS and iconset sizes matched.
+
+Finder showed the kiln icon but retained the first test design in its local cache. The final ICNS was decoded and verified independently. A Finder refresh to the final artwork, physical Macs on macOS 14 and 26 and a full VoiceOver listening pass remain unverified.
+
+### Compatibility and migration
+
+The project format is unchanged. Existing files need no conversion. Use an app bundle with this change. If Finder still launches another app, choose the new Icon Kiln build under **Get Info → Open with**.
+
 ## 2026-12-18 · Update download and upgrade instructions for 1.0.5 · 432aa71
 
 ### Changes

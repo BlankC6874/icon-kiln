@@ -5,6 +5,41 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testExportNamesPreferProjectThenBottomVisibleImage() {
+    var project = IconProject()
+    var hidden = IconLayer(name: "Hidden.png", content: .image(Data()))
+    hidden.isVisible = false
+    project.layers = [hidden, IconLayer(name: "Caption", content: .text("Private text"))]
+    XCTAssertEqual(ExportNames(project: project, projectURL: nil).export(.png), "icon-256.png")
+    project.layers.append(IconLayer(name: "标志.dark.SVG", content: .image(Data())))
+    project.layers.append(IconLayer(name: "Top.png", content: .image(Data())))
+    project.size = 128
+    let names = ExportNames(project: project, projectURL: nil)
+    XCTAssertEqual(names.project, "标志.dark.iconkiln")
+    XCTAssertEqual(names.export(.png), "标志.dark-128.png")
+    XCTAssertEqual(names.export(.icns), "标志.dark.icns")
+    XCTAssertEqual(names.export(.iconset), "标志.dark-iconset.zip")
+    XCTAssertEqual(names.export(.composer), "标志.dark-app-icon.zip")
+    XCTAssertEqual(names.export(.materials), "标志.dark-layers.zip")
+    XCTAssertEqual(names.batch, "标志.dark-batch.zip")
+    let saved = ExportNames(project: project, projectURL: URL(fileURLWithPath: "/tmp/Work.v2.iconkiln"))
+    XCTAssertEqual(saved.export(.png), "Work.v2-128.png")
+    XCTAssertEqual(saved.project, "Work.v2.iconkiln")
+  }
+
+  func testExportSuggestionsStayInOneVisibleFilenameComponent() {
+    var project = IconProject()
+    project.layers = [IconLayer(name: "../..:Test/文件\nname.svg", content: .image(Data()))]
+    let name = ExportNames(project: project, projectURL: nil).project
+    XCTAssertEqual(name, "Test-文件-name.iconkiln")
+    project.layers[0].name = String(repeating: "🪴", count: 100) + ".png"
+    let zip = ExportNames(project: project, projectURL: nil).export(.composer)
+    XCTAssertLessThan(zip.utf8.count, 255)
+    XCTAssertTrue(zip.hasSuffix("-app-icon.zip"))
+    project.layers[0].name = "."
+    XCTAssertEqual(ExportNames(project: project, projectURL: nil).project, "Icon.iconkiln")
+  }
+
   func testSnapToleranceIsInPointsAndLimitedOnTinyPreviews() {
     for edge in [32.0, 128.0, 824.0] {
       let delta = CGSize(width: 2, height: -6)
@@ -96,6 +131,68 @@ final class EditorSessionTests: XCTestCase {
     try await waitForFileOperation(session)
     XCTAssertEqual(session.layer?.name, "Newer edit")
     XCTAssertNil(session.layer?.trimmedBounds)
+  }
+
+  @MainActor
+  func testLockBlocksLayerEditsAndReorderingWithoutConsumingUndo() async throws {
+    let session = EditorSession()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    let back = IconLayer(name: "Back", content: .text("B"))
+    var image = try IconLayer.importing(fixture)
+    image.scale = 1.3
+    let front = IconLayer(name: "Front", content: .text("F"))
+    session.edit { $0.layers = [back, image, front] }
+    let original = session.project
+    session.toggleLock(of: image.id)
+    XCTAssertEqual(session.selected, front.id)
+    XCTAssertFalse(session.canMove(-1))
+    session.move(-1)
+    session.selected = image.id
+    let fixed = session.project
+    XCTAssertEqual(fixed.version, 5)
+    XCTAssertEqual(TemplateBrowser.composition(original), TemplateBrowser.composition(fixed))
+    let revision = session.revision
+    XCTAssertFalse(session.canEditLayer)
+    XCTAssertFalse(session.canResetTransform)
+    XCTAssertNil(session.selectedImageIndex)
+    session.editLayer { $0.x = 0.2 }
+    session.resetTransform()
+    session.toggleVisibility(of: image.id)
+    session.toggleTransparencyTrim()
+    session.rename(image.id, to: "Other")
+    session.replaceSelectedImage(with: fixture)
+    session.deleteSelectedLayer()
+    session.move(1)
+    for (source, target) in [(image, back), (front, image), (back, front)] {
+      let drag = LayerDrag(document: session.documentID, revision: revision, layer: source.id)
+      session.move(drag, onto: target.id)
+    }
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.project, fixed)
+    XCTAssertEqual(session.revision, revision)
+    session.undo()
+    XCTAssertEqual(session.project, original)
+    XCTAssertEqual(session.selected, front.id)
+    session.redo()
+    XCTAssertEqual(session.layer?.isLocked, true)
+    session.duplicateSelectedLayer()
+    XCTAssertEqual(session.layer?.isLocked, false)
+    XCTAssertEqual(session.layer?.content, image.content)
+    XCTAssertTrue(session.project.layers[1].isLocked)
+    session.undo()
+    session.toggleLock(of: image.id)
+    XCTAssertEqual(session.project, original)
+    XCTAssertTrue(session.canMove(1))
+    XCTAssertTrue(session.canEditLayer)
+    session.toggleLock(of: back.id)
+    session.selected = back.id
+    session.editLayer { $0.content = .text("Changed") }
+    XCTAssertEqual(session.layer?.content, back.content)
+    session.edit { $0.padding = 0.2 }
+    try await waitForPreview(session)
+    XCTAssertEqual(session.project.padding, 0.2)
+    XCTAssertEqual(session.preview, try session.project.render(edge: session.project.size))
   }
 
   @MainActor
@@ -329,6 +426,38 @@ final class EditorSessionTests: XCTestCase {
       try await Task.sleep(for: .milliseconds(10))
     }
     XCTAssertTrue(session.ready, session.status)
+  }
+
+  @MainActor
+  func testOnlySuccessfulCurrentExportOffersFinderAndKeepsEditsUnsaved() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .original
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    }
+    try await waitForPreview(session)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let url = root.appendingPathComponent("Logo.png")
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportedURL, url)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    XCTAssertEqual(try Data(contentsOf: url), session.preview)
+    session.export(to: root.appendingPathComponent("missing/Logo.png"), revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.exportedURL)
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    session.edit { $0.padding = 0.2 }
+    try await waitForFileOperation(session)
+    XCTAssertNil(session.exportedURL)
+    try await waitForPreview(session)
+    session.export(to: url, revision: session.revision, applePreview: nil)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportedURL, url)
+    session.clear()
+    XCTAssertNil(session.exportedURL)
   }
 
   @MainActor
@@ -607,9 +736,17 @@ final class EditorSessionTests: XCTestCase {
     let files = ["icon_16x16", "icon_32x32", "icon_32x32@2x", "icon_128x128", "icon_256x256"]
     for template in TemplateFamily.allCases.flatMap(\.styles) {
       project.template = template
-      project.exportFormat = template == .application ? .composer : .png
+      project.exportFormat = template == .application ? .composer : .iconset
       let preview = try await MultiSizePreview.render(project, apple: master)
-      XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+      let names: [String]
+      if template == .adaptiveDocument {
+        XCTAssertEqual(preview.map(\.edge), [16, 32, 32, 64, 128, 256, 256, 512, 512, 1024])
+        XCTAssertEqual(Set(preview.map(\.caption)).count, 10)
+        names = [16, 32, 128, 256, 512].flatMap { ["icon_\($0)x\($0)", "icon_\($0)x\($0)@2x"] }
+      } else {
+        XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+        names = files
+      }
 
       let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -622,11 +759,47 @@ final class EditorSessionTests: XCTestCase {
       try unzip.run()
       unzip.waitUntilExit()
       XCTAssertEqual(unzip.terminationStatus, 0)
-      for (tile, file) in zip(preview, files) {
+      for (tile, file) in zip(preview, names) {
         let member = directory.appendingPathComponent("Icon.iconset/" + file + ".png")
         XCTAssertEqual(tile.png, try Data(contentsOf: member), "\(template) / \(tile.edge) px")
       }
     }
+  }
+
+  @MainActor
+  func testAdaptiveDocumentLabelHistoryFormatsAndClipboard() async throws {
+    let session = EditorSession()
+    session.selectTemplate(.systemDocument)
+    session.selectTemplate(.adaptiveDocument)
+    XCTAssertEqual(session.format, .icns)
+    session.edit { $0.layers = [IconLayer(name: "K", content: .text("K"))] }
+    session.setDocumentExtension(".tar.gz")
+    XCTAssertEqual(session.project.documentExtension, "TAR.GZ")
+    session.undo()
+    XCTAssertEqual(session.project.documentExtension, "")
+    session.redo()
+    let icons = try await MultiSizePreview.render(session.project, apple: nil)
+    XCTAssertEqual(icons.count, 10)
+    XCTAssertEqual(icons[3].caption, "32 pt @2×")
+
+    session.format = .png
+    session.selectTemplate(.systemDocument)
+    session.selectTemplate(.adaptiveDocument)
+    XCTAssertEqual(session.format, .png)
+    XCTAssertEqual(session.project.documentExtension, "TAR.GZ")
+    session.edit { $0.size = 64 }
+    try await waitForPreview(session)
+    let pngs = try await MultiSizePreview.render(session.project, apple: nil)
+    XCTAssertEqual(pngs.map(\.edge), PNGIcon.sizes)
+    XCTAssertEqual(pngs.first?.png, session.preview)
+    XCTAssertNotEqual(icons[3].png, session.preview)
+
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    session.copyIcon(revision: session.revision, applePreview: nil, to: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.data(forType: .png), icons.last?.png)
+    XCTAssertEqual(session.status, localized("adaptive.copied"))
   }
 
   func testSizePreviewsNeedAnAppleRenderEvenForLayeredFormats() async throws {
@@ -682,8 +855,10 @@ final class EditorSessionTests: XCTestCase {
     session.load([fixture])
     try await waitForFileOperation(session)
     XCTAssertTrue(session.hasUnsavedChanges)
+    XCTAssertEqual(session.exportNames.project, "alpha-bands.iconkiln")
     session.saveProject(to: url) { _ in }
     try await waitForFileOperation(session)
+    XCTAssertEqual(session.exportNames.project, url.lastPathComponent)
     XCTAssertFalse(session.hasUnsavedChanges)
     XCTAssertEqual(try IconProject.open(url), session.project)
 
@@ -701,6 +876,9 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertEqual(try IconProject.open(url), session.project)
     XCTAssertFalse(session.canUndo)
     XCTAssertFalse(session.canRedo)
+    XCTAssertEqual(session.exportNames.project, url.lastPathComponent)
+    session.clear()
+    XCTAssertEqual(session.exportNames.project, "Icon.iconkiln")
   }
 
   @MainActor
@@ -768,6 +946,128 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertEqual(session.selected, b.id)
     XCTAssertEqual(session.project.layers, [a, b])
     XCTAssertTrue(session.canRedo)
+  }
+
+  func testRecentProjectsPersistTenDistinctPathsAndDisambiguateSameName() throws {
+    let suite = "IconKilnTests.\(UUID())"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let files = (0...10).map { URL(fileURLWithPath: "/Examples/\($0)/样本 %20.iconkiln", isDirectory: false) }
+    defaults.set(["invalid.iconkiln", "https://example.org/icon.iconkiln", "/Examples/a.png",
+      files[0].path, files[0].path], forKey: "recentProjectPaths")
+    var history = RecentProjects(defaults: defaults)
+    XCTAssertEqual(history.urls, [files[0]])
+    XCTAssertEqual(history.title(for: files[0]), files[0].lastPathComponent)
+    for url in files { history.record(url) }
+    XCTAssertEqual(history.urls, Array(files[1...].reversed()))
+    history.record(files[1])
+    XCTAssertEqual(history.urls, [files[1]] + files[2...].reversed())
+    XCTAssertNotEqual(history.title(for: files[1]), history.title(for: files[2]))
+    var restored = RecentProjects(defaults: defaults)
+    XCTAssertEqual(restored.urls, history.urls)
+    restored.clear()
+    XCTAssertTrue(RecentProjects(defaults: defaults).urls.isEmpty)
+  }
+
+  @MainActor
+  func testRecentProjectSwitchPreservesEditsAndTracksOnlySuccessfulAccess() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let first = directory.appendingPathComponent("A.ICONKILN")
+    let second = directory.appendingPathComponent("B.iconkiln")
+    let session = EditorSession()
+    let image = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    session.load([image])
+    try await waitForFileOperation(session)
+    XCTAssertTrue(session.recentProjects.urls.isEmpty)
+    XCTAssertNil(session.projectURL)
+    session.saveProject(to: first) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, first)
+    session.saveProject(to: directory.appendingPathComponent("missing/file.iconkiln")) { _ in XCTFail() }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, first)
+    XCTAssertEqual(session.recentProjects.urls, [first])
+
+    try session.project.save(to: second)
+    session.openFromFinder([second])
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.projectURL, second)
+    session.edit { $0.padding = 0.15 }
+    let edited = session.project
+    session.openRecentProject(first)
+    session.openRecentProject(second)
+    XCTAssertEqual(session.pendingProject?.url, first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .cancel)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.project, edited)
+
+    try Data("bad file".utf8).write(to: first)
+    session.openRecentProject(first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertEqual(session.recentProjects.urls, [second, first])
+    XCTAssertEqual(session.project, edited)
+    try FileManager.default.removeItem(at: first)
+    session.openRecentProject(first)
+    session.confirmOpen(try XCTUnwrap(session.pendingProject), decision: .discard)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.recentProjects.urls, [second])
+    XCTAssertTrue(session.status.contains(first.lastPathComponent))
+    XCTAssertEqual(session.project, edited)
+    XCTAssertTrue(session.canUndo)
+
+    session.clear()
+    XCTAssertNil(session.projectURL)
+    session.openRecentProject(second)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertEqual(session.project, try IconProject.open(second))
+    session.recentProjects.clear()
+    XCTAssertEqual(session.projectURL, second)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
+  }
+
+  @MainActor
+  func testFinderOpensOnlyOneLocalProjectAndProtectsPendingDecisions() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures")
+    let saved = fixtures.appendingPathComponent("alpha-bands-v1.iconkiln")
+    let artwork = fixtures.appendingPathComponent("alpha-bands.png")
+    let session = EditorSession()
+    session.openFromFinder([saved], blockedByPanel: true)
+    XCTAssertFalse(session.busy)
+    XCTAssertEqual(session.status, localized("Finish the current action, then open the project again."))
+    for urls in [[saved, saved], [artwork], [URL(string: "https://example.org/test.iconkiln")!]] {
+      session.openFromFinder(urls)
+      XCTAssertFalse(session.busy)
+      XCTAssertFalse(session.hasProjectContent)
+      XCTAssertNil(session.pendingProject)
+      XCTAssertFalse(session.status.isEmpty)
+    }
+
+    session.openFromFinder([saved])
+    XCTAssertTrue(session.busy)
+    session.openFromFinder([fixtures.appendingPathComponent("missing.iconkiln")])
+    XCTAssertEqual(session.status, localized("Finish the current action, then open the project again."))
+    try await waitForFileOperation(session)
+    XCTAssertEqual(session.project, try IconProject.open(saved))
+    XCTAssertFalse(session.needsSaveConfirmation)
+    session.duplicateSelectedLayer()
+    let edited = session.project
+    let other = fixtures.appendingPathComponent("另一个项目.ICONKILN")
+    session.openFromFinder([other])
+    session.openFromFinder([saved])
+    let request = try XCTUnwrap(session.pendingProject)
+    XCTAssertEqual(request.url, other)
+    session.confirmOpen(request, decision: .cancel)
+    XCTAssertEqual(session.project, edited)
+    XCTAssertTrue(session.canUndo)
+    XCTAssertTrue(session.needsSaveConfirmation)
   }
 
   @MainActor

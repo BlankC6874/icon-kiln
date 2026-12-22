@@ -34,6 +34,42 @@ final class IconProjectTests: XCTestCase {
     XCTAssertNotEqual(edited, try project.render(edge: 128))
   }
 
+  func testLockRoundTripProtectsArtworkAndPreservesRenderedPixels() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = try IconProject.open(root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
+    let original = project
+    XCTAssertFalse(project.layers[0].isLocked)
+    project.layers[0].isLocked = true
+    XCTAssertEqual(project.version, 5)
+    try project.save(to: file)
+    let saved = try IconProject.open(file)
+    XCTAssertEqual(saved, project)
+    XCTAssertEqual(try saved.render(edge: saved.size), try original.render(edge: original.size))
+    let replacement = root.appendingPathComponent("Experiments/AppleIcon/Samples/front.svg")
+    XCTAssertThrowsError(try project.importArtwork(from: replacement, replacing: 0))
+    XCTAssertThrowsError(try project.layers[0].replaceImage(from: replacement, fitAppIcons: true))
+    XCTAssertFalse(try project.layers[0].trimTransparency())
+    XCTAssertEqual(project, saved)
+    var fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: file), format: nil) as? [String: Any])
+    for version in 1...4 {
+      fields["version"] = version
+      try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: file)
+      XCTAssertThrowsError(try IconProject.open(file))
+    }
+    project.layers[0].isLocked = false
+    XCTAssertEqual(project, original)
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), original)
+    fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: file), format: nil) as? [String: Any])
+    XCTAssertNil((fields["layers"] as? [[String: Any]])?.first?["locked"])
+    fields["version"] = 5
+    try PropertyListSerialization.data(fromPropertyList: fields, format: .binary, options: 0).write(to: file)
+    XCTAssertThrowsError(try IconProject.open(file))
+  }
+
   func testHiddenLayersRoundTripAndDoNotReachStaticOutput() throws {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: url) }
@@ -282,7 +318,20 @@ final class IconProjectTests: XCTestCase {
       XCTAssertTrue(try reopened.layers[0].trimTransparency())
       XCTAssertEqual(reopened.version, 4)
       XCTAssertEqual(reopened.appIconBackups, project.appIconBackups)
+      reopened.layers[0].isLocked = true
       reopened.layers[0].restoreBounds()
+      XCTAssertNotNil(reopened.layers[0].trimmedBounds)
+      XCTAssertEqual(reopened.version, 5)
+      try reopened.save(to: file)
+      reopened = try IconProject.open(file)
+      XCTAssertEqual(reopened.appIconBackups, project.appIconBackups)
+      reopened.layers[0].isLocked = false
+      XCTAssertEqual(reopened.version, 4)
+      reopened.layers[0].restoreBounds()
+      XCTAssertEqual(reopened.version, 3)
+      reopened.layers[0].isLocked = true
+      XCTAssertEqual(reopened.version, 5)
+      reopened.layers[0].isLocked = false
       XCTAssertEqual(reopened.version, 3)
     }
   }
@@ -312,10 +361,10 @@ final class IconProjectTests: XCTestCase {
     var project = IconProject()
     project.layers = [try IconLayer.importing(root.appendingPathComponent("Tests/fixtures/alpha-bands.png"))]
     let styles: [(String, SystemIcon)] = [
-      ("systemDocument", .document), ("systemDiskImage", .diskImage),
+      ("systemDocument", .document), ("adaptiveDocument", .document), ("systemDiskImage", .diskImage),
       ("systemDisk", .disk), ("systemRemovable", .removable),
     ]
-    XCTAssertEqual(TemplateFamily.document.styles, [.systemDocument, .systemDiskImage])
+    XCTAssertEqual(TemplateFamily.document.styles, [.systemDocument, .adaptiveDocument, .systemDiskImage])
     XCTAssertEqual(TemplateFamily.storage.styles, [.systemDisk, .systemRemovable])
     for (identifier, icon) in styles {
       let style = try XCTUnwrap(IconTemplate(rawValue: identifier))
@@ -327,6 +376,94 @@ final class IconProjectTests: XCTestCase {
       XCTAssertEqual(reopened.availableFormats, [.png, .icns, .iconset])
       XCTAssertEqual(try reopened.render(edge: 128), try project.render(edge: 128))
     }
+  }
+
+  func testDocumentExtensionNormalizationAndProjectRollback() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = try IconProject.open(root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
+    XCTAssertEqual(project.documentExtension, "")
+    project.template = .adaptiveDocument
+    XCTAssertEqual(project.version, 6)
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+    for (input, label) in [
+      ("... ", ""), (" ./s\nt\u{202e}l ", "STL"), ("文档.7z", "文档.7Z"),
+      ("c++", "C++"), ("a_b-9", "A_B-9"), ("0123456789ßz", "0123456789SS"),
+      (".tar.gz", "TAR.GZ"),
+    ] {
+      XCTAssertEqual(IconProject.normalizedDocumentExtension(input), label)
+      project.documentExtension = input
+      XCTAssertEqual(project.documentExtension, label)
+    }
+    project.layers[0].isLocked = true
+    project.template = .application
+    project.exportFormat = .composer
+    XCTAssertEqual(project.version, 6)
+    try project.save(to: file)
+    project = try IconProject.open(file)
+    XCTAssertEqual(project.documentExtension, "TAR.GZ")
+    XCTAssertEqual(project.template, .application)
+    project.template = .systemDocument
+    project.exportFormat = .icns
+    project.documentExtension = ""
+    XCTAssertEqual(project.version, 5)
+    project.layers[0].isLocked = false
+    XCTAssertEqual(project.version, 1)
+    try project.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), project)
+    let fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: file), format: nil) as? [String: Any])
+    XCTAssertNil(fields["documentLabel"])
+  }
+
+  func testRejectsCorruptAdaptiveDocumentLabelsVersionsAndLayeredFormats() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    project.template = .adaptiveDocument
+    project.documentExtension = "stl"
+    try project.save(to: file)
+    let fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+      from: Data(contentsOf: file), format: nil) as? [String: Any])
+    XCTAssertEqual(fields["documentLabel"] as? String, "STL")
+    func reject(_ key: String, _ value: Any) throws {
+      var invalid = fields
+      invalid[key] = value
+      try PropertyListSerialization.data(fromPropertyList: invalid, format: .binary, options: 0).write(to: file)
+      XCTAssertThrowsError(try IconProject.open(file), key)
+    }
+    for version in 1...5 { try reject("version", version) }
+    for label in ["", ".STL", "stl", "S\nTL", "A/B", "ABCDEFGHIJKLM", "A" + String(repeating: "\u{301}", count: 100)] {
+      try reject("documentLabel", label)
+    }
+    for format in ExportFormat.allCases where format.layered {
+      try reject("exportFormat", format.rawValue)
+      project.exportFormat = format
+      XCTAssertThrowsError(try project.save(to: file))
+    }
+  }
+
+  func testOnlyAdaptiveDocumentPresetsCaptureOrReplaceTheLabel() throws {
+    var destination = IconProject()
+    destination.documentExtension = "png"
+    var source = IconProject()
+    source.documentExtension = "stl"
+    let encoder = PropertyListEncoder()
+    let decoder = PropertyListDecoder()
+    func apply() throws -> IconProject {
+      let data = try encoder.encode(IconProject.Preset(source))
+      return try decoder.decode(IconProject.Preset.self, from: data).applying(to: destination)
+    }
+    XCTAssertEqual(try apply().documentExtension, "PNG")
+    source.template = .adaptiveDocument
+    let result = try apply()
+    XCTAssertEqual(result.template, .adaptiveDocument)
+    XCTAssertEqual(result.documentExtension, "STL")
+    XCTAssertEqual(result.version, 6)
+    source.documentExtension = ""
+    XCTAssertEqual(try apply().documentExtension, "")
+    XCTAssertEqual(destination.documentExtension, "PNG")
   }
 
   func testProjectFormatProtectsNewSettingsButAllowsCompatibleRollbacks() throws {
@@ -370,7 +507,14 @@ final class IconProjectTests: XCTestCase {
     try checkVersion(2)
     project.layers[0].isVisible = false
     try checkVersion(4)
+    project.layers[0].isLocked = true
+    try checkVersion(5)
+    project.layers[0].isLocked = false
+    try checkVersion(4)
     project.layers[0].isVisible = true
+    project.layers[0].isLocked = true
+    try checkVersion(5)
+    project.layers[0].isLocked = false
     try checkVersion(2)
     project.template = .application
     try checkVersion(2)
@@ -1158,7 +1302,7 @@ final class IconProjectTests: XCTestCase {
     let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 5
+    plist["version"] = 7
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))
