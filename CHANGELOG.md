@@ -2,7 +2,17 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
-## 2026-12-22 · 更新 1.0.6 正式版下载与升级说明 · d2a582c
+## 2026-12-22 · 从变更日志直接查看提交差异 · [371e79e](https://github.com/BlankC6874/icon-kiln/commit/371e79e6303ae47fdcaefce4d9a2df126e01b1d9)
+
+### 工作内容
+
+点击中英文日志标题或正文中的短提交 ID，即可在 GitHub 查看该次提交改动的文件和具体差异。[日志检查](Scripts/CheckChangelog.mjs)按[贡献约定](AGENTS.md#changelog-条目验收)核对两版标题中的链接，确保它指向对应的完整提交。
+
+### 验证
+
+在 macOS 27.3、Node.js 26.15.0 上运行 `npm test`，15 项测试通过。逐一核对每版日志中 150 个历史标题和 6 处正文引用，链接均与 Git 记录一致，原有条目锚点保持不变。`npm run check:readme` 和 `git diff --check` 通过。
+
+## 2026-12-22 · 更新 1.0.6 正式版下载与升级说明 · [d2a582c](https://github.com/BlankC6874/icon-kiln/commit/d2a582c4617d37e9c8a3d77ecee650a0b22b4a0b)
 
 ### 工作内容
 
@@ -16,7 +26,7 @@
 
 1.0.5 可以在「设置…」→「更新」中检查新版。1.0.6 构建 11 测试版与正式版同号，需要手动替换。若要用 1.0.5 继续编辑，先清空自适应文档的扩展名，切回普通文档，解锁所有图层并另存副本。
 
-## 2026-12-22 · 手动导出自适应文档图标并说明使用限制 · 9764dcb
+## 2026-12-22 · 手动导出自适应文档图标并说明使用限制 · [9764dcb](https://github.com/BlankC6874/icon-kiln/commit/9764dcb434dd3ad46257af96c0aa4628f09b1d30)
 
 ### 工作内容
 
@@ -30,7 +40,7 @@ macOS 27.3、Apple Silicon、Xcode 27.3。121 项 Swift 测试和 14 项 Node �
 
 选用自适应文档或保留扩展名标签时，项目保存为 v6。交给 1.0.5 前先清空标签，改选普通文档，解锁全部图层，再另存副本。原有 .iconkiln 的系统合成和打开方式保持不变。
 
-## 2026-12-22 · 复查系统刷新后的项目文稿图标 · cdeaf6a
+## 2026-12-22 · 复查系统刷新后的项目文稿图标 · [cdeaf6a](https://github.com/BlankC6874/icon-kiln/commit/cdeaf6a735e52f22f3d1822c46350abc955eea8a)
 
 ### 工作内容
 
@@ -40,7 +50,7 @@ macOS 27.3、Apple Silicon、Xcode 27.3。121 项 Swift 测试和 14 项 Node �
 
 macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复现了先前取过的白纸和静态文稿，重读后均更新，持续空白的反例按预期失败。两个新进程分别一次读取 36 档 `.iconkiln` 均有徽标，其中 10 档标准尺寸另与 Quick Look 对照通过。用同一取图程序对比 Preview 的 STL、Xcode 的 Swift 源文件和工程。其他系统版本及第三方附件界面待验。
 
-## 2026-12-22 · 由 macOS 按显示尺寸合成项目文稿图标 · 5bacebe
+## 2026-12-22 · 由 macOS 按显示尺寸合成项目文稿图标 · [5bacebe](https://github.com/BlankC6874/icon-kiln/commit/5bacebe221bf4c9d5bda7066cd672790b7a69770)
 
 ### 工作内容
 
@@ -54,7 +64,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 项目格式和标识不变，原项目无需重存。可按[从 Finder 打开项目的步骤](README.md#保存项目与使用图标)选用新构建。
 
-## 2026-12-21 · 预设保留应用图标的背景选择 · c3dd906
+## 2026-12-21 · 预设保留应用图标的背景选择 · [c3dd906](https://github.com/BlankC6874/icon-kiln/commit/c3dd90687bf5d5a649a2af965be611ef4868d550)
 
 ### 工作内容
 
@@ -64,7 +74,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 在 macOS 27.3 上运行 `swift test --filter CompositionPresetsTests`，7 项通过。核对两个方向的互换，背景随预设，贴合范围和图片随目标图层。
 
-## 2026-12-21 · 区分 1.0.6 测试包与正式版 · 219dfc6
+## 2026-12-21 · 区分 1.0.6 测试包与正式版 · [219dfc6](https://github.com/BlankC6874/icon-kiln/commit/219dfc6fa6a3faf17b9ebeef6599abc9b4c0b6c2)
 
 ### 工作内容
 
@@ -78,7 +88,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 本次仅提供测试包，未发布正式版。
 
-## 2026-12-21 · 保存和套用本机构图预设 · c63ebae
+## 2026-12-21 · 保存和套用本机构图预设 · [c63ebae](https://github.com/BlankC6874/icon-kiln/commit/c63ebae3f81f7d9da8e8d7acb3b6a60b0e7e4997)
 
 ### 工作内容
 
@@ -92,7 +102,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 预设仅保存在这台 Mac 上，不含图片、文字内容、图层名称和应用图标备份。
 
-## 2026-12-21 · 锁定图层并保护批量替换目标 · c388e8f
+## 2026-12-21 · 锁定图层并保护批量替换目标 · [c388e8f](https://github.com/BlankC6874/icon-kiln/commit/c388e8f78e82368f60f8ae9a5e98f428d6c67856)
 
 ### 工作内容
 
@@ -106,7 +116,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 有锁定图层时[项目](Sources/IconKilnCore/IconProject.swift)写为 v5。旧项目默认解锁。回退到 1.0.5 前请解锁全部图层并另存副本，按内容写为 v1–v4。
 
-## 2026-12-21 · 从文件菜单重开最近项目 · b0744db
+## 2026-12-21 · 从文件菜单重开最近项目 · [b0744db](https://github.com/BlankC6874/icon-kiln/commit/b0744dbba6e36121e2bf452d217bf7d84c287c16)
 
 ### 工作内容
 
@@ -120,7 +130,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 仅记录本机项目路径。清除记录不删除文件。
 
-## 2026-12-21 · 在 Finder 中显示导出成品 · cc0a60d
+## 2026-12-21 · 在 Finder 中显示导出成品 · [cc0a60d](https://github.com/BlankC6874/icon-kiln/commit/cc0a60d8f2eab31d332612b0950b99d7df5998bb)
 
 ### 工作内容
 
@@ -130,7 +140,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 在 macOS 27.3 的 650 点窗口导出 PNG，核对 Finder 实际选中该文件。移走文件后反馈位置不可用。批量重试时收起旧入口，保存后可在 Finder 选中新 ZIP。`swift test` 覆盖写入失败和编辑后过期的结果。
 
-## 2026-12-21 · 按项目名和素材名建议保存文件名 · e84d2de
+## 2026-12-21 · 按项目名和素材名建议保存文件名 · [e84d2de](https://github.com/BlankC6874/icon-kiln/commit/e84d2de33c2a524b401f56d867bd0da76c789c6d)
 
 ### 工作内容
 
@@ -140,7 +150,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 在 macOS 27.3 打包应用中导入 `logo.png`，建议项目名为 `logo.iconkiln`。改存为 `studio.iconkiln` 后，128 px PNG 建议为 `studio-128.png`。`swift test` 覆盖五种导出格式、批量 ZIP、超长名称及路径分隔符。
 
-## 2026-12-21 · 用普通文档模版制作项目图标 · 51fd96e
+## 2026-12-21 · 用普通文档模版制作项目图标 · [51fd96e](https://github.com/BlankC6874/icon-kiln/commit/51fd96e2e89d762ff2851f9b867cc0091f1045ce)
 
 ### 工作内容
 
@@ -156,7 +166,7 @@ macOS 27.3 上，早期工具在系统更新图标前就结束。隔离类型复
 
 项目格式与文件类型标识不变。使用包含新图标的应用包即可，现有项目无需重新保存。
 
-## 2026-12-21 · 从 Finder 双击打开项目并显示窑炉文档图标 · 50bc53a
+## 2026-12-21 · 从 Finder 双击打开项目并显示窑炉文档图标 · [50bc53a](https://github.com/BlankC6874/icon-kiln/commit/50bc53a51b186b7a10a77540c83e88b3aa3c9e06)
 
 ### 工作内容
 
@@ -172,7 +182,7 @@ Finder 显示窑炉图标，但本机缓存沿用了首轮测试图稿。最终 
 
 项目格式不变，无需重存。使用包含此变更的应用包。若 Finder 仍选用其他程序，可在「显示简介」的「打开方式」中选择新版 Icon Kiln。
 
-## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · 432aa71
+## 2026-12-18 · 更新 1.0.5 的下载与升级说明 · [432aa71](https://github.com/BlankC6874/icon-kiln/commit/432aa71d50912a7bb1d1d99677e01977582939fe)
 
 ### 工作内容
 
@@ -186,7 +196,7 @@ Finder 显示窑炉图标，但本机缓存沿用了首轮测试图稿。最终 
 
 沿用 v1–v4 项目格式。测试版和正式版均为构建 8，测试用户需手动下载正式包并退出旧进程后替换。
 
-## 2026-12-18 · 统一 Icon Kiln 深色主题的琥珀黄强调色 · f6d4f2b
+## 2026-12-18 · 统一 Icon Kiln 深色主题的琥珀黄强调色 · [f6d4f2b](https://github.com/BlankC6874/icon-kiln/commit/f6d4f2bf5590effc6a73ebf337543bbe20481310)
 
 ### 工作内容
 
@@ -196,7 +206,7 @@ Finder 显示窑炉图标，但本机缓存沿用了首轮测试图稿。最终 
 
 macOS 27.3 arm64、Xcode 27.3 上从干净源码执行 `swift test`、`npm test`、`bash Scripts/PackageMacOS.sh`，93 项 Swift、14 项 Node 及打包校验通过。[外观断言](Tests/IconKilnTests/AppSettingsTests.swift)覆盖跟随系统和手动模式的颜色。用解压应用的独立测试副本检查了外观页、单一尺寸与多尺寸、倍率、文件夹和应用图标分段、留白滑块和导出按钮，激活时选中项为琥珀黄底深色字。其他 macOS 版本的控件字色待实机检查。
 
-## 2026-12-18 · 提高深色主题控件文字对比度 · a560b7c
+## 2026-12-18 · 提高深色主题控件文字对比度 · [a560b7c](https://github.com/BlankC6874/icon-kiln/commit/a560b7cfe1ccaa16f73603158120ef8f8f3ce380)
 
 ### 工作内容
 
@@ -206,7 +216,7 @@ Icon Kiln 深色主题的普通按钮文字改用[琥珀色](Sources/IconKiln/Wi
 
 在 macOS 27.3 运行 `swift test --filter AppSettingsTests`，7 项通过。用深色测试副本核对设置、检查器和操作按钮。旁白开启时从缩放输入框按 Tab 到滑块，两处辅助功能值均为 120%。采听未能确认控件的实际朗读，完整语音走查待验。
 
-## 2026-12-18 · 补全外观、粘贴和批量选择的离线帮助 · ef600dd
+## 2026-12-18 · 补全外观、粘贴和批量选择的离线帮助 · [ef600dd](https://github.com/BlankC6874/icon-kiln/commit/ef600dd3e3f6e5eb18a1506a2c42d97e6e775cfd)
 
 ### 工作内容
 
@@ -216,7 +226,7 @@ Icon Kiln 深色主题的普通按钮文字改用[琥珀色](Sources/IconKiln/Wi
 
 在 macOS 27.3 运行 `swift test --filter AppSettingsTests`，7 项通过。[搜索测试](Tests/IconKilnTests/AppSettingsTests.swift)核对外观、⌘V、选择素材和 Option 返回的主题。第三方输入法待验。
 
-## 2026-12-18 · 菜单切层前确认输入并在松手时复核吸附 · dca52e3
+## 2026-12-18 · 菜单切层前确认输入并在松手时复核吸附 · [dca52e3](https://github.com/BlankC6874/icon-kiln/commit/dca52e3b2b76122a0a7211a755e62e6b2ede4d46)
 
 ### 工作内容
 
@@ -226,7 +236,7 @@ Icon Kiln 深色主题的普通按钮文字改用[琥珀色](Sources/IconKiln/Wi
 
 macOS 27.3 上在两层之间用菜单切换，26% 留在原层。输入 −14% 后从菜单完全居中，撤销恢复两轴。拖动结束时才按 Option，原图与文件夹均保留 2 点偏移。不同实体触控板待验。
 
-## 2026-12-18 · 选择批量替换图层并浏览已完成项 · 90ebc97
+## 2026-12-18 · 选择批量替换图层并浏览已完成项 · [90ebc97](https://github.com/BlankC6874/icon-kiln/commit/90ebc9737b07da17ada8d2aa0e292efac2b99bc6)
 
 ### 工作内容
 
@@ -240,7 +250,7 @@ macOS 27.3 上 `swift test --filter Batch` 通过 13 项。三层同名图片中
 
 仍默认替换最底部可见图片，无可见图片时新增底层。更改「下一批」不影响重试，选择不写入项目。
 
-## 2026-12-18 · 从剪贴板粘贴图片为新图层 · 3f43c81
+## 2026-12-18 · 从剪贴板粘贴图片为新图层 · [3f43c81](https://github.com/BlankC6874/icon-kiln/commit/3f43c81409974179f84a8ec0c5620339160acb45)
 
 ### 工作内容
 
@@ -254,7 +264,7 @@ macOS 27.3 上 `swift test --filter EditorSessionTests` 通过 25 项，包括 P
 
 [TIFF](Sources/IconKilnCore/Artwork.swift) 转为 PNG 保存。沿用 v1–v4 版本选择，无需迁移。
 
-## 2026-12-18 · 按模版素材框居中并在拖动时吸附 · 27f41a0
+## 2026-12-18 · 按模版素材框居中并在拖动时吸附 · [27f41a0](https://github.com/BlankC6874/icon-kiln/commit/27f41a0d5393ddaf0619d512a1e2985bf26161d3)
 
 ### 工作内容
 
@@ -264,7 +274,7 @@ macOS 27.3 上 `swift test --filter EditorSessionTests` 通过 25 项，包括 P
 
 macOS 27.3 上通过 `swift test --filter EditorSessionTests`。原图、文件夹和系统盘测试保留 120% 缩放，逐轴居中、微调、整次拖动撤销、窄窗实际像素预览及 Option 通过。独立解码 128 px PNG，移开时像素改变，吸附后与原位完全一致。物理 1× 屏待验。
 
-## 2026-12-18 · 直接编辑五项百分比并单独重置 · c215e71
+## 2026-12-18 · 直接编辑五项百分比并单独重置 · [c215e71](https://github.com/BlankC6874/icon-kiln/commit/c215e71df94db78750f27d50b28b4fee8ae4074f)
 
 ### 工作内容
 
@@ -274,7 +284,7 @@ macOS 27.3 上通过 `swift test --filter EditorSessionTests`。原图、文件�
 
 macOS 27.3 上通过 `swift test --filter EditorSessionTests`。实测 120% 缩放、−27% 和 21% 位置、72% 不透明度与 15% 留白。Tab、Esc、非法输入、400% 上限、双击、单次撤销和 650 点宽窗口通过。辅助功能值与显示一致。其他数字区域格式待验。
 
-## 2026-12-18 · 独立选择窗口主题和明暗模式 · 102b9d8
+## 2026-12-18 · 独立选择窗口主题和明暗模式 · [102b9d8](https://github.com/BlankC6874/icon-kiln/commit/102b9d80ac86f4cd91f54308066bd64f8f0719c7)
 
 ### 工作内容
 
@@ -288,7 +298,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 默认原生并跟随系统。偏好不写入项目或历史，不改变图标外观、拷贝与导出。
 
-## 2026-12-18 · 标明 1.0.5 构建 8 本机候选版本 · 0516358
+## 2026-12-18 · 标明 1.0.5 构建 8 本机候选版本 · [0516358](https://github.com/BlankC6874/icon-kiln/commit/051635865271b9ee56a29ad11decbefe182c1f7d)
 
 ### 工作内容
 
@@ -302,7 +312,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 1.0.4 构建 7 与候选源码双向读写 v1–v4 项目通过，回读 256 px 图像一致。临时签名，未公证、未发布。
 
-## 2026-12-18 · 检查更新时识别同一版本的新构建 · 1255ce4
+## 2026-12-18 · 检查更新时识别同一版本的新构建 · [1255ce4](https://github.com/BlankC6874/icon-kiln/commit/1255ce4f30c0696cc127c5597e4278a849a9e6cc)
 
 ### 工作内容
 
@@ -318,7 +328,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 已发布的 1.0.4 构建 6、7 仍只比较版本号。安装包含此改动的版本后才能收到同版本更新提示。启动检查仍默认关闭。后续同版重发时，正式标签与下载包的版本号及构建号须一致。
 
-## 2026-12-18 · 将旁白修复纳入 1.0.4 构建 7 · 0990627
+## 2026-12-18 · 将旁白修复纳入 1.0.4 构建 7 · [0990627](https://github.com/BlankC6874/icon-kiln/commit/099062705886f1ff956dafff124c57aa3f089a5c)
 
 ### 工作内容
 
@@ -330,9 +340,9 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 ### 兼容与迁移
 
-[更新检查](Sources/IconKiln/AppSettings.swift)只比较版本号。构建 6 用户需手动下载构建 7 及其新校验值。使用已拉取的 `v1.0.4` 标签时请核对提交，构建 6 对应 `7c876f9`。项目格式和导出设置保持不变。
+[更新检查](Sources/IconKiln/AppSettings.swift)只比较版本号。构建 6 用户需手动下载构建 7 及其新校验值。使用已拉取的 `v1.0.4` 标签时请核对提交，构建 6 对应 [`7c876f9`](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8)。项目格式和导出设置保持不变。
 
-## 2026-12-17 · 让旁白读准滑块百分比和图标预览 · cb06b29
+## 2026-12-17 · 让旁白读准滑块百分比和图标预览 · [cb06b29](https://github.com/BlankC6874/icon-kiln/commit/cb06b29bf567b605e8b8b051a35f8efec8adfb2d)
 
 ### 工作内容
 
@@ -344,7 +354,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 图层显隐、复制和改名、透明裁边与恢复、撤销重做、项目重开、取消关闭及批量预览和重试通过。`node Scripts/CheckBatchExports.mjs` 确认重试保留前两项像素，新增一项。旁白开启时 `swift test` 通过 81 项。实测针对本次修复包，当时发布页仍提供 1.0.4（构建 6）。物理 1× 屏及 macOS 14、26 实机待验。
 
-## 2026-12-17 · 无窗口时安全完成旁白批量处理 · 4d7979f
+## 2026-12-17 · 无窗口时安全完成旁白批量处理 · [4d7979f](https://github.com/BlankC6874/icon-kiln/commit/4d7979f3bdc31742b1003735e9373befbadb6ab5)
 
 ### 工作内容
 
@@ -354,7 +364,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 在 macOS 27.3 开启旁白后运行 `swift test`，无宿主应用的 [XCTest 批量测试](Tests/IconKilnTests/BatchSessionTests.swift)曾因读取空的应用实例中断。修复后 3 项批量会话测试和完整的 81 项 Swift 测试通过。在解压的应用中听到 3 项完成 2 项的重试提示，修复输入后能听到 3 项全部完成。
 
-## 2026-12-17 · 居中双语 README 标题与导航 · ac549da
+## 2026-12-17 · 居中双语 README 标题与导航 · [ac549da](https://github.com/BlankC6874/icon-kiln/commit/ac549da97da99b641fc1b0112436d7bcf21768db)
 
 ### 工作内容
 
@@ -364,7 +374,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 用 GitHub Markdown API 渲染两版页首，确认一级标题和导航均保留居中属性，文字与四个链接目标不变。逐行比对两版 README，只有第 3 和第 5 行有变化。`npm test` 的 14 项测试、`npm run check:readme` 和 `git diff --check` 均通过。
 
-## 2026-12-17 · 核对 1.0.4 发布文件并推进验收归档 · 19eb6bb
+## 2026-12-17 · 核对 1.0.4 发布文件并推进验收归档 · [19eb6bb](https://github.com/BlankC6874/icon-kiln/commit/19eb6bb75162595eaf50e3b487c4ebe19765eecd)
 
 ### 工作内容
 
@@ -372,9 +382,9 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 ### 验证
 
-[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.4` 当时指向 `7c876f9`。从 [1.0.4 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名，源码 ZIP 内 89 个文件与该提交逐字节一致。在 macOS 27.3 上验证安装、升级和回退，手动检查更新时 1.0.3 提示有 1.0.4 可用，1.0.4 显示已是最新版本。`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.5 下创建新目录。`npm test`、`npm run check:readme` 和 `git diff --check` 通过。其他平台待验范围见[发布日志](https://github.com/BlankC6874/icon-kiln/blob/7c876f92b00fab76689d47480a39507407e2b1d8/CHANGELOG.md)。
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50023808245)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.4` 当时指向 [`7c876f9`](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8)。从 [1.0.4 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名，源码 ZIP 内 89 个文件与该提交逐字节一致。在 macOS 27.3 上验证安装、升级和回退，手动检查更新时 1.0.3 提示有 1.0.4 可用，1.0.4 显示已是最新版本。`node Scripts/NewTestRun.mjs cycle-start` 在 1.0.5 下创建新目录。`npm test`、`npm run check:readme` 和 `git diff --check` 通过。其他平台待验范围见[发布日志](https://github.com/BlankC6874/icon-kiln/blob/7c876f92b00fab76689d47480a39507407e2b1d8/CHANGELOG.md)。
 
-## 2026-12-17 · 提高隐藏图层名称的对比度 · ba429e4
+## 2026-12-17 · 提高隐藏图层名称的对比度 · [ba429e4](https://github.com/BlankC6874/icon-kiln/commit/ba429e4a113b971a49afe6a6e487051facb5aba8)
 
 ### 工作内容
 
@@ -384,7 +394,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 在 arm64 macOS 27.3、Xcode 27.3 上，`swift test` 80 项及 `bash Scripts/PackageMacOS.sh` 通过。用中英文解压应用在 650 点宽窗口切换显隐并撤销，选中行名称的对比度由约 3.78∶1 提高到至少 12.61∶1。独立 SwiftUI 测试窗口在深色、增强对比度和减少动态效果环境下检查了 18 张截图，36 个图层名称均达到 4.5∶1。未切换全局辅助功能设置或完整走查 VoiceOver。
 
-## 2026-12-17 · 更新 1.0.4 下载与安装说明 · 78b2abc
+## 2026-12-17 · 更新 1.0.4 下载与安装说明 · [78b2abc](https://github.com/BlankC6874/icon-kiln/commit/78b2abc64c619a45fe189a26cba516c6ff288043)
 
 ### 工作内容
 
@@ -394,7 +404,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 在 arm64 macOS 27.3 上，对照[应用清单](macos/Info.plist)和打包脚本核对版本、构建号与 ZIP 名。`npm run check:readme` 与 `git diff --check` 通过。正式下载和附件校验在发布后复核。
 
-## 2026-12-17 · 保存前放大检查批量成品 · a8c9856
+## 2026-12-17 · 保存前放大检查批量成品 · [a8c9856](https://github.com/BlankC6874/icon-kiln/commit/a8c9856bd2c5549bde200f302835366743eab778)
 
 ### 工作内容
 
@@ -408,7 +418,7 @@ arm64 macOS 27.3、Xcode 27.3、Node.js 26.15.0。干净源码运行 `swift test
 
 [预览缓存](Sources/IconKilnCore/BatchExport.swift)位于成品目录外，不进入 ZIP。批量输入、命名、256 MiB 成品额度和未保存提醒保持不变，无需迁移。
 
-## 2026-12-17 · 自动裁除透明空边并恢复原始范围 · c6f3ddf
+## 2026-12-17 · 自动裁除透明空边并恢复原始范围 · [c6f3ddf](https://github.com/BlankC6874/icon-kiln/commit/c6f3ddf3e4ba235069f381bbd259d6938228b5d9)
 
 ### 工作内容
 
@@ -422,7 +432,7 @@ arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`。[回归样本](Tests/Icon
 
 [项目](Sources/IconKilnCore/IconProject.swift)仅在保留裁边或隐藏图层时需要 v4。显示全部图层、恢复原始范围后按其他功能选择 v1–v3。旧项目不自动裁边，无应用来源标记的旧快照按 PNG 处理。
 
-## 2026-12-17 · 图层显隐、复制和双击重命名 · 60645ca
+## 2026-12-17 · 图层显隐、复制和双击重命名 · [60645ca](https://github.com/BlankC6874/icon-kiln/commit/60645ca1255c2bc6049d2199db85daf6e89bee91)
 
 ### 工作内容
 
@@ -434,9 +444,9 @@ arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，解压应用后走查中�
 
 ### 兼容与迁移
 
-[旧图层默认可见](Sources/IconKilnCore/IconProject.swift)。隐藏层写 v4，仍保留应用图标首次备份。用 1.0.3 读写 v1、v2，用此前的 1.0.4 开发版 `5baec16` 读写 v3，新版往返后 256 px 图像一致。两个旧版本均拒绝含隐藏层或透明裁边的 v4 项目。
+[旧图层默认可见](Sources/IconKilnCore/IconProject.swift)。隐藏层写 v4，仍保留应用图标首次备份。用 1.0.3 读写 v1、v2，用此前的 1.0.4 开发版 [`5baec16`](https://github.com/BlankC6874/icon-kiln/commit/5baec164ecbf35aacc7c1cd4f2a1afea31ad8c87) 读写 v3，新版往返后 256 px 图像一致。两个旧版本均拒绝含隐藏层或透明裁边的 v4 项目。
 
-## 2026-12-17 · 恢复应用默认图标或首次导入的图标 · 82b9ddc
+## 2026-12-17 · 恢复应用默认图标或首次导入的图标 · [82b9ddc](https://github.com/BlankC6874/icon-kiln/commit/82b9ddce9ee88adc592b524528a495cad326d03d)
 
 ### 工作内容
 
@@ -450,7 +460,7 @@ arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`n
 
 含备份的[项目](Sources/IconKilnCore/IconProject.swift)写 v3，需 1.0.4 或更新版本。1.0.3 与新版已互读 v1、v2 并核对构图，1.0.3 明确拒绝 v3。旧项目无法追溯没有记录的图标。分享项目也会分享已删除图层的备份。快照为静态图标。签名副本设置自定义图标后普通签名校验通过，严格校验因 Finder 元数据失败，恢复默认后重新通过。
 
-## 2026-12-17 · 推送前核对已有 PR 的双语日志链接 · 7473e5a
+## 2026-12-17 · 推送前核对已有 PR 的双语日志链接 · [7473e5a](https://github.com/BlankC6874/icon-kiln/commit/7473e5afe5ab80e2f6c7c66e1069607bd0b949ed)
 
 ### 工作内容
 
@@ -458,9 +468,9 @@ arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`n
 
 ### 验证
 
-在 arm64 macOS 27.3、Node.js 26.15.0 上运行 `npm test` 和 `npm run check:readme`，含[新增用例](Scripts/CheckChangelog.test.mjs)的 14 项测试与两棵目录树检查均通过。用 PR #42 的三份提交和对应描述复跑八种组合。两轮中新提交搭配旧描述均在第 5 行报缺少链接，分别对应 `41b9edf` 和 `182f4d4`。各轮保留原链接并补齐新链接后，前后提交均通过。预检依赖已登录的 GitHub CLI，直接运行 `git push` 会绕过本地预检。
+在 arm64 macOS 27.3、Node.js 26.15.0 上运行 `npm test` 和 `npm run check:readme`，含[新增用例](Scripts/CheckChangelog.test.mjs)的 14 项测试与两棵目录树检查均通过。用 PR #42 的三份提交和对应描述复跑八种组合。两轮中新提交搭配旧描述均在第 5 行报缺少链接，分别对应 [`41b9edf`](https://github.com/BlankC6874/icon-kiln/commit/41b9edf355a1a8147b21d20fa598b83e91f10e25) 和 [`182f4d4`](https://github.com/BlankC6874/icon-kiln/commit/182f4d45d97c2954d89a99ef5c07f8332193e945)。各轮保留原链接并补齐新链接后，前后提交均通过。预检依赖已登录的 GitHub CLI，直接运行 `git push` 会绕过本地预检。
 
-## 2026-12-17 · 所有模版的多尺寸预览统一使用棋盘格 · 182f4d4
+## 2026-12-17 · 所有模版的多尺寸预览统一使用棋盘格 · [182f4d4](https://github.com/BlankC6874/icon-kiln/commit/182f4d45d97c2954d89a99ef5c07f8332193e945)
 
 ### 工作内容
 
@@ -470,7 +480,7 @@ arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`n
 
 在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`、`npm test` 和 `bash Scripts/PackageMacOS.sh`，55 项 Swift 测试、12 项 Node 测试和验包均通过。在解压应用中走查中英文界面、990 和 650 点宽窗口。四类模版均无预览背景菜单，1× 时五档预览均显示棋盘格。逐档核对三种倍率的尺寸，4× 时只采样窗口内可见的棋盘格。切换「换底色」和深色图标外观后，恢复原选项可还原预览。已检查辅助功能标签，未完整走查 VoiceOver。
 
-## 2026-12-17 · 标明预览视图并统一应用图标的棋盘格背景 · 41b9edf
+## 2026-12-17 · 标明预览视图并统一应用图标的棋盘格背景 · [41b9edf](https://github.com/BlankC6874/icon-kiln/commit/41b9edf355a1a8147b21d20fa598b83e91f10e25)
 
 ### 工作内容
 
@@ -480,7 +490,7 @@ arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`n
 
 在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，55 项通过。`bash Scripts/PackageMacOS.sh` 验包通过。在解压应用中打开双层项目并另行导入透明 PNG，走查中英文界面、650 点宽窗口和 1×、2×、4×。从浅色或深色切回应用图标，五档样本均与原棋盘格预览逐像素一致。切换前后导出的 1024 px PNG 逐字节相同。已核对辅助功能标签和键盘菜单操作，未完整走查 VoiceOver。
 
-## 2026-12-17 · 统一四类模版的样式标签 · 990b5c3
+## 2026-12-17 · 统一四类模版的样式标签 · [990b5c3](https://github.com/BlankC6874/icon-kiln/commit/990b5c332d9bdebfcbf22d0972e32afed1fbf0c3)
 
 ### 工作内容
 
@@ -490,7 +500,7 @@ arm64 macOS 27.3、Xcode 27.3 上，`swift test` 66 项、`npm test` 14 项、`n
 
 在 arm64 macOS 27.3、Xcode 27.3 上运行 `swift test`，55 项通过。`bash Scripts/PackageMacOS.sh` 验包通过。解压后以简体中文和英文分别切换四类模版，在 990 × 810 和 650 × 560 点窗口中共核对 16 个界面，均显示「样式」或「Style」。分段选项与下拉菜单均能切换并切回，菜单支持方向键和回车。已核对辅助功能标签，未完整走查 VoiceOver。
 
-## 2026-12-17 · 应用图标优先使用 Xcode 内置的 Icon Composer · 15f4278
+## 2026-12-17 · 应用图标优先使用 Xcode 内置的 Icon Composer · [15f4278](https://github.com/BlankC6874/icon-kiln/commit/15f427895ffe4c8af68141c2e0c8abc9c76792ac)
 
 ### 工作内容
 
@@ -510,7 +520,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 原有项目与导出格式无需迁移。有兼容的 Xcode 时无需单装 Icon Composer。仍支持「应用程序」中的独立版。直接运行工作台用 `swift run IconKiln`，检查本机渲染用 `swift run --quiet CheckIconComposer`。`ICTOOL` 只供验收命令指定路径。
 
-## 2026-12-17 · 按改动范围查找开发与验收步骤 · 2b76775
+## 2026-12-17 · 按改动范围查找开发与验收步骤 · [2b76775](https://github.com/BlankC6874/icon-kiln/commit/2b76775b9ebfd7ede38bc4119bd46149f374d9d3)
 
 ### 工作内容
 
@@ -520,7 +530,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 arm64 macOS 27.3、Node.js 26.15.0 上运行 `npm test`，12 项通过。`npm run check:readme` 确认两棵树覆盖全部 85 个跟踪文件，`git diff --check` 通过。用 Markdown 解析器核对 17 个原有标题，双语日志中原有的 32 处章节链接仍能定位。此次仅调整贡献者文档，未在本机复跑应用构建或图标导出。
 
-## 2026-12-15 · 核对 1.0.3 发布文件并推进验收归档 · ab6ffbf
+## 2026-12-15 · 核对 1.0.3 发布文件并推进验收归档 · [ab6ffbf](https://github.com/BlankC6874/icon-kiln/commit/ab6ffbf9ba674f2f4ecdf8e0d4116fa123fbb87d)
 
 ### 工作内容
 
@@ -528,11 +538,11 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 ### 验证
 
-[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49503669592)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.3` 指向 `3852500`。从 [1.0.3 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名。源码 ZIP 内的 85 个文件与该提交逐字节一致。在 macOS 27.3 上手动检查更新，1.0.2 提示有 1.0.3 可用，解压的 1.0.3 显示已是最新版本。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 `test-results-1.0.4` 下，旧目录保留。`npm test` 和 `npm run check:readme` 通过。
+[发布提交的 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/49503669592)在 macOS 15 和 26 上通过测试和打包。标签 `v1.0.3` 指向 [`3852500`](https://github.com/BlankC6874/icon-kiln/commit/3852500df03c66f66106da039e4842df9d736ab0)。从 [1.0.3 发布页](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3)重新下载四个附件，核对 SHA-256 和 arm64 应用临时签名。源码 ZIP 内的 85 个文件与该提交逐字节一致。在 macOS 27.3 上手动检查更新，1.0.2 提示有 1.0.3 可用，解压的 1.0.3 显示已是最新版本。运行 `node Scripts/NewTestRun.mjs cycle-start` 后新目录位于 `test-results-1.0.4` 下，旧目录保留。`npm test` 和 `npm run check:readme` 通过。
 
 [1.0.3 归档日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.3/CHANGELOG.md)保留该版本的验收记录和待验环境。
 
-## 2026-12-15 · 更新 1.0.3 版本号并说明如何核对升级 · 08094ab
+## 2026-12-15 · 更新 1.0.3 版本号并说明如何核对升级 · [08094ab](https://github.com/BlankC6874/icon-kiln/commit/08094aba552cc679180958201e086d3709c88ee3)
 
 ### 工作内容
 
@@ -546,7 +556,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 升级前备份项目并按 ⌘Q 退出所有副本，再替换应用。v1/v2 项目无需迁移。仅提供 Apple Silicon 临时签名包，最低部署目标为 macOS 14，未经 Apple 公证。
 
-## 2026-12-15 · 说清调色、图标外观和批量替换的作用范围 · cbd5e6b
+## 2026-12-15 · 说清调色、图标外观和批量替换的作用范围 · [cbd5e6b](https://github.com/BlankC6874/icon-kiln/commit/cbd5e6ba24692824b316990c1196c9ab24f7d2cd)
 
 ### 工作内容
 
@@ -556,7 +566,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 macOS 27.3 上用解压后的应用检查中英文 650 点宽的工作台、文件夹颜色、图标外观、批量导出和设置。批量 ICNS 显示 10 张图像。核对 300 个本地化键和格式占位符，两版一致。`swift test` 53 项、`npm test` 12 项、`npm run check:readme` 和打包校验通过。完整 VoiceOver 操作待验。
 
-## 2026-12-15 · 将设置按用途分成四个选项卡 · b4018d7
+## 2026-12-15 · 将设置按用途分成四个选项卡 · [b4018d7](https://github.com/BlankC6874/icon-kiln/commit/b4018d7117ddb88282dd257e4575fff58519d32d)
 
 ### 工作内容
 
@@ -566,7 +576,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，53 项测试及打包校验通过。用解压的应用走查中英文四页。更改语言后切换页面再返回，「立即重启」仍可用，选回原语言后收起。手动检查更新后切换页面，返回时仍能看到检查结果。
 
-## 2026-12-15 · 允许关闭 PNG 实际像素预览 · 8569e1d
+## 2026-12-15 · 允许关闭 PNG 实际像素预览 · [8569e1d](https://github.com/BlankC6874/icon-kiln/commit/8569e1d106188ef00a590e6616814d56b7dbd4dc)
 
 ### 工作内容
 
@@ -576,7 +586,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，覆盖各模版、格式、尺寸和两种开关状态。在 2× 屏幕上用打包应用打开 128 px 项目。默认显示 128 个屏幕像素，关闭后在宽 910 和 650 点的窗口分别显示 814 和 554 个屏幕像素。重启后仍为关闭，重新勾选后恢复 128 个屏幕像素。1× 实屏待验。
 
-## 2026-12-15 · 按所选像素尺寸固定三类模版的 PNG 预览 · 89f2c85
+## 2026-12-15 · 按所选像素尺寸固定三类模版的 PNG 预览 · [89f2c85](https://github.com/BlankC6874/icon-kiln/commit/89f2c854d1fe4f0d2509b8070edc866de21ed6c0)
 
 ### 工作内容
 
@@ -586,7 +596,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test`，53 项通过，覆盖 1×、2× 的尺寸换算。`bash Scripts/PackageMacOS.sh` 打包校验通过。在 2× 屏幕上用解压后的应用打开三层项目，窗口宽度分别为 650 和 1120 点时，三个模版的 128 px 预览均实测为 128 × 128 个屏幕像素。另核对文件夹的其余四档、分隔线调整、1024 px 图标的滚动、图层拖动和撤销。两种窗口宽度下导出的 256 px PNG 逐字节一致。1× 实屏待验。
 
-## 2026-12-15 · 区分工作台和批量导出的 Finder 指引 · f46f52d
+## 2026-12-15 · 区分工作台和批量导出的 Finder 指引 · [f46f52d](https://github.com/BlankC6874/icon-kiln/commit/f46f52d9beef21773b6a09eb0c69c3cf9111f483)
 
 ### 工作内容
 
@@ -596,7 +606,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1、Xcode 27.2 下运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，52 项测试与打包校验通过。用英文版在 650 点宽的窗口按 ⇧⌘C，提示完整显示到 ⌘V。分别点开两个问号按钮，只有批量面板提示从 ZIP 提取 PNG。
 
-## 2026-12-15 · 重置选中图层的位置与缩放 · ce50544
+## 2026-12-15 · 重置选中图层的位置与缩放 · [ce50544](https://github.com/BlankC6874/icon-kiln/commit/ce505441e2a7bd6f6be4f2c29573ab57b8587ea0)
 
 ### 工作内容
 
@@ -606,7 +616,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，图片和文字层的重置、重复操作和撤销重做测试通过。在解压的应用中将三层项目的前景从缩放 70%、位置 10% 和 −10% 重置为 100%、0、0，不透明度仍为 80%。撤销和重做各一次，数值与预期一致。
 
-## 2026-12-15 · 拖动图层调整前后顺序 · 1dc82e9
+## 2026-12-15 · 拖动图层调整前后顺序 · [1dc82e9](https://github.com/BlankC6874/icon-kiln/commit/1dc82e9149de3f243425a42c3b8dd47cbf4eb75e)
 
 ### 工作内容
 
@@ -616,7 +626,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`，检查通过。在解压的应用里把底层照片拖到两张 SVG 前面，撤销、重做，再拖回底层。顺序与预期一致，拖动中按 Esc 保留原顺序，「上移」「下移」仍可操作。
 
-## 2026-12-15 · 替换图片素材并保留原构图 · 2ac4ec6
+## 2026-12-15 · 替换图片素材并保留原构图 · [2ac4ec6](https://github.com/BlankC6874/icon-kiln/commit/2ac4ec639370db77c2a75b3ac6e02b5ea84147fe)
 
 ### 工作内容
 
@@ -630,7 +640,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 沿用 v1/v2。替换最后一个贴合层后，若没有其他 v2 功能可存为 v1。明确选择「无色」时仍存为 v2。无需迁移。
 
-## 2026-12-15 · 按实际导出尺寸检查小图标 · 04b8e2e
+## 2026-12-15 · 按实际导出尺寸检查小图标 · [04b8e2e](https://github.com/BlankC6874/icon-kiln/commit/04b8e2e1e7f19d986f3df631de8a5e862cc7a5e1)
 
 ### 工作内容
 
@@ -640,7 +650,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，八种样式的五档图像均与解压的 iconset 成员逐字节一致。应用图标单元测试使用构造的渲染样本。实机另用 ictool 27.0 (129) 检查默认与深色外观。在窄窗口更改预览底色和倍率后，`node Scripts/CheckNativePNG.mjs` 核对旧版项目导出的 128 px PNG，Alpha 为 0、0、128、255。
 
-## 2026-12-15 · 直接拷贝 1024 px 图标供 Finder 使用 · f6e05a6
+## 2026-12-15 · 直接拷贝 1024 px 图标供 Finder 使用 · [f6e05a6](https://github.com/BlankC6874/icon-kiln/commit/f6e05a68eaa40de9c215e5a5c45711d523d4b5f1)
 
 ### 工作内容
 
@@ -650,7 +660,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test`，独立剪贴板测试覆盖 64 px PNG、过期操作及缺少 Apple 渲染的情况。在解压的应用里打开旧版 128 px 透明色块项目，拷贝并粘贴到临时文件夹，回读 1024 px 图像保留透明、半透明及不透明区域。另核对应用图标的 1024 px 拷贝，主体为 824 px，四边各留 100 px。
 
-## 2026-12-14 · 常规测试与正式包统一面向 Apple Silicon · bdd1b13
+## 2026-12-14 · 常规测试与正式包统一面向 Apple Silicon · [bdd1b13](https://github.com/BlankC6874/icon-kiln/commit/bdd1b138cb46903a1b388e7711c04b08895c2354)
 
 ### 工作内容
 
@@ -664,7 +674,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 现有应用和项目无需迁移。macOS 26、27 两种图标样式以及从已有 Mac 应用导入图标的功能保持不变。
 
-## 2026-12-14 · 核对 1.0.2 发布文件并推进验收归档 · 51fa130
+## 2026-12-14 · 核对 1.0.2 发布文件并推进验收归档 · [51fa130](https://github.com/BlankC6874/icon-kiln/commit/51fa130a87aee5850cf0eb52e9b859900077a45c)
 
 ### 工作内容
 
@@ -676,7 +686,7 @@ NSWorkspace 逐档独立读取与从大到小读取时，七档主体均与 Find
 
 [1.0.2 归档日志](https://github.com/BlankC6874/icon-kiln/blob/v1.0.2/CHANGELOG.md)保留了该版本发布时的构建环境与排障记录。
 
-## 2026-12-14 · 发布 1.0.2 的版本与升级说明 · bd75f39
+## 2026-12-14 · 发布 1.0.2 的版本与升级说明 · [bd75f39](https://github.com/BlankC6874/icon-kiln/commit/bd75f3947f0936d6d14a2299c2feb10e65076b84)
 
 ### 工作内容
 
@@ -696,7 +706,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 升级前备份项目。使用新特性的 v2 项目需要 1.0.2 或更新版本。正式包为 arm64，临时签名，未经 Apple 公证。最低部署目标为 macOS 14。macOS 14 和 26 实机待验。
 
-## 2026-12-14 · 为预览补充可朗读描述并加强选中标记 · 4414533
+## 2026-12-14 · 为预览补充可朗读描述并加强选中标记 · [4414533](https://github.com/BlankC6874/icon-kiln/commit/4414533d3ce4c24e8376251b92034991888ac3d7)
 
 ### 工作内容
 
@@ -706,7 +716,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的 700 × 536 窗口拖入带孔图标，辅助功能树显示预览为图像，包含应用模版、ZIP 格式与默认外观。检查水平滚动条、背景选择、撤销和重做。中英文系统帮助菜单和帮助窗口均可搜索素材建议，⌘W 关闭帮助后返回编辑器。另在离屏环境对照浅色、深色和增强对比度，选中文字与背景的实色取样对比度至少 10.08∶1，增强模式的轮廓至少 13.45∶1。VoiceOver 实际语音待验。
 
-## 2026-12-14 · 验证更新偏好和断网后的重试 · b1d7e1d
+## 2026-12-14 · 验证更新偏好和断网后的重试 · [b1d7e1d](https://github.com/BlankC6874/icon-kiln/commit/b1d7e1d830ee8d8d0a313d9d794c72df387327eb)
 
 ### 工作内容
 
@@ -716,7 +726,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上运行 `swift test --filter AppSettingsTests`，两项通过。模拟断网后重试，1.0.2 能识别 1.0.10 为新版。默认启动不发请求，开启自动检查后每次启动只查一次。预发布版、错误地址和无效响应均不会触发升级提示。
 
-## 2026-12-14 · 快速编辑后拦截过期的导出命令 · 7d74a61
+## 2026-12-14 · 快速编辑后拦截过期的导出命令 · [7d74a61](https://github.com/BlankC6874/icon-kiln/commit/7d74a619e4c1e0cd9be70db0de83737eef0ae097)
 
 ### 工作内容
 
@@ -726,7 +736,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上运行 [EditorSessionTests](Tests/IconKilnTests/EditorSessionTests.swift)。连续调整 60 次尺寸和留白，穿插 20 组撤销和重做，最终预览与直接渲染的 128 px PNG 逐字节一致。切到深色后旧 ICNS 命令失效，当前命令等 Apple 渲染完成后才可用。两种分层 ZIP 仍可导出。
 
-## 2026-12-14 · 关闭窗口、退出和切换项目时保护未保存作品 · 18f9b5a
+## 2026-12-14 · 关闭窗口、退出和切换项目时保护未保存作品 · [18f9b5a](https://github.com/BlankC6874/icon-kiln/commit/18f9b5a32c33bf88bcf4ab179e817fd2d1f03c0c)
 
 ### 工作内容
 
@@ -736,7 +746,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 的打包应用中检查关闭按钮、⌘W、⌘Q 和拖入另一项目。取消后原画布保留，明确放弃后可打开新项目，撤销不会回到旧项目。保存并退出后可重新打开作品。[会话测试](Tests/IconKilnTests/EditorSessionTests.swift)另确认写入失败或目标项目不存在时原画布保留，过期的确认操作也不会覆盖新编辑。
 
-## 2026-12-14 · 区分 Icon Composer 不兼容和渲染失败 · 63d8215
+## 2026-12-14 · 区分 Icon Composer 不兼容和渲染失败 · [63d8215](https://github.com/BlankC6874/icon-kiln/commit/63d821564bbec59eb6468ace42a79e7e6a871e83)
 
 ### 工作内容
 
@@ -746,7 +756,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上运行 [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift)，三项通过。用测试工具模拟缺失、版本异常、渲染进程报错、无效图片、超时和取消。失败后 PNG、ICNS 和 iconset 未覆盖已有文件，两种分层 ZIP 可解压并读取清单。重试成功后导出的 PNG 与预览一致。
 
-## 2026-12-14 · 导入近方形应用图标时保留孔洞和半透明区域 · 3645680
+## 2026-12-14 · 导入近方形应用图标时保留孔洞和半透明区域 · [3645680](https://github.com/BlankC6874/icon-kiln/commit/364568016bd49e0e949bab6abc36112cfdb6772c)
 
 ### 工作内容
 
@@ -760,7 +770,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 已保存的项目保留导入时的快照。若旧图层带有系统底板，可重新导入原应用并替换该图层。
 
-## 2026-12-14 · 批量导出时保护重名、取消和重试前的成品 · dc067e3
+## 2026-12-14 · 批量导出时保护重名、取消和重试前的成品 · [dc067e3](https://github.com/BlankC6874/icon-kiln/commit/dc067e3ea7d49120983fab69074da8ec0b2ebeee)
 
 ### 工作内容
 
@@ -772,7 +782,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 八种样式共导出 52 件成品。用 iconutil、pngjs 和 sips 核对 160 对 ICNS 和 iconset 档位，透明度及统一色彩空间后的预乘颜色一致。
 
-## 2026-12-14 · 按项目所需功能选择文件版本，避免回退时改变构图 · 50d6fb9
+## 2026-12-14 · 按项目所需功能选择文件版本，避免回退时改变构图 · [50d6fb9](https://github.com/BlankC6874/icon-kiln/commit/50d6fb9911240bf2ba4ea3fc99a7fa553af92c27)
 
 ### 工作内容
 
@@ -786,7 +796,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 1.0.2 可直接打开旧项目。格式版本 2 需要 1.0.2 或更新版本。升级前请保留项目备份，回退到 1.0.1 时打开升级前的副本。
 
-## 2026-12-14 · 文件夹着色保留系统轮廓和投影浓度 · eb7b880
+## 2026-12-14 · 文件夹着色保留系统轮廓和投影浓度 · [eb7b880](https://github.com/BlankC6874/icon-kiln/commit/eb7b880a22aff3588cd3dc17d7e3e9369f93dae3)
 
 ### 工作内容
 
@@ -798,7 +808,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 [回归测试](Tests/IconKilnCoreTests/IconProjectTests.swift)覆盖着色文件夹的透明度和应用图标各档主体边距。`swift test` 通过 34 项，`npm test` 通过 12 项，`npm run check:readme` 和两份本地化文件的 `plutil -lint` 均通过。macOS 14 和 26 实机待验。
 
-## 2026-12-14 · 应用图标静态导出匹配 Finder 的外边距 · 284c9f7
+## 2026-12-14 · 应用图标静态导出匹配 Finder 的外边距 · [284c9f7](https://github.com/BlankC6874/icon-kiln/commit/284c9f7c2e1fc897e3a8e1b4e9a34da7c02bbee5)
 
 ### 工作内容
 
@@ -814,7 +824,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 原有项目的图层、缩放和边缘留白不变。重新导出即可获得系统外边距。若曾手动缩小图案来补偿外观，可按预览重新调整。
 
-## 2026-12-14 · 导入资源目录中的异形应用图标时保留透明区域 · 28710be
+## 2026-12-14 · 导入资源目录中的异形应用图标时保留透明区域 · [28710be](https://github.com/BlankC6874/icon-kiln/commit/28710bed91982f47c675cf0aea8c13f128d6b838)
 
 ### 工作内容
 
@@ -830,7 +840,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 旧项目保留已保存的像素。若图层已有灰底，重新导入应用并确认新图层后移除旧层。应用图标的 Apple 预览和静态导出仍可能显示系统底板，可在分层 ZIP 的前景中检查透明区域。
 
-## 2026-12-14 · 修复窄栏中预览外观和背景标签被遮挡的问题 · 9a03cd9
+## 2026-12-14 · 修复窄栏中预览外观和背景标签被遮挡的问题 · [9a03cd9](https://github.com/BlankC6874/icon-kiln/commit/9a03cd9fb76881fadd3859a380196b5ec5976454)
 
 ### 工作内容
 
@@ -840,7 +850,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上打开中英文打包应用，分别检查 940 × 690 和 700 × 536 点窗口。将检查器收至 248 点后，标签和按钮不再重叠。点击切换两种背景和三种预览外观，悬停可见说明。再次拖入样本导出的 1024 px PNG 与调整布局前逐字节一致。
 
-## 2026-12-14 · 新导入的 Mac 应用图标默认贴合边框 · 9b5b56c
+## 2026-12-14 · 新导入的 Mac 应用图标默认贴合边框 · [9b5b56c](https://github.com/BlankC6874/icon-kiln/commit/9b5b56c1a6621c45c9ed11ed6d4c1d9ee575e151)
 
 ### 工作内容
 
@@ -856,7 +866,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 [项目](Sources/IconKilnCore/IconProject.swift)保留完整 PNG 和贴合范围。开关只影响后续导入。旧图层不自动裁边，想让旧图标贴合，可在开启选项后重新导入。
 
-## 2026-12-14 · 应用图标可选择无色背景 · 76fd00e
+## 2026-12-14 · 应用图标可选择无色背景 · [76fd00e](https://github.com/BlankC6874/icon-kiln/commit/76fd00ea4c8b01c3cb30f7a95b46686f0be29ef7)
 
 ### 工作内容
 
@@ -870,7 +880,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 旧项目保留原有底色。静态原图模版的透明背景选项仍单独保存。
 
-## 2026-12-14 · 在帮助菜单中加入导入素材建议 · 04a7550
+## 2026-12-14 · 在帮助菜单中加入导入素材建议 · [04a7550](https://github.com/BlankC6874/icon-kiln/commit/04a7550592823bc442d3a070615f8f0b688b9ad2)
 
 ### 工作内容
 
@@ -880,7 +890,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 Apple Silicon、macOS 27.2.1 上从解压的应用分别打开中英文帮助菜单。系统帮助搜索和指南窗口搜索「透明 PNG」或「transparent PNG」均能定位到 Logo 建议。点击「阅读完整主题」恢复三张示例和五段正文。在 640 × 422 点窗口滚动至最后一段，切回首次制作主题后还能看到原有三种文件夹构图。检查辅助功能树中三个示例的名称和说明。运行 `swift test` 通过 26 项，`npm test` 通过 12 项。两份本地化文件、README 目录树和测试包签名均通过检查。macOS 14 和 26 实机待验。
 
-## 2026-12-14 · 更新两版工作台截图中的存储介质卡片 · 0d3f3c9
+## 2026-12-14 · 更新两版工作台截图中的存储介质卡片 · [0d3f3c9](https://github.com/BlankC6874/icon-kiln/commit/0d3f3c97bd8949e58cdd161d59ce571d306258a1)
 
 ### 工作内容
 
@@ -890,7 +900,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 用打包应用在两种语言下打开相同的陶碗照片项目，核对两张 2040 × 1300 截图中的四个模版、文件夹封面和默认盘面。两版目录树检查通过。
 
-## 2026-12-14 · 在窄栏显示完整的样式名称 · 92cbe15
+## 2026-12-14 · 在窄栏显示完整的样式名称 · [92cbe15](https://github.com/BlankC6874/icon-kiln/commit/92cbe1576d834402ef6793d637d0fb95143fc013)
 
 ### 工作内容
 
@@ -900,7 +910,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在英文版打包应用中，将检查器缩至 248 点宽。原先截断的 DMG Installer 和 Removable Media 均能完整显示。检查较宽窗口时，标签和菜单同行。复核应用图标的默认、深色和单色，三种外观均能选中。运行 `npm test` 通过 12 项，`npm run check:readme` 和两份本地化文件的 `plutil -lint` 均通过。
 
-## 2026-12-14 · 将系统盘和可移动介质的素材上移至盘面中心 · e9bf811
+## 2026-12-14 · 将系统盘和可移动介质的素材上移至盘面中心 · [e9bf811](https://github.com/BlankC6874/icon-kiln/commit/e9bf81123df197483bb258e16d8de9ba3a9863f8)
 
 ### 工作内容
 
@@ -914,7 +924,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 [项目读取逻辑](Sources/IconKilnCore/IconProject.swift)保留旧磁盘作品的原始素材框。打开 1.0.1 保存的系统盘和可移动介质项目，导出的两份 512 px PNG 分别与旧版逐字节一致。新作品按盘面中心构图。
 
-## 2026-12-14 · 将 DMG 安装包放入文档样式 · 3a04fee
+## 2026-12-14 · 将 DMG 安装包放入文档样式 · [3a04fee](https://github.com/BlankC6874/icon-kiln/commit/3a04fee213e7075f93853a2e6b3ff02447d8d0f4)
 
 ### 工作内容
 
@@ -928,7 +938,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 打开此前保存的 DMG 项目，会自动选中「文档」下的「DMG 安装包」。重新导出的 256 px PNG 与原输出逐字节一致。
 
-## 2026-12-10 · 在一行内横向浏览模版 · 07286b2
+## 2026-12-10 · 在一行内横向浏览模版 · [07286b2](https://github.com/BlankC6874/icon-kiln/commit/07286b21be90a899b335de681784713a5a977d91)
 
 ### 工作内容
 
@@ -938,7 +948,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1、Apple Silicon 上，从解压后的应用将窗口宽度设为 650 点。实测 228 点宽的模版滚动区可横滑至两端，也能拖动滑块露出「存储介质」。系统采用自动显示时，滑块在停止滚动后淡出。以「始终显示滚动条」启动测试进程后，静止时滑块可见，可直接拖动。打开旧系统盘项目、撤销回存储介质均能露出选中的卡片。1080 点宽窗可同时看到四张卡片。介质菜单支持方向键和回车。启用系统键盘导航后的 Tab 卡片遍历待验。
 
-## 2026-12-10 · 在存储介质中选择 DMG 安装包、系统盘和可移动介质 · 4e407a4
+## 2026-12-10 · 在存储介质中选择 DMG 安装包、系统盘和可移动介质 · [4e407a4](https://github.com/BlankC6874/icon-kiln/commit/4e407a4a9aa9fb922f06e413648544c64634e732)
 
 ### 工作内容
 
@@ -952,7 +962,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 1.0.1 保存的系统盘和可移动介质项目，打开后会在「存储介质」下选中原样式。两份双图层旧项目导出的 512 px PNG 分别与 1.0.1 逐字节一致。使用「DMG 安装包」保存的项目需要支持该样式的版本打开。
 
-## 2026-12-10 · 每项改动完成后先做本地提交 · 5ed4206
+## 2026-12-10 · 每项改动完成后先做本地提交 · [5ed4206](https://github.com/BlankC6874/icon-kiln/commit/5ed4206505a723fa6b8b73f335b8a57695c31d46)
 
 ### 工作内容
 
@@ -962,7 +972,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 检查本分支的提交历史，Git 规范、存储样式和横向模版栏分别有独立的本地提交。两份变更日志引用各自的实现提交。
 
-## 2026-12-10 · 将预览外观移回画布并对齐底部渲染说明 · f35b8c9
+## 2026-12-10 · 将预览外观移回画布并对齐底部渲染说明 · [f35b8c9](https://github.com/BlankC6874/icon-kiln/commit/f35b8c995c3926eb8deecf8e8238476bcd0b9566)
 
 ### 工作内容
 
@@ -972,7 +982,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在打包应用中用同一个双图层作品切换三种外观，三次 Apple 渲染结果均有区别。实测应用图标与文件夹的底部说明处于同一高度。触发一次渲染超时，点击底部「重试」后恢复预览，方框位置与大小一致。在 248 点宽的英文检查器中，完整标题独占一行，三个选项均可点选。较宽时标签与选项同排。辅助功能树中可定位名为 Preview Appearance 的单选组及其三个选项。
 
-## 2026-12-10 · 允许拖动工作台分隔线至窗口中线 · f35b8c9
+## 2026-12-10 · 允许拖动工作台分隔线至窗口中线 · [f35b8c9](https://github.com/BlankC6874/icon-kiln/commit/f35b8c995c3926eb8deecf8e8238476bcd0b9566)
 
 ### 工作内容
 
@@ -982,7 +992,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的解压应用中，以 650、864、1080 点宽的窗口拖动分隔线越过中线。三次均停在宽度的一半，分别为 325、432、540 点。反向拖到右端后各自到达 401、615、831 点，预览与同一窗口在中线时等大。
 
-## 2026-12-10 · 切换模版时保持预览框居中等大 · f35b8c9
+## 2026-12-10 · 切换模版时保持预览框居中等大 · [f35b8c9](https://github.com/BlankC6874/icon-kiln/commit/f35b8c995c3926eb8deecf8e8238476bcd0b9566)
 
 ### 工作内容
 
@@ -992,7 +1002,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 用同一张陶碗照片在 864 × 536 点的 1.0.1 窗口切换模版，文档、文件夹和应用图标的预览边长分别为 374、339、309 点。新包中的四种模版均为 370 点，中心与左栏中心重合。窄窗和宽窗也分别测得四种模版均为 278 和 493 点。切换默认、深色、单色后可继续拖动画布内的图层。实机为 macOS 27.2.1 arm64，macOS 14 和 26 实机待验。
 
-## 2026-12-10 · 模版栏直接展示四种常用模版 · f35b8c9
+## 2026-12-10 · 模版栏直接展示四种常用模版 · [f35b8c9](https://github.com/BlankC6874/icon-kiln/commit/f35b8c995c3926eb8deecf8e8238476bcd0b9566)
 
 ### 工作内容
 
@@ -1006,7 +1016,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 [项目模版标识](Sources/IconKilnCore/SystemIcon.swift)继续识别旧的 `systemDisk` 构图。这类项目可直接打开、编辑和导出，无需转换。
 
-## 2026-12-09 · 移除经典导出器中闲置的扩展名与枚举遍历接口 · 742f544
+## 2026-12-09 · 移除经典导出器中闲置的扩展名与枚举遍历接口 · [742f544](https://github.com/BlankC6874/icon-kiln/commit/742f5448a71748bb55232fc0b39c024e8047b66a)
 
 ### 工作内容
 
@@ -1016,7 +1026,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 运行 `swift test`，23 项通过。从实际打包的应用打开旧项目并导出 128 px PNG，与 1.0.1 发行验收基线逐字节一致，透明度采样为 0、0、128、255。导入照片、添加文字、撤销和重做，保存项目并重新打开。`Scripts/CheckClassicExports.mjs` 独立解码确认重开前后 256 px PNG 像素一致，ICNS 和 iconset ZIP 的十个槽位名称、尺寸和像素全部匹配。
 
-## 2026-12-09 · 在设计说明中区分图层排序与画布内移动 · 742f544
+## 2026-12-09 · 在设计说明中区分图层排序与画布内移动 · [742f544](https://github.com/BlankC6874/icon-kiln/commit/742f5448a71748bb55232fc0b39c024e8047b66a)
 
 ### 工作内容
 
@@ -1026,7 +1036,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 对照[工作台](Sources/IconKiln/IconKilnApp.swift)的图层按钮、画布拖动手势和[图层移动逻辑](Sources/IconKiln/EditorSession.swift)，确认按钮交换相邻图层，画布拖动更新所选图层的坐标。`git diff --check` 通过。
 
-## 2026-12-09 · 统一 GitHub Release 标题与双语正文格式 · 9d0fa2b
+## 2026-12-09 · 统一 GitHub Release 标题与双语正文格式 · [9d0fa2b](https://github.com/BlankC6874/icon-kiln/commit/9d0fa2b9cf8b8555b79900ee7ad51de1ef4a8621)
 
 ### 工作内容
 
@@ -1036,7 +1046,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 用仓库的 Markdown 解析器检查示例，得到一个二级标题、中文段落、一条水平分隔线和英文段落。示例 Release 标题为 `Icon Kiln 1.0.2`。
 
-## 2026-12-09 · 将新验收记录归入 1.0.2 · 90735a5
+## 2026-12-09 · 将新验收记录归入 1.0.2 · [90735a5](https://github.com/BlankC6874/icon-kiln/commit/90735a52d87dda19588693dd2ef6d87a6ce65383)
 
 ### 工作内容
 
@@ -1046,7 +1056,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 运行 `node Scripts/NewTestRun.mjs cycle-start`，新目录位于 `test-results-1.0.2`。检查 1.0.1 归档中的发行 ZIP 和公开下载副本，两者 SHA-256 一致。
 
-## 2026-12-09 · 清除前保存画布并保留可撤销的改动 · d8b0ce8
+## 2026-12-09 · 清除前保存画布并保留可撤销的改动 · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### 工作内容
 
@@ -1056,7 +1066,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的解压应用中将文件夹封面改为徽标，分别取消清除和取消保存面板，图层与构图均保留。保存并清除后重开写出的项目，实际恢复徽标和原图。未修改的重开项目可直接清除。有改动时选择直接清除，画布恢复为空。[会话测试](Tests/IconKilnTests/EditorSessionTests.swift)另覆盖写入失败、保存时又编辑，以及撤销和重做跨过保存点。
 
-## 2026-12-09 · 批量前核对尺寸与替换图层，离开前保存新增成品 · d8b0ce8
+## 2026-12-09 · 批量前核对尺寸与替换图层，离开前保存新增成品 · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### 工作内容
 
@@ -1066,7 +1076,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的解压应用中选择两个有效样本与一张损坏图片，分别用 ⌘W、Esc、关闭和选择新批次触发提示。取消后保留原队列，保存部分成品后可继续换批。修好输入再重试，成功数从 2/3 变为 3/3，再次提示保存。运行 `node Scripts/CheckBatchExports.mjs` 独立解码两个 ZIP，前两张逐像素一致，新增第三张图，三张均为 256 × 256 且边角透明。[会话测试](Tests/IconKilnTests/BatchSessionTests.swift)覆盖写入失败、重试仍失败和更新已保存 ZIP。
 
-## 2026-12-09 · 用三层窑炉设计更新应用图标 · d8b0ce8
+## 2026-12-09 · 用三层窑炉设计更新应用图标 · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### 工作内容
 
@@ -1076,7 +1086,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64、Xcode 27.2 和 Icon Composer 27.0 (129) 下打开并保存工程，分别渲染 26/27 世代的默认、深色、单色组合，检查 16、32、48 和 64 px 缩略图。解压应用由 NSWorkspace 回读后显示新的窑炉。[验包脚本](Scripts/CheckMacOSPackage.sh)核对签名、十个 ICNS 槽位与编译资源中的三种外观。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 以实机截图和下载指引整理 1.0.1 发布首页 · d8b0ce8
+## 2026-12-09 · 以实机截图和下载指引整理 1.0.1 发布首页 · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### 工作内容
 
@@ -1090,7 +1100,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 1.0.1 保留已有项目格式。更新前可保存项目并保留 1.0.0 的 ZIP 与项目备份，退出后替换应用。发行包为 arm64、临时签名、未经 Apple 公证。
 
-## 2026-12-09 · 在帮助菜单按操作搜索离线图标制作指南 · fbf64fb
+## 2026-12-09 · 在帮助菜单按操作搜索离线图标制作指南 · [fbf64fb](https://github.com/BlankC6874/icon-kiln/commit/fbf64fb7b3d2df73e0a4e915b41b94957cf9af3c)
 
 ### 工作内容
 
@@ -1100,7 +1110,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的旧版解压应用中，点击帮助会提示「未找到“Icon Kiln”的帮助」。运行 `bash Scripts/PackageMacOS.sh` 后分别以中英文启动新包的解压副本，六个菜单入口都打开同一帮助窗口内的对应主题。系统帮助菜单搜索「左上角纯色」与 “top-left pixel” 均可打开去背景步骤。搜索“1024”后选择「显示所有帮助主题」，指南列出三个相关主题。首页的三张图分别呈现不同构图，辅助功能树能读到每幅图的标签与说明。用上下方向键切换左侧主题，正文随之更新。`swift test` 通过 19 项，`npm test` 通过 12 项。macOS 14 和 26 实机及 VoiceOver 语音朗读待验。
 
-## 2026-12-09 · 关闭帮助窗口后回到当前作品 · fbf64fb
+## 2026-12-09 · 关闭帮助窗口后回到当前作品 · [fbf64fb](https://github.com/BlankC6874/icon-kiln/commit/fbf64fb7b3d2df73e0a4e915b41b94957cf9af3c)
 
 ### 工作内容
 
@@ -1110,7 +1120,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的解压应用中打开旧透明色块项目。分别用「文件 → 关闭窗口」和 ⌘W 关闭帮助，回到工作台后仍选中原图层，PNG 尺寸仍为 128 px。重开帮助可再次搜索。⌘W 同样可关闭设置窗口并返回原画布。
 
-## 2026-12-09 · 按导出格式显示图标的实际像素尺寸 · cc093b0
+## 2026-12-09 · 按导出格式显示图标的实际像素尺寸 · [cc093b0](https://github.com/BlankC6874/icon-kiln/commit/cc093b0ed00f4634ea2c24fa6a5f8a2718015b77)
 
 ### 工作内容
 
@@ -1126,7 +1136,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 现有项目会继续读取已保存的 PNG 尺寸。此前导出的 ICNS、iconset 和分层素材可继续使用。
 
-## 2026-12-09 · 导出应用图标当前外观的 ICNS、PNG 和 iconset · 38587e2
+## 2026-12-09 · 导出应用图标当前外观的 ICNS、PNG 和 iconset · [38587e2](https://github.com/BlankC6874/icon-kiln/commit/38587e2eb2e9f594c2caef3eefc7672fd0b7088e)
 
 ### 工作内容
 
@@ -1136,7 +1146,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 的解压应用中打开旧透明样本项目，导出 macOS 27 默认、27 深色和 26 单色 ICNS。用 `iconutil -c iconset` 拆包，三份最大尺寸 PNG 的 SHA-256 分别与 ictool 27.0 (129) 从导出的 .icon 独立渲染的结果一致。深色 ICNS 与 iconset 的十个槽位尺寸和 Alpha 一致，两枚传统小尺寸图像经 sRGB 转换后的预乘通道误差小于一级。128 像素 PNG 与相应槽位逐像素一致。26 单色的单项与批量 ICNS 文件相同。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 切换导出格式时保留当前模版 · 38587e2
+## 2026-12-09 · 切换导出格式时保留当前模版 · [38587e2](https://github.com/BlankC6874/icon-kiln/commit/38587e2eb2e9f594c2caef3eefc7672fd0b7088e)
 
 ### 工作内容
 
@@ -1150,7 +1160,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 [项目读取](Sources/IconKilnCore/IconProject.swift)根据旧项目的分层导出格式恢复应用图标模版。新版记录模版、格式、样式与预览外观。使用本版或更新版本重新打开新保存的应用图标项目。
 
-## 2026-12-09 · 语言设置组内右对齐重启按钮 · 743159f
+## 2026-12-09 · 语言设置组内右对齐重启按钮 · [743159f](https://github.com/BlankC6874/icon-kiln/commit/743159f043949ac6f5eb7a81e2ad4c340fe4bec1)
 
 ### 工作内容
 
@@ -1160,7 +1170,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的 arm64 解压应用中通过 ⌘, 打开设置，分别从中文切换到英文、从英文切换到中文。两种界面均在同一圆角组内显示三行，两枚按钮的右边缘对齐。重启进入英文后，语言组恢复为两行。
 
-## 2026-12-09 · 在语言设置中立即重启并继续编辑项目 · 7fd065f
+## 2026-12-09 · 在语言设置中立即重启并继续编辑项目 · [7fd065f](https://github.com/BlankC6874/icon-kiln/commit/7fd065f5f766d70a7680ce76227c47ba82f3d534)
 
 ### 工作内容
 
@@ -1170,7 +1180,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 解压后的应用中打开 v1 透明样本项目。选回原语言后按钮收起，关闭再打开设置仍能看到待执行的重启。取消一次后选择「保存并重启…」，中文工作台恢复图层；导出 128 × 128 PNG，独立检测的 Alpha 为 0、0、128、255。清空画布后直接重启回英文，重启按钮收起。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 设备模版英文名称改为 External Drive · c9e57b5
+## 2026-12-09 · 设备模版英文名称改为 External Drive · [c9e57b5](https://github.com/BlankC6874/icon-kiln/commit/c9e57b5a43c995785ab24ee32e1fef5c84006b52)
 
 ### 工作内容
 
@@ -1180,7 +1190,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的 arm64 解压应用中检查中英文模版浏览器，卡片分别显示「可移动介质」和 External Drive。
 
-## 2026-12-09 · 简化设置窗口标题 · c9e57b5
+## 2026-12-09 · 简化设置窗口标题 · [c9e57b5](https://github.com/BlankC6874/icon-kiln/commit/c9e57b5a43c995785ab24ee32e1fef5c84006b52)
 
 ### 工作内容
 
@@ -1190,7 +1200,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 分别以简体中文和英文启动同一打包应用，按 ⌘, 核对窗口标题为「设置」和 Settings。
 
-## 2026-12-09 · 为工作台与系统菜单增加中英文设置 · feded1f
+## 2026-12-09 · 为工作台与系统菜单增加中英文设置 · [feded1f](https://github.com/BlankC6874/icon-kiln/commit/feded1f73578d4bc07562b9522db4c5f2cc35aa1)
 
 ### 工作内容
 
@@ -1204,7 +1214,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 项目包保留原有的导出格式标识及用户图层名称。用英文界面打开仓库中的 v1 项目并导出，独立检查得到 128 × 128 PNG，四处 Alpha 采样分别为 0、0、128、255。
 
-## 2026-12-09 · 在设置中手动或启动时检查正式更新 · feded1f
+## 2026-12-09 · 在设置中手动或启动时检查正式更新 · [feded1f](https://github.com/BlankC6874/icon-kiln/commit/feded1f73578d4bc07562b9522db4c5f2cc35aa1)
 
 ### 工作内容
 
@@ -1218,7 +1228,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 启动时检查默认关闭。编辑与导出仍支持离线使用。
 
-## 2026-12-09 · 在文件菜单管理图层、保存与导出 · 240ec8e
+## 2026-12-09 · 在文件菜单管理图层、保存与导出 · [240ec8e](https://github.com/BlankC6874/icon-kiln/commit/240ec8ecb2f548ab4b323225c057e7fa344fcc52)
 
 ### 工作内容
 
@@ -1228,7 +1238,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 打包应用中核对空画布的删除、保存和单项导出均置灰。从菜单导入 PNG，用快捷键添加文字、删除并撤销，文字输入框内的 ⌘⌫ 保留画布图层。在批量面板用 ⌘O 打开选择面板。独立读取保存的项目确认包含两层，导出的 PNG 解码为 256 × 256 RGBA。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 将图层选择与微调移入编辑菜单 · 240ec8e
+## 2026-12-09 · 将图层选择与微调移入编辑菜单 · [240ec8e](https://github.com/BlankC6874/icon-kiln/commit/240ec8ecb2f548ab4b323225c057e7fa344fcc52)
 
 ### 工作内容
 
@@ -1238,7 +1248,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在解压后的应用中从 Edit 菜单点选「向右微调」，核对四项命令均位于该菜单。用 ⌥⌘↑ 从底层图片选到上方的文字层，菜单栏中已移除独立的「图层」菜单。
 
-## 2026-12-09 · 移除应用图标卡片的常驻渲染说明 · c9f0973
+## 2026-12-09 · 移除应用图标卡片的常驻渲染说明 · [c9f0973](https://github.com/BlankC6874/icon-kiln/commit/c9f0973654de8d7116dcccd7cc57970fd3e99f91)
 
 ### 工作内容
 
@@ -1248,7 +1258,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的 arm64 打包应用中导入透明 PNG，确认渲染完成后卡片只显示「应用图标」。通过「图层」菜单向右、向左各微调一次，分别导出并独立解码图层。右移后素材移动一个画布像素，左移后像素与初始图层一致。
 
-## 2026-12-09 · 将撤销与重做移至标题前并重排右侧操作 · 5697421
+## 2026-12-09 · 将撤销与重做移至标题前并重排右侧操作 · [5697421](https://github.com/BlankC6874/icon-kiln/commit/569742136ef7a948f47462aaa67f3fedc121d4b9)
 
 ### 工作内容
 
@@ -1258,7 +1268,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 从解压的应用导入 PNG，点按药丸撤销和重做。核对 650 点宽窗口的标题位置、按钮顺序和导入按钮改名。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 精简应用图标的渲染说明 · 5697421
+## 2026-12-09 · 精简应用图标的渲染说明 · [5697421](https://github.com/BlankC6874/icon-kiln/commit/569742136ef7a948f47462aaa67f3fedc121d4b9)
 
 ### 工作内容
 
@@ -1268,7 +1278,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从解压后的应用选择 macOS 26 样式与单色外观，核对状态行显示 ictool 27.0 (129) 与 macOS 26，单色按钮选中。应用导出的图标 ZIP 通过完整性检查。
 
-## 2026-12-09 · 将撤销与重做合为一枚药丸 · 049b68b
+## 2026-12-09 · 将撤销与重做合为一枚药丸 · [049b68b](https://github.com/BlankC6874/icon-kiln/commit/049b68b07a66b31f60efa76e91506663beafcd50)
 
 ### 工作内容
 
@@ -1278,7 +1288,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 arm64 解压后的应用中导入 PNG。左侧箭头撤销导入，右侧箭头恢复图层，截图确认两个箭头之间有分隔线、外侧共用连续底板。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 根据画布图层切换导入按钮文字 · 049b68b
+## 2026-12-09 · 根据画布图层切换导入按钮文字 · [049b68b](https://github.com/BlankC6874/icon-kiln/commit/049b68b07a66b31f60efa76e91506663beafcd50)
 
 ### 工作内容
 
@@ -1288,7 +1298,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从打包应用打开透明 PNG，再撤销、重做导入并清除画布，核对按钮名称随画布状态更新。
 
-## 2026-12-09 · 在导出底栏提供 Finder 图标使用说明 · 049b68b
+## 2026-12-09 · 在导出底栏提供 Finder 图标使用说明 · [049b68b](https://github.com/BlankC6874/icon-kiln/commit/049b68b07a66b31f60efa76e91506663beafcd50)
 
 ### 工作内容
 
@@ -1298,7 +1308,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从两个面板点开问号并核对步骤。编辑器导出的样本 PNG 独立解码为 256 × 256 RGBA。
 
-## 2026-12-09 · 对齐五种模版的空画布预览 · bac03c9
+## 2026-12-09 · 对齐五种模版的空画布预览 · [bac03c9](https://github.com/BlankC6874/icon-kiln/commit/bac03c9ba74fceaa3b3818fb13e4f44119716509)
 
 ### 工作内容
 
@@ -1308,7 +1318,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的 Apple Silicon Mac 上，从解压后的应用逐一选择五种模版。五张同尺寸截图中的导入按钮与说明区域逐像素一致。导入透明 PNG 后出现三种外观，删除最后一层后控件消失。导出的应用图标 ZIP 通过完整性检查，独立解码的图层为 1024 × 1024 RGBA。macOS 14 和 26 实机待验。
 
-## 2026-12-09 · 将画布控件改名为样式、背景和边缘留白 · 261c44e
+## 2026-12-09 · 将画布控件改名为样式、背景和边缘留白 · [261c44e](https://github.com/BlankC6874/icon-kiln/commit/261c44eb87c664c82354788b8786480f6e1a0407)
 
 ### 工作内容
 
@@ -1318,7 +1328,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从解压的 arm64 应用选择「应用图标」，核对三个标签及辅助功能名称。在 650 点宽窗口内，留白的完整括注和百分比均可见。打包校验与双语 README 结构检查通过。
 
-## 2026-12-09 · 在留白与缩放滑块后标明作用范围 · 1dd065e
+## 2026-12-09 · 在留白与缩放滑块后标明作用范围 · [1dd065e](https://github.com/BlankC6874/icon-kiln/commit/1dd065e0053c5d09bbed5690e29f3da5437b5929)
 
 ### 工作内容
 
@@ -1328,7 +1338,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 arm64 macOS 27.2.1 的解压应用中导入 FMOD Studio.app。650 点宽的窗口完整显示括注和百分比。将留白调至 10%、选中图层缩放调至 80% 后导出应用图标 ZIP，归档检查通过，前景 PNG 为 1024 × 1024。
 
-## 2026-12-09 · 将预览外观放到画布下方并解释导出行为 · c93db6d
+## 2026-12-09 · 将预览外观放到画布下方并解释导出行为 · [c93db6d](https://github.com/BlankC6874/icon-kiln/commit/c93db6d979b70992e26693b3e43e52520d22ceaa)
 
 ### 工作内容
 
@@ -1338,7 +1348,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 arm64 macOS 27.2.1 解压包内导入 FMOD Studio.app，确认窄窗口中提示全文可见，移开后收起。在默认和深色下各导出一个 ZIP，解压后 icon.json 和前景 PNG 分别逐字节一致。独立解码的前景为 1024 × 1024，含透明通道。
 
-## 2026-12-09 · 编辑期间保留上一张 Apple 渲染图 · c93db6d
+## 2026-12-09 · 编辑期间保留上一张 Apple 渲染图 · [c93db6d](https://github.com/BlankC6874/icon-kiln/commit/c93db6d979b70992e26693b3e43e52520d22ceaa)
 
 ### 工作内容
 
@@ -1348,7 +1358,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在同一解压包中把深色 FMOD 图标留白从 0% 调到 10%。在画布中心 528 × 528 像素范围内，更新中与编辑前逐像素相同，完成后有 179,874 个像素发生变化。独立实例限制 ictool 执行后显示预览不可用、工具要求和重试按钮，导出仍可用。16 个 Swift 测试与 12 个脚本测试通过。本次实机走查使用 macOS 27.2.1。
 
-## 2026-12-09 · 将初次使用者能理解控件用途列入界面验收 · c93db6d
+## 2026-12-09 · 将初次使用者能理解控件用途列入界面验收 · [c93db6d](https://github.com/BlankC6874/icon-kiln/commit/c93db6d979b70992e26693b3e43e52520d22ceaa)
 
 ### 工作内容
 
@@ -1358,7 +1368,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 对照打包应用中的控件名称、位置和导出结果核对两版说明。README 结构检查和 git diff --check 通过。
 
-## 2026-12-09 · 在置灰的裁切选项旁显示悬停说明 · f75bc40
+## 2026-12-09 · 在置灰的裁切选项旁显示悬停说明 · [f75bc40](https://github.com/BlankC6874/icon-kiln/commit/f75bc40ac4464eaefbe463ec195ecbccdf3e1a00)
 
 ### 工作内容
 
@@ -1368,7 +1378,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 arm64 macOS 27.2.1 从解压后的应用导入 REAPER.app，在应用图标模版中确认复选框置灰。16 个 Swift 测试、12 个脚本测试和双语 README 结构检查通过。XCTest 在启用系统 UI 自动化时超时，尚待确认真实指针移入和移出时的可见效果。
 
-## 2026-12-09 · 导入传统应用图标时保留原有透明边缘 · d5fd4a6
+## 2026-12-09 · 导入传统应用图标时保留原有透明边缘 · [d5fd4a6](https://github.com/BlankC6874/icon-kiln/commit/d5fd4a6da3bf673bc92c9362780678fb7243b810)
 
 ### 工作内容
 
@@ -1382,7 +1392,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 旧项目保留保存时的像素。要更新已有的灰底图层，请重新导入原应用，调整新图层后移除旧图层。
 
-## 2026-12-09 · 素材与画框宽高比相同时置灰「填满并裁切」 · 1246bf6
+## 2026-12-09 · 素材与画框宽高比相同时置灰「填满并裁切」 · [1246bf6](https://github.com/BlankC6874/icon-kiln/commit/1246bf6eed345d0b15989ce024ba75b06886ba66)
 
 ### 工作内容
 
@@ -1392,7 +1402,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 arm64 macOS 27.2.1 从解压的应用导入 REAPER.app。应用图标模版中复选框置灰，辅助功能树报告了宽高比相同的原因。换到文档模版后可勾选，往返切换后恢复勾选。打开横向色块项目并分别导出两张 128 × 128 PNG，独立解码后有 11,712 个像素不同。15 个 Swift 测试通过，覆盖带方向标记的 JPEG 和接近方形的 SVG。此次未单独捕获系统悬停浮窗。
 
-## 2026-12-09 · 导入 Mac 应用当前的 Finder 图标 · 7e6c5ba
+## 2026-12-09 · 导入 Mac 应用当前的 Finder 图标 · [7e6c5ba](https://github.com/BlankC6874/icon-kiln/commit/7e6c5bae213f50701aad2edb3ee8b4e235262953)
 
 ### 工作内容
 
@@ -1402,7 +1412,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 arm64 macOS 27.2.1 从解压的应用通过打开面板导入带自定义图标的测试应用。独立解码项目内的 PNG，与设置的图标逐像素相同。编辑、重开并导出后，测试应用的文件内容、FinderInfo 和资源叉指纹与导入前相同。`node Scripts/CheckClassicExports.mjs <验收目录>` 确认恢复后的 PNG 与全部十个多尺寸成员一致。批量导入 Finder.app，归档中的 Finder.png 解码为 256 × 256。13 个 Swift 测试通过，含无效应用目录的拒绝用例。本次未单独手动走查跨窗口拖放。
 
-## 2026-12-09 · 将右栏标题缩短为「模版」 · 7e6c5ba
+## 2026-12-09 · 将右栏标题缩短为「模版」 · [7e6c5ba](https://github.com/BlankC6874/icon-kiln/commit/7e6c5bae213f50701aad2edb3ee8b4e235262953)
 
 ### 工作内容
 
@@ -1412,7 +1422,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在本次解压启动的应用中核对空画布与导入后的工作台，右栏均显示「模版」。
 
-## 2026-12-09 · 在空画布展示五种 macOS 系统原图 · b39f9c6
+## 2026-12-09 · 在空画布展示五种 macOS 系统原图 · [b39f9c6](https://github.com/BlankC6874/icon-kiln/commit/b39f9c64ef347b5357853c25e070d8fa28b5e254)
 
 ### 工作内容
 
@@ -1426,7 +1436,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 新项目默认选中系统文件夹。已有项目保留保存时的模板与图层，可用[旧版项目样本](Tests/fixtures/alpha-bands-v1.iconkiln)复核原图构图。
 
-## 2026-12-09 · 在模板浏览器中比较当前作品 · 2d5b519
+## 2026-12-09 · 在模板浏览器中比较当前作品 · [2d5b519](https://github.com/BlankC6874/icon-kiln/commit/2d5b519f564bbd7dd3c99a52b452a61c43440e1c)
 
 ### 工作内容
 
@@ -1440,7 +1450,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 原有四款模板保留各自的构图。未记录格式的旧项目打开时使用 PNG；使用新模板的项目需在新版继续编辑。
 
-## 2026-12-09 · 比较两个世代的 Liquid Glass 应用图标 · 2d5b519
+## 2026-12-09 · 比较两个世代的 Liquid Glass 应用图标 · [2d5b519](https://github.com/BlankC6874/icon-kiln/commit/2d5b519f564bbd7dd3c99a52b452a61c43440e1c)
 
 ### 工作内容
 
@@ -1450,7 +1460,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从解压的应用中查看全部六种组合，画布显示 ictool 27.0 (129)、对应世代与外观。关闭再开启 Apple 渲染，画布和模板卡同时更新标识。用后景和前景 SVG 编辑前景填色并导出两份 ZIP，运行 `bash Scripts/CheckLayeredExports.sh <验收目录>`，六张 Apple 渲染和 Xcode 编译通过。macOS 26 的 Finder 与 Dock 实机表现仍待验证。
 
-## 2026-12-09 · 增加 Finder 文件夹及文档、设备和照片模板 · 2d5b519
+## 2026-12-09 · 增加 Finder 文件夹及文档、设备和照片模板 · [2d5b519](https://github.com/BlankC6874/icon-kiln/commit/2d5b519f564bbd7dd3c99a52b452a61c43440e1c)
 
 ### 工作内容
 
@@ -1460,7 +1470,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 从打包应用导出三种 Finder 文件夹、两种文档、三种存储设备及照片堆栈。独立解码得到九份不同的 256 × 256 PNG，角点均透明。在 macOS 27.2.1 的 Finder 图标视图中核对三个测试文件夹上的实际徽标和封面。`node Scripts/CheckClassicExports.mjs <验收目录>` 核实 PNG 还原结果，以及 ICNS 和 iconset 中十个尺寸的名称、透明度与像素。
 
-## 2026-12-09 · 在 CI 检查双语 README 结构树 · 1456b4c
+## 2026-12-09 · 在 CI 检查双语 README 结构树 · [1456b4c](https://github.com/BlankC6874/icon-kiln/commit/1456b4c93bcbc136275a898e723145b2e26a96d0)
 
 ### 工作内容
 
@@ -1470,7 +1480,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 在 macOS 27.2.1 的干净检出中运行 `npm ci`、`npm test` 和 `npm run check:readme`。12 组测试通过，两版均覆盖 60 个跟踪文件及其父目录。在临时副本中暂存一个树中遗漏的文件，改错目录大小写、移除一行说明，并将英文树一处 `#` 从第 45 列移到第 46 列。检查返回非零状态，分别报告缺失路径和出错行。
 
-## 2026-12-08 · 对齐 README 结构树的资源说明 · 8a929d7
+## 2026-12-08 · 对齐 README 结构树的资源说明 · [8a929d7](https://github.com/BlankC6874/icon-kiln/commit/8a929d77e3fffc27e43deb60a8cc2258ba318a98)
 
 ### 工作内容
 
@@ -1480,7 +1490,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 逐行比对两版各 76 行的路径和说明文字。所有 `#` 均在第 45 列，与最长路径行相隔 6 个空格。`git diff --check` 通过。
 
-## 2026-12-08 · 在变更标题末尾标注实现提交 · 1880a18
+## 2026-12-08 · 在变更标题末尾标注实现提交 · [1880a18](https://github.com/BlankC6874/icon-kiln/commit/1880a18668c960949da5c469b7703d82f7b6e261)
 
 ### 工作内容
 
@@ -1494,7 +1504,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 标题新增后缀后，PR 描述和指向当前日志的章节书签应使用带提交 ID 的新锚点。链接到旧提交的历史条目仍使用该提交中的标题。
 
-## 2026-12-08 · 在 README 结构树逐项说明仓库资源 · 90c942b
+## 2026-12-08 · 在 README 结构树逐项说明仓库资源 · [90c942b](https://github.com/BlankC6874/icon-kiln/commit/90c942be211a2d54a6fff9f2aed4fb1fa9f84f60)
 
 ### 工作内容
 
@@ -1504,7 +1514,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 分别从两份 README 的树形缩进还原完整路径，与 `git ls-files` 和所有父目录逐项比对。每棵树均覆盖 57 个文件、18 个子目录及仓库根目录，每行都有资源说明。
 
-## 2026-12-08 · 简化 AppleIcon 示例工程目录 · 98b6061
+## 2026-12-08 · 简化 AppleIcon 示例工程目录 · [98b6061](https://github.com/BlankC6874/icon-kiln/commit/98b606162eae7e978a88dbf8f67ac66040de1cf0)
 
 ### 工作内容
 
@@ -1518,7 +1528,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 本地命令和书签中移除工程路径的 `probe/` 前缀，并使用 `Reference/`、`Samples/`、`CheckRenders.mjs`、`Generate.ts` 和 `Verify.sh`。原有验收目录可直接传给新的验证脚本。
 
-## 2026-12-08 · 实验目录改为 Experiments/AppleIcon · 1cb0f2f
+## 2026-12-08 · 实验目录改为 Experiments/AppleIcon · [1cb0f2f](https://github.com/BlankC6874/icon-kiln/commit/1cb0f2f6bbe4f6624406c25e620fabc491d84ad5)
 
 ### 工作内容
 
@@ -1532,7 +1542,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 本地命令或书签中的 `experiments/apple-icon/` 前缀改为 `Experiments/AppleIcon/` 即可。例如生成命令为 `node Experiments/AppleIcon/generate.ts`。
 
-## 2026-12-08 · Scripts 目录与文件采用 PascalCase · 1d7c516
+## 2026-12-08 · Scripts 目录与文件采用 PascalCase · [1d7c516](https://github.com/BlankC6874/icon-kiln/commit/1d7c5162485c14a9936280659bc43c0558694e60)
 
 ### 工作内容
 
@@ -1546,7 +1556,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 自行维护的命令、书签或自动化需要更新目录名与文件名，例如将 `bash scripts/package-macos.sh` 改为 `bash Scripts/PackageMacOS.sh`。历史验收记录中的命令保留当时的拼写。
 
-## 2026-12-08 · 顶栏玻璃按钮显示操作名称 · f7ae30e
+## 2026-12-08 · 顶栏玻璃按钮显示操作名称 · [f7ae30e](https://github.com/BlankC6874/icon-kiln/commit/f7ae30e37e522ccd7b33eacb02a82459469dd7bb)
 
 ### 工作内容
 
@@ -1556,7 +1566,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。运行 `node Experiments/AppleIcon/G
 
 Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通过 10 项测试，运行 `bash scripts/package-macos.sh` 后从 ZIP 解压启动。`vtool -show-build` 读得 SDK 27.2、最低系统 14.0。在 650 点宽窗口看见五个按钮及下方文字。点击「打开…」导入透明色块，撤销后画布为空，重做恢复图层。「批量导出…」打开队列，「保存项目…」写出项目。应用导出的 PNG 经[独立解码](Scripts/CheckNativePNG.mjs)核对为 128 × 128，Alpha 采样为 0、0、128、255。macOS 14 和 26 实机待验。
 
-## 2026-12-08 · 本地验收结果按发布版本归档 · f7ae30e
+## 2026-12-08 · 本地验收结果按发布版本归档 · [f7ae30e](https://github.com/BlankC6874/icon-kiln/commit/f7ae30e37e522ccd7b33eacb02a82459469dd7bb)
 
 ### 工作内容
 
@@ -1570,7 +1580,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 查找旧验收记录时，在原运行目录名前加 `test-results/test-results-1.0.0/`。重跑旧命令时相应替换输入路径。
 
-## 2026-12-08 · 准备首个 Apple Silicon 正式安装包 · afe7871
+## 2026-12-08 · 准备首个 Apple Silicon 正式安装包 · [afe7871](https://github.com/BlankC6874/icon-kiln/commit/afe78714a2d64f7d85f9a74b25e44d2bae7c6df0)
 
 ### 工作内容
 
@@ -1580,7 +1590,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。干净源码运行 `swift test` 通�
 
 macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测试和 4 项日志测试。独立解压核对架构、版本、签名、资源和许可证。在隔离安装位置实测 1.0.0 首装、回退到 0.3.0 测试版、再升级到 1.0.0，分别从应用打开同一 M2 项目并导出，三个 PNG 与历史留样逐字节一致。签名为 ad hoc，Gatekeeper 的 spctl 评估为 rejected。macOS 14 和 26 实机及其他机器上的首次放行待验。
 
-## 2026-12-08 · 批量导出与单项重试 · 001c494
+## 2026-12-08 · 批量导出与单项重试 · [001c494](https://github.com/BlankC6874/icon-kiln/commit/001c4940ed9f36f75391525e9093c7175c2165d5)
 
 ### 工作内容
 
@@ -1590,7 +1600,7 @@ macOS 27.2.1、Xcode 27.2、Apple Silicon。干净源码通过 10 项 Swift 测�
 
 Apple Silicon、macOS 27.2.1 的解压应用中，两个同名素材与一个坏文件得到 2/3 成功。原地修复重试后 3/3 完成，[独立解码](Scripts/CheckBatchExports.mjs)验证三张 256 px PNG 与前两项的像素稳定性。取消 19 项 ICNS 时保留 4 项成功。窄窗口中用快捷键选层、微调并保存，重开项目恢复图层。实际开启旁白走查结果列表并恢复原设置；已核对辅助功能树中的文件、错误和动作，未录制或核对语音内容。10 项原生测试通过。
 
-## 2026-12-08 · 导出可编辑分层应用图标 · df1c14a
+## 2026-12-08 · 导出可编辑分层应用图标 · [df1c14a](https://github.com/BlankC6874/icon-kiln/commit/df1c14a7ebd13f39234a7a20ae7d565d8753d34b)
 
 ### 工作内容
 
@@ -1604,7 +1614,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 已从窗口打开 M2 v1 项目，导出的 PNG 与 M2 留样逐字节相同。128 px 透明度基线为 0、0、128、255。macOS 26 实机待验。
 
-## 2026-12-08 · 增加原生工作台界面走查清单 · 4b17c4b
+## 2026-12-08 · 增加原生工作台界面走查清单 · [4b17c4b](https://github.com/BlankC6874/icon-kiln/commit/4b17c4b71c450caf74d3d6b29b26dd514ad5ef1c)
 
 ### 工作内容
 
@@ -1614,7 +1624,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 在本地检出中核对两版日志的章节链接和设计清单的上游出处，并运行 `git diff --check`。本次仅更新设计文档，应用交互留到对应界面改动时走查。
 
-## 2026-12-08 · 在原生工作台编辑图层并导出经典图标 · 81d3734
+## 2026-12-08 · 在原生工作台编辑图层并导出经典图标 · [81d3734](https://github.com/BlankC6874/icon-kiln/commit/81d373470806c3e86406e7b2a85e24f0a0796238)
 
 ### 工作内容
 
@@ -1630,7 +1640,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 旧 PNG 可在「原图」模板直接打开和导出。⌘S 继续导出成品，⇧⌘S 保存可编辑项目。测试包仅保存在本机，最低目标 macOS 14 实机仍待验。
 
-## 2026-12-08 · 固定中英文变更日志文件名 · c109f85
+## 2026-12-08 · 固定中英文变更日志文件名 · [c109f85](https://github.com/BlankC6874/icon-kiln/commit/c109f858722146141de1ba8f46814bbb3756048c)
 
 ### 工作内容
 
@@ -1640,7 +1650,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 核对 Git 中的文件名与文档相对链接的大小写。`npm test` 通过，覆盖了 PR 链接误用旧文件名的情况。
 
-## 2026-12-08 · 统一原生工程路径与本机测试包名称 · 1ea7f40
+## 2026-12-08 · 统一原生工程路径与本机测试包名称 · [1ea7f40](https://github.com/BlankC6874/icon-kiln/commit/1ea7f40691d904407d2a59bbc78b2a6ef44f8a0b)
 
 ### 工作内容
 
@@ -1656,7 +1666,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 打包命令相同，读取 ZIP 的脚本需使用新路径 `dist/macos/icon-kiln-macos-<arch>.zip`。先前生成的 M1 工程仍可用当前验证脚本复查。
 
-## 2026-12-08 · 提供英文文档并采用双语贡献规范 · d06faf4
+## 2026-12-08 · 提供英文文档并采用双语贡献规范 · [d06faf4](https://github.com/BlankC6874/icon-kiln/commit/d06faf4d5f7190dcd5e186e14517dd1bcd6addaa)
 
 ### 工作内容
 
@@ -1666,7 +1676,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 从 GitHub 读回双语简介，逐条对照两份日志的日期、章节和验收结果，检查文档相对链接和章节锚点。`npm test` 的四项规则测试及 `git diff --check` 通过。本次只更新文档及仓库简介。
 
-## 2026-12-08 · 更新仓库简介并清理本地网页产物 · bac90f9
+## 2026-12-08 · 更新仓库简介并清理本地网页产物 · [bac90f9](https://github.com/BlankC6874/icon-kiln/commit/bac90f99a7215386d211221426b77cfa0ea7564f)
 
 ### 工作内容
 
@@ -1677,7 +1687,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 通过 GitHub 读回简介及主题。`npm ls --all` 显示依赖与锁文件一致，`npm test` 的四项检查通过。
 - 清理时误删了本地原生测试产物，已用同一份源码的干净构建副本恢复 ZIP 和应用，签名校验通过。从解压后的应用重新导出样本，独立解码得到 128 × 128 像素，四处 Alpha 为 0、0、128、255。
 
-## 2026-12-08 · 清理旧网页部署配置 · 7253180
+## 2026-12-08 · 清理旧网页部署配置 · [7253180](https://github.com/BlankC6874/icon-kiln/commit/72531804ca6c6ea25134ae06ec6cdad3ca96de80)
 
 ### 工作内容
 
@@ -1687,7 +1697,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 用 `git ls-remote --heads origin` 和 GitHub API 确认旧部署分支已删除，仓库的环境和部署记录均为零。`gh workflow list --all` 仅列出 Changelog 和 macOS app。
 
-## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用 · 75da2d1
+## 2026-12-08 · 将 PNG 制作流程迁移到离线原生 Mac 应用 · [75da2d1](https://github.com/BlankC6874/icon-kiln/commit/75da2d1e418bf03e9a781254499476b1c56732cb)
 
 ### 工作内容
 
@@ -1702,7 +1712,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 原图可直接导入。旧 HTTP 会话和临时链接随 Web 路线退役；历史行为及复现命令保存在[迁移前的仓库版本](https://github.com/BlankC6874/icon-kiln/tree/db7827c9bc3e92b0c035c2f2840bde216d41b52e)。当前本机 ZIP 使用临时签名，正式分发验收留到 M5。
 
-## 2026-12-08 · 为网页预览配置 Render 免费容器部署 · c17eda1
+## 2026-12-08 · 为网页预览配置 Render 免费容器部署 · [c17eda1](https://github.com/BlankC6874/icon-kiln/commit/c17eda1e70c509d54e5b302f5b04471fdb27b84c)
 
 ### 工作内容
 
@@ -1716,7 +1726,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 当时的 Web 原型新增了只读 `/api/health`。随原生应用迁移，这套部署配置已退役。
 
-## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译 · 3b0c127
+## 2026-12-08 · 验证三组可编辑图标的生成、回读和编译 · [3b0c127](https://github.com/BlankC6874/icon-kiln/commit/3b0c127f5de5fac842bf848058b3087b4c0cda5a)
 
 ### 工作内容
 
@@ -1728,7 +1738,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 分层副本前景改色并保存、重开、编译成功。27 Default 交叠处由橙色变蓝，后层采样保持原值。已观察原始示例的 Finder 图标并启动应用。Dock 实际外观、macOS 26 实机和自定义外观覆盖待验。
 - 同机运行 `PLAYWRIGHT_CHANNEL=chrome npm test -- --output=test-results/m0-browser`，M0 网页回归 2/2 通过。文档相对文件链接均可解析，`git diff --check` 通过。
 
-## 2026-12-08 · 自动检查 PR 的变更日志 · 84217e5
+## 2026-12-08 · 自动检查 PR 的变更日志 · [84217e5](https://github.com/BlankC6874/icon-kiln/commit/84217e5932a8b6b00088bb5b5375a89f6435bba5)
 
 ### 工作内容
 
@@ -1739,7 +1749,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 - 在 macOS 上运行 `node --test scripts/check-changelog.test.mjs`，四组样例通过，覆盖正常条目、错误日期、非顶部新增、空章节、无效文件和指向旧版本的 PR 链接。
 - 在 [PR #2 的负例运行](https://github.com/BlankC6874/icon-kiln/actions/runs/48007637465)移除 PR 描述里的条目链接后，GitHub 将合并状态标为 BLOCKED，并在 changelog 第 3 行给出缺少的锚点。
 
-## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支 · 6c0abbc
+## 2026-12-08 · 发布 PNG 缩放基线并采用里程碑分支 · [6c0abbc](https://github.com/BlankC6874/icon-kiln/commit/6c0abbca6736d9fef320bec76ef5f99acd5fcd9b)
 
 ### 工作内容
 
@@ -1749,7 +1759,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 - 2026-12-08 的 [M0 浏览器验收](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md#复现浏览器验收)验证了 128 × 128 下载文件的透明通道、非法文件提示、跨会话隔离及删除后的链接失效。
 
-## 2026-12-08 · 明确贡献者如何记录和验收改动 · 6c0abbc
+## 2026-12-08 · 明确贡献者如何记录和验收改动 · [6c0abbc](https://github.com/BlankC6874/icon-kiln/commit/6c0abbca6736d9fef320bec76ef5f99acd5fcd9b)
 
 ### 工作内容
 

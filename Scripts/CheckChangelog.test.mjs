@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { check, prLinkResolver } from './CheckChangelog.mjs'
 
-const title = '2026-12-08 · 校验变更 · abcdef0'
+function resolveCommitUrl(id) {
+  if (['abcdef0', 'abcdef1', '0123456'].includes(id)) return 'https://github.com/owner/project/commit/' + id.padEnd(40, '0')
+}
+const link = id => '[' + id + '](' + resolveCommitUrl(id) + ')'
+const title = '2026-12-08 · 校验变更 · ' + link('abcdef0')
 const anchor = '2026-12-08--校验变更--abcdef0'
 const entry = `## ${title}
 
@@ -16,7 +20,7 @@ const entry = `## ${title}
 
 [guide]: ./README.md
 `
-const old = '## 2026-12-07 · 原条目 · 0123456\n'
+const old = '## 2026-12-07 · 原条目 · ' + link('0123456') + '\n'
 const header = '# 变更日志\n\n'
 const repo = { full_name: 'owner/project' }
 const pr = { head: { repo, sha: 'abcdef012', ref: 'codex/ci' }, base: { repo, sha: '012345678', ref: 'main' } }
@@ -25,8 +29,7 @@ function validate(current = entry + old, body = '[记录](' + url + ')', english
   const resolveAnchor = prLinkResolver(pr, ref => ref === pr.head.sha || ref === 'abcdef0' ? current : old)
   return check({
     base: header + base, current: header + current, english, body,
-    files: new Set(['README.md']), resolveAnchor,
-    isReachableCommit: id => ['abcdef0', '0123456'].includes(id)
+    files: new Set(['README.md']), resolveAnchor, resolveCommitUrl
   })
 }
 test('接受相对链接、中文锚点和已有记录的提交链接', () => {
@@ -53,13 +56,29 @@ test('工作内容需链接仓库内文件，PR 需链接包含本条记录的�
   }
 })
 
-test('补齐旧标题的提交 ID 不会把历史条目当作新增', () => {
-  assert.deepEqual(validate(entry + old, undefined, entry + old, old.replace(' · 0123456', '')), [])
+test('补齐旧标题的提交 ID 或链接不会把历史条目当作新增', () => {
+  for (const base of [old.replace(' · ' + link('0123456'), ''), old.replace(link('0123456'), '0123456')]) {
+    assert.deepEqual(validate(entry + old, undefined, entry + old, base), [])
+  }
+})
+test('双语标题末尾的 ID 必须链接到本仓库的完整提交，保留原锚点', () => {
+  const target = resolveCommitUrl('abcdef0')
+  const current = entry + old
+  for (const broken of [
+    entry.replace(link('abcdef0'), 'abcdef0'),
+    entry.replace(title, '[2026-12-08 · 校验变更 · abcdef0](' + target + ')'),
+    entry.replace(target, target.replace('owner/project', 'other/project')),
+    entry.replace(target, 'https://github.com/owner/project/commit/abcdef0'),
+    entry.replace(target, target.slice(0, -1) + '1')
+  ]) {
+    assert.deepEqual(validate(broken + old, undefined, current).map(e => e.file), ['CHANGELOG.md'])
+    assert.deepEqual(validate(current, undefined, broken + old).map(e => e.file), ['CHANGELOG_en.md'])
+  }
 })
 test('要求中英文标题包含同一日期和可追溯的提交 ID', () => {
   const translation = (entry + old).replace('校验变更', 'Check changes')
   assert.deepEqual(validate(entry + old, undefined, translation), [])
-  for (const english of [translation.replace(' · abcdef0', ''), translation.replace('abcdef0', '0123456'),
+  for (const english of [translation.replace(' · ' + link('abcdef0'), ''), translation.replace(link('abcdef0'), link('0123456')),
     translation.replace('12-08', '12-07'), translation.replace(old, '')]) {
     assert.ok(validate(entry + old, undefined, english).some(e => e.file === 'CHANGELOG_en.md'))
   }
@@ -67,7 +86,7 @@ test('要求中英文标题包含同一日期和可追溯的提交 ID', () => {
 })
 
 test('追加条目时先保留旧链接并补新链接，编辑描述和推送提交都能通过', () => {
-  const next = entry.replace('校验变更', '更新预览').replace('abcdef0', 'abcdef1')
+  const next = entry.replace('校验变更', '更新预览').replace(link('abcdef0'), link('abcdef1'))
   const previous = entry + old
   const updated = next + previous
   const original = '[旧条目](' + url.replace('codex/ci', 'abcdef0') + ')'
@@ -77,7 +96,7 @@ test('追加条目时先保留旧链接并补新链接，编辑描述和推送�
     return check({
       base: old, current: doc, english: doc, files: new Set(['README.md']), body,
       resolveAnchor: prLinkResolver(pr, ref => ref === pr.head.sha ? doc : previous),
-      isReachableCommit: () => true
+      resolveCommitUrl
     })
   }
   assert.deepEqual(verify(previous, original), [])
@@ -97,7 +116,7 @@ test('推送前按英文标题和文件名核对英文链接', () => {
       base: old, current, english, files: new Set(['README.md']), body: '[中文](' + url + ') ' + link,
       resolveAnchor: prLinkResolver(pr, () => current),
       resolveEnglishAnchor: prLinkResolver(pr, () => english, 'CHANGELOG_en.md'),
-      isReachableCommit: () => true
+      resolveCommitUrl
     })
   }
   assert.deepEqual(verify('[English](' + target + ')'), [])

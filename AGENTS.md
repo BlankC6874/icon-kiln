@@ -58,13 +58,13 @@
 
 ### Changelog 条目验收
 
-先提交实现，再用 `git rev-parse --short=7 <实现提交>` 取得至少七位的唯一小写前缀。在同一 PR 的后续提交中同步两份日志。每项独立改动一条，置顶，日期、顺序、实现 ID 一致。二级标题为「YYYY-MM-DD · 具体变化 · 提交 ID」。按以下顺序使用对应语言的三级标题。
+先提交实现，再用 `git rev-parse --short=7 <实现提交>` 取得至少七位的唯一小写前缀，用 `git rev-parse <实现提交>` 取得完整 SHA。在同一 PR 的后续提交中同步两份日志。每项独立改动一条，置顶，日期、顺序、实现 ID 一致。二级标题写作 `## YYYY-MM-DD · 具体变化 · [短 ID](https://github.com/BlankC6874/icon-kiln/commit/完整SHA)`，仅给提交 ID 加链接。按以下顺序使用对应语言的三级标题。
 
 1. **工作内容 / Changes**。写明用户操作或开发流程的变化，用仓库相对链接指向实现、文档和新增的专题。
 2. **验证 / Verification**。记录环境、命令或操作、可判断成败的结果和本次待验项。历史证据附日期与出处。
 3. **兼容与迁移 / Compatibility and migration**。影响已有用户或部署时加入，说明项目包、API、配置默认值或导出格式的变化及所需操作。
 
-用 `node --test Scripts/CheckChangelog.test.mjs` 复跑规则样例。PR 更新或描述变更会触发[日志检查](.github/workflows/changelog.yml)。它核对双语标题日期、ID 和提交可达性，正文结构、相对路径与 PR 锚点只自动检查中文。两版内容和链接均须审阅。
+用 `node --test Scripts/CheckChangelog.test.mjs` 复跑规则样例。PR 更新或描述变更会触发[日志检查](.github/workflows/changelog.yml)。它核对双语标题日期、ID、提交可达性和对应的 GitHub 提交链接，正文结构、相对路径与 PR 锚点只自动检查中文。两版内容和链接均须审阅。
 
 **新建 PR** 时，首版描述就要逐条链接两份日志。**更新已有 PR** 时，编辑描述和推送提交会分别检查各自触发时的描述。先补链接，再推送，草稿 PR 也一样。
 

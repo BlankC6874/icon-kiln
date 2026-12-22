@@ -18,6 +18,13 @@ function visibleText(tokens) {
     .map(t => t.content).join('').trim()
 }
 
+function commitLink(tokens) {
+  const [open, label, close] = tokens.slice(-3)
+  if (open?.type === 'link_open' && ['text', 'code_inline'].includes(label?.type) && close?.type === 'link_close') {
+    return { id: label.content, href: open.attrGet('href') }
+  }
+}
+
 function entries(text) {
   const blocks = parse(text)
   const slugger = new GitHubSlugger()
@@ -26,10 +33,11 @@ function entries(text) {
   let section
   for (const [i, block] of blocks.entries()) {
     if (block.level === 0 && block.type === 'heading_open') {
-      const title = visibleText(blocks[i + 1].children)
+      const tokens = blocks[i + 1].children
+      const title = visibleText(tokens)
       const anchor = slugger.slug(title)
       if (block.tag === 'h2') {
-        entry = { title, anchor, line: block.map[0] + 1, sections: [] }
+        entry = { title, anchor, commit: commitLink(tokens), line: block.map[0] + 1, sections: [] }
         result.push(entry)
         section = undefined
       } else if (block.tag === 'h3' && entry) {
@@ -59,7 +67,7 @@ function headingRef(title) {
   if (Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === date) return { date, id }
 }
 
-export function check({ base, current, english, files, body, resolveAnchor, resolveEnglishAnchor, isReachableCommit }) {
+export function check({ base, current, english, files, body, resolveAnchor, resolveEnglishAnchor, resolveCommitUrl }) {
   const errors = []
   const report = (line, message, file = 'CHANGELOG.md') => errors.push({ file, line, message })
   const old = new Set(entries(base).map(e => e.title))
@@ -67,21 +75,28 @@ export function check({ base, current, english, files, body, resolveAnchor, reso
   const translations = entries(english)
   const englishFile = 'CHANGELOG_en.md'
   if (translations.length !== all.length) report(1, '两版变更日志的条目数量应一致。', englishFile)
-  const reachable = new Map()
+  const commitUrls = new Map()
+  function checkCommit(entry, id, file) {
+    if (!commitUrls.has(id)) commitUrls.set(id, resolveCommitUrl(id))
+    const url = commitUrls.get(id)
+    if (!url) report(entry.line, '提交 ID 未能唯一定位到本分支历史中的提交：' + id, file)
+    else if (entry.commit?.id !== id || entry.commit.href !== url) {
+      report(entry.line, '请将标题末尾的提交 ID 链接到 ' + url, file)
+    }
+  }
   for (const [i, entry] of all.entries()) {
     const ref = headingRef(entry.title)
     if (!ref) {
       report(entry.line, '标题应为 YYYY-MM-DD · 具体变化 · 提交 ID，日期须有效。')
       continue
     }
-    if (!reachable.has(ref.id)) reachable.set(ref.id, isReachableCommit(ref.id))
-    if (!reachable.get(ref.id)) report(entry.line, '提交 ID 未能唯一定位到本分支历史中的提交：' + ref.id)
+    checkCommit(entry, ref.id)
     const translation = translations[i]
     if (translation) {
       const other = headingRef(translation.title)
       if (!other || other.date !== ref.date || other.id !== ref.id) {
         report(translation.line, '英文标题须包含具体变化，并与对应中文条目使用相同的日期和提交 ID。', englishFile)
-      }
+      } else checkCommit(translation, other.id, englishFile)
     }
   }
 
@@ -163,13 +178,13 @@ function checkRevision(pr, preflight = false) {
     base: git('show', pr.base.sha + ':' + basePath),
     current: read('CHANGELOG.md'),
     english: read('CHANGELOG_en.md'),
-    isReachableCommit: id => {
+    resolveCommitUrl: id => {
       try {
         const sha = git('rev-parse', '--verify', id + '^{commit}').trim()
-        if (!sha.startsWith(id)) return false
+        if (!sha.startsWith(id)) return
         git('merge-base', '--is-ancestor', sha, pr.head.sha)
-        return true
-      } catch { return false }
+        return 'https://github.com/' + pr.base.repo.full_name + '/commit/' + sha
+      } catch { return undefined }
     },
     files: new Set(files.split('\0').filter(Boolean)),
     body: pr.body ?? '',
