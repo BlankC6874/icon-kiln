@@ -333,7 +333,7 @@ enum Artwork {
 extension IconProject {
   // All formats use this canvas. Coordinates are normalized; positive y in the editor is down.
   public func render(
-    edge: Int, layeredPreview: Bool = false,
+    edge: Int, pointSize: Int? = nil, layeredPreview: Bool = false,
     cropAvailability: ((UUID, Bool) -> Void)? = nil,
     layerFrame: ((CGRect) -> Void)? = nil
   ) throws -> Data {
@@ -349,7 +349,7 @@ extension IconProject {
         ctx.fill(frame)
       }
     } else {
-      frame = try drawTemplate(in: ctx)
+      frame = try drawTemplate(in: ctx, pointSize: pointSize ?? edge)
     }
     let area = frame.insetBy(dx: frame.width * padding, dy: frame.height * padding)
     layerFrame?(area)
@@ -416,7 +416,7 @@ extension IconProject {
     return try Artwork.png(image)
   }
 
-  private func drawTemplate(in ctx: CGContext) throws -> CGRect {
+  private func drawTemplate(in ctx: CGContext, pointSize: Int) throws -> CGRect {
     let canvas = CGRect(x: 0, y: 0, width: 1024, height: 1024)
     ctx.setFillColor(background.cg)
     func rounded(_ rect: CGRect, _ radius: CGFloat) {
@@ -452,6 +452,8 @@ extension IconProject {
       return storageDevice(in: ctx)
     case .photoStack:
       return photoStack(in: ctx)
+    case .adaptiveDocument:
+      return try adaptiveDocument(in: ctx, pointSize: pointSize)
     case .document, .documentCover:
       polygon([
         .init(x: 176, y: 56), .init(x: 848, y: 56), .init(x: 848, y: 738),

@@ -736,9 +736,17 @@ final class EditorSessionTests: XCTestCase {
     let files = ["icon_16x16", "icon_32x32", "icon_32x32@2x", "icon_128x128", "icon_256x256"]
     for template in TemplateFamily.allCases.flatMap(\.styles) {
       project.template = template
-      project.exportFormat = template == .application ? .composer : .png
+      project.exportFormat = template == .application ? .composer : .iconset
       let preview = try await MultiSizePreview.render(project, apple: master)
-      XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+      let names: [String]
+      if template == .adaptiveDocument {
+        XCTAssertEqual(preview.map(\.edge), [16, 32, 32, 64, 128, 256, 256, 512, 512, 1024])
+        XCTAssertEqual(Set(preview.map(\.caption)).count, 10)
+        names = [16, 32, 128, 256, 512].flatMap { ["icon_\($0)x\($0)", "icon_\($0)x\($0)@2x"] }
+      } else {
+        XCTAssertEqual(preview.map(\.edge), [16, 32, 64, 128, 256])
+        names = files
+      }
 
       let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -751,11 +759,47 @@ final class EditorSessionTests: XCTestCase {
       try unzip.run()
       unzip.waitUntilExit()
       XCTAssertEqual(unzip.terminationStatus, 0)
-      for (tile, file) in zip(preview, files) {
+      for (tile, file) in zip(preview, names) {
         let member = directory.appendingPathComponent("Icon.iconset/" + file + ".png")
         XCTAssertEqual(tile.png, try Data(contentsOf: member), "\(template) / \(tile.edge) px")
       }
     }
+  }
+
+  @MainActor
+  func testAdaptiveDocumentLabelHistoryFormatsAndClipboard() async throws {
+    let session = EditorSession()
+    session.selectTemplate(.systemDocument)
+    session.selectTemplate(.adaptiveDocument)
+    XCTAssertEqual(session.format, .icns)
+    session.edit { $0.layers = [IconLayer(name: "K", content: .text("K"))] }
+    session.setDocumentExtension(".tar.gz")
+    XCTAssertEqual(session.project.documentExtension, "TAR.GZ")
+    session.undo()
+    XCTAssertEqual(session.project.documentExtension, "")
+    session.redo()
+    let icons = try await MultiSizePreview.render(session.project, apple: nil)
+    XCTAssertEqual(icons.count, 10)
+    XCTAssertEqual(icons[3].caption, "32 pt @2×")
+
+    session.format = .png
+    session.selectTemplate(.systemDocument)
+    session.selectTemplate(.adaptiveDocument)
+    XCTAssertEqual(session.format, .png)
+    XCTAssertEqual(session.project.documentExtension, "TAR.GZ")
+    session.edit { $0.size = 64 }
+    try await waitForPreview(session)
+    let pngs = try await MultiSizePreview.render(session.project, apple: nil)
+    XCTAssertEqual(pngs.map(\.edge), PNGIcon.sizes)
+    XCTAssertEqual(pngs.first?.png, session.preview)
+    XCTAssertNotEqual(icons[3].png, session.preview)
+
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    session.copyIcon(revision: session.revision, applePreview: nil, to: board)
+    try await waitForFileOperation(session)
+    XCTAssertEqual(board.data(forType: .png), icons.last?.png)
+    XCTAssertEqual(session.status, localized("adaptive.copied"))
   }
 
   func testSizePreviewsNeedAnAppleRenderEvenForLayeredFormats() async throws {

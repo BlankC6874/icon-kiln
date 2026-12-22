@@ -403,3 +403,24 @@
 "Numbers match the layer list from top to bottom. Retries keep the original choice." = "序号对应图层列表从上到下的位置。重试仍替换本批原先选中的图层。";
 "Choose a visible, unlocked image layer." = "请选择可见且未锁定的图片层。";
 "Unlock a visible image layer before choosing inputs." = "请先解锁一个可见图片层，再选择素材。";
+
+"Adaptive Document" = "自适应文档";
+"Extension" = "扩展名";
+"adaptive.placeholder" = "可选，如 PDF";
+"adaptive.extensionHint" = "最多 12 个字符，自动去掉开头的点，字母转为大写。留空可隐藏文字。";
+"adaptive.layout" = "小图放大图案，隐藏扩展名。扩展名只用于显示，不会关联文件。";
+"adaptive.icns" = "ICNS 内含 10 张静态图，应用可能只取一张。用「拷贝图标」粘贴到 Finder 只会得到大图版式。";
+"adaptive.iconset" = "解压可得到 10 张静态 PNG。使用单张图片或「拷贝图标」时，版式不会随尺寸改变。";
+"adaptive.png" = "PNG 和「拷贝图标」各只保留一张图。需要多尺寸版式时，请选 ICNS。";
+"adaptive.copied" = "已拷贝单张 1024 px 图像。粘贴到 Finder 后，缩小时仍会使用大图版式。";
+"adaptive.learnMore" = "与 macOS 原生合成有何区别？";
+"help.adaptive.system" = "应用向 macOS 声明文件类型后，系统可以用应用图标和文件扩展名合成文稿图标。例如，Finder 中的 .iconkiln 项目就使用这种方式。手动导出时，Icon Kiln 会预先画好各个尺寸。导出不会为所有同类文件设置图标，也不会改变双击时打开文件的应用。";
+"adaptive.setUp" = "让小图更容易辨认";
+"help.adaptive.layout" = "导入图案，选择「文档」→「样式」→「自适应文档」。输入 .pdf 会显示 PDF，留空可省略文字。选择 ICNS，再切到「多尺寸」预览。16 和 32 点的图标会放大图案、隐藏扩展名，右上角可藏在折角下。较大尺寸为文字留出空间。";
+"adaptive.sizes" = "保留多尺寸版式";
+"help.adaptive.formats" = "ICNS 将 5 种尺寸的 1× 和 2× 图像装在一个文件里。iconset ZIP 解压后可逐张使用这 10 张 PNG。接收应用决定选哪一张，也可能只取一张再缩放，导致小图文字模糊。32 点的 2× 图标和单独导出的 64 px PNG 虽然像素相同，前者采用小图版式，后者采用大图版式。";
+"adaptive.paste" = "粘贴到 Finder 后会怎样？";
+"help.adaptive.finder" = "「拷贝图标」只拷贝一张 1024 px 大图。从「预览」拷贝单张图片也会丢失其他尺寸。在 Finder 的「显示简介」（⌘I）中粘贴只修改所选项目，缩小时文字可能依然可见。要恢复默认图标，选中简介左上角的小图标，按 Delete。";
+"adaptive.update" = "修改后需要重新导出吗？";
+"help.adaptive.update" = "手动导出的图案和文字已经固定。更改文件扩展名、更换应用图标或切换系统外观后，Icon Kiln 不会自动重绘已有成品。请保存项目，修改后重新导出并替换旧图标。";
+"adaptive.preview" = "按点数和倍率预览 10 张图像。实际显示由接收应用决定。";

@@ -16,12 +16,28 @@ struct MultiSizePreview: View {
   struct Tile: Sendable {
     let edge: Int
     let png: Data
+    var points: Int?
+
+    var caption: String {
+      if let points { return "\(points) pt @\(edge / points)×" }
+      return "\(edge) px"
+    }
+  }
+
+  private nonisolated static func showsRepresentations(_ project: IconProject) -> Bool {
+    project.template == .adaptiveDocument && (project.exportFormat == .icns || project.exportFormat == .iconset)
   }
 
   // Like ClassicExport, render each size directly. A reduced screenshot of
   // the canvas loses fine details and rounds the Apple icon margins twice.
   nonisolated static func render(_ project: IconProject, apple: AppleIconPreview?) async throws -> [Tile] {
-    try [16, 32, 64, 128, 256].map { edge in
+    if showsRepresentations(project) {
+      return try ClassicExport.renderRepresentations(project: project).map { item in
+        Tile(edge: item.points * item.scale, png: item.png, points: item.points)
+      }
+    }
+    let edges = project.template == .adaptiveDocument ? PNGIcon.sizes : [16, 32, 64, 128, 256]
+    return try edges.map { edge in
       try Task.checkCancellation()
       if project.template == .application {
         guard let apple else { throw PNGError.renderFailed }
@@ -59,8 +75,10 @@ struct MultiSizePreview: View {
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      Text(localized("Preview only. Export settings stay the same."))
-        .font(.caption).foregroundStyle(.secondary)
+      Text(Self.showsRepresentations(project)
+        ? localized("adaptive.preview")
+        : localized("Preview only. Export settings stay the same."))
+        .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
     .task(id: waiting ? nil : revision) {
       guard !waiting else { return }
@@ -83,7 +101,7 @@ struct MultiSizePreview: View {
         VStack(spacing: 16) {
           ForEach(rows.indices, id: \.self) { index in
             HStack(alignment: .bottom, spacing: 12) {
-              ForEach(rows[index], id: \.edge) { tile in
+              ForEach(rows[index], id: \.caption) { tile in
                 sample(tile)
               }
             }
@@ -102,7 +120,7 @@ struct MultiSizePreview: View {
     var rows: [[Tile]] = []
     var used: CGFloat = 0
     for tile in tiles {
-      let cell = max(side(tile) + 16, 60)
+      let cell = max(side(tile) + 16, tile.points == nil ? 60 : 82)
       if rows.isEmpty || used + cell > width {
         rows.append([])
         used = 0
@@ -126,11 +144,11 @@ struct MultiSizePreview: View {
           .background { Checkerboard() }
           .overlay(Rectangle().strokeBorder(.separator))
       }
-      Text("\(tile.edge) px").font(.caption.monospacedDigit())
+      Text(tile.caption).font(.caption.monospacedDigit())
     }
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isImage)
-    .accessibilityLabel(iconPreviewLabel((description + ["\(tile.edge) px"]).joined(separator: " · ")))
+    .accessibilityLabel(iconPreviewLabel((description + [tile.caption]).joined(separator: " · ")))
   }
 }
 

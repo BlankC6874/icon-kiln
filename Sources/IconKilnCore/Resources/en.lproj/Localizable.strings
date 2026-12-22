@@ -403,3 +403,24 @@
 "Numbers match the layer list from top to bottom. Retries keep the original choice." = "Numbers match the layer list from top to bottom. Retries keep the original choice.";
 "Choose a visible, unlocked image layer." = "Choose a visible, unlocked image layer.";
 "Unlock a visible image layer before choosing inputs." = "Unlock a visible image layer before choosing inputs.";
+
+"Adaptive Document" = "Adaptive Document";
+"Extension" = "Extension";
+"adaptive.placeholder" = "Optional, e.g. PDF";
+"adaptive.extensionHint" = "Up to 12 characters. The leading dot is removed and letters are capitalized. Leave blank to hide the label.";
+"adaptive.layout" = "Small icons enlarge the artwork and hide the label. The extension is visual only and does not register a file type.";
+"adaptive.icns" = "ICNS stores 10 fixed images. Some apps use only one. Copy Icon pastes just the large layout into Finder.";
+"adaptive.iconset" = "Unzip to get 10 fixed PNGs. Using a single PNG or Copy Icon keeps one layout at every size.";
+"adaptive.png" = "PNG and Copy Icon each keep one image. Choose ICNS to include the small and large layouts.";
+"adaptive.copied" = "Copied one 1024 px image. Finder will scale down the large layout.";
+"adaptive.learnMore" = "How does this differ from macOS?";
+"help.adaptive.system" = "When an app declares a file type, macOS can combine the app icon and filename extension into a document icon. This is how Finder displays .iconkiln projects. Icon Kiln draws manual exports in advance. Exporting doesn’t assign an icon to every file of a type or change which app opens it.";
+"adaptive.setUp" = "Make small icons easier to recognize";
+"help.adaptive.layout" = "Import artwork and choose Document → Style → Adaptive Document. Enter .pdf to show PDF or leave the field blank. Choose ICNS and switch to Multiple Sizes. At 16 and 32 points, the artwork grows, the label disappears and the fold can cover the top right. Larger icons leave space for the label.";
+"adaptive.sizes" = "Keep the different layouts";
+"help.adaptive.formats" = "ICNS packs 1× and 2× images for five sizes into one file. Unzip an iconset ZIP to access all 10 PNGs. The receiving app chooses an image and may scale a single one, making small text blurry. A 32 pt icon at 2× and a standalone 64 px PNG have the same pixel dimensions, but only the former uses the small layout.";
+"adaptive.paste" = "What happens when I paste in Finder?";
+"help.adaptive.finder" = "Copy Icon puts a single 1024 px image on the clipboard. Copying one image from Preview also loses the other sizes. Pasting into Finder’s Get Info (⌘I) changes only the selected item. The label may remain visible at small sizes. To restore the default icon, select the small icon at the top left of Get Info and press Delete.";
+"adaptive.update" = "When do I need to export again?";
+"help.adaptive.update" = "The artwork and label are fixed. Changing the filename extension, app icon or system appearance won’t redraw an exported design. Save your project so you can edit it, export again and replace the old icon.";
+"adaptive.preview" = "These 10 images are labeled by point size and scale. The receiving app chooses which to show.";

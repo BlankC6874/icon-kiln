@@ -2,7 +2,7 @@ import Foundation
 import IconKilnCore
 
 enum HelpTopic: String, CaseIterable, Identifiable {
-  case start, artwork, layers, formats, application, batch, finder
+  case start, artwork, layers, formats, adaptiveDocument, application, batch, finder
 
   var id: Self { self }
 
@@ -28,9 +28,19 @@ enum HelpTopic: String, CaseIterable, Identifiable {
     case .artwork: return localized("Choose Artwork to Import")
     case .layers: return localized("Arrange and Crop Layers")
     case .formats: return localized("Choose a Format and Size")
+    case .adaptiveDocument: return localized("Adaptive Document")
     case .application: return localized("Make a Layered App Icon")
     case .batch: return localized("Batch Export with One Template")
     case .finder: return localized("Change an Icon in Finder")
+    }
+  }
+
+  static func documentExportNote(_ format: ExportFormat) -> String {
+    switch format {
+    case .icns: return localized("adaptive.icns")
+    case .iconset: return localized("adaptive.iconset")
+    case .png: return localized("adaptive.png")
+    case .composer, .materials: return ""
     }
   }
 
@@ -81,6 +91,14 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("One Mac icon with several sizes"), localized("help.formats.icns")),
         (localized("A folder of images at standard sizes"), localized("help.formats.iconset")),
         (localized("A design you can edit again"), localized("help.formats.editable")),
+      ]
+    case .adaptiveDocument:
+      return [
+        (localized("adaptive.learnMore"), localized("help.adaptive.system")),
+        (localized("adaptive.setUp"), localized("help.adaptive.layout")),
+        (localized("adaptive.sizes"), localized("help.adaptive.formats")),
+        (localized("adaptive.paste"), localized("help.adaptive.finder")),
+        (localized("adaptive.update"), localized("help.adaptive.update")),
       ]
     case .application:
       return [

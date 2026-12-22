@@ -112,13 +112,19 @@ final class EditorSession: ObservableObject {
   func selectTemplate(_ template: IconTemplate) {
     edit { state in
       state.template = template
-      if template == .application && state.exportFormat == nil {
+      if template == .adaptiveDocument && state.exportFormat == nil {
+        state.exportFormat = .icns
+      } else if template == .application && state.exportFormat == nil {
         state.exportFormat = .composer
       } else if !state.availableFormats.contains(format) {
         state.exportFormat = classicFormat
       }
     }
   }
+  func setDocumentExtension(_ value: String) {
+    edit { $0.documentExtension = value }
+  }
+
   @Published private(set) var revision = 0
   private typealias HistoryEntry = (project: IconProject, selected: UUID?)
   private var previous: [HistoryEntry] = []
@@ -664,7 +670,9 @@ final class EditorSession: ObservableObject {
         guard board.writeObjects([item]) else {
           throw EditorError.message(localized("Could not copy the icon. Try again."))
         }
-        status = localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
+        status = snapshot.template == .adaptiveDocument
+          ? localized("adaptive.copied")
+          : localized("Copied. In Finder, press ⌘I, click the icon, then ⌘V.")
       } catch {
         if revision == expected { status = error.localizedDescription }
       }
@@ -676,6 +684,9 @@ final class EditorSession: ObservableObject {
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
     panel.nameFieldStringValue = exportNames.export(format)
+    if project.template == .adaptiveDocument {
+      panel.message = HelpTopic.documentExportNote(format)
+    }
     guard panel.runModal() == .OK, let url = panel.url else { return }
     export(to: url, revision: expected, applePreview: applePreview)
   }

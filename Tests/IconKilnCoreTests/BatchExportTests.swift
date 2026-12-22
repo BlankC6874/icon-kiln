@@ -142,6 +142,37 @@ final class BatchExportTests: XCTestCase {
     }
   }
 
+  func testBatchPreservesAdaptiveDocumentLabelAndRetinaLayout() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")
+    var template = IconProject()
+    template.template = .adaptiveDocument
+    template.documentExtension = "STL"
+    template.size = 64
+    var expected = template
+    expected.layers = [try IconLayer.importing(fixture)]
+    let standalone = try expected.render(edge: 64)
+    let retina = try expected.render(edge: 64, pointSize: 32)
+    XCTAssertNotEqual(standalone, retina)
+    for format in [ExportFormat.png, .icns] {
+      let files = try BatchFiles()
+      let input = try BatchInput.plan([fixture], format: format)[0]
+      let result = try await input.writeWithPreview(template: template, format: format, to: files)
+      XCTAssertNotNil(result.thumbnail)
+      let output = try Data(contentsOf: files.directory.appendingPathComponent(input.filename))
+      let preview = try files.preview(for: input, format: format)
+      if format == .png {
+        XCTAssertEqual(output, standalone)
+        XCTAssertEqual(preview, standalone)
+      } else {
+        // ICNS stores the 32 pt @2x and 512 pt @2x PNGs verbatim.
+        XCTAssertNotNil(output.range(of: retina))
+        XCTAssertEqual(preview, try expected.render(edge: 1024))
+        XCTAssertEqual(output.suffix(preview.count), preview)
+      }
+    }
+  }
+
   func testPreviewCacheFailureCannotInvalidatePublishedOutput() async throws {
     let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().appendingPathComponent("fixtures/alpha-bands.png")

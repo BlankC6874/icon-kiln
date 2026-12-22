@@ -55,6 +55,10 @@ struct BatchView: View {
       Text(localized("Each file creates one icon. The other layers stay in place. Choose up to 32 files per batch, with a total output limit of 256 MiB."))
         .font(.callout).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
+      if batch.template.template == .adaptiveDocument {
+        Text(HelpTopic.documentExportNote(batch.format))
+          .font(.callout).fixedSize(horizontal: false, vertical: true)
+      }
       List(batch.rows) { row in
         HStack(spacing: 10) {
           if row.state == .success {
@@ -78,7 +82,7 @@ struct BatchView: View {
         }
       }
       HStack {
-        FinderIconHelp()
+        FinderIconHelp(adaptive: batch.template.template == .adaptiveDocument)
         Text(batch.message).font(.callout).lineLimit(3).truncationMode(.middle).help(batch.message)
         if let url = batch.exportedURL, !batch.saving {
           RevealExportButton(url: url, unavailable: batch.exportUnavailable)

@@ -18,7 +18,9 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.5 (build 8). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Source builds use format v5 when any layer is locked. Older projects open with all layers unlocked. To use a project in 1.0.5, unlock all layers and save a copy. Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
+**Project compatibility.** Version 1.0.6 build 11 saves v6 projects when Adaptive Document is selected or its extension label is still present. To share with an earlier build, clear the extension in Adaptive Document, switch to Plain Document and follow the steps below before saving a copy.
+
+Projects with locked layers use v5. Older projects open with all layers unlocked. To use a project in 1.0.5, unlock all layers and save a copy. Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -65,7 +67,17 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Preview PNGs at actual size.** In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large icon. Dragging still moves the selected layer. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window. Icon Kiln applies the change immediately and remembers it. App Icon, Multiple Sizes, other formats and exported files are unaffected.
 
-**Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. Both preview modes use a checkerboard to show transparent areas in every template. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view and zoom affect only the preview and are never saved in the project.
+**Inspect small icons.** After importing artwork, choose **Multiple Sizes** under **Preview Mode** above the canvas to compare the 16, 32, 64, 128 and 256 px static images. Adaptive Document shows all ten icon images or the five available PNG sizes, depending on the selected format. Both preview modes use a checkerboard to show transparent areas in every template. At 1× each image pixel maps to one display pixel. Zoom to 2× or 4× to inspect edges. Choose **Single Size** to drag layers on the canvas. The view and zoom affect only the preview and are never saved in the project.
+
+### Export an Adaptive Document icon (1.0.6 test build)
+
+Import artwork or a Mac app. Choose **Document → Style → Adaptive Document**. Leave **Extension** blank or enter up to 12 characters. For example, `.pdf` displays as `PDF`. The style defaults to ICNS if you haven't selected a format. Choose **Multiple Sizes** to inspect each image.
+
+- **Keep both layouts.** ICNS packs ten images into one file. Unzip an iconset ZIP to access the same ten PNGs. At 16 and 32 points the artwork grows under the fold and the label disappears. The 128, 256 and 512 point images leave room for the label. Each size has 1× and 2× versions. The receiving app chooses which to use and may scale one image to all sizes.
+- **Change one file.** PNG exports only the selected pixel size. **Copy Icon** copies one 1024 px image. [Pasting in Finder](https://support.apple.com/guide/mac-help/mchlp2313/mac) affects only the selected item. Text may remain visible or look blurry when scaled down. A standalone 64 px PNG uses the large layout. A 32 pt ICNS image at 2× has the same pixel count but uses the small layout.
+- **Compare with native document icons.** [macOS can combine an app icon with a filename extension](https://developer.apple.com/design/human-interface-guidelines/icons#Document-icons), as it does for Icon Kiln’s own `.iconkiln` projects. A manual export fixes the artwork and label in place. It doesn’t register a file type, change the default app or replace icons for every file of that type. Renaming a file, replacing the app icon or changing system appearance won't redraw the design. Save the project, edit it and export again to replace an old icon.
+
+The editor, save panel and batch window explain the selected format's limitations. Click **How does this differ from macOS?** for offline help.
 
 ### Saving projects and using icons
 
@@ -113,7 +125,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 
 ## Build from source
 
-This branch builds **1.0.6 for testing (build 10)**. Check the running version in **Settings… → Updates**. It includes Finder project support, layer locking, presets, recent projects, suggested filenames and Show in Finder after export. The download link at the top still points to the 1.0.5 release.
+This branch builds **1.0.6 for testing (build 11)**. Check the running version in **Settings… → Updates**. It includes Finder project support, layer locking, presets, recent projects, suggested filenames, Show in Finder after export and the Adaptive Document style. The download link at the top still points to the 1.0.5 release.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
@@ -259,6 +271,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       │   └── zh-Hans.lproj/              # Simplified Chinese resources
 │       │       └── Localizable.strings     # Simplified Chinese interface and status messages
 │       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
+│       ├── AdaptiveDocument.swift          # Draws the paper, fold, artwork frame and label by point size
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
 │       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
 │       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
@@ -276,6 +289,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── alpha-bands-v1.iconkiln         # Archived project for original-template compatibility
 │   │   └── alpha-bands.png                 # PNG bands with transparent, translucent and opaque regions
 │   ├── IconKilnCoreTests/                  # XCTest suite for the shared image module
+│   │   ├── AdaptiveDocumentTests.swift     # Checks fold masking, transparency and label layout
+│   │   ├── AdaptiveExportTests.swift       # Decodes both multi-size formats and compares all ten images
 │   │   ├── BatchExportTests.swift          # Tests batch previews, naming collisions, limits and partial retry
 │   │   ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors

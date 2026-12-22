@@ -11,6 +11,16 @@ final class AppSettingsTests: XCTestCase {
     }
   }
 
+  func testAdaptiveHelpExplainsManualFormatsAndFinder() {
+    for term in ["macOS", "ICNS", "iconset", "1024", "Finder", ".iconkiln"] {
+      XCTAssertTrue(HelpTopic.matches(for: term).contains { $0.topic == .adaptiveDocument }, term)
+    }
+    for format in [ExportFormat.png, .icns, .iconset] {
+      let hint = HelpTopic.documentExportNote(format)
+      XCTAssertTrue(hint.contains(format == .iconset ? "PNG" : format.title))
+    }
+  }
+
   func testWindowThemeAndModeAreIndependent() {
     XCTAssertNil(WindowMode.system.appearance)
     XCTAssertNil(WindowMode.system.scheme)

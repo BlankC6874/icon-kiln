@@ -16,7 +16,10 @@ struct IconKilnApp: App {
 
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
-      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize)
+      EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize) {
+        helpLocation = HelpLocation(topic: .adaptiveDocument)
+        openWindow(id: HelpGuide.windowID)
+      }
         .onAppear {
           lifecycle.connect(session, openWindow: openWindow)
           registerHelpSearch()
@@ -281,6 +284,7 @@ private struct EditorView: View {
   @ObservedObject var session: EditorSession
   @ObservedObject var updates: ReleaseUpdates
   let previewPNGAtActualSize: Bool
+  let showDocumentHelp: () -> Void
   @State private var isTargeted = false
   @State private var showingSizes = false
   @State private var textDraft = ""
@@ -365,7 +369,7 @@ private struct EditorView: View {
       }
       Divider()
       HStack {
-        FinderIconHelp(inEditor: true)
+        FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument)
         VStack(alignment: .leading, spacing: 2) {
           if case .available(let update) = updates.result {
             Link(update.message, destination: update.url).tint(palette.accent)
@@ -836,12 +840,16 @@ private struct EditorView: View {
             Text(localized("Cover")).tag(IconTemplate.finderCover)
           }.pickerStyle(.segmented).tint(palette.controlTint)
         } else if let family = session.project.template.family, family == .document || family == .storage {
-          let picker = Picker(styleLabel, selection: setting(\.template)) {
+          let selection = Binding(get: { session.project.template }, set: session.selectTemplate)
+          let picker = Picker(styleLabel, selection: selection) {
             ForEach(family.styles, id: \.self) { style in
               Text(style.title).tag(style)
             }
           }.pickerStyle(.menu)
           adaptivePicker(styleLabel, picker: picker)
+        }
+        if session.project.template == .adaptiveDocument {
+          documentControls
         }
         if session.project.template == .original {
           Toggle(localized("Transparent Background"), isOn: setting(\.transparent))
@@ -896,6 +904,27 @@ private struct EditorView: View {
         }
       }
     }
+  }
+
+  private var documentControls: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      let label = localized("Extension")
+      LabeledContent(label) {
+        TextField(label, text: Binding(
+          get: { session.project.documentExtension }, set: session.setDocumentExtension
+        ), prompt: Text(localized("adaptive.placeholder")))
+        .labelsHidden()
+        .textFieldStyle(.roundedBorder)
+        .help(localized("adaptive.extensionHint"))
+        .accessibilityHint(localized("adaptive.extensionHint"))
+      }
+      Text(localized("adaptive.layout"))
+      Text(HelpTopic.documentExportNote(session.format))
+      Button(localized("adaptive.learnMore"), action: showDocumentHelp)
+        .buttonStyle(.link).tint(palette.accent)
+    }
+    .font(.callout)
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   @ViewBuilder private var layerControls: some View {
@@ -1235,6 +1264,7 @@ struct RevealExportButton: View {
 struct FinderIconHelp: View {
   @Environment(\.windowPalette) private var palette
   var inEditor = false
+  var adaptive = false
   @State private var showingHelp = false
 
   var body: some View {
@@ -1247,7 +1277,10 @@ struct FinderIconHelp: View {
         VStack(alignment: .leading, spacing: 10) {
           Text(localized("Change an Icon in Finder")).font(.headline)
           ForEach(HelpTopic.finderSteps(inEditor: inEditor), id: \.self) { Text($0) }
-          if !inEditor {
+          if adaptive {
+            Text(localized("help.adaptive.finder"))
+              .font(.callout).foregroundStyle(.secondary)
+          } else if !inEditor {
             Text(localized("For an App Icon ZIP, unzip it, open the .icon in Icon Composer and export a PNG of the appearance you want. Then follow the steps above."))
               .font(.callout).foregroundStyle(.secondary)
           }

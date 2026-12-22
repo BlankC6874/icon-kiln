@@ -14,7 +14,7 @@ public enum EditorError: LocalizedError {
 public enum IconTemplate: String, Codable, CaseIterable, Sendable {
   case application, original, tile, folder, document
   case finderBadge, finderTinted, finderCover, documentCover, drive, usb, sdCard, photoStack
-  case systemDocument, systemDisk, systemRemovable, systemDiskImage
+  case systemDocument, adaptiveDocument, systemDisk, systemRemovable, systemDiskImage
   public var title: String {
     switch self {
     case .application: return localized("App Icon")
@@ -31,6 +31,7 @@ public enum IconTemplate: String, Codable, CaseIterable, Sendable {
     case .sdCard: return localized("SD Card")
     case .photoStack: return localized("Photo Stack")
     case .systemDocument: return localized("Plain Document")
+    case .adaptiveDocument: return localized("Adaptive Document")
     case .systemDiskImage: return localized("DMG Installer")
     case .systemDisk: return localized("System Drive")
     case .systemRemovable: return localized("Removable Media")
@@ -178,6 +179,40 @@ public struct IconProject: Codable, Equatable, Sendable {
   public var template: IconTemplate = .finderBadge {
     didSet { updateFileVersion() }
   }
+  // Store only nonempty labels. RawRepresentable rejects malformed strings
+  // during decoding, both in projects and in locally saved presets.
+  private struct DocumentLabel: RawRepresentable, Codable, Equatable, Sendable {
+    static let maxBytes = 128
+    let rawValue: String
+
+    init?(rawValue: String) {
+      guard !rawValue.isEmpty, rawValue.utf8.count <= Self.maxBytes,
+        IconProject.normalizedDocumentExtension(rawValue) == rawValue else { return nil }
+      self.rawValue = rawValue
+    }
+  }
+
+  public static func normalizedDocumentExtension(_ raw: String) -> String {
+    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".+-_"))
+    var label = ""
+    for character in raw.uppercased() where character.unicodeScalars.allSatisfy(allowed.contains) {
+      if label.isEmpty && character == "." { continue }
+      // A single displayed character can contain many combining marks.
+      guard label.utf8.count + character.utf8.count <= DocumentLabel.maxBytes else { break }
+      label.append(character)
+      if label.count == 12 { break }
+    }
+    return label
+  }
+
+  private var documentLabel: DocumentLabel? {
+    didSet { updateFileVersion() }
+  }
+  public var documentExtension: String {
+    get { documentLabel?.rawValue ?? "" }
+    set { documentLabel = DocumentLabel(rawValue: Self.normalizedDocumentExtension(newValue)) }
+  }
+
   // A missing value identifies projects saved before drive-face alignment.
   private(set) var centersOnDriveFace: Bool? = true
   public var exportFormat: ExportFormat?
@@ -253,10 +288,11 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...5
+  private static let fileVersions = 1...6
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
   private var requiredFileVersion: Int {
+    if template == .adaptiveDocument || documentLabel != nil { return 6 }
     if layers.contains(where: \.isLocked) { return 5 }
     if layers.contains(where: { !$0.isVisible || $0.trimmedBounds != nil }) { return 4 }
     if backups != nil { return 3 }
@@ -271,6 +307,9 @@ public struct IconProject: Codable, Equatable, Sendable {
     let required = requiredFileVersion
     guard Self.fileVersions.contains(version), version == required || (version <= 2 && required <= 2)
     else { throw EditorError.message(localized("This project version is not supported.")) }
+    if version >= 6, template != .application, exportFormat?.layered == true {
+      throw EditorError.message(localized("Unrecognized export format."))
+    }
   }
 
   private mutating func updateFileVersion() {
@@ -357,7 +396,7 @@ public struct IconProject: Codable, Equatable, Sendable {
     guard project.backups != nil || data.count <= legacyFileLimit
     else { throw EditorError.message(localized("Invalid app icon backup.")) }
     // Earlier projects identified the app canvas by its layered export format.
-    if project.exportFormat?.layered == true { project.template = .application }
+    if project.version < 6, project.exportFormat?.layered == true { project.template = .application }
     // Older app projects stored a chosen color without a separate fill setting.
     if project.version < 4, project.template == .application, project.appBackgroundChoice == nil,
       project.background != defaultBackground, project.hasAppBackground {
@@ -415,6 +454,7 @@ extension IconProject {
     }
 
     private let template: IconTemplate
+    private let documentLabel: DocumentLabel?
     private let centersOnDriveFace: Bool?
     private let generation: Int?
     private let appearance: AppleIconPreview.Appearance?
@@ -428,6 +468,7 @@ extension IconProject {
 
     public init(_ project: IconProject) {
       template = project.template
+      documentLabel = template == .adaptiveDocument ? project.documentLabel : nil
       centersOnDriveFace = project.centersOnDriveFace
       generation = project.designGeneration
       appearance = project.previewAppearance
@@ -460,6 +501,7 @@ extension IconProject {
       }
       result.centersOnDriveFace = centersOnDriveFace
       result.template = template
+      if template == .adaptiveDocument { result.documentLabel = documentLabel }
       result.designGeneration = generation
       result.previewAppearance = appearance
       result.background = background

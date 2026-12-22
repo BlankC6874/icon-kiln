@@ -18,7 +18,7 @@ public enum TemplateFamily: CaseIterable, Sendable {
     switch self {
     case .application: return [.application]
     case .folder: return [.finderBadge, .finderTinted, .finderCover]
-    case .document: return [.systemDocument, .systemDiskImage]
+    case .document: return [.systemDocument, .adaptiveDocument, .systemDiskImage]
     case .storage: return [.systemDisk, .systemRemovable]
     }
   }
@@ -73,7 +73,7 @@ extension IconTemplate {
     switch self {
     case .application: return .application
     case .finderBadge, .finderTinted, .finderCover: return .folder
-    case .systemDocument: return .document
+    case .systemDocument, .adaptiveDocument: return .document
     case .systemDiskImage: return .diskImage
     case .systemDisk: return .disk
     case .systemRemovable: return .removable
