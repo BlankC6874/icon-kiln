@@ -2,6 +2,16 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-22 · 从变更日志直接查看提交差异 · [371e79e](https://github.com/BlankC6874/icon-kiln/commit/371e79e6303ae47fdcaefce4d9a2df126e01b1d9)
+
+### 工作内容
+
+点击中英文日志标题或正文中的短提交 ID，即可在 GitHub 查看该次提交改动的文件和具体差异。[日志检查](Scripts/CheckChangelog.mjs)按[贡献约定](AGENTS.md#changelog-条目验收)核对两版标题中的链接，确保它指向对应的完整提交。
+
+### 验证
+
+在 macOS 27.3、Node.js 26.15.0 上运行 `npm test`，15 项测试通过。逐一核对每版日志中 150 个历史标题和 6 处正文引用，链接均与 Git 记录一致，原有条目锚点保持不变。`npm run check:readme` 和 `git diff --check` 通过。
+
 ## 2026-12-22 · 更新 1.0.6 正式版下载与升级说明 · [d2a582c](https://github.com/BlankC6874/icon-kiln/commit/d2a582c4617d37e9c8a3d77ecee650a0b22b4a0b)
 
 ### 工作内容

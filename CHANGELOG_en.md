@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Open commit diffs from the changelog · [371e79e](https://github.com/BlankC6874/icon-kiln/commit/371e79e6303ae47fdcaefce4d9a2df126e01b1d9)
+
+### Changes
+
+Click a short commit ID in either changelog to see the files and lines changed on GitHub. The [changelog check](Scripts/CheckChangelog.mjs) follows the [contribution guide](AGENTS.md#changelog-条目验收) and verifies that each heading links to the full commit matching its ID.
+
+### Verification
+
+On macOS 27.3 with Node.js 26.15.0, all 15 tests passed with `npm test`. All 150 existing headings and six references in the body of each changelog linked to the matching Git commits. Existing entry anchors stayed the same. Both `npm run check:readme` and `git diff --check` passed.
+
 ## 2026-12-22 · Update download and upgrade instructions for 1.0.6 · [d2a582c](https://github.com/BlankC6874/icon-kiln/commit/d2a582c4617d37e9c8a3d77ecee650a0b22b4a0b)
 
 ### Changes
