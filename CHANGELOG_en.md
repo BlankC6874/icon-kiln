@@ -92,7 +92,7 @@ On macOS 27.3 the packaged app suggested `logo.iconkiln` for `logo.png`. After s
 
 ### Changes
 
-In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](DESIGN.md#原生操作) for the settings.
+In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/DESIGN.md#原生操作) for the settings.
 
 ### Verification
 

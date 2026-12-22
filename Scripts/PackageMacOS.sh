@@ -46,8 +46,6 @@ for edge in 16 32 128 256 512; do
   done
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
-# Preserve all ten sizes rendered by Icon Kiln's Plain Document template.
-cp macos/IconKilnProject.icns "$app/Contents/Resources/"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 zip="icon-kiln-macos-$(uname -m).zip"

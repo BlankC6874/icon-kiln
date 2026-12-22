@@ -71,7 +71,7 @@ The four templates are App Icon, Folder, Document and Storage Media. In a narrow
 
 **Open Recent (source builds).** Choose a project from **File → Open Recent**. Icon Kiln keeps the paths of the last ten `.iconkiln` files you successfully opened or saved on this Mac, including across restarts. Projects with the same name show their folders. If a file is missing, Icon Kiln removes its entry and keeps the current canvas. Use ⌘O to reopen it from its new location. **Clear Menu** clears only the list and leaves the files and canvas intact.
 
-**Open a project from Finder (source builds).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file. Look for the Icon Kiln app icon on a white page with a folded corner. The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
+**Open a project from Finder (source builds).** Launch the packaged Icon Kiln.app once, then double-click an `.iconkiln` file. macOS displays the Icon Kiln app icon on a folded page. At larger Finder icon sizes, the app icon takes up less of the page and `ICONKILN` appears below it. The editor shows your saved layers and settings. Open one project at a time. If Finder uses another app, select the file, press ⌘I, choose this build of Icon Kiln under **Open with**, then click **Change All…**. With the 1.0.5 release, use ⌘O in the app or drag the project onto the canvas.
 
 **⌘S exports the finished icon. ⇧⌘S saves the editable project.** A project stores the original artwork, layer order and settings. Use ⌘O to open artwork or a saved project, ⌘Z to undo and ⇧⌘Z to redo up to 12 edits. Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Each project starts with its own undo history. Save any completed batch icons and close the batch sheet before quitting.
 
@@ -113,7 +113,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 
 ## Build from source
 
-This branch builds **1.0.6 for testing (build 9)**. Check the running version in **Settings… → Updates**. It includes Finder project support, layer locking, presets, recent projects, suggested filenames and Show in Finder after export. The download link at the top still points to the 1.0.5 release.
+This branch builds **1.0.6 for testing (build 10)**. Check the running version in **Settings… → Updates**. It includes Finder project support, layer locking, presets, recent projects, suggested filenames and Show in Finder after export. The download link at the top still points to the 1.0.5 release.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
@@ -208,7 +208,6 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   │   └── tile.svg                    # Glazed square tile
 │   │   └── icon.json                       # Background, layer order and glass material settings
 │   ├── app-icon.png                        # Apple-rendered app artwork for the README and classic icon
-│   ├── IconKilnProject.icns                # Ten project icon sizes exported with the Plain Document template
 │   └── Info.plist                          # Bundle identity, version, minimum OS and Finder project association
 ├── Scripts/                                # Packaging, independent verification and changelog tools
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain

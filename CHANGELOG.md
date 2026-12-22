@@ -92,7 +92,7 @@
 
 ### 工作内容
 
-在 Icon Kiln 里选择「文档」→「普通文档」，导入当前应用，以 100% 缩放导出[项目图标](macos/IconKilnProject.icns)。白色折角纸上保留完整的应用图标。[打包脚本](Scripts/PackageMacOS.sh)直接复制十档 ICNS。[制作步骤](DESIGN.md#原生操作)可用于更新图稿。
+在 Icon Kiln 里选择「文档」→「普通文档」，导入当前应用，以 100% 缩放导出[项目图标](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/macos/IconKilnProject.icns)。白色折角纸上保留完整的应用图标。[打包脚本](Scripts/PackageMacOS.sh)直接复制十档 ICNS。[制作步骤](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/DESIGN.md#原生操作)可用于更新图稿。
 
 ### 验证
 
