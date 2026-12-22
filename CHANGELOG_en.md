@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Recheck project icons after macOS refreshes them · cdeaf6a
+
+### Changes
+
+The new [project icon check](Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](README_en.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
+
+### Verification
+
+On macOS 27.3 the earlier probe exited before the icon refreshed. Isolated types reproduced cached blank and static pages. Both updated after redrawing, and a persistent blank correctly failed. Two fresh processes each found a badge on the first read of all 36 `.iconkiln` sizes. A separate comparison against Quick Look passed at ten standard sizes. The same reader sampled Preview STL files, Xcode Swift files and Xcode projects. Other macOS versions and third-party attachment views remain unverified.
+
 ## 2026-12-22 · Let macOS adapt project icons to the display size · 5bacebe
 
 ### Changes
