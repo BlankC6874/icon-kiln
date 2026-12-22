@@ -2,6 +2,20 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-22 · 由 macOS 按显示尺寸合成项目文稿图标 · 5bacebe
+
+### 工作内容
+
+1.0.6 构建 10 保留[项目文件类型和 Finder 编辑器](macos/Info.plist)。macOS 按显示尺寸组合应用徽标、折角纸和扩展名。[打包脚本](Scripts/PackageMacOS.sh)移除固定文稿图标，[包检查](Scripts/CheckMacOSPackage.sh)防止旧图标声明或资源重新进入应用。[工作台](DESIGN.md#原生操作)的普通文档模版保持不变。
+
+### 验证
+
+在 macOS 27.3、Apple Silicon、Xcode 27.3 上运行 `swift test` 和 `npm test`，分别通过 110 项与 14 项。运行 `bash Scripts/PackageMacOS.sh`，解压应用后在 Finder 双击项目。冷启动恢复 128 px 旧项目，运行中复用原窗口并恢复 256 px 锁定图层。Finder 的 16、24、32 点图标隐藏文字，48、64、128 点显示 ICONKILN。Quick Look 也能按尺寸合成。独立命令行程序通过 `NSWorkspace.icon(forFile:)` 取图仍得到空白折角纸。其他应用、物理 1× 屏及 macOS 14、26 实机显示待验。
+
+### 兼容与迁移
+
+项目格式和标识不变，原项目无需重存。可按[从 Finder 打开项目的步骤](README.md#保存项目与使用图标)选用新构建。
+
 ## 2026-12-21 · 预设保留应用图标的背景选择 · c3dd906
 
 ### 工作内容

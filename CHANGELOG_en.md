@@ -2,6 +2,20 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-22 · Let macOS adapt project icons to the display size · 5bacebe
+
+### Changes
+
+Version 1.0.6 build 10 keeps the [project type and Finder editor](macos/Info.plist). macOS combines the app badge, folded page and extension at the requested size. The [packaging script](Scripts/PackageMacOS.sh) drops the static document icon. The [archive check](Scripts/CheckMacOSPackage.sh) rejects the old overrides and resource. The [editor’s Plain Document template](DESIGN.md#原生操作) is unchanged.
+
+### Verification
+
+On macOS 27.3 with Apple silicon and Xcode 27.3, `swift test` passed 110 tests and `npm test` passed 14. After running `bash Scripts/PackageMacOS.sh` and extracting the app, double-clicking a legacy project in Finder launched the editor at 128 px. A second double-click restored a locked layer at 256 px in the same window. Finder hid the text at 16, 24 and 32 pt and showed ICONKILN at 48, 64 and 128 pt. Quick Look also adapted the icon to its size. A separate command-line probe using `NSWorkspace.icon(forFile:)` still returned a blank folded page. Other apps, a physical 1× display and Macs running macOS 14 and 26 remain unverified.
+
+### Compatibility and migration
+
+The project format and identifier are unchanged. Existing files need no resave. See [opening projects in Finder](README_en.md#saving-projects-and-using-icons) to select this build.
+
 ## 2026-12-21 · Keep the displayed app icon background in presets · c3dd906
 
 ### Changes
