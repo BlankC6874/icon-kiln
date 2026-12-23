@@ -2,6 +2,25 @@
 
 简体中文 · [English](CHANGELOG_en.md)
 
+## 2026-12-23 · 归档 1.0.5 和 1.0.6 发布验收并将测试目录推进到 1.0.7 · [869c9ab](https://github.com/BlankC6874/icon-kiln/commit/869c9ab44ab1e80ced2f9463ca360b43117b310d)
+
+### 工作内容
+
+[验收脚本](Scripts/NewTestRun.mjs)将新结果写入 `test-results/test-results-1.0.7/`。[中文](README.md#从源码构建和检查)和[英文](README_en.md#build-from-source)示例已同步。历史目录保留原名，应用仍为 1.0.6（构建 11）。
+
+### 验证
+
+2026-12-23 在 macOS 27.3.1 arm64、Node.js 26.15.0 上运行 `node Scripts/NewTestRun.mjs cycle-start`，新目录位于 1.0.7 下。`npm test` 的 15 项测试、`npm run check:readme` 和 `git diff --check` 均通过。
+
+用 `gh release download` 重新下载 [1.0.5](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) 和 [1.0.6](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) 各四个附件，SHA-256 均匹配。两份源码 ZIP 的提交号与标签一致，分别有 91 和 99 个文件与对应提交逐字节相同。用各标签的[打包检查脚本](Scripts/CheckMacOSPackage.sh)复核 arm64、最低系统 macOS 14、签名和资源，均通过。
+
+两次发布的本机记录均来自 macOS 27.3。临时目录内的全新安装、从上一版升级和回退均通过，样本项目与备份未变。以下更新结果以各自发布当天为准。
+
+- **2026-12-18 · 1.0.5（构建 8）**。[发布 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50250465920) 和 [#48 的验收记录](https://github.com/BlankC6874/icon-kiln/pull/48)对应本机 `release-build-8-nCYPWi`。1.0.4 构建 7 提示升级到 1.0.5。模拟 1.0.5 构建 7 时提示更新到构建 8，构建 8 显示已是最新版本。
+- **2026-12-22 · 1.0.6（构建 11）**。[发布 CI](https://github.com/BlankC6874/icon-kiln/actions/runs/50998789886) 和 [#49](https://github.com/BlankC6874/icon-kiln/pull/49) 对应本机 `release-build-11-tEsFkk`。线上更新检查向 1.0.5 构建 8 提供 1.0.6，向 1.0.6 构建 9、10 提供构建 11，构建 11 显示已是最新版本。1.0.5 按预期拒绝 v5、v6 项目。清空扩展名、切回普通文档并解锁图层后另存副本，两版均能读取，渲染像素一致。
+
+两次发布均通过 macOS 15 和 26 的自动测试及打包。macOS 14、26 实机交互、实体 1× 屏、完整旁白语音走查和第三方应用的图标显示仍待验。
+
 ## 2026-12-22 · 从变更日志直接查看提交差异 · [371e79e](https://github.com/BlankC6874/icon-kiln/commit/371e79e6303ae47fdcaefce4d9a2df126e01b1d9)
 
 ### 工作内容

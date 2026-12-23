@@ -2,6 +2,25 @@
 
 [简体中文](CHANGELOG.md) · English
 
+## 2026-12-23 · Archive 1.0.5 and 1.0.6 release checks and advance the test directory to 1.0.7 · [869c9ab](https://github.com/BlankC6874/icon-kiln/commit/869c9ab44ab1e80ced2f9463ca360b43117b310d)
+
+### Changes
+
+The [test script](Scripts/NewTestRun.mjs) now saves new runs under `test-results/test-results-1.0.7/`. The [English](README_en.md#build-from-source) and [Chinese](README.md#从源码构建和检查) examples use the same path. Existing directories keep their names. The app remains at 1.0.6 build 11.
+
+### Verification
+
+On 2026-12-23, `node Scripts/NewTestRun.mjs cycle-start` created a new directory under 1.0.7 on macOS 27.3.1 arm64 with Node.js 26.15.0. All 15 tests in `npm test`, `npm run check:readme` and `git diff --check` passed.
+
+Downloaded all four assets for each of [1.0.5](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) and [1.0.6](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) again with `gh release download`. All SHA-256 digests matched. Each source ZIP identified the tagged commit and matched all its files byte for byte, 91 and 99 respectively. Each tag’s [package check](Scripts/CheckMacOSPackage.sh) verified arm64, the macOS 14 minimum, signature and resources.
+
+The original release checks ran on macOS 27.3. Fresh installation, upgrade from the preceding version and rollback passed in temporary directories. The sample project and backup stayed unchanged. The update results below reflect what was live on each release date.
+
+- **2026-12-18 · 1.0.5 build 8**. The [release CI run](https://github.com/BlankC6874/icon-kiln/actions/runs/50250465920) and [verification in #48](https://github.com/BlankC6874/icon-kiln/pull/48) correspond to local run `release-build-8-nCYPWi`. The update check offered 1.0.5 to 1.0.4 build 7. A simulated 1.0.5 build 7 saw build 8, which reported it was current.
+- **2026-12-22 · 1.0.6 build 11**. The [release CI run](https://github.com/BlankC6874/icon-kiln/actions/runs/50998789886) and [#49](https://github.com/BlankC6874/icon-kiln/pull/49) correspond to local run `release-build-11-tEsFkk`. The live check offered 1.0.6 to 1.0.5 build 8 and build 11 to 1.0.6 builds 9 and 10. Build 11 reported it was current. Version 1.0.5 rejected v5 and v6 projects as expected. After clearing the extension, switching to Plain Document and unlocking layers, copies opened in both versions and rendered identical pixels.
+
+Automated tests and packaging passed on macOS 15 and 26 for both releases. Interaction on physical Macs running macOS 14 and 26, a physical 1× display, a full spoken VoiceOver walkthrough and icon display in third-party apps remain unverified.
+
 ## 2026-12-22 · Open commit diffs from the changelog · [371e79e](https://github.com/BlankC6874/icon-kiln/commit/371e79e6303ae47fdcaefce4d9a2df126e01b1d9)
 
 ### Changes
