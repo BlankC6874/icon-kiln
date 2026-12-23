@@ -152,7 +152,7 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 先运行 `npm ci` 和 `npm test`，再从解压后的分发包走查以下操作。
 
-**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.5/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+**经典格式验收。** 运行 `node Scripts/NewTestRun.mjs classic`，在输出的新目录保存本次结果。所有本地验收按目标发布版本归档，如 `test-results/test-results-1.0.7/`。打开[满幅照片](Experiments/AppleIcon/Samples/photo.png)，用系统文档模板导出 256 px 的 `original.png`。切换到文件夹模板，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`。运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/验收目录"

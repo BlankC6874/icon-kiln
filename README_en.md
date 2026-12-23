@@ -152,7 +152,7 @@ To start the editor directly from SwiftPM, specify `swift run IconKiln`. The oth
 
 Run `npm ci` and `npm test`, then follow these steps in the unpacked app.
 
-**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.5/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+**Verify classic formats.** Run `node Scripts/NewTestRun.mjs classic` and save the results in the directory it prints. Local runs are grouped by target release, for example `test-results/test-results-1.0.7/`. Open the [full-bleed photo](Experiments/AppleIcon/Samples/photo.png) and export the system document template at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip`. Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
 
 ```sh
 node Scripts/CheckClassicExports.mjs "/path/to/output-directory"
