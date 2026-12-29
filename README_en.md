@@ -2,7 +2,7 @@
 
 <h1 align="center">Icon Kiln</h1>
 
-<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a></p>
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a> · <a href="development-log_en.md">Development log</a></p>
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
@@ -18,9 +18,12 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 2. **The release requires a Mac with Apple silicon (arm64) running macOS 14 or later.** We tested it on a Mac running macOS 27.3. Physical devices running macOS 14 and 26 remain untested. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks the first launch, check the source and checksum before reviewing the exception in Privacy & Security. [Apple’s guide to opening a downloaded app](https://support.apple.com/en-us/102445)
 3. Save a copy of your projects and keep your previous app ZIP. Press ⌘Q to quit every running copy of Icon Kiln before replacing the old app. Reopen it and check **Settings → Updates** for version 1.0.6 (build 11). Existing projects open with their original framing. To roll back, reinstall the earlier version and open your pre-upgrade copies.
 
-**Project compatibility.** Version 1.0.6 build 11 saves v6 projects when Adaptive Document is selected or its extension label is still present. To share with an earlier build, clear the extension in Adaptive Document, switch to Plain Document and follow the steps below before saving a copy.
+**Sharing projects with 1.0.5 users.** Version 1.0.5 opens v1 through v4 projects directly. Earlier projects keep their layout and open with all layers unlocked.
 
-Projects with locked layers use v5. Older projects open with all layers unlocked. To use a project in 1.0.5, unlock all layers and save a copy. Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
+- **v6** applies when Adaptive Document is selected or an extension label remains, even with locked layers. Clear the extension in Adaptive Document, then choose Plain Document or return to your previous non-adaptive template. Unlock all layers, check the layout and export format and save a copy.
+- **v5** applies when layers are locked and neither v6 feature is in use. Unlock all layers and save a copy without changing templates.
+
+**Earlier project formats.** Hidden layers or trimmed edges require format v4 and Icon Kiln 1.0.4 or later. All layers in older projects start visible. Show all layers, restore original bounds and save a copy to use the following earlier formats. Projects with app icon backups use format v3 and require Icon Kiln 1.0.4 or later. Keep a copy of an older project before importing an app if you need to use 1.0.3. Without backups, DMG Installer, the new drive alignment, fitted app layers and an explicit no-color background use v2 (1.0.2 or later). All other projects keep v1.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -145,7 +148,11 @@ The [check](Scripts/CheckProjectIcon.swift) reads the [sample project](Tests/fix
 
 To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
 
-**Updating an existing PR.** Run `npm ci` and sign in to GitHub CLI. Commit both changelogs on the feature branch. Keep existing links and add each new entry in both languages. Check the proposed description with `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then update the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
+**Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](CHANGELOG_en.md). Add each implementation and its verification to both [development logs](development-log_en.md). Documentation and routine CI work need only a development entry. With full Git history and tags, run `npm ci`, `npm test` and `node Scripts/CheckChangelog.mjs --local` to check the rules and all four files.
+
+**Open a PR.** After committing the logs, link every new development entry in both languages in the description. Prefer the full SHA of a commit containing the entries. Refresh `origin/main` and run `node Scripts/CheckChangelog.mjs --draft pr.md` against your proposed description before opening the PR.
+
+**Update a PR.** Sign in to GitHub CLI. Keep existing links and add the new ones. Run `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then edit the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
 
 <details>
 <summary>Verify classic and layered exports, batch output and legacy projects</summary>
@@ -189,7 +196,7 @@ These paths ship with the source. Local packages are written to `dist/macos/` an
 icon-kiln/                                  # Icon Kiln repository root
 ├── .github/                                # GitHub automation configuration
 │   └── workflows/                          # CI jobs for pull requests and main
-│       ├── changelog.yml                   # Checks changelog entries and their pull request links
+│       ├── changelog.yml                   # Checks bilingual release notes, development history and PR links
 │       ├── macos.yml                       # Runs tests and verifies app packages on Apple silicon with macOS 15 and 26
 │       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
 ├── docs/                                   # Assets used in the user guides
@@ -232,9 +239,10 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── Scripts/                                # Packaging, independent verification and changelog tools
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
 │   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
+│   ├── Changelog.mjs                       # Parses Markdown and checks both pairs of logs and their links
 │   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
-│   ├── CheckChangelog.mjs                  # Checks changelogs and verifies bilingual PR links before a push
-│   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
+│   ├── CheckChangelog.mjs                  # Checks Git history, builds and PR links locally and in CI
+│   ├── CheckChangelog.test.mjs             # Tests migration, version ordering, bilingual entries and PR links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
@@ -303,9 +311,11 @@ icon-kiln/                                  # Icon Kiln repository root
 │       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
-├── CHANGELOG.md                            # Changes, verification and migration notes in Chinese
-├── CHANGELOG_en.md                         # Changes, verification and migration notes in English
+├── CHANGELOG.md                            # Release highlights and upgrade notes in Chinese
+├── CHANGELOG_en.md                         # Release highlights and upgrade notes in English
 ├── DESIGN.md                               # Layout, interaction and accessibility guidelines for the editor
+├── development-log.md                      # Implementation, verification and past PRs in Chinese
+├── development-log_en.md                   # Implementation, verification and past PRs in English
 ├── LICENSE                                 # Full GPL-3.0-only license text
 ├── NOTICE.md                               # Artwork provenance and third-party dependency credits
 ├── package-lock.json                       # Pins dependency versions for the Node verification tools

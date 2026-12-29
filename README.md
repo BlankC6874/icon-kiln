@@ -2,7 +2,7 @@
 
 <h1 align="center">Icon Kiln</h1>
 
-<p align="center">简体中文 · <a href="README_en.md">English</a> · <a href="CHANGELOG.md">变更日志</a></p>
+<p align="center">简体中文 · <a href="README_en.md">English</a> · <a href="CHANGELOG.md">变更日志</a> · <a href="development-log.md">工程记录</a></p>
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
@@ -18,9 +18,12 @@
 2. **正式包仅适用于搭载 Apple 芯片（arm64）的 Mac，最低系统要求为 macOS 14。** 已在 macOS 27.3 实机验收，macOS 14 和 26 实机待验。应用使用临时签名，未经 Apple 公证。若 macOS 阻止首次启动，核对来源和校验值后，可按系统说明在「隐私与安全性」中确认打开。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
 3. 升级前，先备份项目和旧版 ZIP。按 ⌘Q 退出所有正在运行的 Icon Kiln，再用新版替换旧版。重新打开后，在「设置…」→「更新」核对当前运行版本为 1.0.6（构建 11）。旧项目会保留原有构图。需要回退时，请换回旧版并打开升级前的项目备份。
 
-**项目兼容性。** 1.0.6 构建 11 选用「自适应文档」或保留扩展名标签时保存为 v6。若要交给旧版，请先在「自适应文档」中清空扩展名，切换为「普通文档」，再按下面的要求另存副本。
+**将项目交给 1.0.5 用户。** 1.0.5 可以直接打开 v1 至 v4 项目。新版会保留旧项目的构图，原有图层默认解锁。
 
-有锁定图层时使用 v5 格式。旧项目默认全部解锁。如需用 1.0.5 打开，请先解锁所有图层并另存副本。隐藏图层或自动裁除透明空边时使用 v4 格式，需要 Icon Kiln 1.0.4 或更新版本。旧项目中的图层默认可见。显示全部图层并恢复所有裁边层的原始范围后再另存，项目会按以下规则选择格式。含应用图标备份的项目使用 v3 格式，需要 Icon Kiln 1.0.4 或更新版本。若需回退到 1.0.3，导入应用前请另存一份旧项目。没有备份时，DMG 安装包、新的盘面对齐方式、自动贴合的应用图层或手选「无色」背景仍写 v2（需要 1.0.2 或更新版本），其余项目写 v1。
+- **v6（自适应文档或扩展名标签）**。选用「自适应文档」或保留扩展名标签时，项目保存为 v6，即使有锁定图层也是如此。请先在「自适应文档」中清空扩展名，再改用「普通文档」或切回原来的其他模版。解锁所有图层，核对构图和导出格式后另存副本。
+- **v5（锁定图层）**。如果项目仅因锁定图层而使用 v5，解锁所有图层并另存副本即可，无需更换模版。
+
+**更早的项目格式。** 隐藏图层或自动裁除透明空边时使用 v4 格式，需要 Icon Kiln 1.0.4 或更新版本。旧项目中的图层默认可见。显示全部图层并恢复所有裁边层的原始范围后再另存，项目会按以下规则选择格式。含应用图标备份的项目使用 v3 格式，需要 Icon Kiln 1.0.4 或更新版本。若需回退到 1.0.3，导入应用前请另存一份旧项目。没有备份时，DMG 安装包、新的盘面对齐方式、自动贴合的应用图层或手选「无色」背景仍写 v2（需要 1.0.2 或更新版本），其余项目写 v1。
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
@@ -145,7 +148,11 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
-**更新已有 PR。** 运行 `npm ci` 并登录 GitHub CLI。在功能分支提交两份日志后，保留原有链接，补齐每条新日志的双语链接。用 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md` 检查候选描述，再更新 GitHub 上的描述。运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
+**检查双语日志。** 影响使用或源码构建的重要变化，写入两份[变更日志](CHANGELOG.md)的「未发布」区。每项实现及验收结果写入两份[工程记录](development-log.md)。文档整理和常规 CI 维护只写工程记录。在包含完整 Git 历史和标签的仓库中运行 `npm ci`、`npm test` 和 `node Scripts/CheckChangelog.mjs --local`，核对规则样例及四份日志。
+
+**新建 PR。** 提交日志后，在描述中逐条链接新增的中英文工程记录，优先使用包含条目的提交完整 SHA。更新 `origin/main` 后，用 `node Scripts/CheckChangelog.mjs --draft pr.md` 检查候选描述。
+
+**更新已有 PR。** 登录 GitHub CLI。保留原有链接，补齐新增链接。运行 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`，通过后先更新 GitHub 上的描述。再运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
 
 <details>
 <summary>复跑经典格式、分层图标、批量与旧项目验收</summary>
@@ -189,7 +196,7 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .github/                                # GitHub 自动化配置
 │   └── workflows/                          # PR 和主分支的持续集成任务
-│       ├── changelog.yml                   # 校验变更日志及 PR 中的条目链接
+│       ├── changelog.yml                   # 校验双语变更日志、工程记录和 PR 链接
 │       ├── macos.yml                       # 在 macOS 15 和 26 的 Apple 芯片环境运行测试并校验应用包
 │       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
 ├── docs/                                   # 面向用户的说明素材
@@ -232,9 +239,10 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── Scripts/                                # 打包、独立验收和变更日志工具
 │   ├── CheckIconComposer/                  # 应用图标工具链的本机检查
 │   │   └── CheckIconComposer.swift         # 调用工作台渲染样本，输出可用的工具路径和版本
+│   ├── Changelog.mjs                       # 解析 Markdown 并核对两类双语日志的结构及链接
 │   ├── CheckBatchExports.mjs               # 比对批量重试前后的 ZIP、输出命名和像素
-│   ├── CheckChangelog.mjs                  # 校验变更日志，推送前核对 PR 描述中的双语链接
-│   ├── CheckChangelog.test.mjs             # 变更日志格式、路径与链接的正反例
+│   ├── CheckChangelog.mjs                  # 在本地和 CI 中核对 Git 历史、构建号与 PR 链接
+│   ├── CheckChangelog.test.mjs             # 测试历史迁移、版本顺序、双语条目与 PR 链接
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
@@ -303,9 +311,11 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       └── EditorSessionTests.swift        # 核对保存保护、项目撤销记录和预览更新
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录
 ├── AGENTS.md                               # 开发规范、里程碑和验收要求
-├── CHANGELOG.md                            # 中文版变更、验证与迁移记录
-├── CHANGELOG_en.md                         # 英文版变更、验证与迁移记录
+├── CHANGELOG.md                            # 按版本整理的中文变更与升级说明
+├── CHANGELOG_en.md                         # 按版本整理的英文变更与升级说明
 ├── DESIGN.md                               # 原生工作台的布局、交互与可访问性约定
+├── development-log.md                      # 中文实现、验收记录与历史 PR 索引
+├── development-log_en.md                   # 英文实现、验收记录与历史 PR 索引
 ├── LICENSE                                 # GPL-3.0-only 许可证全文
 ├── NOTICE.md                               # 素材来源和第三方依赖归属
 ├── package-lock.json                       # 锁定 Node 验收工具的依赖版本
