@@ -23,6 +23,16 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Link each release to its published download checks · [662cb69](https://github.com/BlankC6874/icon-kiln/commit/662cb69bb07d4c5cebb618343b89c8e4fd45f81a)
+
+### Changes
+
+In the [changelog](CHANGELOG_en.md#106---2026-12-22), **Post-release checks** links to verification of published downloads for 1.0.1 through 1.0.6. The 1.0.4 link identifies [build 6 as the scope of the checks](development-log_en.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb). The [contribution guide](AGENTS.md#变更日志) and [log rules](Scripts/Changelog.mjs) require both languages to link to the same verification entry.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, all 24 tests in `npm test` passed. The [rule tests](Scripts/CheckChangelog.test.mjs) reject missing translations, repeated links, wrong languages and mismatched records. We used `git merge-base --is-ancestor` to check each verification commit against its release commit, using build 6 for 1.0.4. The `node Scripts/CheckChangelog.mjs --local`, `npm run check:readme` and `git diff --check` checks passed. We found no separate download check for 1.0.0 and kept the link to its installation and rollback tests.
+
 ## 2026-12-29 · Clarify when to update manually in both changelogs · [5cce90b](https://github.com/BlankC6874/icon-kiln/commit/5cce90b810d0bd339b76d4eb5176123d3bfd39bc)
 
 ### Changes

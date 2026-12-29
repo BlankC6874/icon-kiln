@@ -23,6 +23,16 @@
 
 </details>
 
+## 2026-12-29 · 在版本日志中链接正式包的验收结果 · [662cb69](https://github.com/BlankC6874/icon-kiln/commit/662cb69bb07d4c5cebb618343b89c8e4fd45f81a)
+
+### 工作内容
+
+在[变更日志](CHANGELOG.md#106---2026-12-22)中，1.0.1 至 1.0.6 的「发布后复核」可直接打开正式包的验收记录。1.0.4 单独标明[构建 6 的复核范围](development-log.md#2026-12-17--核对-104-发布文件并推进验收归档--19eb6bb)。[贡献约定](AGENTS.md#变更日志)和[日志检查](Scripts/Changelog.mjs)要求两种语言链接到同一项复核。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `npm test`，24 项通过。[规则测试](Scripts/CheckChangelog.test.mjs)确认遗漏一侧链接、复用同一链接、引用错误语言或不同记录时均会报错。用 `git merge-base --is-ancestor` 逐版核对复核提交与发布提交的关系，1.0.4 以构建 6 的提交为准。`node Scripts/CheckChangelog.mjs --local`、`npm run check:readme` 和 `git diff --check` 均通过。未找到 1.0.0 单独复核下载包的记录，保留首版安装与回退测试的链接。
+
 ## 2026-12-29 · 精简双语版本说明并写明手动更新条件 · [5cce90b](https://github.com/BlankC6874/icon-kiln/commit/5cce90b810d0bd339b76d4eb5176123d3bfd39bc)
 
 ### 工作内容
