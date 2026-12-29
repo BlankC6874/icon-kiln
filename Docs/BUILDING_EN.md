@@ -31,7 +31,7 @@ node Scripts/CheckChangelog.mjs --local
 
 `npm run check:docs` checks local links, images and section anchors in tracked Markdown, including HTML `href` and `src` attributes. Paths must match the case recorded in Git. Check external links separately.
 
-**Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](../CHANGELOG_en.md). Add each implementation and its verification to both [development logs](DEVELOPMENT_LOG_EN.md). Documentation and routine CI work need only a development entry.
+**Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](../CHANGELOG_EN.md). Add each implementation and its verification to both [development logs](DEVELOPMENT_LOG_EN.md). Documentation and routine CI work need only a development entry.
 
 **Open a PR.** After committing the logs, link every new development entry in both languages in the description. Prefer the full SHA of a commit containing the entries. Refresh `origin/main` and run `node Scripts/CheckChangelog.mjs --draft pr.md` against your proposed description before opening the PR.
 

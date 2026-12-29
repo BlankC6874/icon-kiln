@@ -40,13 +40,13 @@
 
 - kebab-case 用于普通目录、工作流、测试素材、参照图、`Docs/` 以外的专题文档、分发 ZIP 和验收目录，如 `Tests/fixtures/alpha-bands.png`、`icon-kiln-macos-arm64.zip`。
 - PascalCase 用于 Swift 模块、源码、测试、命名工程和基准包，以及 `Scripts/` 和 `Experiments/AppleIcon/` 的目录与脚本。模块同 target 名，Swift 文件同主要类型名。例见 `Scripts/CheckChangelog.test.mjs`、`IconProbe.xcodeproj`。
-- Finder 名为 `Icon Kiln.app`，可执行文件和 Swift 产品名为 `IconKiln`。仓库入口与规范沿用约定全名，子目录入口用 `README.md`，根目录英文版在主名后加 `_en`。
+- Finder 名为 `Icon Kiln.app`，可执行文件和 Swift 产品名为 `IconKiln`。仓库入口与规范沿用约定全名，子目录入口用 `README.md`，根目录的英文首页用 `README_en.md`，英文变更日志用 `CHANGELOG_EN.md`。
 - `Docs/` 内的 Markdown 文件主名全大写，单词之间用下划线，英文版加 `_EN`，扩展名保留 `.md`，如 `USER_GUIDE_EN.md`。子目录与自制资源的主名用 PascalCase，如 `Docs/Images/EditorZh.jpg`。第三方资源保留原名。
 - 保留工具路径、清单、原生包结构、生成文件和缓存的原名，以及扩展名、测试标记、架构和随机后缀的拼写。路径大小写须精确匹配。
 
 ### 文档随行为更新
 
-- [中文 README](README.md) 与[英文 README](README_en.md)、[中文变更日志](CHANGELOG.md)与[英文变更日志](CHANGELOG_en.md)、[中文工程记录](Docs/DEVELOPMENT_LOG.md)与[英文工程记录](Docs/DEVELOPMENT_LOG_EN.md)分别成对维护。[文档索引](Docs/README.md)、[使用指南](Docs/USER_GUIDE.md)和[构建与验收](Docs/BUILDING.md)也按此规则维护。每一对在同一提交中同步，页首可切换语言。变更日志和同语言的工程记录在页首互链。两版可独立使用，命令、路径、版本、限制、结果和待验范围一致。引用界面时保留实际标签，按需加译名。
+- [中文 README](README.md) 与[英文 README](README_en.md)、[中文变更日志](CHANGELOG.md)与[英文变更日志](CHANGELOG_EN.md)、[中文工程记录](Docs/DEVELOPMENT_LOG.md)与[英文工程记录](Docs/DEVELOPMENT_LOG_EN.md)分别成对维护。[文档索引](Docs/README.md)、[使用指南](Docs/USER_GUIDE.md)和[构建与验收](Docs/BUILDING.md)也按此规则维护。每一对在同一提交中同步，页首可切换语言。变更日志和同语言的工程记录在页首互链。两版可独立使用，命令、路径、版本、限制、结果和待验范围一致。引用界面时保留实际标签，按需加译名。
 - 功能、启动、打包、导入限制、文件生命周期或导出步骤变化时，同步说明怎样操作、怎样判断成功。交互、布局和反馈写入 [设计规范](Docs/DESIGN.md)。长期实验或测量单独成文，记录样本、环境、工具版本、命令和结果，区分实测与推断。从 README 或里程碑及对应 PR 链入。
 - 增删、移动、重命名文件或改变职责时，同步[中文文件树](Docs/README.md#仓库结构)和[英文文件树](Docs/README_EN.md#repository-structure)。逐项覆盖 Git 跟踪的文件和父目录，用对应语言写用途，空格对齐所有 `#`，最长路径后仍留空隙。新增文件先加入索引，再运行 `npm run check:readme`。[CI](.github/workflows/readme-tree.yml) 检查路径、大小写、层级、非空说明和对齐，审阅时对照源码核实用途。
 - 在仓库根目录运行 `npm run check:docs`，检查所有已跟踪 Markdown 中的本地链接、图片和章节锚点。检查按 Git 路径区分大小写，包括内嵌 HTML 中的 `href` 和 `src`。
@@ -67,7 +67,7 @@
 参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。先在「未发布 / Unreleased」中写清操作、效果和必要限制。同一功能多次迭代，合并成用户最终看到的变化。「修复」只收录已发布版本中存在的问题。未发布区可暂时留空，不预填下一版本号或计划。
 
 - 二级标题依次为 `## [未发布](比较链接)` 和 `## [X.Y.Z](比较链接) - YYYY-MM-DD`。按版本号从新到旧，日期填首次发布日期。未发布区链接到 `compare/v最新版...main`，正式版链接到 `compare/v上一版...v本版`，首版链接到 `tree/v1.0.0`。使用本仓库的完整 GitHub 地址。
-- 每个正式版本标题下另起一段写构建号，依次链接该版本的 GitHub Release 和同语言的工程记录标题。参照 [1.0.6 中文版](CHANGELOG.md#106---2026-12-22)与[英文版](CHANGELOG_en.md#106---2026-12-22)。同版本重发时保留首发日期，更新构建号，在对应分类写明重发日期、原构建与新构建的提交链接、修复和升级方法。
+- 每个正式版本标题下另起一段写构建号，依次链接该版本的 GitHub Release 和同语言的工程记录标题。参照 [1.0.6 中文版](CHANGELOG.md#106---2026-12-22)与[英文版](CHANGELOG_EN.md#106---2026-12-22)。同版本重发时保留首发日期，更新构建号，在对应分类写明重发日期、原构建与新构建的提交链接、修复和升级方法。
 - 发布后若另有下载、升级或回退的验收记录，在「工程记录」后附上「发布后复核 / Post-release checks」链接。两种语言须指向同一项复核。复核只覆盖旧构建时，在链接文字中注明构建号。
 - 三级标题依次为「新增 / Added」「变更 / Changed」「弃用 / Deprecated」「移除 / Removed」「修复 / Fixed」「安全 / Security」「兼容与迁移 / Compatibility and migration」。省略空分类，每项变化用一个无序列表项。中英文版本、日期、构建号、工程记录、分类、条目数和顺序须对应。
 - 发布前将「未发布」中的交付内容移入新版本，保留未发布标题，更新比较链接。核对 [Info.plist](macos/Info.plist) 中的应用版本和构建号。项目格式单独说明，列出旧版能否打开及升级或回退步骤。

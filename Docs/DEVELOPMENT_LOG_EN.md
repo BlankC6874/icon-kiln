@@ -1,6 +1,6 @@
 # Icon Kiln development log
 
-[简体中文](DEVELOPMENT_LOG.md) · English · [Changelog](../CHANGELOG_en.md)
+[简体中文](DEVELOPMENT_LOG.md) · English · [Changelog](../CHANGELOG_EN.md)
 
 Each entry links to its implementation and records what we tested, what remains unverified and any migration steps. For the original file and its heading links, see the [changelog before the split](https://github.com/BlankC6874/icon-kiln/blob/5062a92731885c2980599a4667c7209533886764/CHANGELOG_en.md).
 
@@ -63,7 +63,7 @@ We launched the unzipped app in Simplified Chinese and English and checked the 6
 
 ### Changes
 
-[Special thanks in Chinese](../README.md#特别鸣谢) and [Credits in English](../README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](../CHANGELOG_en.md) by release. Both READMEs now list the correct total of eight offline topics.
+[Special thanks in Chinese](../README.md#特别鸣谢) and [Credits in English](../README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](../CHANGELOG_EN.md) by release. Both READMEs now list the correct total of eight offline topics.
 
 ### Verification
 
@@ -73,7 +73,7 @@ We verified the GitHub repository, both language editions of Keep a Changelog 1.
 
 ### Changes
 
-In the [changelog](../CHANGELOG_en.md#106---2026-12-22), **Post-release checks** links to verification of published downloads for 1.0.1 through 1.0.6. The 1.0.4 link identifies [build 6 as the scope of the checks](DEVELOPMENT_LOG_EN.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb). The [contribution guide](../AGENTS.md#变更日志) and [log rules](../Scripts/Changelog.mjs) require both languages to link to the same verification entry.
+In the [changelog](../CHANGELOG_EN.md#106---2026-12-22), **Post-release checks** links to verification of published downloads for 1.0.1 through 1.0.6. The 1.0.4 link identifies [build 6 as the scope of the checks](DEVELOPMENT_LOG_EN.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb). The [contribution guide](../AGENTS.md#变更日志) and [log rules](../Scripts/Changelog.mjs) require both languages to link to the same verification entry.
 
 ### Verification
 
@@ -83,7 +83,7 @@ On macOS 27.3.1 arm64 with Node.js 26.15.1, all 24 tests in `npm test` passed. T
 
 ### Changes
 
-The [English](../CHANGELOG_en.md) and [Chinese](../CHANGELOG.md) changelogs describe the seven releases in terms of user actions. Version 1.0.4 separates the VoiceOver fix in build 7 from the update instructions for build 6. Versions 1.0.5 and 1.0.6 identify the test builds that need manual replacement. The new app icon in 1.0.1 has its own entry.
+The [English](../CHANGELOG_EN.md) and [Chinese](../CHANGELOG.md) changelogs describe the seven releases in terms of user actions. Version 1.0.4 separates the VoiceOver fix in build 7 from the update instructions for build 6. Versions 1.0.5 and 1.0.6 identify the test builds that need manual replacement. The new app icon in 1.0.1 has its own entry.
 
 ### Verification
 
@@ -109,7 +109,7 @@ New PRs link to both development entries for every implementation. Maintenance a
 
 ### Changes
 
-The [changelog](../CHANGELOG_en.md#106---2026-12-22) and [installation guide](../README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](../AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
+The [changelog](../CHANGELOG_EN.md#106---2026-12-22) and [installation guide](../README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](../AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
 
 ### Verification
 
@@ -119,7 +119,7 @@ On macOS 27.3.1 arm64 with Xcode 27.3 and Swift 6.4.4, `swift test --filter 'Ico
 
 ### Changes
 
-The [English](../CHANGELOG_en.md) and [Chinese](../CHANGELOG.md) changelogs group shipped changes by release from 1.0.0 through 1.0.6. Select a version to compare it with the previous one or view the source for the first release. Each version links to downloads and verification. The [English](DEVELOPMENT_LOG_EN.md) and [Chinese](DEVELOPMENT_LOG.md) development logs preserve the original entries, implementation commits and evidence, with an index of historical PRs by version.
+The [English](../CHANGELOG_EN.md) and [Chinese](../CHANGELOG.md) changelogs group shipped changes by release from 1.0.0 through 1.0.6. Select a version to compare it with the previous one or view the source for the first release. Each version links to downloads and verification. The [English](DEVELOPMENT_LOG_EN.md) and [Chinese](DEVELOPMENT_LOG.md) development logs preserve the original entries, implementation commits and evidence, with an index of historical PRs by version.
 
 ### Verification
 

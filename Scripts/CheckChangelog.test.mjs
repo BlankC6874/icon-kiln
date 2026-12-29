@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { posix } from 'node:path'
 import { test } from 'node:test'
 import { checkLogs, editions, parseLog } from './Changelog.mjs'
-import { prLinkResolver } from './CheckChangelog.mjs'
+import { logLayout, prLinkResolver } from './CheckChangelog.mjs'
 
 const repo = { full_name: 'owner/project' }
 const root = 'https://github.com/' + repo.full_name
@@ -56,7 +56,8 @@ function documents(ids = [current, old]) {
 }
 
 function validate(docs = documents(), {
-  base = documents([old]), body = prLinks(current), previous = docs, candidate = { tag: 'v1.0.10', build: '11' }
+  base = documents([old]), body = prLinks(current), previous = docs, candidate = { tag: 'v1.0.10', build: '11' },
+  previousHead = false
 } = {}) {
   const resolvers = new Map(editions.map(({ development: file }) => [file, prLinkResolver(pr, (ref, path) => {
     if (ref === pr.head.sha) return docs[path] ?? ''
@@ -65,6 +66,7 @@ function validate(docs = documents(), {
   }, file)]))
   return checkLogs({
     documents: docs, repository: repo.full_name, base, body, candidate,
+    layout: logLayout(new Set(Object.keys(docs)), previousHead),
     files: new Set(['README.md', 'Sources/Editor.swift', 'Docs/DESIGN.md']),
     taggedBuilds: new Map([['v1.0.9', '9'], ['v1.0.10', '11']]),
     resolveCommitUrl: id => [old, current, extra].includes(id) ? commit(id) : undefined,
@@ -147,6 +149,36 @@ test('迁移后仍接受旧提交中实际存在的同语言工程记录永久�
     links.replaceAll('/blob/' + current + '/', '/blob/' + old + '/')
   ]) {
     assert.ok(validate(docs, { previous, body: wrong + '\n' + prLinks(extra) }).some(e => e.message.includes('PR 描述')))
+  }
+})
+
+test('迁移时只更新英文变更日志的相对链接，旧远端提交仍按原文件名预检', () => {
+  const base = {}
+  const docs = documents()
+  const snapshot = root + '/blob/' + 'a'.repeat(40) + '/CHANGELOG_en.md'
+  const original = '[log](CHANGELOG_en.md#entry) · [snapshot](' + snapshot + ') · `CHANGELOG_en.md`'
+  for (const lang of editions) {
+    const entry = record(lang, old).replace('[README](../README.md)', original)
+    base[lang.legacy] = entry
+    const moved = entry.replace('(CHANGELOG_en.md#', '(../CHANGELOG_EN.md#')
+    docs[lang.development] = docs[lang.development].replace(record(lang, old), moved)
+  }
+  assert.deepEqual(validate(docs, { base }), [])
+  const previous = Object.fromEntries(Object.entries(docs).map(([file, text]) => [
+    file.replace('CHANGELOG_EN.md', 'CHANGELOG_en.md'), text.replaceAll('CHANGELOG_EN.md', 'CHANGELOG_en.md')
+  ]))
+  assert.deepEqual(validate(previous, { base, previousHead: true }), [])
+  assert.throws(() => validate(previous, { base }), /CHANGELOG_EN\.md/)
+  rejects(zh.releases, 'CHANGELOG_EN.md', 'CHANGELOG_en.md', /页首/)
+  rejects(en.development, '../CHANGELOG_EN.md', '../CHANGELOG_en.md', /页首/)
+  for (const { development: file } of editions) {
+    for (const [from, to] of [
+      ['../CHANGELOG_EN.md#entry', '../CHANGELOG_en.md#entry'],
+      [snapshot, snapshot.replace('_en', '_EN')], ['`CHANGELOG_en.md`', '`CHANGELOG_EN.md`']
+    ]) {
+      const changed = { ...docs, [file]: docs[file].replace(from, to) }
+      assert.ok(validate(changed, { base }).some(e => e.file === file && e.message.includes('保留已有')))
+    }
   }
 })
 

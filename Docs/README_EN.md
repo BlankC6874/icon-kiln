@@ -3,7 +3,7 @@
 [简体中文](README.md) · English · [Project home](../README_en.md)
 
 - The [user guide](USER_GUIDE_EN.md) covers layer editing, exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
-- The [changelog](../CHANGELOG_en.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
+- The [changelog](../CHANGELOG_EN.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
 - [Build and verification](BUILDING_EN.md) includes packaging commands and test fixtures. The [Apple icon experiments](../Experiments/AppleIcon/README.md) compare layered icon renders across tool versions.
 - The [design guide](DESIGN.md) covers layout, interaction and accessibility. The [contributor guide](../AGENTS.md) describes development, checks and releases. Both guides and the Apple icon experiments are in Chinese.
 
@@ -145,7 +145,7 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
 ├── CHANGELOG.md                            # Release highlights and upgrade notes in Chinese
-├── CHANGELOG_en.md                         # Release highlights and upgrade notes in English
+├── CHANGELOG_EN.md                         # Release highlights and upgrade notes in English
 ├── LICENSE                                 # Full GPL-3.0-only license text
 ├── NOTICE.md                               # Artwork provenance and third-party dependency credits
 ├── package-lock.json                       # Pins dependency versions for the Node verification tools

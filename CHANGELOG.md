@@ -1,6 +1,6 @@
 # Icon Kiln 变更日志
 
-简体中文 · [English](CHANGELOG_en.md) · [工程记录](Docs/DEVELOPMENT_LOG.md) · [安装、更新与回退](README.md#安装更新与回退)
+简体中文 · [English](CHANGELOG_EN.md) · [工程记录](Docs/DEVELOPMENT_LOG.md) · [安装、更新与回退](README.md#安装更新与回退)
 
 点击版本号可查看与上一版的差异，1.0.0 链接到首版源码。「工程记录」列出构建和测试结果，「发布后复核」链接到正式包的验收记录。[工程记录页首](Docs/DEVELOPMENT_LOG.md)可查找历史 PR。
 

@@ -145,7 +145,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录
 ├── AGENTS.md                               # 开发规范、里程碑和验收要求
 ├── CHANGELOG.md                            # 按版本整理的中文变更与升级说明
-├── CHANGELOG_en.md                         # 按版本整理的英文变更与升级说明
+├── CHANGELOG_EN.md                         # 按版本整理的英文变更与升级说明
 ├── LICENSE                                 # GPL-3.0-only 许可证全文
 ├── NOTICE.md                               # 素材来源和第三方依赖归属
 ├── package-lock.json                       # 锁定 Node 验收工具的依赖版本

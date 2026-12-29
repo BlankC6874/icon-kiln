@@ -2,7 +2,7 @@
 
 <h1 align="center">Icon Kiln</h1>
 
-<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a> · <a href="Docs/USER_GUIDE_EN.md">User guide</a> · <a href="Docs/README_EN.md">Documentation</a></p>
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_EN.md">Changelog</a> · <a href="Docs/USER_GUIDE_EN.md">User guide</a> · <a href="Docs/README_EN.md">Documentation</a></p>
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
@@ -41,7 +41,7 @@ Install Xcode and the macOS SDK on a Mac with Apple silicon. Run `swift test` an
 ## Credits
 
 - We used [chinese-skill](https://github.com/Zakk-Lab/Chinese-skill) to review Simplified Chinese in the editor, Settings and the Help menu. Its guidelines helped us keep control names consistent and explain how to recover from errors.
-- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) guided the structure of our [changelog](CHANGELOG_en.md). We group additions, changes and fixes by release so users can review them before updating.
+- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) guided the structure of our [changelog](CHANGELOG_EN.md). We group additions, changes and fixes by release so users can review them before updating.
 
 ## License and source
 

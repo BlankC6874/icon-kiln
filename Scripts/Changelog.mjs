@@ -12,7 +12,8 @@ export const editions = [
     sections: ['工作内容', '验证', '兼容与迁移']
   },
   {
-    releases: 'CHANGELOG_en.md', development: 'Docs/DEVELOPMENT_LOG_EN.md', legacy: 'development-log_en.md',
+    releases: 'CHANGELOG_EN.md', legacyReleases: 'CHANGELOG_en.md',
+    development: 'Docs/DEVELOPMENT_LOG_EN.md', legacy: 'development-log_en.md',
     unreleased: 'Unreleased', build: /^Build ([1-9]\d*) · /,
     categories: ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security', 'Compatibility and migration'],
     sections: ['Changes', 'Verification', 'Compatibility and migration']
@@ -91,9 +92,13 @@ function checkPaths(section, file, files, report) {
 
 // Only the root-to-Docs transition changes historical lines. Derive the exact
 // expected text from the merge base, preserving labels, anchors and examples.
-function relocateHistory(text) {
+function relocateHistory(text, layout) {
   const moved = new Map(editions.map(({ legacy, development }) => [legacy, posix.basename(development)]))
   moved.set('DESIGN.md', 'DESIGN.md')
+  // The PR's previous head can already use Docs but still have the old changelog name.
+  for (const { releases, legacyReleases } of layout) {
+    if (legacyReleases) moved.set(legacyReleases, '../' + releases)
+  }
   // The home pages kept their main sections. Only these anchors moved.
   const sections = new Map([
     ['README.md#仓库结构', 'README.md'],
@@ -126,7 +131,7 @@ function checkDevelopment(log, edition, options, report) {
   let added = 0
   if (base) {
     const migrating = base[file] === undefined && base[legacy] !== undefined
-    const previous = migrating ? relocateHistory(base[legacy]) : base[file] ?? base[releases]
+    const previous = migrating ? relocateHistory(base[legacy], options.layout) : base[file] ?? base[releases]
     const { entries: old, header } = parseLog(previous)
     if (base[file] || migrating) {
       const retained = new Set(links(log.header))
@@ -285,7 +290,7 @@ export function checkLogs(options) {
         if (!navigation.includes(href)) report(1, '页首缺少链接 ' + href + '。')
       }
       const rows = type === 'development'
-        ? checkDevelopment(log, edition, { ...options, targets }, report)
+        ? checkDevelopment(log, edition, { ...options, layout, targets }, report)
         : checkReleases(log, development, edition, options, report)
       if (i === 0) first[type] = rows
       else {

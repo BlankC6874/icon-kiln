@@ -57,6 +57,21 @@ function releaseBuilds(head) {
   return builds
 }
 
+// Only a PR update may read an older layout for the remote head. Check the Git
+// spelling explicitly even on a case-insensitive working volume.
+export function logLayout(files, previousHead = false) {
+  const atRoot = previousHead && editions.every(e => !files.has(e.development) && files.has(e.legacy))
+  return editions.map(edition => {
+    const development = atRoot ? edition.legacy : edition.development
+    const releases = previousHead && !files.has(edition.releases) && files.has(edition.legacyReleases)
+      ? edition.legacyReleases : edition.releases
+    for (const file of [development, releases]) {
+      if (!files.has(file)) throw new Error('Git 中缺少日志文件或文件名大小写不符：' + file)
+    }
+    return { ...edition, development, releases }
+  })
+}
+
 function checkRevision(pr, previousHead = false) {
   const head = pr?.head.sha ?? 'HEAD'
   const repository = pr?.base.repo.full_name ?? repositoryName
@@ -67,18 +82,16 @@ function checkRevision(pr, previousHead = false) {
   const tree = revision => git('ls-tree', '-rz', '--name-only', revision)
   const baseFiles = pr && new Set(tree(parent).split('\0'))
   const files = new Set((pr ? tree(head) : git('ls-files', '-z')).split('\0').filter(Boolean))
-  // A PR update checks both heads before pushing. The remote one may still
-  // use the old layout. Always require the new paths for local HEAD and CI.
-  const layout = previousHead && editions.every(e => !files.has(e.development) && files.has(e.legacy))
-    ? editions.map(e => ({ ...e, development: e.legacy })) : editions
+  const layout = logLayout(files, previousHead)
   const resolvers = new Map()
-  for (const { development, legacy, releases } of layout) {
+  for (const { development, legacy, releases, legacyReleases } of layout) {
     for (const file of [development, releases]) {
       documents[file] = read(file)
     }
     if (!pr) continue
-    const previous = [development, legacy].find(path => baseFiles.has(path)) ?? releases
-    base[previous] = git('show', parent + ':' + previous)
+    const previous = [development, legacy, releases, legacyReleases].find(path => baseFiles.has(path))
+    if (!previous) throw new Error('无法从合并基准读取工程记录：' + development)
+    base[previous === legacyReleases ? releases : previous] = git('show', parent + ':' + previous)
     resolvers.set(development, prLinkResolver(pr, (revision, path) => {
       try {
         // A future local commit cannot satisfy the remote PR's links.
