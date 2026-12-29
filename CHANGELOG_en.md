@@ -4,6 +4,8 @@
 
 This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) to highlight changes that affect how you use or upgrade Icon Kiln. Select a version to compare it with the previous release. The first version links to its source. App versions, build numbers and project formats are numbered separately.
 
+Follow the **Development log** link for a release to see its verification results. The [development log](development-log_en.md) also preserves the original entries and an index of past pull requests.
+
 ## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
@@ -16,7 +18,7 @@ Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln
 - Find the last 10 projects you opened or saved under **File → Open Recent**. Projects with the same name show their folders.
 - Press ⌘L to lock or unlock the selected layer. Locking prevents accidental moves, deletion and batch replacement without affecting exports.
 - Save layouts and export settings under **Presets** beside **Canvas**. Projects with matching layer types in the same order can reuse a preset while keeping their own images and text.
-- Choose **Document → Style → Adaptive Document** to add an extension label. At 16 and 32 pt the artwork grows and the label disappears. ICNS and iconset ZIP preserve both layouts. The receiving app decides which image to use. Manual exports leave file associations unchanged.
+- Choose **Document → Style → Adaptive Document** to add an extension label. At 16 and 32 pt the artwork grows and the label disappears. ICNS and iconset ZIP preserve both layouts. The receiving app decides which image to use. PNG saves a single image. [Manual exports](README_en.md#export-an-adaptive-document-icon-106) leave file associations unchanged.
 - Click **Show in Finder** after exporting an icon or saving a batch ZIP to locate the file.
 
 ### Changed
@@ -25,8 +27,8 @@ Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln
 
 ### Compatibility and migration
 
-- Existing projects open directly. Locked layers require project format v5. Selecting Adaptive Document or keeping an extension label requires v6.
-- **Version 1.0.5 cannot open v5 or v6 projects.** To share a copy with someone using 1.0.5, clear the extension in Adaptive Document, switch to Plain Document, unlock all layers and save a copy.
+- Existing projects open directly. **Version 1.0.5 can open only v1 through v4.** If locked layers are the only reason your project uses v5, unlock all layers and save a copy. Keep your current template.
+- Selecting Adaptive Document or keeping an extension label requires v6, even with locked layers. To share with someone using 1.0.5, clear the extension in Adaptive Document, switch to Plain Document or return to your previous non-adaptive template, unlock all layers and save a copy.
 - Replace the 1.0.6 build 11 test app manually. The release uses the same build number.
 
 ## [1.0.5](https://github.com/BlankC6874/icon-kiln/compare/v1.0.4...v1.0.5) - 2026-12-18
@@ -57,7 +59,7 @@ Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 - Hide, duplicate and rename layers. Hidden layers stay in the project. Previews, clipboard copies and all exports skip them.
 - Trim transparent margins from PNG and static SVG layers while preserving translucent edges. Restore the original bounds at any time.
-- Use **File → Restore App Icon** to restore an app’s default icon or the icon captured on first import. Select and confirm the target app again. This changes its Finder icon and cannot be undone on the canvas.
+- Use **File → Restore App Icon** to remove a custom Finder icon and restore the app’s default. Restoring the icon captured on first import requires a matching backup in the project. Both actions require you to select and confirm the app again and cannot be undone on the canvas.
 - Click a successful batch thumbnail to inspect the result before saving. Layered ZIPs show an approximate preview.
 
 ### Changed
@@ -71,7 +73,7 @@ Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ### Compatibility and migration
 
-- The original [build 6](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8) checked only the version number. To upgrade to build 7 of the same version, download it manually and verify the new checksum.
+- The original [build 6](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8) checked only the version number. Download the new package from the [1.0.4 release page](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) and verify its new checksum. Quit and replace the app, reopen it and confirm build 7 in **Settings → Updates**.
 - App icon backups require v3. Hidden layers or trimmed margins require v4. Anyone you share a project with receives its backups and hidden layers.
 - Version 1.0.3 cannot open v3 or v4 projects. If you roll back, open a backup made before the upgrade.
 
