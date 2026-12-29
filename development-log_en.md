@@ -23,6 +23,56 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Clarify when to update manually in both changelogs · [5cce90b](https://github.com/BlankC6874/icon-kiln/commit/5cce90b810d0bd339b76d4eb5176123d3bfd39bc)
+
+### Changes
+
+The [English](CHANGELOG_en.md) and [Chinese](CHANGELOG.md) changelogs describe the seven releases in terms of user actions. Version 1.0.4 separates the VoiceOver fix in build 7 from the update instructions for build 6. Versions 1.0.5 and 1.0.6 identify the test builds that need manual replacement. The new app icon in 1.0.1 has its own entry.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, `node Scripts/CheckChangelog.mjs --local` and `git diff --check` passed. Checks against the tagged interface strings in both languages covered labels including **Check for updates at launch**, **Show PNG previews at actual size** and **Adaptive Document**. The Chinese wording check passed. Both changelogs went from 62 to 63 items with matching categories and order in each release. We did not reinstall previous versions for this documentation change.
+
+## 2026-12-29 · Check both pairs of logs locally and in CI · [611e2ff](https://github.com/BlankC6874/icon-kiln/commit/611e2ff0ba76751ed828f2d363a8a3b272f58135)
+
+### Changes
+
+The [log rules](Scripts/Changelog.mjs) check release notes and development entries separately. The [command-line check](Scripts/CheckChangelog.mjs) reads builds from Git tags and verifies development entries and PR links in both languages. Use `--draft` to check a description before opening a PR. The [workflow](.github/workflows/changelog.yml) also checks all four files after a merge to main. See the [contribution rules](AGENTS.md#changelog-条目验收) and [local checks](README_en.md#build-from-source).
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, `node --test Scripts/CheckChangelog.test.mjs` passed 17 rule tests. All 23 tests in `npm test` passed. Both trees in `npm run check:readme` covered 102 files. The `node Scripts/CheckChangelog.mjs --local` and `git diff --check` checks passed.
+
+An isolated Git copy simulated the initial migration, routine maintenance and an Unreleased change. Both `--draft` and the PR event check accepted complete bilingual links. Omitting an English link, linking to a commit that predates an entry, missing a new entry or editing archived text produced an error with a file and line number. Reviewers still verify meaning and publication dates.
+
+### Compatibility and migration
+
+New PRs link to both development entries for every implementation. Maintenance alone can leave Unreleased empty. For existing PRs, continue checking and updating the description before pushing commits.
+
+## 2026-12-29 · Clarify project rollback and updates within a release · [f6831de](https://github.com/BlankC6874/icon-kiln/commit/f6831de3ac79971c6fc783156ec10e10794728bc)
+
+### Changes
+
+The [changelog](CHANGELOG_en.md#106---2026-12-22) and [installation guide](README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Xcode 27.3 and Swift 6.4.4, `swift test --filter 'IconProjectTests.test(DocumentExtensionNormalizationAndProjectRollback|LockRoundTripProtectsArtworkAndPreservesRenderedPixels|RejectsCorruptAdaptiveDocumentLabelsVersionsAndLayeredFormats)|AdaptiveExportTests'` passed five tests. The [project tests](Tests/IconKilnCoreTests/IconProjectTests.swift) confirmed that keeping a label after changing templates still requires v6. Clearing the label and selecting Plain Document with a locked layer produced v5. Unlocking restored the sample to v1. The [export tests](Tests/IconKilnCoreTests/AdaptiveExportTests.swift) checked multi-size layouts and standalone PNGs. We did not reinstall previous releases for this documentation change.
+
+## 2026-12-29 · Group changes by release and preserve the development history · [a1d72d3](https://github.com/BlankC6874/icon-kiln/commit/a1d72d3f37f9b571b4a8175ff291427f1cf33fc8)
+
+### Changes
+
+The [English](CHANGELOG_en.md) and [Chinese](CHANGELOG.md) changelogs group shipped changes by release from 1.0.0 through 1.0.6. Select a version to compare it with the previous one or view the source for the first release. Each version links to downloads and verification. The [English](development-log_en.md) and [Chinese](development-log.md) development logs preserve the original entries, implementation commits and evidence, with an index of historical PRs by version.
+
+### Verification
+
+On 2026-12-29, using macOS 27.3.1 arm64 and Node.js 26.15.1, we checked 62 items per language against GitHub release dates and `macos/Info.plist` from each of the seven tags. Version 1.0.4 first shipped as build 6 on December 17 and was updated to build 7 on December 18. Comparing `git show` and parsed Markdown against the [previous log](https://github.com/BlankC6874/icon-kiln/blob/5062a92731885c2980599a4667c7209533886764/CHANGELOG_en.md) confirmed that all 152 original entries per language were byte-for-byte identical with every heading anchor intact. Both `npm run check:readme` and `git diff --check` passed.
+
+### Compatibility and migration
+
+Of 308 changelog links in 51 historical PR descriptions, all 305 pinned links matched anchors in the referenced files. Three others referred to deleted branches. The index provides permanent links for #2, #3 and #4. The three replacements and both logs from the unmerged #48 were retrieved from GitHub and matched local Git objects. The original PR descriptions are unchanged.
+
 ## 2026-12-23 · Archive 1.0.5 and 1.0.6 release checks and advance the test directory to 1.0.7 · [869c9ab](https://github.com/BlankC6874/icon-kiln/commit/869c9ab44ab1e80ced2f9463ca360b43117b310d)
 
 ### Changes

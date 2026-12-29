@@ -23,6 +23,56 @@
 
 </details>
 
+## 2026-12-29 · 精简双语版本说明并写明手动更新条件 · [5cce90b](https://github.com/BlankC6874/icon-kiln/commit/5cce90b810d0bd339b76d4eb5176123d3bfd39bc)
+
+### 工作内容
+
+[中文变更日志](CHANGELOG.md)和[英文变更日志](CHANGELOG_en.md)按用户操作说明七个版本的变化。1.0.4 分别说明构建 7 的旁白修复和构建 6 的更新方法。1.0.5 和 1.0.6 列出需要手动替换的测试版。1.0.1 的应用图标改动单列一项。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `node Scripts/CheckChangelog.mjs --local` 和 `git diff --check`，均通过。对照发布标签中的中英文界面文案，核对「启动时检查更新」「按实际像素预览 PNG」「自适应文档」等名称。中文措辞检查通过，两种语言的条目数均从 62 项增至 63 项，逐版分类和顺序一致。本次仅修订文档，未重新安装旧版。
+
+## 2026-12-29 · 在本地和 CI 中校验两类双语日志 · [611e2ff](https://github.com/BlankC6874/icon-kiln/commit/611e2ff0ba76751ed828f2d363a8a3b272f58135)
+
+### 工作内容
+
+[日志规则](Scripts/Changelog.mjs)分别检查版本变更和工程记录。[检查脚本](Scripts/CheckChangelog.mjs)从 Git 标签读取构建号，核对两种语言的工程记录和 PR 链接。新建 PR 前可用 `--draft` 核对候选描述。[工作流](.github/workflows/changelog.yml)还会在合并到主分支后检查四份日志。详见[贡献约定](AGENTS.md#changelog-条目验收)和[本地检查步骤](README.md#从源码构建和检查)。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `node --test Scripts/CheckChangelog.test.mjs`，17 项规则测试通过。`npm test` 共 23 项通过。`npm run check:readme` 确认两棵目录树覆盖 102 个文件，`node Scripts/CheckChangelog.mjs --local` 和 `git diff --check` 通过。
+
+在隔离的 Git 副本中模拟首次迁移、后续维护和更新「未发布」区。`--draft` 和 PR 事件检查均接受完整的双语链接。删去英文链接、引用早于记录的提交、遗漏新增条目或改写历史正文时，检查均失败并报告文件和行号。翻译含义和实际发布日期仍需人工核对。
+
+### 兼容与迁移
+
+新 PR 的每项实现都要链接两份工程记录。只有维护工作时，「未发布」可以留空。更新已有 PR 时，继续先核对并更新描述，再推送提交。
+
+## 2026-12-29 · 说明项目回退条件和同版本构建更新方法 · [f6831de](https://github.com/BlankC6874/icon-kiln/commit/f6831de3ac79971c6fc783156ec10e10794728bc)
+
+### 工作内容
+
+[变更日志](CHANGELOG.md#106---2026-12-22)和[安装说明](README.md#安装更新与回退)分别说明 v5 和 v6 项目如何另存为 1.0.5 可读的副本。[文件生命周期](AGENTS.md#文件生命周期)补充扩展名标签对项目版本的影响。另说明恢复首次导入图标需要匹配的备份，列出从 1.0.4 构建 6 手动更新至构建 7 的步骤。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Xcode 27.3、Swift 6.4.4 上运行 `swift test --filter 'IconProjectTests.test(DocumentExtensionNormalizationAndProjectRollback|LockRoundTripProtectsArtworkAndPreservesRenderedPixels|RejectsCorruptAdaptiveDocumentLabelsVersionsAndLayeredFormats)|AdaptiveExportTests'`，5 项通过。[项目测试](Tests/IconKilnCoreTests/IconProjectTests.swift)确认有扩展名标签时切换模版仍写 v6，清空标签并切回普通文档后有锁定层写 v5，解锁后样本恢复为 v1。[导出测试](Tests/IconKilnCoreTests/AdaptiveExportTests.swift)核对多尺寸布局和独立 PNG。本次未重新安装旧版。
+
+## 2026-12-29 · 按版本整理变更日志并保留原始工程记录 · [a1d72d3](https://github.com/BlankC6874/icon-kiln/commit/a1d72d3f37f9b571b4a8175ff291427f1cf33fc8)
+
+### 工作内容
+
+[中文变更日志](CHANGELOG.md)和[英文变更日志](CHANGELOG_en.md)按 1.0.0 至 1.0.6 的实际交付内容分组。版本号链接到与上一版的差异，首版链接到源码。每版附下载入口和工程记录。[中文工程记录](development-log.md)与[英文工程记录](development-log_en.md)保留原文、实现提交和验收证据，页首可按版本查找历史 PR。
+
+### 验证
+
+2026-12-29 在 macOS 27.3.1 arm64、Node.js 26.15.1 上，对照 GitHub Releases 的发布日期和七个标签中的 `macos/Info.plist`，核对每种语言的 62 项变化。1.0.4 在 12 月 17 日首发构建 6，12 月 18 日更新为构建 7。用 `git show` 与 Markdown 解析结果对照[拆分前的日志](https://github.com/BlankC6874/icon-kiln/blob/5062a92731885c2980599a4667c7209533886764/CHANGELOG.md)，每种语言原有的 152 条记录逐字节一致，标题锚点全部保留。`npm run check:readme` 和 `git diff --check` 通过。
+
+### 兼容与迁移
+
+核对 51 个历史 PR 描述中的 308 处日志链接。305 处使用固定提交，均在对应文件中找到原锚点。另 3 处引用已删除的分支，页首索引提供 #2、#3、#4 的固定提交链接。已从 GitHub 读回这三个替代目标以及未合并的 #48 的两份记录，文件均与本地 Git 对象一致。旧 PR 描述保持原样。
+
 ## 2026-12-23 · 归档 1.0.5 和 1.0.6 发布验收并将测试目录推进到 1.0.7 · [869c9ab](https://github.com/BlankC6874/icon-kiln/commit/869c9ab44ab1e80ced2f9463ca360b43117b310d)
 
 ### 工作内容
