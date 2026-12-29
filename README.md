@@ -6,8 +6,6 @@
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
-**[下载 1.0.6（构建 11）· Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip)** · [发布说明、校验值与源码](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6)
-
 ![在 Icon Kiln 中用陶碗照片制作文件夹封面](Docs/Images/EditorZh.jpg)
 
 ## 安装、更新与回退

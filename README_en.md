@@ -6,8 +6,6 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**[Download 1.0.6 (build 11) for Apple Silicon](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip)** · [Release notes, checksums and source](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6)
-
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](Docs/Images/EditorEn.jpg)
 
 ## Install, update and roll back
