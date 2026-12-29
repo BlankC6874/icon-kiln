@@ -1,126 +1,278 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { check, prLinkResolver } from './CheckChangelog.mjs'
+import { checkLogs, editions, parseLog } from './Changelog.mjs'
+import { prLinkResolver } from './CheckChangelog.mjs'
 
-function resolveCommitUrl(id) {
-  if (['abcdef0', 'abcdef1', '0123456'].includes(id)) return 'https://github.com/owner/project/commit/' + id.padEnd(40, '0')
-}
-const link = id => '[' + id + '](' + resolveCommitUrl(id) + ')'
-const title = '2026-12-08 · 校验变更 · ' + link('abcdef0')
-const anchor = '2026-12-08--校验变更--abcdef0'
-const entry = `## ${title}
-
-### 工作内容
-
-参见[说明][guide]。
-
-### 验证
-
-在测试仓库运行检查，通过两项断言。
-
-[guide]: ./README.md
-`
-const old = '## 2026-12-07 · 原条目 · ' + link('0123456') + '\n'
-const header = '# 变更日志\n\n'
 const repo = { full_name: 'owner/project' }
+const root = 'https://github.com/' + repo.full_name
 const pr = { head: { repo, sha: 'abcdef012', ref: 'codex/ci' }, base: { repo, sha: '012345678', ref: 'main' } }
-const url = 'https://github.com/owner/project/blob/codex/ci/CHANGELOG.md#' + anchor
-function validate(current = entry + old, body = '[记录](' + url + ')', english = current, base = old) {
-  const resolveAnchor = prLinkResolver(pr, ref => ref === pr.head.sha || ref === 'abcdef0' ? current : old)
-  return check({
-    base: header + base, current: header + current, english, body,
-    files: new Set(['README.md']), resolveAnchor, resolveCommitUrl
+const [zh, en] = editions
+const old = '0123456'
+const current = 'abcdef0'
+const extra = 'abcdef1'
+const commit = id => root + '/commit/' + id.padEnd(40, '0')
+const link = id => '[' + id + '](' + commit(id) + ')'
+
+function record(lang, id) {
+  const title = lang === zh ? '校验变更' : 'Check changes'
+  const [changes, verification] = lang.sections
+  return '## 2026-12-08 · ' + title + ' · ' + link(id) + '\n\n### ' + changes +
+    '\n\n[README](./README.md)\n\n### ' + verification + '\n\nTests passed.\n\n'
+}
+
+function anchor(lang, id) {
+  return '2026-12-08--' + (lang === zh ? '校验变更' : 'check-changes') + '--' + id
+}
+
+function prLinks(id, revision = pr.head.ref) {
+  return editions.map(lang => '[link](' + root + '/blob/' + revision + '/' + lang.development + '#' + anchor(lang, id) + ')').join('\n')
+}
+
+function header(lang, type) {
+  const other = lang === zh ? en : zh
+  return '# Icon Kiln\n\n[language](' + other[type] + ') · [log](' +
+    (type === 'releases' ? lang.development : lang.releases) + ')\n\n'
+}
+
+function release(lang, version, previous, date, build) {
+  const target = previous ? '/compare/v' + previous + '...v' + version : '/tree/v' + version
+  return '## [' + version + '](' + root + target + ') - ' + date + '\n\n' +
+    (lang === zh ? '构建 ' : 'Build ') + build + ' · [release](' + root + '/releases/tag/v' + version +
+    ') · [log](' + lang.development + '#' + anchor(lang, old) + ')\n\n### ' + lang.categories[0] + '\n\n- Item\n\n'
+}
+
+function documents(ids = [current, old]) {
+  const docs = {}
+  for (const lang of editions) {
+    docs[lang.development] = header(lang, 'development') + ids.map(id => record(lang, id)).join('')
+    docs[lang.releases] = header(lang, 'releases') +
+      '## [' + lang.unreleased + '](' + root + '/compare/v1.0.10...main)\n\n' +
+      release(lang, '1.0.10', '1.0.9', '2026-12-09', 11) +
+      release(lang, '1.0.9', null, '2026-12-08', 9)
+  }
+  return docs
+}
+
+function validate(docs = documents(), {
+  base = documents([old]), body = prLinks(current), previous = docs, candidate = { tag: 'v1.0.10', build: '11' }
+} = {}) {
+  const resolvers = new Map(editions.map(({ development: file }) => [file, prLinkResolver(pr, ref => {
+    if (ref === pr.head.sha) return docs[file]
+    if (ref === current) return previous[file]
+    return base?.[file] ?? ''
+  }, file)]))
+  return checkLogs({
+    documents: docs, repository: repo.full_name, base, body, candidate,
+    files: new Set(['README.md', 'Sources/Editor.swift']),
+    taggedBuilds: new Map([['v1.0.9', '9'], ['v1.0.10', '11']]),
+    resolveCommitUrl: id => [old, current, extra].includes(id) ? commit(id) : undefined,
+    resolveAnchor: (file, href, entry) => resolvers.get(file)(href, entry)
   })
 }
-test('接受相对链接、中文锚点和已有记录的提交链接', () => {
+
+function rejects(file, from, to, message) {
+  const docs = documents()
+  assert.ok(docs[file].includes(from), from)
+  docs[file] = docs[file].replace(from, to)
+  const errors = validate(docs)
+  assert.ok(errors.some(e => e.file === file && e.line > 0 && message.test(e.message)), JSON.stringify(errors))
+}
+
+test('纯维护 PR 保留空的未发布区，工作区检查无需 PR 或新增记录', () => {
   assert.deepEqual(validate(), [])
-  assert.deepEqual(validate(undefined, '<' + url.replace('codex/ci', 'abcdef0') + '>'), [])
-  assert.deepEqual(validate(entry + '\n### 兼容与迁移\n\n旧配置仍可读取。\n' + old), [])
+  assert.deepEqual(validate(documents([old]), { base: null, body: '' }), [])
+  assert.deepEqual(validate(documents(), { body: prLinks(current, current) }), [])
 })
-test('要求顶部新增条目和有效日期', () => {
-  for (const doc of [old, old + entry, entry.replace('12-08', '02-30') + old, entry.replace(' · 校验变更', '') + old]) {
-    assert.ok(validate(doc).length)
+
+test('迁移从原双语 CHANGELOG 读取历史，保留正文和原锚点，仅为新增记录要求 PR 链接', () => {
+  const docs = documents()
+  const base = {}
+  for (const lang of editions) {
+    base[lang.releases] = '# Previous log\n\n' + record(lang, old)
+    assert.equal(parseLog(docs[lang.development]).entries[1].anchor, anchor(lang, old))
   }
-})
-test('要求有序且非空的章节，忽略注释和代码块里的伪标题', () => {
-  for (const doc of [entry.replace('### 工作内容', '### 验证'), entry.replace('在测试仓库运行检查，通过两项断言。', '<!-- todo -->'), entry.replace('### 验证', '```\n### 验证\n```')]) {
-    assert.ok(validate(doc + old).length)
-  }
-})
-test('工作内容需链接仓库内文件，PR 需链接包含本条记录的版本', () => {
-  for (const path of ['missing.md', '../README.md', 'https://example.org']) {
-    assert.ok(validate(entry.replace('./README.md', path) + old).length)
-  }
-  for (const target of [url.replace('CHANGELOG.md', 'changelog.md'), url.replace('codex/ci', 'main'), url.replace('owner/project', 'other/project'), url + '旧', '`' + url + '`']) {
-    assert.ok(validate(undefined, target).length)
+  assert.deepEqual(validate(docs, { base }), [])
+  for (const lang of editions) {
+    const copy = { ...docs }
+    copy[lang.development] = copy[lang.development].replace(record(lang, old), record(lang, old).replace('Tests passed.', ''))
+    assert.ok(validate(copy, { base }).some(e => e.file === lang.development && e.message.includes('保留已有')))
   }
 })
 
-test('补齐旧标题的提交 ID 或链接不会把历史条目当作新增', () => {
-  for (const base of [old.replace(' · ' + link('0123456'), ''), old.replace(link('0123456'), '0123456')]) {
-    assert.deepEqual(validate(entry + old, undefined, entry + old, base), [])
+test('新增工程记录必须连续置顶，不能删除、重排或改写旧记录', () => {
+  for (const ids of [[old], [old, current], [current], [current, old, extra]]) {
+    assert.ok(validate(documents(ids), { body: prLinks(current) + '\n' + prLinks(extra) }).length)
   }
-})
-test('双语标题末尾的 ID 必须链接到本仓库的完整提交，保留原锚点', () => {
-  const target = resolveCommitUrl('abcdef0')
-  const current = entry + old
-  for (const broken of [
-    entry.replace(link('abcdef0'), 'abcdef0'),
-    entry.replace(title, '[2026-12-08 · 校验变更 · abcdef0](' + target + ')'),
-    entry.replace(target, target.replace('owner/project', 'other/project')),
-    entry.replace(target, 'https://github.com/owner/project/commit/abcdef0'),
-    entry.replace(target, target.slice(0, -1) + '1')
-  ]) {
-    assert.deepEqual(validate(broken + old, undefined, current).map(e => e.file), ['CHANGELOG.md'])
-    assert.deepEqual(validate(current, undefined, broken + old).map(e => e.file), ['CHANGELOG_en.md'])
-  }
-})
-test('要求中英文标题包含同一日期和可追溯的提交 ID', () => {
-  const translation = (entry + old).replace('校验变更', 'Check changes')
-  assert.deepEqual(validate(entry + old, undefined, translation), [])
-  for (const english of [translation.replace(' · ' + link('abcdef0'), ''), translation.replace(link('abcdef0'), link('0123456')),
-    translation.replace('12-08', '12-07'), translation.replace(old, '')]) {
-    assert.ok(validate(entry + old, undefined, english).some(e => e.file === 'CHANGELOG_en.md'))
-  }
-  assert.ok(validate(entry.replace('abcdef0', '1234567') + old).some(e => e.message.includes('未能唯一定位')))
+  rejects(zh.development, record(zh, old), record(zh, old).replace('Tests passed.', 'Changed.'), /保留已有/)
 })
 
-test('追加条目时先保留旧链接并补新链接，编辑描述和推送提交都能通过', () => {
-  const next = entry.replace('校验变更', '更新预览').replace(link('abcdef0'), link('abcdef1'))
-  const previous = entry + old
-  const updated = next + previous
-  const original = '[旧条目](' + url.replace('codex/ci', 'abcdef0') + ')'
-  const extra = '[新条目](' + url.replace(anchor, '2026-12-08--更新预览--abcdef1') + ')'
-  const both = original + ' ' + extra
-  function verify(doc, body) {
-    return check({
-      base: old, current: doc, english: doc, files: new Set(['README.md']), body,
-      resolveAnchor: prLinkResolver(pr, ref => ref === pr.head.sha ? doc : previous),
-      resolveCommitUrl
-    })
+test('拆分后继续保留历史 PR 索引及早期分支的替代链接', () => {
+  const base = documents([old])
+  const docs = documents()
+  for (const lang of editions) {
+    const file = lang.development
+    const index = '[#2](' + root + '/pull/2) · [snapshot](' + root + '/blob/' + 'a'.repeat(40) + '/changelog.md#old)\n\n'
+    for (const fixture of [docs, base]) fixture[file] = fixture[file].replace('## ', index + '## ')
   }
-  assert.deepEqual(verify(previous, original), [])
-  assert.deepEqual(verify(updated, original).map(e => e.message),
-    ['请在 PR 描述中链接 CHANGELOG.md#2026-12-08--更新预览--abcdef1。'])
-  assert.ok(verify(previous, extra).some(e => e.message.includes(anchor)))
-  assert.deepEqual(verify(previous, both), [])
-  assert.deepEqual(verify(updated, both), [])
+  assert.deepEqual(validate(docs, { base }), [])
+  const file = en.development
+  for (const path of ['/pull/2', '/changelog.md#old']) {
+    const changed = { ...docs, [file]: docs[file].replace(path, path + '0') }
+    assert.ok(validate(changed, { base }).some(e => e.file === file && e.message.includes('历史 PR')))
+  }
 })
 
-test('推送前按英文标题和文件名核对英文链接', () => {
-  const current = entry + old
-  const english = current.replace('校验变更', 'Check changes')
-  const target = url.replace('CHANGELOG.md', 'CHANGELOG_en.md').replace('校验变更', 'check-changes')
-  function verify(link) {
-    return check({
-      base: old, current, english, files: new Set(['README.md']), body: '[中文](' + url + ') ' + link,
-      resolveAnchor: prLinkResolver(pr, () => current),
-      resolveEnglishAnchor: prLinkResolver(pr, () => english, 'CHANGELOG_en.md'),
-      resolveCommitUrl
-    })
+test('两种语言均校验日期、标题、章节顺序和非空正文，忽略代码块内的伪标题和注释', () => {
+  for (const lang of editions) {
+    const [changes, verification] = lang.sections
+    rejects(lang.development, '12-08', '02-30', /日期须有效/)
+    rejects(lang.development, '### ' + changes, '### ' + verification, /顺序/)
+    rejects(lang.development, '### ' + changes, 'Outside section\n\n### ' + changes, /三级标题下/)
+    rejects(lang.development, 'Tests passed.', '<!-- TODO -->', /需要正文/)
+    rejects(lang.development, '### ' + verification, '~~~\n### ' + verification + '\n~~~', /顺序/)
   }
-  assert.deepEqual(verify('[English](' + target + ')'), [])
-  for (const link of ['', target.replace('_en.md', '.md'), target.replace('check-changes', '校验变更')]) {
-    assert.deepEqual(verify(link).map(e => e.file), ['CHANGELOG_en.md'])
+  rejects(en.development, 'Check changes · ', '', /标题/)
+  rejects(en.development, '12-08', '12-07', /提交 ID 和章节/)
+  rejects(en.development, link(current), link(extra), /提交 ID 和章节/)
+  rejects(en.development, record(en, current), '', /条目数量/)
+})
+
+test('工程记录可带双语迁移说明并使用引用式相对链接或目录链接', () => {
+  const docs = documents()
+  for (const lang of editions) {
+    docs[lang.development] = docs[lang.development].replace('Tests passed.',
+      'Tests passed.\n\n### ' + lang.sections[2] + '\n\nv1')
   }
+  docs[zh.development] = docs[zh.development].replace('[README](./README.md)', '[文档][guide]\n\n[guide]: README.md#guide')
+  docs[en.development] = docs[en.development].replace('./README.md', 'Sources/')
+  assert.deepEqual(validate(docs), [])
+  rejects(en.development, 'Tests passed.', 'Tests passed.\n\n### Compatibility and migration\n\nv1', /章节/)
+})
+
+test('两种语言的新增工作内容须链接已跟踪的仓库路径', () => {
+  for (const lang of editions) {
+    for (const path of ['missing.md', '../README.md', 'readme.md', 'https://example.org', '#anchor']) {
+      rejects(lang.development, './README.md', path, /仓库/)
+    }
+  }
+})
+
+test('标题仅链接短 ID，目标须为本仓库可追溯的完整提交', () => {
+  for (const lang of editions) {
+    const url = commit(current)
+    rejects(lang.development, link(current), current, /请将标题/)
+    rejects(lang.development, url, url.replace('owner/project', 'other/project'), /请将标题/)
+    rejects(lang.development, url, root + '/commit/' + current, /请将标题/)
+    rejects(lang.development, url, url.slice(0, -1) + '1', /请将标题/)
+    rejects(lang.development, link(current), link('1234567'), /未能唯一定位/)
+  }
+})
+
+test('两份工程记录的 PR 链接校验仓库、文件、版本和实际标题', () => {
+  const links = prLinks(current).split('\n')
+  for (const [i, lang] of editions.entries()) {
+    const target = links[i]
+    for (const wrong of ['', target.replace(lang.development, lang.releases), target.replace('codex/ci', 'main'),
+      target.replace('owner/project', 'another/project'), target.replace(current, old), '`' + target + '`']) {
+      const body = prLinks(current).replace(target, wrong)
+      assert.ok(validate(documents(), { body }).some(e => e.file === lang.development && e.message.includes('PR 描述')))
+    }
+  }
+  const body = prLinks(current).replace(anchor(zh, current), encodeURIComponent(anchor(zh, current)))
+  assert.deepEqual(validate(documents(), { body }), [])
+})
+
+test('更新 PR 时先保留旧链接并补上新链接，远端与本地均可通过', () => {
+  const previous = documents()
+  const updated = documents([extra, current, old])
+  const original = prLinks(current, current)
+  const both = original + '\n' + prLinks(extra)
+  assert.deepEqual(validate(previous, { body: original }), [])
+  assert.equal(validate(updated, { body: original, previous }).length, 2)
+  assert.deepEqual(validate(previous, { body: both }), [])
+  assert.deepEqual(validate(updated, { body: both, previous }), [])
+  assert.equal(validate(updated, { body: both.replaceAll('codex/ci', current), previous }).length, 2)
+})
+
+test('四份日志的页首需能切换语言和记录层次', () => {
+  for (const lang of editions) {
+    const other = lang === zh ? en : zh
+    rejects(lang.releases, other.releases, other.development, /页首/)
+    rejects(lang.development, other.development, other.releases, /页首/)
+    rejects(lang.releases, lang.development, other.development, /页首/)
+    rejects(lang.development, lang.releases, other.releases, /页首/)
+  }
+})
+
+test('版本按数值倒序，可以在打标签前把未发布内容整理成新版', () => {
+  const docs = documents()
+  for (const lang of editions) {
+    const file = lang.releases
+    docs[file] = docs[file].replace('v1.0.10...main)\n\n', 'v1.0.11...main)\n\n' +
+      release(lang, '1.0.11', '1.0.10', '2026-12-09', 12))
+  }
+  assert.ok(validate(docs).some(e => e.message.includes('构建号')))
+  assert.deepEqual(validate(docs, { candidate: { tag: 'v1.0.11', build: '12' } }), [])
+  rejects(zh.releases, '[1.0.10]', '[1.0.8]', /严格递减/)
+  rejects(en.releases, '[1.0.10]', '[1.0.9]', /严格递减/)
+  rejects(zh.releases, '12-09', '12-07', /发布日期/)
+  rejects(en.releases, '12-09', '02-29', /日期须有效/)
+  rejects(zh.releases, '2026-12-09', '2026/12/09', /正式版本标题/)
+})
+
+test('同版本重发须匹配待发布的更高构建，准备重发期间原记录仍然有效', () => {
+  const candidate = { tag: 'v1.0.10', build: '12' }
+  const docs = documents()
+  assert.deepEqual(validate(docs, { candidate }), [])
+  for (const { releases } of editions) docs[releases] = docs[releases].replace(' 11 · ', ' 12 · ')
+  assert.deepEqual(validate(docs, { candidate }), [])
+  assert.ok(validate(docs).some(e => e.message.includes('构建号')))
+  for (const { releases } of editions) docs[releases] = docs[releases].replace(' 12 · ', ' 10 · ')
+  assert.ok(validate(docs, { candidate: { ...candidate, build: '10' } }).some(e => e.message.includes('构建号')))
+})
+
+test('拒绝在两种语言中同时漏掉已打标签的版本或冒用测试包构建号', () => {
+  const docs = documents()
+  for (const lang of editions) {
+    docs[lang.releases] = docs[lang.releases].replace(release(lang, '1.0.10', '1.0.9', '2026-12-09', 11), '')
+      .replace('v1.0.10...main', 'v1.0.9...main')
+  }
+  assert.equal(validate(docs).filter(e => e.message.includes('缺少已发布版本 v1.0.10')).length, 2)
+  rejects(en.releases, 'Build 11', 'Build 10', /构建号/)
+  rejects(zh.releases, '构建 11', '构建 0', /构建号/)
+})
+
+test('未发布置顶，版本比较、首版源码、下载与工程记录链接指向各自的目标', () => {
+  rejects(zh.releases, '[未发布]', '[下一版]', /首个二级标题/)
+  rejects(en.releases, 'v1.0.10...main', 'v1.0.9...main', /首个二级标题/)
+  rejects(zh.releases, 'v1.0.9...v1.0.10', 'v1.0.8...v1.0.10', /版本号应链接/)
+  rejects(en.releases, '/tree/v1.0.9', '/tree/main', /版本号应链接/)
+  rejects(zh.releases, '/releases/tag/v1.0.10', '/releases/latest', /发布页/)
+  rejects(en.releases, 'development-log_en.md#', 'development-log.md#', /工程记录标题/)
+  rejects(zh.releases, anchor(zh, old), 'missing', /工程记录标题/)
+  rejects(en.releases, anchor(en, old), anchor(en, current), /中英文版本/)
+})
+
+test('未发布区允许增补和整理，各版本分类按顺序列出，省略无内容的分类', () => {
+  const docs = documents()
+  for (const lang of editions) {
+    const list = lang.categories.map(category => '### ' + category + '\n\n- Change\n\n').join('')
+    docs[lang.releases] = docs[lang.releases].replace('...main)\n\n', '...main)\n\n' + list)
+  }
+  assert.deepEqual(validate(docs), [])
+  rejects(zh.releases, '...main)\n\n', '...main)\n\n- 待分类\n\n', /对应分类/)
+  rejects(zh.releases, '### 新增', '### 其他', /变更分类/)
+  rejects(en.releases, '### Added', '### Fixed\n\n- Change\n\n### Added', /变更分类/)
+  rejects(zh.releases, '### 新增', '### 新增\n\n- 变化\n\n### 新增', /变更分类/)
+  rejects(en.releases, '- Item', 'No list', /无序列表/)
+  rejects(zh.releases, '- Item', '- <!-- TODO -->', /不能为空/)
+  rejects(zh.releases, '- Item', '', /无序列表/)
+  rejects(en.releases, '### Added\n\n- Item', '', /至少一项/)
+})
+
+test('双语版本日期、分类及条目数量须对应', () => {
+  rejects(en.releases, '2026-12-09', '2026-12-10', /中英文版本/)
+  rejects(en.releases, '### Added', '### Fixed', /中英文版本/)
+  rejects(en.releases, '- Item', '- Item\n- Another', /条目数/)
+  rejects(en.releases, '...main)\n\n', '...main)\n\n### Fixed\n\n- Change\n\n', /条目数/)
 })

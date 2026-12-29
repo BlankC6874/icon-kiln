@@ -148,7 +148,11 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
-**更新已有 PR。** 运行 `npm ci` 并登录 GitHub CLI。在功能分支提交两份日志后，保留原有链接，补齐每条新日志的双语链接。用 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md` 检查候选描述，再更新 GitHub 上的描述。运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
+**检查双语日志。** 影响使用或源码构建的重要变化，写入两份[变更日志](CHANGELOG.md)的「未发布」区。每项实现及验收结果写入两份[工程记录](development-log.md)。文档整理和常规 CI 维护只写工程记录。在包含完整 Git 历史和标签的仓库中运行 `npm ci`、`npm test` 和 `node Scripts/CheckChangelog.mjs --local`，核对规则样例及四份日志。
+
+**新建 PR。** 提交日志后，在描述中逐条链接新增的中英文工程记录，优先使用包含条目的提交完整 SHA。更新 `origin/main` 后，用 `node Scripts/CheckChangelog.mjs --draft pr.md` 检查候选描述。
+
+**更新已有 PR。** 登录 GitHub CLI。保留原有链接，补齐新增链接。运行 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`，通过后先更新 GitHub 上的描述。再运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。请替换 PR 编号和描述文件路径。详见[日志验收流程](AGENTS.md#changelog-条目验收)。
 
 <details>
 <summary>复跑经典格式、分层图标、批量与旧项目验收</summary>
@@ -192,7 +196,7 @@ node Scripts/CheckClassicExports.mjs "/验收目录"
 icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── .github/                                # GitHub 自动化配置
 │   └── workflows/                          # PR 和主分支的持续集成任务
-│       ├── changelog.yml                   # 校验变更日志及 PR 中的条目链接
+│       ├── changelog.yml                   # 校验双语变更日志、工程记录和 PR 链接
 │       ├── macos.yml                       # 在 macOS 15 和 26 的 Apple 芯片环境运行测试并校验应用包
 │       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
 ├── docs/                                   # 面向用户的说明素材
@@ -235,9 +239,10 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── Scripts/                                # 打包、独立验收和变更日志工具
 │   ├── CheckIconComposer/                  # 应用图标工具链的本机检查
 │   │   └── CheckIconComposer.swift         # 调用工作台渲染样本，输出可用的工具路径和版本
+│   ├── Changelog.mjs                       # 解析 Markdown 并核对两类双语日志的结构及链接
 │   ├── CheckBatchExports.mjs               # 比对批量重试前后的 ZIP、输出命名和像素
-│   ├── CheckChangelog.mjs                  # 校验变更日志，推送前核对 PR 描述中的双语链接
-│   ├── CheckChangelog.test.mjs             # 变更日志格式、路径与链接的正反例
+│   ├── CheckChangelog.mjs                  # 在本地和 CI 中核对 Git 历史、构建号与 PR 链接
+│   ├── CheckChangelog.test.mjs             # 测试历史迁移、版本顺序、双语条目与 PR 链接
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源

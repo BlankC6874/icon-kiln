@@ -3,12 +3,14 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: changelog-pr-${{ github.event.pull_request.number }}
+  group: changelog-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,5 +27,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test Scripts/CheckChangelog.test.mjs
-      - run: node Scripts/CheckChangelog.mjs
+      - name: Test release and development log rules
+        run: node --test Scripts/CheckChangelog.test.mjs
+      - name: Check both languages, preserved history and PR links
+        if: github.event_name == 'pull_request'
+        run: node Scripts/CheckChangelog.mjs
+      - name: Check the merged logs against release tags
+        if: github.event_name == 'push'
+        run: node Scripts/CheckChangelog.mjs --local

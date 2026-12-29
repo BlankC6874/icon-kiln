@@ -148,7 +148,11 @@ The [check](Scripts/CheckProjectIcon.swift) reads the [sample project](Tests/fix
 
 To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
 
-**Updating an existing PR.** Run `npm ci` and sign in to GitHub CLI. Commit both changelogs on the feature branch. Keep existing links and add each new entry in both languages. Check the proposed description with `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then update the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
+**Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](CHANGELOG_en.md). Add each implementation and its verification to both [development logs](development-log_en.md). Documentation and routine CI work need only a development entry. With full Git history and tags, run `npm ci`, `npm test` and `node Scripts/CheckChangelog.mjs --local` to check the rules and all four files.
+
+**Open a PR.** After committing the logs, link every new development entry in both languages in the description. Prefer the full SHA of a commit containing the entries. Refresh `origin/main` and run `node Scripts/CheckChangelog.mjs --draft pr.md` against your proposed description before opening the PR.
+
+**Update a PR.** Sign in to GitHub CLI. Keep existing links and add the new ones. Run `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then edit the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD. Substitute your PR number and description file. See the [changelog checklist](AGENTS.md#changelog-条目验收).
 
 <details>
 <summary>Verify classic and layered exports, batch output and legacy projects</summary>
@@ -192,7 +196,7 @@ These paths ship with the source. Local packages are written to `dist/macos/` an
 icon-kiln/                                  # Icon Kiln repository root
 ├── .github/                                # GitHub automation configuration
 │   └── workflows/                          # CI jobs for pull requests and main
-│       ├── changelog.yml                   # Checks changelog entries and their pull request links
+│       ├── changelog.yml                   # Checks bilingual release notes, development history and PR links
 │       ├── macos.yml                       # Runs tests and verifies app packages on Apple silicon with macOS 15 and 26
 │       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
 ├── docs/                                   # Assets used in the user guides
@@ -235,9 +239,10 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── Scripts/                                # Packaging, independent verification and changelog tools
 │   ├── CheckIconComposer/                  # Local verification of the app icon toolchain
 │   │   └── CheckIconComposer.swift         # Renders a sample with the editor code and reports the tool path and version
+│   ├── Changelog.mjs                       # Parses Markdown and checks both pairs of logs and their links
 │   ├── CheckBatchExports.mjs               # Compares archive names and output pixels before and after batch retry
-│   ├── CheckChangelog.mjs                  # Checks changelogs and verifies bilingual PR links before a push
-│   ├── CheckChangelog.test.mjs             # Passing and failing cases for changelog format, paths and links
+│   ├── CheckChangelog.mjs                  # Checks Git history, builds and PR links locally and in CI
+│   ├── CheckChangelog.test.mjs             # Tests migration, version ordering, bilingual entries and PR links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
