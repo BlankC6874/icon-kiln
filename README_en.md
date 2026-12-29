@@ -121,7 +121,7 @@ Select **App Icon** and add a layer. When **Apple render**, the tool version and
 
 - Import PNG, JPEG, static SVG or a Mac app (`.app`). Raster images may be up to 8 MiB and 16 million pixels. Static SVGs may be up to 1 MiB and support basic shapes, paths, groups, transforms and solid fills. Dragging in an app adds a 1024 × 1024 PNG layer. Custom Finder icons take priority. Icon Kiln can read circular and other irregularly shaped artwork from an app’s asset catalog or standalone icon file to preserve transparency. If a saved layer already contains a gray background, import the app again and check the new layer before removing the old one. A project can hold 16 layers and 32 MiB of original artwork.
 - Edge Padding applies to all layers. Scale, position and opacity apply to the selected layer. **Fill and Crop** fills a frame of different proportions. Folder covers crop automatically. **Remove Top-Left Color Everywhere** makes every fully opaque pixel of the sampled color transparent, including matches inside the artwork. The top-left pixel must be fully opaque.
-- Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All seven topics and their examples work offline.
+- Open **Help → Choose Artwork to Import** to compare how a white background and transparent margins affect the same camera logo. Search the Help menu or guide window for “transparent PNG”, “cover” or “ICNS”. All eight topics and their examples work offline.
 - Open **Icon Kiln → Settings…** (⌘,). You can switch between five tabs in 1.0.5, **Language**, **Appearance**, **Import**, **Preview** and **Updates**. In Language, choose English, Simplified Chinese or the system default. Save and restart to continue a project in another language. Updates offers manual release checks by default and an option to check at launch.
 - **Window appearance (1.0.5).** In **Settings → Appearance**, select the **macOS Native** or **Icon Kiln** thumbnail. Separately choose **System Default**, **Light** or **Dark**. The default is the native theme with System Default. Windows change immediately and remember both choices. Icon Appearance, projects, undo history, copies and exports are unaffected.
 - **Check for a newer build of the same version (1.0.5).** Click **Check Now** in **Updates**. Icon Kiln first compares the version number of the latest GitHub release. If the versions match, it reads `macos/Info.plist` from that release tag and compares build numbers numerically. If a higher build is available, both **Updates** and the editor footer show its version and build number. Click **View Release** or the footer link to download it yourself. If the build information cannot be verified, try again later.
@@ -326,6 +326,11 @@ icon-kiln/                                  # Icon Kiln repository root
 ```
 
 </details>
+
+## Credits
+
+- We used [chinese-skill](https://github.com/Zakk-Lab/Chinese-skill) to review Simplified Chinese in the editor, Settings and the Help menu. Its guidelines helped us keep control names consistent and explain how to recover from errors.
+- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) guided the structure of our [changelog](CHANGELOG_en.md). We group additions, changes and fixes by release so users can review them before updating.
 
 ## License and source
 
