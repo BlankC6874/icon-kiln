@@ -23,6 +23,28 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Revise Simplified Chinese copy in the editor, Settings and Help · [20b211f](https://github.com/BlankC6874/icon-kiln/commit/20b211f733919e8b1c69dc42746377ca67fdd325)
+
+### Changes
+
+The [Simplified Chinese interface](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) uses consistent control names in the editor, batch sheet and accessibility hints. [Settings](Sources/IconKiln/AppSettings.swift) explains that fitting applies to newly imported app icons and actual-size PNG previews apply to three template families in Single Size. The [offline guide](Sources/IconKiln/HelpTopic.swift) includes searchable menu names and the steps for handling extensions, Adaptive Document and locked layers before opening a copy in 1.0.5. The [Chinese README](README.md#手动导出自适应文档图标106) identifies the old and new help links.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Xcode 27.3, we checked the extracted translations using `chinese_lint.py --kind prose --style ui --fail-level warning` from chinese-skill 1.4.0. We revised 157 of 418 entries and resolved all 32 findings. Both catalogs have matching keys and placeholders. All existing shortcuts remain intact. All 121 tests passed with `swift test`, and `bash Scripts/PackageMacOS.sh` verified the archive.
+
+We launched the unzipped app in Simplified Chinese and English and checked the 650-point-wide editor, batch sheet, five Settings tabs and eight Help topics. In each language, all 42 `help.*` entries matched the accessibility text. Nine searches returned the expected content in the Chinese guide. A temporary text layer confirmed locking and unlocking with ⌘L, cancelling a clear and clearing without saving. We did not trigger every error and restore confirmation or listen to a full VoiceOver walkthrough.
+
+## 2026-12-29 · Credit the writing and changelog resources in both READMEs · [95de740](https://github.com/BlankC6874/icon-kiln/commit/95de7407abcd5dcb7c215acaa2a62c4f5d8f4c91)
+
+### Changes
+
+[Special thanks in Chinese](README.md#特别鸣谢) and [Credits in English](README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](CHANGELOG_en.md) by release. Both READMEs now list the correct total of eight offline topics.
+
+### Verification
+
+We verified the GitHub repository, both language editions of Keep a Changelog 1.1.0 and the [Help menu](Sources/IconKiln/HelpGuide.swift). With Node.js 26.15.1, `npm run check:readme` confirmed that both trees cover all 102 tracked files. The new Chinese paragraphs passed the chinese-skill README checks, and `git diff --check` passed.
+
 ## 2026-12-29 · Link each release to its published download checks · [662cb69](https://github.com/BlankC6874/icon-kiln/commit/662cb69bb07d4c5cebb618343b89c8e4fd45f81a)
 
 ### Changes

@@ -23,6 +23,28 @@
 
 </details>
 
+## 2026-12-29 · 修订简体中文工作台、设置与帮助文案 · [20b211f](https://github.com/BlankC6874/icon-kiln/commit/20b211f733919e8b1c69dc42746377ca67fdd325)
+
+### 工作内容
+
+[简体中文界面](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)统一了工作台、批量面板和辅助功能提示中的控件名称。[设置](Sources/IconKiln/AppSettings.swift)说明自动贴合只影响新导入的应用图标，按实际像素预览 PNG 只适用于三类模版的「单一尺寸」预览。[离线帮助](Sources/IconKiln/HelpTopic.swift)补充了可检索的菜单名称，以及用 1.0.5 打开项目之前处理扩展名、自适应文档和锁定图层的步骤。[使用指南](README.md#手动导出自适应文档图标106)列出新旧帮助入口。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Xcode 27.3 上，用 chinese-skill 1.4.0 的 `chinese_lint.py --kind prose --style ui --fail-level warning` 检查单独提取的译文。418 条中修改 157 条，原有的 32 条提示均已消除。中英文资源键和占位符一致，原有快捷键均保留。`swift test` 的 121 项测试和 `bash Scripts/PackageMacOS.sh` 的归档校验通过。
+
+从 ZIP 解压后分别以简体中文和英文启动，核对 650 点宽的工作台、批量面板、5 个设置选项卡和 8 个帮助主题。两种语言各 42 条 `help.*` 正文均与辅助功能文本一致。中文指南中 9 组搜索均找到对应内容。用临时文字层验证了 ⌘L 锁定、解锁、取消清除和「不保存并清除」。未逐项触发所有错误和恢复确认框，未完整听测 VoiceOver。
+
+## 2026-12-29 · 在双语 README 中致谢 chinese-skill 和 Keep a Changelog · [95de740](https://github.com/BlankC6874/icon-kiln/commit/95de7407abcd5dcb7c215acaa2a62c4f5d8f4c91)
+
+### 工作内容
+
+[特别鸣谢](README.md#特别鸣谢)和 [Credits](README_en.md#credits) 链接到 chinese-skill 仓库与 Keep a Changelog 官网，说明两者分别如何帮助审校简体中文界面和按版本整理[变更日志](CHANGELOG.md)。两份 README 均将离线帮助主题数更正为 8 个。
+
+### 验证
+
+核对了 GitHub 仓库地址、Keep a Changelog 1.1.0 的中英文页面和[帮助菜单](Sources/IconKiln/HelpGuide.swift)。在 Node.js 26.15.1 上运行 `npm run check:readme`，两份目录树均覆盖 102 个跟踪文件。新增中文段落通过 chinese-skill 的 README 检查，`git diff --check` 通过。
+
 ## 2026-12-29 · 在版本日志中链接正式包的验收结果 · [662cb69](https://github.com/BlankC6874/icon-kiln/commit/662cb69bb07d4c5cebb618343b89c8e4fd45f81a)
 
 ### 工作内容
