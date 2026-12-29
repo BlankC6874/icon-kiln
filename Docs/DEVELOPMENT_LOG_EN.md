@@ -23,6 +23,16 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Restore app download links in both READMEs · [7207617](https://github.com/BlankC6874/icon-kiln/commit/72076179c69f13c75f28e16372a3c730eddc7bb4)
+
+### Changes
+
+The installation steps on the [Chinese home page](../README.md) and [English home page](../README_EN.md) now link directly to the v1.0.6 app ZIP. The matching checksum link, verification command and simplified page layout remain unchanged. No app version or release asset changed.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, `npm run check:docs` and `git diff --check` passed. Downloading the app ZIP and matching SHA-256 file from the GitHub Release targeted by both new links and running `shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256` returned `OK`. This was a documentation-only fix; the app was not rebuilt or launched.
+
 ## 2026-12-29 · Rename the English home page to README_EN.md · [d73eaea](https://github.com/BlankC6874/icon-kiln/commit/d73eaea6a4b443acbef4d02bb0f82ece946c549e)
 
 ### Changes

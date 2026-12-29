@@ -23,6 +23,16 @@
 
 </details>
 
+## 2026-12-29 · 恢复双语首页的安装包链接 · [7207617](https://github.com/BlankC6874/icon-kiln/commit/72076179c69f13c75f28e16372a3c730eddc7bb4)
+
+### 工作内容
+
+在[中文首页](../README.md)和[英文首页](../README_EN.md)的安装步骤中为应用 ZIP 补上 v1.0.6 的直接下载链接，保留对应的校验文件链接、校验命令及精简后的首页布局。应用版本与发布附件未改动。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `npm run check:docs` 和 `git diff --check`，均通过。从两处新增链接对应的 GitHub Release 下载应用 ZIP 和同版本 SHA-256 校验文件，执行 `shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256`，结果为 `OK`。本次只修复文档链接，未重建或启动应用。
+
 ## 2026-12-29 · 将英文首页改名为 README_EN.md · [d73eaea](https://github.com/BlankC6874/icon-kiln/commit/d73eaea6a4b443acbef4d02bb0f82ece946c549e)
 
 ### 工作内容
