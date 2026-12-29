@@ -23,6 +23,16 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Rename the English home page to README_EN.md · [d73eaea](https://github.com/BlankC6874/icon-kiln/commit/d73eaea6a4b443acbef4d02bb0f82ece946c549e)
+
+### Changes
+
+The [English home page](../README_EN.md) now uses the same uppercase language suffix as the [English changelog](../CHANGELOG_EN.md). The [migration check](../Scripts/Changelog.mjs) distinguishes links to the home page from links to the [documentation index](README_EN.md) and the [user guide](USER_GUIDE_EN.md).
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, Git confirmed a rename with identical contents. All 33 tests in `npm test` passed, including checks for the previous remote file name and migrated section anchors. Both `npm run check:readme` and `npm run check:docs` passed.
+
 ## 2026-12-29 · Rename the English changelog to CHANGELOG_EN.md · [94d270a](https://github.com/BlankC6874/icon-kiln/commit/94d270a73ebbb170cf334423b5f0799f4f1cc1b9)
 
 ### Changes

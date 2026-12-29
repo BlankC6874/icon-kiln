@@ -23,6 +23,16 @@
 
 </details>
 
+## 2026-12-29 · 将英文首页改名为 README_EN.md · [d73eaea](https://github.com/BlankC6874/icon-kiln/commit/d73eaea6a4b443acbef4d02bb0f82ece946c549e)
+
+### 工作内容
+
+[英文首页](../README_EN.md)与[英文变更日志](../CHANGELOG_EN.md)统一使用大写语言后缀。[迁移检查](../Scripts/Changelog.mjs)区分指向英文首页、[英文文档索引](README_EN.md)和[英文使用指南](USER_GUIDE_EN.md)的链接。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上，Git 确认改名前后文件内容一致。`npm test` 的 33 项测试通过，覆盖远端旧文件名和已迁移的章节锚点。`npm run check:readme` 和 `npm run check:docs` 均通过。
+
 ## 2026-12-29 · 将英文变更日志改名为 CHANGELOG_EN.md · [94d270a](https://github.com/BlankC6874/icon-kiln/commit/94d270a73ebbb170cf334423b5f0799f4f1cc1b9)
 
 ### 工作内容
