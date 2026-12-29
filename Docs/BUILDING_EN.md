@@ -1,0 +1,94 @@
+# Build and verification
+
+[简体中文](BUILDING.md) · English · [Project home](../README_en.md) · [Documentation](README_EN.md) · [User guide](USER_GUIDE_EN.md)
+
+## Build the Mac app
+
+The 1.0.6 release is **build 11**. Check the running version in **Settings… → Updates**.
+
+Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
+
+```sh
+swift test
+bash Scripts/PackageMacOS.sh
+```
+
+Run `open "dist/macos/Icon Kiln.app"` to launch the local build. To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
+
+The packaging script writes the arm64 app, ZIP and checksum to `dist/macos/`. Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
+
+## Check the documentation and logs
+
+Use a checkout with full Git history and tags. These commands install dependencies, run the tests and check both [file trees](README_EN.md#repository-structure) and all four log files.
+
+```sh
+npm ci
+npm test
+npm run check:readme
+node Scripts/CheckChangelog.mjs --local
+```
+
+**Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](../CHANGELOG_en.md). Add each implementation and its verification to both [development logs](DEVELOPMENT_LOG_EN.md). Documentation and routine CI work need only a development entry.
+
+**Open a PR.** After committing the logs, link every new development entry in both languages in the description. Prefer the full SHA of a commit containing the entries. Refresh `origin/main` and run `node Scripts/CheckChangelog.mjs --draft pr.md` against your proposed description before opening the PR.
+
+**Update a PR.** Sign in to GitHub CLI. Keep existing links and add the new ones. Run `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then edit the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD.
+
+Substitute your PR number and description file. See the [changelog checklist](../AGENTS.md#changelog-条目验收).
+
+## Check the Finder project icon
+
+In a logged-in Mac session, confirm that double-clicking an `.iconkiln` file opens `dist/macos/Icon Kiln.app`. Use the default full-color icon appearance and a fresh output directory for each run.
+
+```sh
+swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon)/frames"
+```
+
+The [check](../Scripts/CheckProjectIcon.swift) reads the [sample project](../Tests/fixtures/alpha-bands-v1.iconkiln) at 18 point sizes in both 1× and 2×. It checks for the kiln badge’s colors and compares both scales at 16, 32, 128, 256 and 512 pt with Quick Look. Intermediate sizes can use different layouts.
+
+After an upgrade the first draw may still show older artwork, so the check retries for up to three seconds. Compare the `first-`, `workspace-` and `reference-` PNGs. The script leaves default handlers and system caches intact.
+
+## Verify exports
+
+Install dependencies and run the tests above. Quit the local build with ⌘Q. Unzip `dist/macos/icon-kiln-macos-arm64.zip` and launch the extracted app. From the repository root, create a fresh directory for each check. Substitute `alpha`, `layered` or `batch` for `classic` as needed. Runs are grouped by target release, for example `test-results/test-results-1.0.7/`.
+
+```sh
+run=$(node Scripts/NewTestRun.mjs classic)
+printf '%s\n' "$run"
+```
+
+Save all output files for each check in the directory printed by that command. Run `open "$run"` to reveal it in Finder.
+
+### Classic formats
+
+Open the [full-bleed photo](../Experiments/AppleIcon/Samples/photo.png) and export with **Document → Style → Plain Document** at 256 px as `original.png`. Switch to the folder template, add a text layer, undo, redo, and export `edited.png`. Save the project, clear the canvas, and reopen the project. Export `restored.png`, `edited.icns`, and `edited.zip` (iconset ZIP). Use 256 px for all three PNGs.
+
+Run the check below to confirm the edit changes the image, project restoration preserves every pixel, and all ten representations agree across formats.
+
+```sh
+node Scripts/CheckClassicExports.mjs "$run"
+```
+
+### Transparency and legacy projects
+
+Open the [archived transparent bands project](../Tests/fixtures/alpha-bands-v1.iconkiln) in the packaged app and export at 128 px as `alpha-128.png`. Run `node Scripts/CheckNativePNG.mjs "$run/alpha-128.png"` to verify 128 × 128 pixels and alpha samples of 0, 0, 128 and 255.
+
+### M1 layered icon experiments
+
+Import the [back](../Experiments/AppleIcon/Samples/back.svg) and [front](../Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Icon Appearance** directly below it to compare Default, Dark and Mono. Choose **Color** under **Background** and click the swatch to set the color. Use **Edge Padding (All Layers)** to adjust the margin on all sides.
+
+Enable **Tint This Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. With **Background** set to **None**, both layered ZIPs omit the custom background. Apple may still show a system backplate in transparent areas and derives Dark and Mono from the same design.
+
+Unzip the first archive and open `AppIcon.icon` in Icon Composer. Its single group lists layers front to back. For trimmed layers, `trimmedBounds` in `layers.json` uses a top-left origin with oriented source pixels for PNG and a 2048 px long edge for SVG.
+
+Untransformed 1024-square SVGs stay vector. Text, other sizes, and layers with changes to geometry or opacity are rendered into individual transparent 1024 px PNGs. Layer tints and background color remain editable Composer properties. The second archive contains the corresponding assets, original inputs, and a `layers.json` manifest with the order and transforms.
+
+Before verifying app icons, run `swift run --quiet CheckIconComposer` at the repository root. It renders a 1024 px sample with the editor’s code and reports the tool path and version. Both layered verification scripts run this check automatically.
+
+To compare a specific installation, set `ICTOOL` for the check to the full path to `Contents/Executables/ictool` inside Icon Composer. A failed override stops the check. The app ignores this variable.
+
+Run `bash Scripts/CheckLayeredExports.sh "$run"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](../Experiments/AppleIcon/README.md#原生编辑与编译). See the [compatibility matrix](../Experiments/AppleIcon/README.md#观察矩阵) for renderer generations and actual OS coverage.
+
+### Check partial failure and retry
+
+Select 256 px PNG and the folder template. Copy the [transparent bands fixture](../Tests/fixtures/alpha-bands.png) to `logo.png`, the [front SVG](../Experiments/AppleIcon/Samples/front.svg) to `logo.svg`, and create a plain text file named `repair.png`. Process all three and save the successes as `partial.zip`. Replace the broken file with the bands fixture, retry and save `complete.zip`. Run `node Scripts/CheckBatchExports.mjs "$run"` to verify filenames, dimensions and pixel stability across retry.

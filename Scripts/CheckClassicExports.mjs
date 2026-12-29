@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
 
-// Verify the outputs from the native walkthrough in README.
+// Verify the outputs from the native walkthrough in Docs/BUILDING_EN.md.
 const [run] = process.argv.slice(2)
 assert.ok(run, 'Pass the directory containing original.png, edited.png, restored.png, edited.zip and edited.icns.')
 const decode = path => PNG.sync.read(readFileSync(path))

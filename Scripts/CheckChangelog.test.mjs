@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { posix } from 'node:path'
 import { test } from 'node:test'
 import { checkLogs, editions, parseLog } from './Changelog.mjs'
 import { prLinkResolver } from './CheckChangelog.mjs'
@@ -17,7 +18,7 @@ function record(lang, id) {
   const title = lang === zh ? '校验变更' : 'Check changes'
   const [changes, verification] = lang.sections
   return '## 2026-12-08 · ' + title + ' · ' + link(id) + '\n\n### ' + changes +
-    '\n\n[README](./README.md)\n\n### ' + verification + '\n\nTests passed.\n\n'
+    '\n\n[README](../README.md)\n\n### ' + verification + '\n\nTests passed.\n\n'
 }
 
 function anchor(lang, id) {
@@ -30,8 +31,9 @@ function prLinks(id, revision = pr.head.ref) {
 
 function header(lang, type) {
   const other = lang === zh ? en : zh
-  return '# Icon Kiln\n\n[language](' + other[type] + ') · [log](' +
-    (type === 'releases' ? lang.development : lang.releases) + ')\n\n'
+  const language = type === 'releases' ? other.releases : posix.basename(other.development)
+  const log = type === 'releases' ? lang.development : '../' + lang.releases
+  return '# Icon Kiln\n\n[language](' + language + ') · [log](' + log + ')\n\n'
 }
 
 function release(lang, version, previous, date, build) {
@@ -56,14 +58,14 @@ function documents(ids = [current, old]) {
 function validate(docs = documents(), {
   base = documents([old]), body = prLinks(current), previous = docs, candidate = { tag: 'v1.0.10', build: '11' }
 } = {}) {
-  const resolvers = new Map(editions.map(({ development: file }) => [file, prLinkResolver(pr, ref => {
-    if (ref === pr.head.sha) return docs[file]
-    if (ref === current) return previous[file]
-    return base?.[file] ?? ''
+  const resolvers = new Map(editions.map(({ development: file }) => [file, prLinkResolver(pr, (ref, path) => {
+    if (ref === pr.head.sha) return docs[path] ?? ''
+    if (ref === current) return previous[path] ?? ''
+    return base?.[path] ?? ''
   }, file)]))
   return checkLogs({
     documents: docs, repository: repo.full_name, base, body, candidate,
-    files: new Set(['README.md', 'Sources/Editor.swift']),
+    files: new Set(['README.md', 'Sources/Editor.swift', 'Docs/DESIGN.md']),
     taggedBuilds: new Map([['v1.0.9', '9'], ['v1.0.10', '11']]),
     resolveCommitUrl: id => [old, current, extra].includes(id) ? commit(id) : undefined,
     resolveAnchor: (file, href, entry) => resolvers.get(file)(href, entry)
@@ -96,6 +98,82 @@ test('迁移从原双语 CHANGELOG 读取历史，保留正文和原锚点，仅
     const copy = { ...docs }
     copy[lang.development] = copy[lang.development].replace(record(lang, old), record(lang, old).replace('Tests passed.', ''))
     assert.ok(validate(copy, { base }).some(e => e.file === lang.development && e.message.includes('保留已有')))
+  }
+})
+
+test('迁入 Docs 时只允许重定位旧记录中的相对链接，保留锚点、代码和历史 PR 索引', () => {
+  const docs = documents()
+  const base = {}
+  const index = '[#2](' + root + '/pull/2)\n\n'
+  const unchanged = '[Design](DESIGN.md#原生操作) [Top](#top) [External](https://example.org)\n\n' +
+    '`[README](README.md)`\n\n~~~\n[README](README.md)\n~~~\n\n'
+  for (const lang of editions) {
+    const { development, legacy } = lang
+    const before = '[README](README.md) [Sources](Sources/) [Log](' + legacy + '#entry)'
+    const after = '[README](../README.md) [Sources](../Sources/) [Log](' + posix.basename(development) + '#entry)'
+    const entry = record(lang, old).replace('[README](../README.md)', before) + unchanged
+    base[legacy] = index + entry
+    docs[development] = docs[development].replace('## ', index + '## ').replace(record(lang, old), entry.replace(before, after))
+  }
+  assert.deepEqual(validate(docs, { base }), [])
+  for (const { development: file } of editions) {
+    for (const [from, to] of [
+      ['../Sources/', '../Tests/'], ['[Sources]', '[Files]'], ['#entry', '#edited'],
+      ['DESIGN.md', '../DESIGN.md'], ['https://example.org', 'https://example.com'],
+      ['`[README](README.md)`', '`[README](../README.md)`'], ['~~~\n[README](README.md)', '~~~\n[README](../README.md)']
+    ]) {
+      const changed = { ...docs, [file]: docs[file].replace(from, to) }
+      assert.ok(validate(changed, { base }).some(e => e.file === file && e.message.includes('保留已有')), from)
+    }
+    const noIndex = { ...docs, [file]: docs[file].replace(index, '') }
+    assert.ok(validate(noIndex, { base }).some(e => e.file === file && e.message.includes('历史 PR')))
+  }
+})
+
+test('迁移后仍接受旧提交中实际存在的同语言工程记录永久链接，拒绝旧分支路径', () => {
+  const previous = {}
+  let links = prLinks(current, current)
+  for (const lang of editions) {
+    previous[lang.legacy] = record(lang, current)
+    links = links.replace(lang.development, lang.legacy)
+  }
+  const docs = documents([extra, current, old])
+  const body = links + '\n' + prLinks(extra)
+  assert.deepEqual(validate(docs, { previous, body }), [])
+  assert.deepEqual(validate(docs, { previous, body: prLinks(current, current) + '\n' + body }), [])
+  for (const wrong of [
+    links.replaceAll('/blob/' + current + '/', '/blob/' + pr.head.ref + '/'),
+    links.replace(en.legacy, zh.legacy), links.replace(zh.legacy, zh.development),
+    links.replaceAll('/blob/' + current + '/', '/blob/' + old + '/')
+  ]) {
+    assert.ok(validate(docs, { previous, body: wrong + '\n' + prLinks(extra) }).some(e => e.message.includes('PR 描述')))
+  }
+})
+
+test('旧 README 链接按原语种和章节迁移，留在首页的章节仍指向根目录', () => {
+  const docs = documents()
+  const base = {}
+  const targets = [
+    ['README.md', '仓库结构', 'README.md'],
+    ['README_en.md', 'repository-structure', 'README_EN.md'],
+    ['README.md', 'm1-分层图标实验', 'BUILDING.md'],
+    ['README_en.md', 'm1-layered-icon-experiments', 'BUILDING_EN.md'],
+    ['README.md', '从-web-原型迁移', 'USER_GUIDE.md'],
+    ['README_en.md', 'editing-and-previewing', 'USER_GUIDE_EN.md'],
+    ['README.md', '编辑与保存', '../README.md'],
+    ['README_en.md', 'build-from-source', '../README_en.md']
+  ]
+  for (const lang of editions) {
+    const entry = moved => record(lang, old).replace('[README](../README.md)', targets.map(
+      ([from, anchor, to]) => '[link](' + (moved ? to : from) + '#' + anchor + ')'
+    ).join(' '))
+    base[lang.legacy] = entry(false)
+    docs[lang.development] = docs[lang.development].replace(record(lang, old), entry(true))
+  }
+  assert.deepEqual(validate(docs, { base }), [])
+  for (const { development: file } of editions) {
+    const changed = { ...docs, [file]: docs[file].replace('USER_GUIDE.md#', '../README.md#') }
+    assert.ok(validate(changed, { base }).some(e => e.file === file && e.message.includes('保留已有')))
   }
 })
 
@@ -143,16 +221,17 @@ test('工程记录可带双语迁移说明并使用引用式相对链接或目�
     docs[lang.development] = docs[lang.development].replace('Tests passed.',
       'Tests passed.\n\n### ' + lang.sections[2] + '\n\nv1')
   }
-  docs[zh.development] = docs[zh.development].replace('[README](./README.md)', '[文档][guide]\n\n[guide]: README.md#guide')
-  docs[en.development] = docs[en.development].replace('./README.md', 'Sources/')
+  docs[zh.development] = docs[zh.development].replace('[README](../README.md)',
+    '[文档][guide] · [设计](DESIGN.md#原生操作)\n\n[guide]: ../README.md#guide')
+  docs[en.development] = docs[en.development].replace('../README.md', '../Sources/')
   assert.deepEqual(validate(docs), [])
   rejects(en.development, 'Tests passed.', 'Tests passed.\n\n### Compatibility and migration\n\nv1', /章节/)
 })
 
 test('两种语言的新增工作内容须链接已跟踪的仓库路径', () => {
   for (const lang of editions) {
-    for (const path of ['missing.md', '../README.md', 'readme.md', 'https://example.org', '#anchor']) {
-      rejects(lang.development, './README.md', path, /仓库/)
+    for (const path of ['README.md', '../../README.md', '../readme.md', 'Docs/DESIGN.md', 'https://example.org', '#anchor']) {
+      rejects(lang.development, '../README.md', path, /仓库/)
     }
   }
 })
@@ -198,9 +277,9 @@ test('四份日志的页首需能切换语言和记录层次', () => {
   for (const lang of editions) {
     const other = lang === zh ? en : zh
     rejects(lang.releases, other.releases, other.development, /页首/)
-    rejects(lang.development, other.development, other.releases, /页首/)
+    rejects(lang.development, posix.basename(other.development), other.development, /页首/)
     rejects(lang.releases, lang.development, other.development, /页首/)
-    rejects(lang.development, lang.releases, other.releases, /页首/)
+    rejects(lang.development, '../' + lang.releases, lang.releases, /页首/)
   }
 })
 
@@ -248,7 +327,8 @@ test('未发布置顶，版本比较、首版源码、下载与工程记录链�
   rejects(zh.releases, 'v1.0.9...v1.0.10', 'v1.0.8...v1.0.10', /版本号应链接/)
   rejects(en.releases, '/tree/v1.0.9', '/tree/main', /版本号应链接/)
   rejects(zh.releases, '/releases/tag/v1.0.10', '/releases/latest', /发布页/)
-  rejects(en.releases, 'development-log_en.md#', 'development-log.md#', /工程记录标题/)
+  rejects(en.releases, en.development + '#', zh.development + '#', /工程记录标题/)
+  rejects(zh.releases, zh.development + '#', zh.legacy + '#', /工程记录标题/)
   rejects(zh.releases, anchor(zh, old), 'missing', /工程记录标题/)
   rejects(en.releases, anchor(en, old), anchor(en, current), /中英文版本/)
 })
@@ -264,7 +344,7 @@ test('发布后复核可另附一条工程记录，两种语言须指向同一�
     assert.ok(validateBoth({ ...reviewed, [en.releases]: other }).some(e => e.message.includes('中英文版本')))
   }
   for (const other of [withReview(en, old), withReview(en, 'missing'),
-    withReview(en, current).replace('[Review](development-log_en.md', '[Review](development-log.md')]) {
+    withReview(en, current).replace('[Review](' + en.development, '[Review](' + zh.development)]) {
     assert.ok(validateBoth({ ...reviewed, [en.releases]: other }).some(e => e.message.includes('发布后复核')))
   }
 })

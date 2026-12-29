@@ -6,13 +6,13 @@ import MarkdownIt from 'markdown-it'
 const markdown = new MarkdownIt({ html: true, linkify: true })
 export const editions = [
   {
-    releases: 'CHANGELOG.md', development: 'development-log.md',
+    releases: 'CHANGELOG.md', development: 'Docs/DEVELOPMENT_LOG.md', legacy: 'development-log.md',
     unreleased: '未发布', build: /^构建 ([1-9]\d*) · /,
     categories: ['新增', '变更', '弃用', '移除', '修复', '安全', '兼容与迁移'],
     sections: ['工作内容', '验证', '兼容与迁移']
   },
   {
-    releases: 'CHANGELOG_en.md', development: 'development-log_en.md',
+    releases: 'CHANGELOG_en.md', development: 'Docs/DEVELOPMENT_LOG_EN.md', legacy: 'development-log_en.md',
     unreleased: 'Unreleased', build: /^Build ([1-9]\d*) · /,
     categories: ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security', 'Compatibility and migration'],
     sections: ['Changes', 'Verification', 'Compatibility and migration']
@@ -76,11 +76,12 @@ function hasLink(tokens, label, url) {
     ['text', 'code_inline'].includes(text?.type) && text.content === label && close?.type === 'link_close'
 }
 
-function checkPaths(section, files, report) {
+function checkPaths(section, file, files, report) {
   const paths = links(section.body).filter(href => !/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(href))
-    .map(href => posix.normalize(decode(href.split(/[?#]/)[0])))
+    .map(href => decode(href.split(/[?#]/)[0])).filter(Boolean)
   if (!paths.length) report(section.line, '工作内容需包含仓库相对链接。')
-  for (const path of paths) {
+  for (const href of paths) {
+    const path = posix.join(posix.dirname(file), href)
     const prefix = path.replace(/\/$/, '') + '/'
     if (!files.has(path) && ![...files].some(file => file.startsWith(prefix))) {
       report(section.line, '链接目标未纳入仓库：' + path)
@@ -88,15 +89,46 @@ function checkPaths(section, files, report) {
   }
 }
 
+// Only the root-to-Docs transition changes historical lines. Derive the exact
+// expected text from the merge base, preserving labels, anchors and examples.
+function relocateHistory(text) {
+  const moved = new Map(editions.map(({ legacy, development }) => [legacy, posix.basename(development)]))
+  moved.set('DESIGN.md', 'DESIGN.md')
+  // The home pages kept their main sections. Only these anchors moved.
+  const sections = new Map([
+    ['README.md#仓库结构', 'README.md'],
+    ['README_en.md#repository-structure', 'README_EN.md'],
+    ['README.md#m1-分层图标实验', 'BUILDING.md'],
+    ['README_en.md#m1-layered-icon-experiments', 'BUILDING_EN.md']
+  ])
+  for (const anchor of ['从-web-原型迁移', '保存项目与使用图标', '分层应用图标', '手动导出自适应文档图标106',
+    '批量导出', '素材语言与帮助', '编辑与预览']) {
+    sections.set('README.md#' + anchor, 'USER_GUIDE.md')
+  }
+  for (const anchor of ['moving-from-the-web-prototype', 'saving-projects-and-using-icons', 'layered-app-icons',
+    'export-an-adaptive-document-icon-106', 'batch-export', 'inputs-language-and-help', 'editing-and-previewing']) {
+    sections.set('README_en.md#' + anchor, 'USER_GUIDE_EN.md')
+  }
+  // Mark the inline destinations used in the old records. Only rewrite those
+  // parsed as Markdown links, never lookalikes in code spans or fenced blocks.
+  const pattern = /\]\((?![a-z][a-z\d+.-]*:|\/)([^\s()?#]+)([?#][^\s()]*)?\)/gi
+  const marked = text.replace(pattern, (_, path, suffix, offset) => '](migration-' + offset + ')')
+  const targets = new Set(links(markdown.parse(marked, {})))
+  return text.replace(pattern, (source, path, suffix = '', offset) => {
+    if (!targets.has('migration-' + offset)) return source
+    return '](' + (sections.get(path + suffix) ?? moved.get(path) ?? '../' + path) + suffix + ')'
+  })
+}
+
 function checkDevelopment(log, edition, options, report) {
   const { base, documents, files, resolveCommitUrl, resolveAnchor, targets } = options
-  const { development: file, releases, sections } = edition
+  const { development: file, legacy, releases, sections } = edition
   let added = 0
   if (base) {
-    // In the migration PR the old CHANGELOG is the development history.
-    const previous = base[file] ?? base[releases]
+    const migrating = base[file] === undefined && base[legacy] !== undefined
+    const previous = migrating ? relocateHistory(base[legacy]) : base[file] ?? base[releases]
     const { entries: old, header } = parseLog(previous)
-    if (base[file]) {
+    if (base[file] || migrating) {
       const retained = new Set(links(log.header))
       for (const href of links(header)) {
         if (/\/(?:pull\/\d+|blob\/[a-f\d]{40}\/)/.test(href) && !retained.has(href)) {
@@ -143,7 +175,7 @@ function checkDevelopment(log, edition, options, report) {
     }
     if (i < added) {
       if (entry.body.length) report(line, '请将工程记录正文写在对应的三级标题下。')
-      if (entry.sections[0]) checkPaths(entry.sections[0], files, report)
+      if (entry.sections[0]) checkPaths(entry.sections[0], file, files, report)
       if (!targets.some(href => resolveAnchor(file, href, entry))) {
         report(line, '请在 PR 描述中链接 ' + file + '#' + entry.anchor + '。')
       }
@@ -210,7 +242,7 @@ function checkReleases(log, development, edition, { repository, taggedBuilds, ca
     if (!hasLink(tokens, version, root + target)) report(line, '版本号应链接到 ' + root + target)
     const build = edition.build.exec(visibleText(content(body)))?.[1]
     const [download, ...recordLinks] = links(body)
-    const path = edition.development + '#'
+    const path = posix.relative(posix.dirname(edition.releases), edition.development) + '#'
     // The release commit and the later download checks may have separate entries.
     const indices = recordLinks.map(href => href.startsWith(path) ? records.get(decode(href.slice(path.length))) : undefined)
     const released = taggedBuilds.get(tag)
@@ -236,10 +268,11 @@ function checkReleases(log, development, edition, { repository, taggedBuilds, ca
 
 // Compare the shape of each pair. Reviewers still check the meaning of translations.
 export function checkLogs(options) {
+  const layout = options.layout ?? editions
   const errors = []
   const targets = links(markdown.parse(options.body ?? '', {}))
   const first = {}
-  for (const [i, edition] of editions.entries()) {
+  for (const [i, edition] of layout.entries()) {
     const development = parseLog(options.documents[edition.development])
     const releases = parseLog(options.documents[edition.releases])
     for (const [type, log] of Object.entries({ development, releases })) {
@@ -247,8 +280,9 @@ export function checkLogs(options) {
       const report = (line, message) => errors.push({ file, line, message })
       if (log.unexpectedHeading) report(log.unexpectedHeading, '请按约定使用二级和三级标题。')
       const navigation = links(log.header)
-      for (const target of [editions[1 - i][type], type === 'development' ? edition.releases : edition.development]) {
-        if (!navigation.includes(target)) report(1, '页首缺少链接 ' + target + '。')
+      for (const target of [layout[1 - i][type], type === 'development' ? edition.releases : edition.development]) {
+        const href = posix.relative(posix.dirname(file), target)
+        if (!navigation.includes(href)) report(1, '页首缺少链接 ' + href + '。')
       }
       const rows = type === 'development'
         ? checkDevelopment(log, edition, { ...options, targets }, report)

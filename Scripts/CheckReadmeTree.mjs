@@ -6,8 +6,8 @@ import stringWidth from 'string-width'
 
 const markdown = new MarkdownIt({ html: true })
 const readmes = [
-  ['README.md', '仓库结构'],
-  ['README_en.md', 'Repository structure']
+  ['Docs/README.md', '仓库结构'],
+  ['Docs/README_EN.md', 'Repository structure']
 ]
 
 function treeFence(source, heading) {

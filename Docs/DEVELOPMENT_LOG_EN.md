@@ -1,6 +1,6 @@
 # Icon Kiln development log
 
-[简体中文](development-log.md) · English · [Changelog](CHANGELOG_en.md)
+[简体中文](DEVELOPMENT_LOG.md) · English · [Changelog](../CHANGELOG_en.md)
 
 Each entry links to its implementation and records what we tested, what remains unverified and any migration steps. For the original file and its heading links, see the [changelog before the split](https://github.com/BlankC6874/icon-kiln/blob/5062a92731885c2980599a4667c7209533886764/CHANGELOG_en.md).
 
@@ -27,7 +27,7 @@ The links in the first few PRs used branches that have since been deleted. These
 
 ### Changes
 
-The [Simplified Chinese interface](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) uses consistent control names in the editor, batch sheet and accessibility hints. [Settings](Sources/IconKiln/AppSettings.swift) explains that fitting applies to newly imported app icons and actual-size PNG previews apply to three template families in Single Size. The [offline guide](Sources/IconKiln/HelpTopic.swift) includes searchable menu names and the steps for handling extensions, Adaptive Document and locked layers before opening a copy in 1.0.5. The [Chinese README](README.md#手动导出自适应文档图标106) identifies the old and new help links.
+The [Simplified Chinese interface](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) uses consistent control names in the editor, batch sheet and accessibility hints. [Settings](../Sources/IconKiln/AppSettings.swift) explains that fitting applies to newly imported app icons and actual-size PNG previews apply to three template families in Single Size. The [offline guide](../Sources/IconKiln/HelpTopic.swift) includes searchable menu names and the steps for handling extensions, Adaptive Document and locked layers before opening a copy in 1.0.5. The [Chinese README](USER_GUIDE.md#手动导出自适应文档图标106) identifies the old and new help links.
 
 ### Verification
 
@@ -39,27 +39,27 @@ We launched the unzipped app in Simplified Chinese and English and checked the 6
 
 ### Changes
 
-[Special thanks in Chinese](README.md#特别鸣谢) and [Credits in English](README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](CHANGELOG_en.md) by release. Both READMEs now list the correct total of eight offline topics.
+[Special thanks in Chinese](../README.md#特别鸣谢) and [Credits in English](../README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](../CHANGELOG_en.md) by release. Both READMEs now list the correct total of eight offline topics.
 
 ### Verification
 
-We verified the GitHub repository, both language editions of Keep a Changelog 1.1.0 and the [Help menu](Sources/IconKiln/HelpGuide.swift). With Node.js 26.15.1, `npm run check:readme` confirmed that both trees cover all 102 tracked files. The new Chinese paragraphs passed the chinese-skill README checks, and `git diff --check` passed.
+We verified the GitHub repository, both language editions of Keep a Changelog 1.1.0 and the [Help menu](../Sources/IconKiln/HelpGuide.swift). With Node.js 26.15.1, `npm run check:readme` confirmed that both trees cover all 102 tracked files. The new Chinese paragraphs passed the chinese-skill README checks, and `git diff --check` passed.
 
 ## 2026-12-29 · Link each release to its published download checks · [662cb69](https://github.com/BlankC6874/icon-kiln/commit/662cb69bb07d4c5cebb618343b89c8e4fd45f81a)
 
 ### Changes
 
-In the [changelog](CHANGELOG_en.md#106---2026-12-22), **Post-release checks** links to verification of published downloads for 1.0.1 through 1.0.6. The 1.0.4 link identifies [build 6 as the scope of the checks](development-log_en.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb). The [contribution guide](AGENTS.md#变更日志) and [log rules](Scripts/Changelog.mjs) require both languages to link to the same verification entry.
+In the [changelog](../CHANGELOG_en.md#106---2026-12-22), **Post-release checks** links to verification of published downloads for 1.0.1 through 1.0.6. The 1.0.4 link identifies [build 6 as the scope of the checks](DEVELOPMENT_LOG_EN.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb). The [contribution guide](../AGENTS.md#变更日志) and [log rules](../Scripts/Changelog.mjs) require both languages to link to the same verification entry.
 
 ### Verification
 
-On macOS 27.3.1 arm64 with Node.js 26.15.1, all 24 tests in `npm test` passed. The [rule tests](Scripts/CheckChangelog.test.mjs) reject missing translations, repeated links, wrong languages and mismatched records. We used `git merge-base --is-ancestor` to check each verification commit against its release commit, using build 6 for 1.0.4. The `node Scripts/CheckChangelog.mjs --local`, `npm run check:readme` and `git diff --check` checks passed. We found no separate download check for 1.0.0 and kept the link to its installation and rollback tests.
+On macOS 27.3.1 arm64 with Node.js 26.15.1, all 24 tests in `npm test` passed. The [rule tests](../Scripts/CheckChangelog.test.mjs) reject missing translations, repeated links, wrong languages and mismatched records. We used `git merge-base --is-ancestor` to check each verification commit against its release commit, using build 6 for 1.0.4. The `node Scripts/CheckChangelog.mjs --local`, `npm run check:readme` and `git diff --check` checks passed. We found no separate download check for 1.0.0 and kept the link to its installation and rollback tests.
 
 ## 2026-12-29 · Clarify when to update manually in both changelogs · [5cce90b](https://github.com/BlankC6874/icon-kiln/commit/5cce90b810d0bd339b76d4eb5176123d3bfd39bc)
 
 ### Changes
 
-The [English](CHANGELOG_en.md) and [Chinese](CHANGELOG.md) changelogs describe the seven releases in terms of user actions. Version 1.0.4 separates the VoiceOver fix in build 7 from the update instructions for build 6. Versions 1.0.5 and 1.0.6 identify the test builds that need manual replacement. The new app icon in 1.0.1 has its own entry.
+The [English](../CHANGELOG_en.md) and [Chinese](../CHANGELOG.md) changelogs describe the seven releases in terms of user actions. Version 1.0.4 separates the VoiceOver fix in build 7 from the update instructions for build 6. Versions 1.0.5 and 1.0.6 identify the test builds that need manual replacement. The new app icon in 1.0.1 has its own entry.
 
 ### Verification
 
@@ -69,7 +69,7 @@ On macOS 27.3.1 arm64 with Node.js 26.15.1, `node Scripts/CheckChangelog.mjs --l
 
 ### Changes
 
-The [log rules](Scripts/Changelog.mjs) check release notes and development entries separately. The [command-line check](Scripts/CheckChangelog.mjs) reads builds from Git tags and verifies development entries and PR links in both languages. Use `--draft` to check a description before opening a PR. The [workflow](.github/workflows/changelog.yml) also checks all four files after a merge to main. See the [contribution rules](AGENTS.md#changelog-条目验收) and [local checks](README_en.md#build-from-source).
+The [log rules](../Scripts/Changelog.mjs) check release notes and development entries separately. The [command-line check](../Scripts/CheckChangelog.mjs) reads builds from Git tags and verifies development entries and PR links in both languages. Use `--draft` to check a description before opening a PR. The [workflow](../.github/workflows/changelog.yml) also checks all four files after a merge to main. See the [contribution rules](../AGENTS.md#changelog-条目验收) and [local checks](../README_en.md#build-from-source).
 
 ### Verification
 
@@ -85,17 +85,17 @@ New PRs link to both development entries for every implementation. Maintenance a
 
 ### Changes
 
-The [changelog](CHANGELOG_en.md#106---2026-12-22) and [installation guide](README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
+The [changelog](../CHANGELOG_en.md#106---2026-12-22) and [installation guide](../README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](../AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
 
 ### Verification
 
-On macOS 27.3.1 arm64 with Xcode 27.3 and Swift 6.4.4, `swift test --filter 'IconProjectTests.test(DocumentExtensionNormalizationAndProjectRollback|LockRoundTripProtectsArtworkAndPreservesRenderedPixels|RejectsCorruptAdaptiveDocumentLabelsVersionsAndLayeredFormats)|AdaptiveExportTests'` passed five tests. The [project tests](Tests/IconKilnCoreTests/IconProjectTests.swift) confirmed that keeping a label after changing templates still requires v6. Clearing the label and selecting Plain Document with a locked layer produced v5. Unlocking restored the sample to v1. The [export tests](Tests/IconKilnCoreTests/AdaptiveExportTests.swift) checked multi-size layouts and standalone PNGs. We did not reinstall previous releases for this documentation change.
+On macOS 27.3.1 arm64 with Xcode 27.3 and Swift 6.4.4, `swift test --filter 'IconProjectTests.test(DocumentExtensionNormalizationAndProjectRollback|LockRoundTripProtectsArtworkAndPreservesRenderedPixels|RejectsCorruptAdaptiveDocumentLabelsVersionsAndLayeredFormats)|AdaptiveExportTests'` passed five tests. The [project tests](../Tests/IconKilnCoreTests/IconProjectTests.swift) confirmed that keeping a label after changing templates still requires v6. Clearing the label and selecting Plain Document with a locked layer produced v5. Unlocking restored the sample to v1. The [export tests](../Tests/IconKilnCoreTests/AdaptiveExportTests.swift) checked multi-size layouts and standalone PNGs. We did not reinstall previous releases for this documentation change.
 
 ## 2026-12-29 · Group changes by release and preserve the development history · [a1d72d3](https://github.com/BlankC6874/icon-kiln/commit/a1d72d3f37f9b571b4a8175ff291427f1cf33fc8)
 
 ### Changes
 
-The [English](CHANGELOG_en.md) and [Chinese](CHANGELOG.md) changelogs group shipped changes by release from 1.0.0 through 1.0.6. Select a version to compare it with the previous one or view the source for the first release. Each version links to downloads and verification. The [English](development-log_en.md) and [Chinese](development-log.md) development logs preserve the original entries, implementation commits and evidence, with an index of historical PRs by version.
+The [English](../CHANGELOG_en.md) and [Chinese](../CHANGELOG.md) changelogs group shipped changes by release from 1.0.0 through 1.0.6. Select a version to compare it with the previous one or view the source for the first release. Each version links to downloads and verification. The [English](DEVELOPMENT_LOG_EN.md) and [Chinese](DEVELOPMENT_LOG.md) development logs preserve the original entries, implementation commits and evidence, with an index of historical PRs by version.
 
 ### Verification
 
@@ -109,13 +109,13 @@ Of 308 changelog links in 51 historical PR descriptions, all 305 pinned links ma
 
 ### Changes
 
-The [test script](Scripts/NewTestRun.mjs) now saves new runs under `test-results/test-results-1.0.7/`. The [English](README_en.md#build-from-source) and [Chinese](README.md#从源码构建和检查) examples use the same path. Existing directories keep their names. The app remains at 1.0.6 build 11.
+The [test script](../Scripts/NewTestRun.mjs) now saves new runs under `test-results/test-results-1.0.7/`. The [English](../README_en.md#build-from-source) and [Chinese](../README.md#从源码构建和检查) examples use the same path. Existing directories keep their names. The app remains at 1.0.6 build 11.
 
 ### Verification
 
 On 2026-12-23, `node Scripts/NewTestRun.mjs cycle-start` created a new directory under 1.0.7 on macOS 27.3.1 arm64 with Node.js 26.15.0. All 15 tests in `npm test`, `npm run check:readme` and `git diff --check` passed.
 
-Downloaded all four assets for each of [1.0.5](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) and [1.0.6](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) again with `gh release download`. All SHA-256 digests matched. Each source ZIP identified the tagged commit and matched all its files byte for byte, 91 and 99 respectively. Each tag’s [package check](Scripts/CheckMacOSPackage.sh) verified arm64, the macOS 14 minimum, signature and resources.
+Downloaded all four assets for each of [1.0.5](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) and [1.0.6](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) again with `gh release download`. All SHA-256 digests matched. Each source ZIP identified the tagged commit and matched all its files byte for byte, 91 and 99 respectively. Each tag’s [package check](../Scripts/CheckMacOSPackage.sh) verified arm64, the macOS 14 minimum, signature and resources.
 
 The original release checks ran on macOS 27.3. Fresh installation, upgrade from the preceding version and rollback passed in temporary directories. The sample project and backup stayed unchanged. The update results below reflect what was live on each release date.
 
@@ -128,7 +128,7 @@ Automated tests and packaging passed on macOS 15 and 26 for both releases. Inter
 
 ### Changes
 
-Click a short commit ID in either changelog to see the files and lines changed on GitHub. The [changelog check](Scripts/CheckChangelog.mjs) follows the [contribution guide](AGENTS.md#changelog-条目验收) and verifies that each heading links to the full commit matching its ID.
+Click a short commit ID in either changelog to see the files and lines changed on GitHub. The [changelog check](../Scripts/CheckChangelog.mjs) follows the [contribution guide](../AGENTS.md#changelog-条目验收) and verifies that each heading links to the full commit matching its ID.
 
 ### Verification
 
@@ -138,11 +138,11 @@ On macOS 27.3 with Node.js 26.15.0, all 15 tests passed with `npm test`. All 150
 
 ### Changes
 
-The [installation guide](README_en.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](README.md#安装更新与回退) and both Adaptive Document links are up to date.
+The [installation guide](../README_en.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](../README.md#安装更新与回退) and both Adaptive Document links are up to date.
 
 ### Verification
 
-Checked [Info.plist](macos/Info.plist) against the packaged app on macOS 27.3. All 14 Node tests, both README tree checks and the diff check passed. Public downloads and update detection are checked after publication.
+Checked [Info.plist](../macos/Info.plist) against the packaged app on macOS 27.3. All 14 Node tests, both README tree checks and the diff check passed. Public downloads and update detection are checked after publication.
 
 ### Compatibility and migration
 
@@ -152,7 +152,7 @@ Use **Settings → Updates** in 1.0.5. Replace the 1.0.6 build 11 test app manua
 
 ### Changes
 
-Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](README_en.md#export-an-adaptive-document-icon-106).
+Choose **Document → Style → Adaptive Document** and enter an optional extension. The [renderer](../Sources/IconKilnCore/AdaptiveDocument.swift) enlarges artwork and hides the label at 16 and 32 points. Larger sizes leave room for the label. [Export](../Sources/IconKilnCore/ClassicExport.swift) and Multiple Sizes share all ten images. The editor, save panel, batch window and [offline help](../Sources/IconKiln/HelpTopic.swift) explain image selection, pasting in Finder and file associations. See the [usage guide](USER_GUIDE_EN.md#export-an-adaptive-document-icon-106).
 
 ### Verification
 
@@ -166,7 +166,7 @@ Adaptive Document and any retained extension label require v6. To open a copy in
 
 ### Changes
 
-The new [project icon check](Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](README_en.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
+The new [project icon check](../Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](../README_en.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
 
 ### Verification
 
@@ -176,7 +176,7 @@ On macOS 27.3 the earlier probe exited before the icon refreshed. Isolated types
 
 ### Changes
 
-Version 1.0.6 build 10 keeps the [project type and Finder editor](macos/Info.plist). macOS combines the app badge, folded page and extension at the requested size. The [packaging script](Scripts/PackageMacOS.sh) drops the static document icon. The [archive check](Scripts/CheckMacOSPackage.sh) rejects the old overrides and resource. The [editor’s Plain Document template](DESIGN.md#原生操作) is unchanged.
+Version 1.0.6 build 10 keeps the [project type and Finder editor](../macos/Info.plist). macOS combines the app badge, folded page and extension at the requested size. The [packaging script](../Scripts/PackageMacOS.sh) drops the static document icon. The [archive check](../Scripts/CheckMacOSPackage.sh) rejects the old overrides and resource. The [editor’s Plain Document template](DESIGN.md#原生操作) is unchanged.
 
 ### Verification
 
@@ -184,13 +184,13 @@ On macOS 27.3 with Apple silicon and Xcode 27.3, `swift test` passed 110 tests a
 
 ### Compatibility and migration
 
-The project format and identifier are unchanged. Existing files need no resave. See [opening projects in Finder](README_en.md#saving-projects-and-using-icons) to select this build.
+The project format and identifier are unchanged. Existing files need no resave. See [opening projects in Finder](USER_GUIDE_EN.md#saving-projects-and-using-icons) to select this build.
 
 ## 2026-12-21 · Keep the displayed app icon background in presets · [c3dd906](https://github.com/BlankC6874/icon-kiln/commit/c3dd90687bf5d5a649a2af965be611ef4868d550)
 
 ### Changes
 
-[App Icon presets](Sources/IconKilnCore/IconProject.swift) now capture the displayed None or Color setting. Switching from a fitted app icon to a PNG previously risked adding a background.
+[App Icon presets](../Sources/IconKilnCore/IconProject.swift) now capture the displayed None or Color setting. Switching from a fitted app icon to a PNG previously risked adding a background.
 
 ### Verification
 
@@ -200,7 +200,7 @@ All seven tests passed with `swift test --filter CompositionPresetsTests` on mac
 
 ### Changes
 
-The [app bundle](macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](README_en.md#build-from-source) to test it. The release download still offers 1.0.5.
+The [app bundle](../macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](../README_en.md#build-from-source) to test it. The release download still offers 1.0.5.
 
 ### Verification
 
@@ -214,7 +214,7 @@ This build is for testing. No new release was published.
 
 ### Changes
 
-Use [Presets](Sources/IconKiln/CompositionPresets.swift) beside Canvas to save a named [layout](Sources/IconKilnCore/IconProject.swift). Match the image and text layers in order or save a canvas-only preset without layers. Undo in one step with ⌘Z. Deleting a preset requires confirmation.
+Use [Presets](../Sources/IconKiln/CompositionPresets.swift) beside Canvas to save a named [layout](../Sources/IconKilnCore/IconProject.swift). Match the image and text layers in order or save a canvas-only preset without layers. Undo in one step with ⌘Z. Deleting a preset requires confirmation.
 
 ### Verification
 
@@ -228,7 +228,7 @@ Presets stay on this Mac and omit images, text content, layer names and app icon
 
 ### Changes
 
-Click the [padlock](Sources/IconKiln/IconKilnApp.swift) or press ⌘L. Locked layers render normally and cannot be edited, deleted or crossed when reordering. [Batch replacement](Sources/IconKilnCore/BatchExport.swift) skips locked images and prompts for an unlock if all visible images are locked.
+Click the [padlock](../Sources/IconKiln/IconKilnApp.swift) or press ⌘L. Locked layers render normally and cannot be edited, deleted or crossed when reordering. [Batch replacement](../Sources/IconKilnCore/BatchExport.swift) skips locked images and prompts for an unlock if all visible images are locked.
 
 ### Verification
 
@@ -236,13 +236,13 @@ On macOS 27.3, reopened a photo project from 1.0.5, toggled the lock, undid, red
 
 ### Compatibility and migration
 
-[Projects](Sources/IconKilnCore/IconProject.swift) use v5 while any layer is locked. Older files open unlocked. To return to 1.0.5, unlock every layer and save a copy in the applicable v1–v4 format.
+[Projects](../Sources/IconKilnCore/IconProject.swift) use v5 while any layer is locked. Older files open unlocked. To return to 1.0.5, unlock every layer and save a copy in the applicable v1–v4 format.
 
 ## 2026-12-21 · Reopen recent projects from the File menu · [b0744db](https://github.com/BlankC6874/icon-kiln/commit/b0744dbba6e36121e2bf452d217bf7d84c287c16)
 
 ### Changes
 
-File → Open Recent keeps a [local list](Sources/IconKiln/RecentProjects.swift) of the ten most recently opened or saved projects. Folders disambiguate identical names. Reopening uses the [existing unsaved-changes prompt](Sources/IconKiln/EditorSession.swift). Choose Clear Menu to remove the list.
+File → Open Recent keeps a [local list](../Sources/IconKiln/RecentProjects.swift) of the ten most recently opened or saved projects. Folders disambiguate identical names. Reopening uses the [existing unsaved-changes prompt](../Sources/IconKiln/EditorSession.swift). Choose Clear Menu to remove the list.
 
 ### Verification
 
@@ -256,7 +256,7 @@ Only local project paths are stored. Clearing the list leaves files intact.
 
 ### Changes
 
-After exporting one icon or saving a [batch ZIP](Sources/IconKiln/BatchView.swift), click [Show in Finder](Sources/IconKiln/IconKilnApp.swift) to select it. A message explains when the file has moved.
+After exporting one icon or saving a [batch ZIP](../Sources/IconKiln/BatchView.swift), click [Show in Finder](../Sources/IconKiln/IconKilnApp.swift) to select it. A message explains when the file has moved.
 
 ### Verification
 
@@ -266,7 +266,7 @@ On macOS 27.3 exported a PNG in a 650-point window and verified the selection in
 
 ### Changes
 
-The [save panel](Sources/IconKiln/EditorSession.swift) uses the current project name or the lowest visible image layer for new work. [Filename suggestions](Sources/IconKiln/ExportNames.swift) add PNG sizes and distinguish ZIP contents. Both name and location remain editable.
+The [save panel](../Sources/IconKiln/EditorSession.swift) uses the current project name or the lowest visible image layer for new work. [Filename suggestions](../Sources/IconKiln/ExportNames.swift) add PNG sizes and distinguish ZIP contents. Both name and location remain editable.
 
 ### Verification
 
@@ -276,7 +276,7 @@ On macOS 27.3 the packaged app suggested `logo.iconkiln` for `logo.png`. After s
 
 ### Changes
 
-In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/DESIGN.md#原生操作) for the settings.
+In Icon Kiln, select **Document → Plain Document**, import the current app and export the [project icon](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/macos/IconKilnProject.icns) at 100% scale. The complete app icon sits on a white page with a folded corner. The [packaging script](../Scripts/PackageMacOS.sh) copies the ten-size ICNS unchanged. See the [design notes](https://github.com/BlankC6874/icon-kiln/blob/51fd96e2e89d762ff2851f9b867cc0091f1045ce/DESIGN.md#原生操作) for the settings.
 
 ### Verification
 
@@ -292,7 +292,7 @@ The project format and file type identifier are unchanged. Use the app bundle wi
 
 ### Changes
 
-Previously, the app declared a project type without registering a handler for Finder. The [packaged app](macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](Sources/IconKiln/IconKilnApp.swift). [Project loading](Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](https://github.com/BlankC6874/icon-kiln/blob/50bc53a51b186b7a10a77540c83e88b3aa3c9e06/macos/project-icon.svg). See the [opening instructions](README_en.md#saving-projects-and-using-icons).
+Previously, the app declared a project type without registering a handler for Finder. The [packaged app](../macos/Info.plist) now registers as the editor for `.iconkiln`. Double-click one project to [start or bring back the editor](../Sources/IconKiln/IconKilnApp.swift). [Project loading](../Sources/IconKiln/EditorSession.swift) keeps the existing save, discard and cancel choices. Projects have a [folded-page kiln icon](https://github.com/BlankC6874/icon-kiln/blob/50bc53a51b186b7a10a77540c83e88b3aa3c9e06/macos/project-icon.svg). See the [opening instructions](USER_GUIDE_EN.md#saving-projects-and-using-icons).
 
 ### Verification
 
@@ -308,11 +308,11 @@ The project format is unchanged. Existing files need no conversion. Use an app b
 
 ### Changes
 
-The [English](README_en.md#install-update-and-roll-back) and [Chinese](README.md#安装更新与回退) guides link to the 1.0.5 (build 8) app ZIP, checksums and source. They explain how to check for updates from 1.0.4 and replace test copies with the same build number.
+The [English](../README_en.md#install-update-and-roll-back) and [Chinese](../README.md#安装更新与回退) guides link to the 1.0.5 (build 8) app ZIP, checksums and source. They explain how to check for updates from 1.0.4 and replace test copies with the same build number.
 
 ### Verification
 
-On macOS 27.3 with Node 26.15.0, checked versions and filenames against the [bundle metadata](macos/Info.plist) and [packaging script](Scripts/PackageMacOS.sh). All 14 tests in `npm test`, both trees in `npm run check:readme` and `git diff --check` passed. The four GitHub assets still need download verification after publication.
+On macOS 27.3 with Node 26.15.0, checked versions and filenames against the [bundle metadata](../macos/Info.plist) and [packaging script](../Scripts/PackageMacOS.sh). All 14 tests in `npm test`, both trees in `npm run check:readme` and `git diff --check` passed. The four GitHub assets still need download verification after publication.
 
 ### Compatibility and migration
 
@@ -322,17 +322,17 @@ Project formats remain v1–v4. Both test and release copies report build 8. Tes
 
 ### Changes
 
-The dark Icon Kiln [window palette](Sources/IconKiln/WindowAppearance.swift) now uses sRGB `#FFAE41` for selected segments and the Export button, matching sliders, checkmarks and theme previews. Light mode and native macOS colors are unchanged. See the [appearance guidelines](DESIGN.md#原生操作).
+The dark Icon Kiln [window palette](../Sources/IconKiln/WindowAppearance.swift) now uses sRGB `#FFAE41` for selected segments and the Export button, matching sliders, checkmarks and theme previews. Light mode and native macOS colors are unchanged. See the [appearance guidelines](DESIGN.md#原生操作).
 
 ### Verification
 
-On macOS 27.3 arm64 with Xcode 27.3, a clean source build passed 93 Swift tests, 14 Node tests and packaging checks using `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh`. [Palette assertions](Tests/IconKilnTests/AppSettingsTests.swift) cover system and manual modes. In an isolated copy of the extracted app, checked Appearance, Single Size, Multiple Sizes, zoom, Folder and App Icon segments, the padding slider and Export. Active selected segments and Export showed dark text on amber. Label colors on other macOS versions still need visual checks.
+On macOS 27.3 arm64 with Xcode 27.3, a clean source build passed 93 Swift tests, 14 Node tests and packaging checks using `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh`. [Palette assertions](../Tests/IconKilnTests/AppSettingsTests.swift) cover system and manual modes. In an isolated copy of the extracted app, checked Appearance, Single Size, Multiple Sizes, zoom, Folder and App Icon segments, the padding slider and Export. Active selected segments and Export showed dark text on amber. Label colors on other macOS versions still need visual checks.
 
 ## 2026-12-18 · Improve dark theme control contrast · [a560b7c](https://github.com/BlankC6874/icon-kiln/commit/a560b7cfe1ccaa16f73603158120ef8f8f3ce380)
 
 ### Changes
 
-Regular buttons in the dark Icon Kiln theme now use [amber text](Sources/IconKiln/WindowAppearance.swift). The [Export button and segmented pickers](Sources/IconKiln/IconKilnApp.swift) and [multi-size zoom picker](Sources/IconKiln/MultiSizePreview.swift) retain white labels on deep orange fills.
+Regular buttons in the dark Icon Kiln theme now use [amber text](../Sources/IconKiln/WindowAppearance.swift). The [Export button and segmented pickers](../Sources/IconKiln/IconKilnApp.swift) and [multi-size zoom picker](../Sources/IconKiln/MultiSizePreview.swift) retain white labels on deep orange fills.
 
 ### Verification
 
@@ -342,17 +342,17 @@ On macOS 27.3, all seven tests in `swift test --filter AppSettingsTests` passed.
 
 ### Changes
 
-[English](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) and [Chinese help](Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) distinguish window settings from Icon Appearance and cover pasting images and choosing inputs. The [batch instructions](README_en.md#batch-export) explain when Next Batch is available.
+[English](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) and [Chinese help](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) distinguish window settings from Icon Appearance and cover pasting images and choosing inputs. The [batch instructions](USER_GUIDE_EN.md#batch-export) explain when Next Batch is available.
 
 ### Verification
 
-On macOS 27.3, all seven tests in `swift test --filter AppSettingsTests` passed. [Search coverage](Tests/IconKilnTests/AppSettingsTests.swift) checks the topics returned for Appearance, ⌘V, Choose Inputs and Option. Third-party input methods remain untested.
+On macOS 27.3, all seven tests in `swift test --filter AppSettingsTests` passed. [Search coverage](../Tests/IconKilnTests/AppSettingsTests.swift) checks the topics returned for Appearance, ⌘V, Choose Inputs and Option. Third-party input methods remain untested.
 
 ## 2026-12-18 · Commit edits before layer commands and recheck snapping on release · [dca52e3](https://github.com/BlankC6874/icon-kiln/commit/dca52e3b2b76122a0a7211a755e62e6b2ede4d46)
 
 ### Changes
 
-[Menu and drag handling](Sources/IconKiln/IconKilnApp.swift) commits pending edits before changing selection or centering, ignores stale bindings and checks Option again on mouse-up.
+[Menu and drag handling](../Sources/IconKiln/IconKilnApp.swift) commits pending edits before changing selection or centering, ignores stale bindings and checks Option again on mouse-up.
 
 ### Verification
 
@@ -362,7 +362,7 @@ On macOS 27.3, changing layers from the menu kept 26% on the intended layer. Cen
 
 ### Changes
 
-Select a visible image by row and name in the [batch panel](Sources/IconKiln/BatchView.swift). Each [input](Sources/IconKilnCore/BatchExport.swift) retains its layer ID. Arrow keys in the [enlarged preview](Sources/IconKiln/BatchSession.swift) skip unfinished items. See [batch export](README_en.md#batch-export).
+Select a visible image by row and name in the [batch panel](../Sources/IconKiln/BatchView.swift). Each [input](../Sources/IconKilnCore/BatchExport.swift) retains its layer ID. Arrow keys in the [enlarged preview](../Sources/IconKiln/BatchSession.swift) skip unfinished items. See [batch export](USER_GUIDE_EN.md#batch-export).
 
 ### Verification
 
@@ -376,7 +376,7 @@ The lowest visible image remains the default. Inputs add a bottom layer when non
 
 ### Changes
 
-The [editor](Sources/IconKiln/IconKilnApp.swift) reads image data only on Paste, then adds and selects a new layer. Text fields retain normal paste. [Import](Sources/IconKiln/EditorSession.swift) preserves transparency and applies the existing format, byte, pixel and project limits. See [pasting images](README_en.md#editing-and-previewing).
+The [editor](../Sources/IconKiln/IconKilnApp.swift) reads image data only on Paste, then adds and selects a new layer. Text fields retain normal paste. [Import](../Sources/IconKiln/EditorSession.swift) preserves transparency and applies the existing format, byte, pixel and project limits. See [pasting images](USER_GUIDE_EN.md#editing-and-previewing).
 
 ### Verification
 
@@ -384,13 +384,13 @@ On macOS 27.3, `swift test --filter EditorSessionTests` passed 25 tests covering
 
 ### Compatibility and migration
 
-[TIFF](Sources/IconKilnCore/Artwork.swift) becomes PNG for storage. The existing v1–v4 selection rules apply without migration.
+[TIFF](../Sources/IconKilnCore/Artwork.swift) becomes PNG for storage. The existing v1–v4 selection rules apply without migration.
 
 ## 2026-12-18 · Snap and center layers in the template artwork frame · [27f41a0](https://github.com/BlankC6874/icon-kiln/commit/27f41a0d5393ddaf0619d512a1e2985bf26161d3)
 
 ### Changes
 
-[Centering commands](Sources/IconKiln/LayerDrag.swift) reset either or both offsets while preserving scale. The [canvas](Sources/IconKiln/IconKilnApp.swift) uses the [renderer’s](Sources/IconKilnCore/Artwork.swift) frame center and displayed size. Hold Option to drag freely. See the [interaction notes](DESIGN.md#原生操作).
+[Centering commands](../Sources/IconKiln/LayerDrag.swift) reset either or both offsets while preserving scale. The [canvas](../Sources/IconKiln/IconKilnApp.swift) uses the [renderer’s](../Sources/IconKilnCore/Artwork.swift) frame center and displayed size. Hold Option to drag freely. See the [interaction notes](DESIGN.md#原生操作).
 
 ### Verification
 
@@ -400,7 +400,7 @@ On macOS 27.3, `swift test --filter EditorSessionTests` passed. Checks with Orig
 
 ### Changes
 
-Click a [percentage](Sources/IconKiln/PercentageField.swift) in the [inspector](Sources/IconKiln/IconKilnApp.swift), enter an integer and step with ↑ or ↓. Press Return or leave the field to commit, Esc to cancel. Double-click to reset only that field. Sliders and the full reset remain. See the [editing guide](README_en.md#editing-and-previewing).
+Click a [percentage](../Sources/IconKiln/PercentageField.swift) in the [inspector](../Sources/IconKiln/IconKilnApp.swift), enter an integer and step with ↑ or ↓. Press Return or leave the field to commit, Esc to cancel. Double-click to reset only that field. Sliders and the full reset remain. See the [editing guide](USER_GUIDE_EN.md#editing-and-previewing).
 
 ### Verification
 
@@ -410,7 +410,7 @@ On macOS 27.3, `swift test --filter EditorSessionTests` passed. Entered 120% sca
 
 ### Changes
 
-In [Settings](Sources/IconKiln/AppSettings.swift) → Appearance, select macOS Native or Icon Kiln and separately choose System Default, Light or Dark. The [palette and previews](Sources/IconKiln/WindowAppearance.swift) draw on the [app icon](macos/AppIcon.icon) and keep the checkerboard neutral. See [preferences](README_en.md#inputs-language-and-help).
+In [Settings](../Sources/IconKiln/AppSettings.swift) → Appearance, select macOS Native or Icon Kiln and separately choose System Default, Light or Dark. The [palette and previews](../Sources/IconKiln/WindowAppearance.swift) draw on the [app icon](../macos/AppIcon.icon) and keep the checkerboard neutral. See [preferences](USER_GUIDE_EN.md#inputs-language-and-help).
 
 ### Verification
 
@@ -424,7 +424,7 @@ The default is native with System Default. Preferences stay out of projects and 
 
 ### Changes
 
-[Candidate metadata](macos/Info.plist) specifies 1.0.5 build 8. The [English](README_en.md) and [Chinese instructions](README.md) retain the public 1.0.4 build 7 download.
+[Candidate metadata](../macos/Info.plist) specifies 1.0.5 build 8. The [English](../README_en.md) and [Chinese instructions](../README.md) retain the public 1.0.4 build 7 download.
 
 ### Verification
 
@@ -438,11 +438,11 @@ Version 1.0.4 build 7 and candidate sources exchanged v1–v4 projects with iden
 
 ### Changes
 
-[Update checks](Sources/IconKiln/AppSettings.swift) compare versions first. When they match, Icon Kiln reads [Info.plist](macos/Info.plist) from the release tag, verifies the bundle identifier and version, and compares numeric build components. Settings → Updates and the [editor footer](Sources/IconKiln/IconKilnApp.swift) show the available version and build and link to the release. Users can retry if the build cannot be verified. See the [update guide](README_en.md#inputs-language-and-help) and [interaction notes](DESIGN.md#原生操作).
+[Update checks](../Sources/IconKiln/AppSettings.swift) compare versions first. When they match, Icon Kiln reads [Info.plist](../macos/Info.plist) from the release tag, verifies the bundle identifier and version, and compares numeric build components. Settings → Updates and the [editor footer](../Sources/IconKiln/IconKilnApp.swift) show the available version and build and link to the release. Users can retry if the build cannot be verified. See the [update guide](USER_GUIDE_EN.md#inputs-language-and-help) and [interaction notes](DESIGN.md#原生操作).
 
 ### Verification
 
-On macOS 27.3 (arm64, Xcode 27.3), `swift test`, `npm test`, `npm run check:readme`, `bash Scripts/PackageMacOS.sh` and `git diff --check` passed, including 84 Swift tests, 14 Node tests and package verification. [Update tests](Tests/IconKilnTests/AppSettingsTests.swift) covered version precedence, build 9 to 10, equal and older builds, invalid metadata, startup checks and retrying after a network failure.
+On macOS 27.3 (arm64, Xcode 27.3), `swift test`, `npm test`, `npm run check:readme`, `bash Scripts/PackageMacOS.sh` and `git diff --check` passed, including 84 Swift tests, 14 Node tests and package verification. [Update tests](../Tests/IconKilnTests/AppSettingsTests.swift) covered version precedence, build 9 to 10, equal and older builds, invalid metadata, startup checks and retrying after a network failure.
 
 Temporary copies of the unpacked app ran the new code with a simulated version of 1.0.4 (build 6) against the live release. A manual check in Chinese and a startup check in English both offered build 7. Settings and the footer at minimum window width linked to the correct release. A build 7 copy reported that it was up to date. Accessibility labels were checked. Spoken VoiceOver output, a physical 1× display and Macs running macOS 14 and 26 remain unverified.
 
@@ -454,21 +454,21 @@ Published 1.0.4 builds 6 and 7 still compare version numbers only. Install a ver
 
 ### Changes
 
-Incremented the [app build number](macos/Info.plist) from 6 to 7 while keeping version 1.0.4. Build 7 includes the [VoiceOver percentage and preview fixes](https://github.com/BlankC6874/icon-kiln/pull/45). The [installation guide](README_en.md#install-update-and-roll-back) explains how to update manually and confirm the running build.
+Incremented the [app build number](../macos/Info.plist) from 6 to 7 while keeping version 1.0.4. Build 7 includes the [VoiceOver percentage and preview fixes](https://github.com/BlankC6874/icon-kiln/pull/45). The [installation guide](../README_en.md#install-update-and-roll-back) explains how to update manually and confirm the running build.
 
 ### Verification
 
-On macOS 27.3 (arm64, Xcode 27.3), all 81 tests in `swift test` and the packaging checks in `bash Scripts/PackageMacOS.sh` passed from a clean source copy. The unpacked app opened the [v1 project](Tests/fixtures/alpha-bands-v1.iconkiln) and showed 1.0.4 (build 7) in **Settings → Updates**. The accessibility labels included PNG, 128 px, 100% scale and 0% for the centered position. The app sources match the commit used for the [bilingual VoiceOver walkthrough](#2026-12-17--read-the-displayed-percentages-and-icon-preview-details-with-voiceover--cb06b29) on 2026-12-17. All 14 tests in `npm test`, `npm run check:readme` and `git diff --check` passed. A physical 1× display and Macs running macOS 14 and 26 remain untested.
+On macOS 27.3 (arm64, Xcode 27.3), all 81 tests in `swift test` and the packaging checks in `bash Scripts/PackageMacOS.sh` passed from a clean source copy. The unpacked app opened the [v1 project](../Tests/fixtures/alpha-bands-v1.iconkiln) and showed 1.0.4 (build 7) in **Settings → Updates**. The accessibility labels included PNG, 128 px, 100% scale and 0% for the centered position. The app sources match the commit used for the [bilingual VoiceOver walkthrough](#2026-12-17--read-the-displayed-percentages-and-icon-preview-details-with-voiceover--cb06b29) on 2026-12-17. All 14 tests in `npm test`, `npm run check:readme` and `git diff --check` passed. A physical 1× display and Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
-The [update check](Sources/IconKiln/AppSettings.swift) compares version numbers only. Build 6 users need to download build 7 and its new checksum manually. If you already fetched the `v1.0.4` tag, check the commit ID. Build 6 corresponds to [`7c876f9`](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8). Project formats and export settings are unchanged.
+The [update check](../Sources/IconKiln/AppSettings.swift) compares version numbers only. Build 6 users need to download build 7 and its new checksum manually. If you already fetched the `v1.0.4` tag, check the commit ID. Build 6 corresponds to [`7c876f9`](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8). Project formats and export settings are unchanged.
 
 ## 2026-12-17 · Read the displayed percentages and icon preview details with VoiceOver · [cb06b29](https://github.com/BlankC6874/icon-kiln/commit/cb06b29bf567b605e8b8b051a35f8efec8adfb2d)
 
 ### Changes
 
-All five [inspector sliders](Sources/IconKiln/IconKilnApp.swift) share their spoken percentages with the visible text. The main image label includes composition, format and applicable size or appearance. Each [multiple-size preview](Sources/IconKiln/MultiSizePreview.swift) identifies the composition and pixel size. See the [walkthrough](DESIGN.md#工作台界面走查) and [percentage tests](Tests/IconKilnTests/EditorSessionTests.swift).
+All five [inspector sliders](../Sources/IconKiln/IconKilnApp.swift) share their spoken percentages with the visible text. The main image label includes composition, format and applicable size or appearance. Each [multiple-size preview](../Sources/IconKiln/MultiSizePreview.swift) identifies the composition and pixel size. See the [walkthrough](DESIGN.md#工作台界面走查) and [percentage tests](../Tests/IconKilnTests/EditorSessionTests.swift).
 
 ### Verification
 
@@ -480,17 +480,17 @@ The walkthrough covered hiding, duplicating and renaming layers, trimming and re
 
 ### Changes
 
-The [batch session](Sources/IconKiln/BatchSession.swift) checks for an application and a key window before posting a completion announcement. If either is missing, the session keeps the outputs and status message.
+The [batch session](../Sources/IconKiln/BatchSession.swift) checks for an application and a key window before posting a completion announcement. If either is missing, the session keeps the outputs and status message.
 
 ### Verification
 
-With VoiceOver enabled on macOS 27.3, `swift test` crashed in the [hostless batch tests](Tests/IconKilnTests/BatchSessionTests.swift) when the application instance was nil. All three batch session tests and the full suite of 81 Swift tests passed after the fix. In the unpacked app, VoiceOver reported two of three completed with a retry suggestion and three of three after correcting the input.
+With VoiceOver enabled on macOS 27.3, `swift test` crashed in the [hostless batch tests](../Tests/IconKilnTests/BatchSessionTests.swift) when the application instance was nil. All three batch session tests and the full suite of 81 Swift tests passed after the fix. In the unpacked app, VoiceOver reported two of three completed with a retry suggestion and three of three after correcting the input.
 
 ## 2026-12-17 · Center the title and navigation in both READMEs · [ac549da](https://github.com/BlankC6874/icon-kiln/commit/ac549da97da99b641fc1b0112436d7bcf21768db)
 
 ### Changes
 
-The Icon Kiln title and the language and changelog navigation now align with the centered icon in the [Chinese README](README.md) and [English README](README_en.md).
+The Icon Kiln title and the language and changelog navigation now align with the centered icon in the [Chinese README](../README.md) and [English README](../README_en.md).
 
 ### Verification
 
@@ -500,7 +500,7 @@ The GitHub Markdown API preserved center alignment on both level-one headings an
 
 ### Changes
 
-The [test directory script](Scripts/NewTestRun.mjs) places new runs under 1.0.5. Existing 1.0.4 runs keep their names. The app version at the time was 1.0.4 (build 6).
+The [test directory script](../Scripts/NewTestRun.mjs) places new runs under 1.0.5. Existing 1.0.4 runs keep their names. The app version at the time was 1.0.4 (build 6).
 
 ### Verification
 
@@ -510,7 +510,7 @@ The [test directory script](Scripts/NewTestRun.mjs) places new runs under 1.0.5.
 
 ### Changes
 
-A hidden layer name was difficult to read on a selected row in light mode. The [layer list](Sources/IconKiln/IconKilnApp.swift) now uses the primary text color for all names and retains the slashed eye and accessibility state. See the [workspace design](DESIGN.md#原生操作).
+A hidden layer name was difficult to read on a selected row in light mode. The [layer list](../Sources/IconKiln/IconKilnApp.swift) now uses the primary text color for all names and retains the slashed eye and accessibility state. See the [workspace design](DESIGN.md#原生操作).
 
 ### Verification
 
@@ -520,45 +520,45 @@ On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed all 80 tests and `bash 
 
 ### Changes
 
-The [installation and rollback guide](README_en.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](README_en.md#layered-app-icons) covers Icon Composer bundled with Xcode.
+The [installation and rollback guide](../README_en.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](USER_GUIDE_EN.md#layered-app-icons) covers Icon Composer bundled with Xcode.
 
 ### Verification
 
-On arm64 macOS 27.3, checked the version, build number and ZIP name against the [app metadata](macos/Info.plist) and packaging script. `npm run check:readme` and `git diff --check` passed. The published download and attachment digests will be checked after release.
+On arm64 macOS 27.3, checked the version, build number and ZIP name against the [app metadata](../macos/Info.plist) and packaging script. `npm run check:readme` and `git diff --check` passed. The published download and attachment digests will be checked after release.
 
 ## 2026-12-17 · Inspect batch results before saving · [a8c9856](https://github.com/BlankC6874/icon-kiln/commit/a8c9856bd2c5549bde200f302835366743eab778)
 
 ### Changes
 
-Click a completed thumbnail in [Batch Export](README_en.md#batch-export) to enlarge it under the final unique filename. Press Esc or ⌘W to return to the list. [Static exports](Sources/IconKilnCore/ClassicExport.swift) supply the actual PNG or the 1024 px member of a multi-size icon. Both layered ZIPs show **Approximate Preview** in the [list and detail view](Sources/IconKiln/BatchView.swift) and remain independent of Apple rendering. The [queue](Sources/IconKiln/BatchSession.swift) retains thumbnails up to 96 px and loads larger images on demand from the current batch. The summary now identifies the App Icon template correctly.
+Click a completed thumbnail in [Batch Export](USER_GUIDE_EN.md#batch-export) to enlarge it under the final unique filename. Press Esc or ⌘W to return to the list. [Static exports](../Sources/IconKilnCore/ClassicExport.swift) supply the actual PNG or the 1024 px member of a multi-size icon. Both layered ZIPs show **Approximate Preview** in the [list and detail view](../Sources/IconKiln/BatchView.swift) and remain independent of Apple rendering. The [queue](../Sources/IconKiln/BatchSession.swift) retains thumbnails up to 96 px and loads larger images on demand from the current batch. The summary now identifies the App Icon template correctly.
 
 ### Verification
 
-On arm64 macOS 27.3 with Xcode 27.3 and Node.js 26.15.0, a clean build passed 80 tests with `swift test`, 14 with `npm test`, `npm run check:readme` and `bash Scripts/PackageMacOS.sh`. [Tests for all five formats](Tests/IconKilnCoreTests/BatchExportTests.swift) compared previews to output. Additional checks covered cache failure, cancellation, retries, filename reuse across batches, quotas and save protection. The unpacked app showed thumbnails and enlarged previews in Chinese and English. After repairing a broken input and retrying, `node Scripts/CheckBatchExports.mjs "$run"` confirmed two pixel-identical original results with colliding names and one additional result. Cancelling after one of 12 app icons and retrying the remaining 11 produced 12 pixel-identical results from the same source. A physical macOS 14 check and full VoiceOver walkthrough remain open.
+On arm64 macOS 27.3 with Xcode 27.3 and Node.js 26.15.0, a clean build passed 80 tests with `swift test`, 14 with `npm test`, `npm run check:readme` and `bash Scripts/PackageMacOS.sh`. [Tests for all five formats](../Tests/IconKilnCoreTests/BatchExportTests.swift) compared previews to output. Additional checks covered cache failure, cancellation, retries, filename reuse across batches, quotas and save protection. The unpacked app showed thumbnails and enlarged previews in Chinese and English. After repairing a broken input and retrying, `node Scripts/CheckBatchExports.mjs "$run"` confirmed two pixel-identical original results with colliding names and one additional result. Cancelling after one of 12 app icons and retrying the remaining 11 produced 12 pixel-identical results from the same source. A physical macOS 14 check and full VoiceOver walkthrough remain open.
 
 ### Compatibility and migration
 
-The [preview cache](Sources/IconKilnCore/BatchExport.swift) stays outside the archived directory. Input handling, naming, the 256 MiB output limit and unsaved-result prompts remain unchanged. No migration is needed.
+The [preview cache](../Sources/IconKilnCore/BatchExport.swift) stays outside the archived directory. Input handling, naming, the 256 MiB output limit and unsaved-result prompts remain unchanged. No migration is needed.
 
 ## 2026-12-17 · Trim transparent edges and restore the original bounds · [c6f3ddf](https://github.com/BlankC6874/icon-kiln/commit/c6f3ddf3e4ba235069f381bbd259d6938228b5d9)
 
 ### Changes
 
-Select a PNG or static SVG and click [Trim Transparent Edges](README_en.md#editing-and-previewing) to fit its visible pixels. Use **Restore Original Bounds** to bring back the margins. [Image processing](Sources/IconKilnCore/Artwork.swift) preserves translucent edges, interior holes and the original source. Replacing a trimmed layer and processing batch inputs measure each new image. App icons retain their separate fitting behavior. [Layer Assets ZIP](Sources/IconKilnCore/LayeredExport.swift) keeps the original source and measured bounds.
+Select a PNG or static SVG and click [Trim Transparent Edges](USER_GUIDE_EN.md#editing-and-previewing) to fit its visible pixels. Use **Restore Original Bounds** to bring back the margins. [Image processing](../Sources/IconKilnCore/Artwork.swift) preserves translucent edges, interior holes and the original source. Replacing a trimmed layer and processing batch inputs measure each new image. App icons retain their separate fitting behavior. [Layer Assets ZIP](../Sources/IconKilnCore/LayeredExport.swift) keeps the original source and measured bounds.
 
 ### Verification
 
-Ran `swift test` on arm64 macOS 27.3 with Xcode 27.3. [Regression cases](Tests/IconKilnCoreTests/IconProjectTests.swift) cover alpha 1 edges, a single pixel, blank and unpadded images, replacements and app snapshots. In the unpacked app, replacing a trimmed PNG with an SVG and reopening the project reproduced the same PNG pixels. Restoring the PNG bounds matched the initial export pixel for pixel. The legacy 128 px export yielded alpha 0, 0, 128 and 255 with `node Scripts/CheckNativePNG.mjs`. Differences in SVG antialiasing across operating systems remain untested.
+Ran `swift test` on arm64 macOS 27.3 with Xcode 27.3. [Regression cases](../Tests/IconKilnCoreTests/IconProjectTests.swift) cover alpha 1 edges, a single pixel, blank and unpadded images, replacements and app snapshots. In the unpacked app, replacing a trimmed PNG with an SVG and reopening the project reproduced the same PNG pixels. Restoring the PNG bounds matched the initial export pixel for pixel. The legacy 128 px export yielded alpha 0, 0, 128 and 255 with `node Scripts/CheckNativePNG.mjs`. Differences in SVG antialiasing across operating systems remain untested.
 
 ### Compatibility and migration
 
-[Projects](Sources/IconKilnCore/IconProject.swift) need v4 only while a layer is trimmed or hidden. Restore all bounds and show all layers to save as v1–v3 according to the remaining features. Older projects retain their framing. Legacy snapshots without app metadata are treated as PNGs.
+[Projects](../Sources/IconKilnCore/IconProject.swift) need v4 only while a layer is trimmed or hidden. Restore all bounds and show all layers to save as v1–v3 according to the remaining features. Older projects retain their framing. Legacy snapshots without app metadata are treated as PNGs.
 
 ## 2026-12-17 · Show, hide, duplicate and rename layers · [60645ca](https://github.com/BlankC6874/icon-kiln/commit/60645ca1255c2bc6049d2199db85daf6e89bee91)
 
 ### Changes
 
-Click an eye in the [layer list](Sources/IconKiln/IconKilnApp.swift) to change visibility. Press ⌘D to duplicate, then double-click a name or press ⇧⌘R to rename. [Undo and redo](Sources/IconKiln/EditorSession.swift) restore selection. Hidden layers stay in the project but are excluded from previews, copying and all exports, including original assets in layered archives. Batch jobs replace the lowest visible image layer. See the [editing guide](README_en.md#editing-and-previewing) and [workspace design](DESIGN.md#原生操作).
+Click an eye in the [layer list](../Sources/IconKiln/IconKilnApp.swift) to change visibility. Press ⌘D to duplicate, then double-click a name or press ⇧⌘R to rename. [Undo and redo](../Sources/IconKiln/EditorSession.swift) restore selection. Hidden layers stay in the project but are excluded from previews, copying and all exports, including original assets in layered archives. Batch jobs replace the lowest visible image layer. See the [editing guide](USER_GUIDE_EN.md#editing-and-previewing) and [workspace design](DESIGN.md#原生操作).
 
 ### Verification
 
@@ -566,13 +566,13 @@ Ran `swift test` on arm64 macOS 27.3 with Xcode 27.3. Checked Chinese and Englis
 
 ### Compatibility and migration
 
-[Legacy layers start visible](Sources/IconKilnCore/IconProject.swift). Hidden layers use v4 and preserve the first imported app icon backups. Round trips with 1.0.3 for v1 and v2 and the earlier 1.0.4 development build [`5baec16`](https://github.com/BlankC6874/icon-kiln/commit/5baec164ecbf35aacc7c1cd4f2a1afea31ad8c87) for v3 produced identical 256 px images. Both older readers rejected v4 projects with hidden layers or trimmed bounds.
+[Legacy layers start visible](../Sources/IconKilnCore/IconProject.swift). Hidden layers use v4 and preserve the first imported app icon backups. Round trips with 1.0.3 for v1 and v2 and the earlier 1.0.4 development build [`5baec16`](https://github.com/BlankC6874/icon-kiln/commit/5baec164ecbf35aacc7c1cd4f2a1afea31ad8c87) for v3 produced identical 256 px images. Both older readers rejected v4 projects with hidden layers or trimmed bounds.
 
 ## 2026-12-17 · Restore the default app icon or the first imported icon · [82b9ddc](https://github.com/BlankC6874/icon-kiln/commit/82b9ddce9ee88adc592b524528a495cad326d03d)
 
 ### Changes
 
-Under File → Restore App Icon, choose Restore Default App Icon… to remove a custom Finder icon without a project. Restore Imported Icon… uses the [first 1024 × 1024 PNG snapshot](Sources/IconKilnCore/AppIconBackup.swift), including any custom icon present on import. Backups survive replacement or removal of all layers and a project save and reopen. Both actions require [choosing and confirming an app](Sources/IconKiln/EditorSession.swift) and [recheck its identity and icon before writing](Sources/IconKiln/AppIconRestoration.swift). See the [user guide](README_en.md#saving-projects-and-using-icons) and [design notes](DESIGN.md#恢复应用图标).
+Under File → Restore App Icon, choose Restore Default App Icon… to remove a custom Finder icon without a project. Restore Imported Icon… uses the [first 1024 × 1024 PNG snapshot](../Sources/IconKilnCore/AppIconBackup.swift), including any custom icon present on import. Backups survive replacement or removal of all layers and a project save and reopen. Both actions require [choosing and confirming an app](../Sources/IconKiln/EditorSession.swift) and [recheck its identity and icon before writing](../Sources/IconKiln/AppIconRestoration.swift). See the [user guide](USER_GUIDE_EN.md#saving-projects-and-using-icons) and [design notes](DESIGN.md#恢复应用图标).
 
 ### Verification
 
@@ -580,23 +580,23 @@ On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed 66 tests, `npm test` pa
 
 ### Compatibility and migration
 
-[Projects](Sources/IconKilnCore/IconProject.swift) with backups use v3 and require 1.0.4 or later. Version 1.0.3 and the new build exchanged v1 and v2 projects with matching compositions. Version 1.0.3 rejected v3. Older projects cannot recover unrecorded icons. Sharing a project includes backups from removed layers. Snapshots are static. On a signed copy, normal signature checks passed with a custom icon, but strict verification failed on Finder metadata until the default icon was restored.
+[Projects](../Sources/IconKilnCore/IconProject.swift) with backups use v3 and require 1.0.4 or later. Version 1.0.3 and the new build exchanged v1 and v2 projects with matching compositions. Version 1.0.3 rejected v3. Older projects cannot recover unrecorded icons. Sharing a project includes backups from removed layers. Snapshots are static. On a signed copy, normal signature checks passed with a custom icon, but strict verification failed on Finder metadata until the default icon was restored.
 
 ## 2026-12-17 · Check bilingual changelog links before updating a PR · [7473e5a](https://github.com/BlankC6874/icon-kiln/commit/7473e5afe5ab80e2f6c7c66e1069607bd0b949ed)
 
 ### Changes
 
-Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](AGENTS.md#changelog-条目验收) and [instructions](README_en.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
+Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](../AGENTS.md#changelog-条目验收) and [instructions](../README_en.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](../Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
 
 ### Verification
 
-On arm64 macOS 27.3 with Node.js 26.15.0, `npm test` and `npm run check:readme` passed all 14 tests, including the [new cases](Scripts/CheckChangelog.test.mjs), and both README tree checks. Replayed eight combinations of three PR #42 revisions and their descriptions. Pairing a new revision with the previous description reproduced both missing links on line 5, for [`41b9edf`](https://github.com/BlankC6874/icon-kiln/commit/41b9edf355a1a8147b21d20fa598b83e91f10e25) and [`182f4d4`](https://github.com/BlankC6874/icon-kiln/commit/182f4d45d97c2954d89a99ef5c07f8332193e945). Keeping the original links and adding the new ones passed on both sides of each push. The local check requires an authenticated GitHub CLI. Running `git push` alone bypasses it.
+On arm64 macOS 27.3 with Node.js 26.15.0, `npm test` and `npm run check:readme` passed all 14 tests, including the [new cases](../Scripts/CheckChangelog.test.mjs), and both README tree checks. Replayed eight combinations of three PR #42 revisions and their descriptions. Pairing a new revision with the previous description reproduced both missing links on line 5, for [`41b9edf`](https://github.com/BlankC6874/icon-kiln/commit/41b9edf355a1a8147b21d20fa598b83e91f10e25) and [`182f4d4`](https://github.com/BlankC6874/icon-kiln/commit/182f4d45d97c2954d89a99ef5c07f8332193e945). Keeping the original links and adding the new ones passed on both sides of each push. The local check requires an authenticated GitHub CLI. Running `git push` alone bypasses it.
 
 ## 2026-12-17 · Use a checkerboard for all multi-size previews · [182f4d4](https://github.com/BlankC6874/icon-kiln/commit/182f4d45d97c2954d89a99ef5c07f8332193e945)
 
 ### Changes
 
-Folder, Document and Storage Media now use a fixed checkerboard in [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift). The preview background menu and its light and dark options are gone. All four templates retain 1×, 2× and 4× zoom. Folder tint, Icon Appearance and export settings are unchanged. Updated the in-app help, [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+Folder, Document and Storage Media now use a fixed checkerboard in [Multiple Sizes](../Sources/IconKiln/MultiSizePreview.swift). The preview background menu and its light and dark options are gone. All four templates retain 1×, 2× and 4× zoom. Folder tint, Icon Appearance and export settings are unchanged. Updated the in-app help, [user guide](USER_GUIDE_EN.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
 
 ### Verification
 
@@ -606,7 +606,7 @@ On arm64 macOS 27.3 with Xcode 27.3, `swift test`, `npm test` and `bash Scripts/
 
 ### Changes
 
-After import, [Preview Mode](Sources/IconKiln/IconKilnApp.swift) offers **Single Size** and **Multiple Sizes** above the canvas. Single Size replaces Edit and still supports dragging layers. [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) uses a fixed checkerboard for App Icon and keeps the zoom controls. Other templates retain their choice of checkerboard, light or dark when switching templates. Updated the [user guide](README_en.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
+After import, [Preview Mode](../Sources/IconKiln/IconKilnApp.swift) offers **Single Size** and **Multiple Sizes** above the canvas. Single Size replaces Edit and still supports dragging layers. [Multiple Sizes](../Sources/IconKiln/MultiSizePreview.swift) uses a fixed checkerboard for App Icon and keeps the zoom controls. Other templates retain their choice of checkerboard, light or dark when switching templates. Updated the [user guide](USER_GUIDE_EN.md#editing-and-previewing) and [design notes](DESIGN.md#预览和验收).
 
 ### Verification
 
@@ -616,7 +616,7 @@ On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and 
 
 ### Changes
 
-[Canvas](Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](README_en.md) and the [design notes](DESIGN.md#预览和验收).
+[Canvas](../Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](../README_en.md) and the [design notes](DESIGN.md#预览和验收).
 
 ### Verification
 
@@ -626,9 +626,9 @@ On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and 
 
 ### Changes
 
-Removing standalone Icon Composer prevented 1.0.3 from generating a new Apple preview even when Xcode included a working copy. In [1.0.4 (build 6)](macos/Info.plist), the [renderer](Sources/IconKilnCore/AppleIconPreview.swift) tries the selected Xcode, the standard Xcode installation and then standalone Composer. A failed version probe, invalid image or timeout allows the next available tool to run. Each attempt writes a separate output.
+Removing standalone Icon Composer prevented 1.0.3 from generating a new Apple preview even when Xcode included a working copy. In [1.0.4 (build 6)](../macos/Info.plist), the [renderer](../Sources/IconKilnCore/AppleIconPreview.swift) tries the selected Xcode, the standard Xcode installation and then standalone Composer. A failed version probe, invalid image or timeout allows the next available tool to run. Each attempt writes a separate output.
 
-The [layered archive check](Scripts/CheckLayeredExports.sh) and [appearance experiment](Experiments/AppleIcon/Verify.sh) run the [same rendering check](Scripts/CheckIconComposer/CheckIconComposer.swift). Updated the [usage guide](README_en.md#layered-app-icons), [editor feedback](DESIGN.md#预览和验收) and [experiment matrix](Experiments/AppleIcon/README.md#104-的-xcode-内置版回读).
+The [layered archive check](../Scripts/CheckLayeredExports.sh) and [appearance experiment](../Experiments/AppleIcon/Verify.sh) run the [same rendering check](../Scripts/CheckIconComposer/CheckIconComposer.swift). Updated the [usage guide](USER_GUIDE_EN.md#layered-app-icons), [editor feedback](DESIGN.md#预览和验收) and [experiment matrix](../Experiments/AppleIcon/README.md#104-的-xcode-内置版回读).
 
 ### Verification
 
@@ -646,7 +646,7 @@ Existing projects and exports require no migration. A compatible Xcode installat
 
 ### Changes
 
-The [contributor guide](AGENTS.md#贡献者工作方式) pairs each kind of change with the commands to run and the expected results. It covers Mac app icon imports and layered ZIP exports and explains which changelog checks require a bilingual review. Existing headings and the original release milestones remain in place.
+The [contributor guide](../AGENTS.md#贡献者工作方式) pairs each kind of change with the commands to run and the expected results. It covers Mac app icon imports and layered ZIP exports and explains which changelog checks require a bilingual review. Existing headings and the original release milestones remain in place.
 
 ### Verification
 
@@ -656,7 +656,7 @@ On arm64 macOS 27.3 with Node.js 26.15.0, all 12 tests passed under `npm test`. 
 
 ### Changes
 
-The [test directory script](Scripts/NewTestRun.mjs) groups new runs under 1.0.4. Existing 1.0.3 results stay in place. The app remains at version 1.0.3 (build 5).
+The [test directory script](../Scripts/NewTestRun.mjs) groups new runs under 1.0.4. Existing 1.0.3 results stay in place. The app remains at version 1.0.3 (build 5).
 
 ### Verification
 
@@ -668,7 +668,7 @@ The [archived 1.0.3 changelog](https://github.com/BlankC6874/icon-kiln/blob/v1.0
 
 ### Changes
 
-Set the [app version](macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](README_en.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
+Set the [app version](../macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](../README_en.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
 
 ### Verification
 
@@ -682,7 +682,7 @@ Back up projects and quit all running copies with ⌘Q before replacing the app.
 
 ### Changes
 
-The [editor](Sources/IconKiln/IconKilnApp.swift) distinguishes Folder Color from a layer tint. The hint for Remove Top-Left Color Everywhere explains that matching pixels inside the artwork can disappear too. Icon Appearance identifies the setting used for copies and static exports. [Batch Export](Sources/IconKiln/BatchView.swift) names the layer to replace and shows the image count. [Settings](Sources/IconKiln/AppSettings.swift) includes a 128 px preview example and the running version. Both languages have updated help, instructions and screenshots.
+The [editor](../Sources/IconKiln/IconKilnApp.swift) distinguishes Folder Color from a layer tint. The hint for Remove Top-Left Color Everywhere explains that matching pixels inside the artwork can disappear too. Icon Appearance identifies the setting used for copies and static exports. [Batch Export](../Sources/IconKiln/BatchView.swift) names the layer to replace and shows the image count. [Settings](../Sources/IconKiln/AppSettings.swift) includes a 128 px preview example and the running version. Both languages have updated help, instructions and screenshots.
 
 ### Verification
 
@@ -692,7 +692,7 @@ On macOS 27.3, we checked both languages in a 650-point-wide editor and inspecte
 
 ### Changes
 
-Press ⌘, to open [Settings](Sources/IconKiln/AppSettings.swift) and choose Language, Import, Preview or Updates. Each tab shows its own controls and instructions. Existing language, app icon fitting and update preferences carry over.
+Press ⌘, to open [Settings](../Sources/IconKiln/AppSettings.swift) and choose Language, Import, Preview or Updates. Each tab shows its own controls and instructions. Existing language, app icon fitting and update preferences carry over.
 
 ### Verification
 
@@ -702,7 +702,7 @@ On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 te
 
 ### Changes
 
-Show PNG previews at actual size is on by default in [Preview settings](Sources/IconKiln/AppSettings.swift). Turn it off to immediately fit Folder, Document and Storage Media PNGs to the [editing canvas](Sources/IconKiln/IconKilnApp.swift). Icon Kiln remembers the preference locally. Projects, undo history, export size and Multiple Sizes remain unchanged.
+Show PNG previews at actual size is on by default in [Preview settings](../Sources/IconKiln/AppSettings.swift). Turn it off to immediately fit Folder, Document and Storage Media PNGs to the [editing canvas](../Sources/IconKiln/IconKilnApp.swift). Icon Kiln remembers the preference locally. Projects, undo history, export size and Multiple Sizes remain unchanged.
 
 ### Verification
 
@@ -712,7 +712,7 @@ On Apple silicon with macOS 27.2.1, `swift test` covered both settings across te
 
 ### Changes
 
-Resizing the window used to scale the PNG preview for Folder, Document and Storage Media. The [editor](Sources/IconKiln/EditorSession.swift) now accounts for display scale so the [canvas](Sources/IconKiln/IconKilnApp.swift) shows one screen pixel per image pixel. Scroll to see the rest of a large icon. Dragging still uses the full canvas dimensions. App Icon, other formats and Multiple Sizes retain their previous behavior. Projects and exports need no migration.
+Resizing the window used to scale the PNG preview for Folder, Document and Storage Media. The [editor](../Sources/IconKiln/EditorSession.swift) now accounts for display scale so the [canvas](../Sources/IconKiln/IconKilnApp.swift) shows one screen pixel per image pixel. Scroll to see the rest of a large icon. Dragging still uses the full canvas dimensions. App Icon, other formats and Multiple Sizes retain their previous behavior. Projects and exports need no migration.
 
 ### Verification
 
@@ -722,7 +722,7 @@ On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 53 te
 
 ### Changes
 
-The [editor and batch sheet](Sources/IconKiln/IconKilnApp.swift) share instructions with the [help guide](Sources/IconKiln/HelpTopic.swift). The editor starts with Copy Icon. Batch export explains how to use saved PNGs and App Icon ZIPs. The copy confirmation can wrap to three lines in narrow windows.
+The [editor and batch sheet](../Sources/IconKiln/IconKilnApp.swift) share instructions with the [help guide](../Sources/IconKiln/HelpTopic.swift). The editor starts with Copy Icon. Batch export explains how to use saved PNGs and App Icon ZIPs. The copy confirmation can wrap to three lines in narrow windows.
 
 ### Verification
 
@@ -732,7 +732,7 @@ On Apple silicon with macOS 27.2.1 and Xcode 27.2, `swift test` passed all 52 te
 
 ### Changes
 
-Use Reset Position and Scale in the [inspector or Edit menu](Sources/IconKiln/IconKilnApp.swift) to center a layer at 100% scale. The [editor](Sources/IconKiln/EditorSession.swift) keeps cropping, tint, opacity and all other layers intact. One undo restores the previous transform.
+Use Reset Position and Scale in the [inspector or Edit menu](../Sources/IconKiln/IconKilnApp.swift) to center a layer at 100% scale. The [editor](../Sources/IconKiln/EditorSession.swift) keeps cropping, tint, opacity and all other layers intact. One undo restores the previous transform.
 
 ### Verification
 
@@ -742,7 +742,7 @@ On Apple silicon with macOS 27.2.1, `swift test` covered images, text, repeated 
 
 ### Changes
 
-Drag a layer onto another row in the [inspector](Sources/IconKiln/IconKilnApp.swift) to move it to that position. Move Up and Move Down remain available. The [local drag](Sources/IconKiln/LayerDrag.swift) carries only identifiers and a revision. The [editor](Sources/IconKiln/EditorSession.swift) ignores stale drops and drops from other documents.
+Drag a layer onto another row in the [inspector](../Sources/IconKiln/IconKilnApp.swift) to move it to that position. Move Up and Move Down remain available. The [local drag](../Sources/IconKiln/LayerDrag.swift) carries only identifiers and a revision. The [editor](../Sources/IconKiln/EditorSession.swift) ignores stale drops and drops from other documents.
 
 ### Verification
 
@@ -752,7 +752,7 @@ On Apple silicon with macOS 27.2.1, `swift test` and `bash Scripts/PackageMacOS.
 
 ### Changes
 
-Choose Replace Artwork… in the [image inspector or File menu](Sources/IconKiln/IconKilnApp.swift). The [layer model](Sources/IconKilnCore/IconProject.swift) and [batch exporter](Sources/IconKilnCore/BatchExport.swift) share the replacement logic. It keeps layer order and adjustments while updating the filename and app icon fitting bounds.
+Choose Replace Artwork… in the [image inspector or File menu](../Sources/IconKiln/IconKilnApp.swift). The [layer model](../Sources/IconKilnCore/IconProject.swift) and [batch exporter](../Sources/IconKilnCore/BatchExport.swift) share the replacement logic. It keeps layer order and adjustments while updating the filename and app icon fitting bounds.
 
 ### Verification
 
@@ -766,7 +766,7 @@ The existing v1/v2 rules apply. Replacing the last fitted layer permits v1 if no
 
 ### Changes
 
-Switch the [canvas](Sources/IconKiln/IconKilnApp.swift) to [Multiple Sizes](Sources/IconKiln/MultiSizePreview.swift) to compare 16, 32, 64, 128 and 256 px images. Checkerboard, light and dark backgrounds and 1×, 2× and 4× zoom affect only the preview. App Icon waits for the current Apple render.
+Switch the [canvas](../Sources/IconKiln/IconKilnApp.swift) to [Multiple Sizes](../Sources/IconKiln/MultiSizePreview.swift) to compare 16, 32, 64, 128 and 256 px images. Checkerboard, light and dark backgrounds and 1×, 2× and 4× zoom affect only the preview. App Icon waits for the current Apple render.
 
 ### Verification
 
@@ -776,7 +776,7 @@ On Apple silicon with macOS 27.2.1, `swift test` matched all five sizes for eigh
 
 ### Changes
 
-Click Copy Icon in the [editor](Sources/IconKiln/IconKilnApp.swift) or press ⇧⌘C to copy the current appearance at 1024 px. The [session](Sources/IconKiln/EditorSession.swift) preserves the PNG setting and discards a pending copy if the project or clipboard changes. Select the target icon in Finder’s Get Info window and paste.
+Click Copy Icon in the [editor](../Sources/IconKiln/IconKilnApp.swift) or press ⇧⌘C to copy the current appearance at 1024 px. The [session](../Sources/IconKiln/EditorSession.swift) preserves the PNG setting and discards a pending copy if the project or clipboard changes. Select the target icon in Finder’s Get Info window and paste.
 
 ### Verification
 
@@ -786,7 +786,7 @@ On Apple silicon with macOS 27.2.1, `swift test` used a private pasteboard to ch
 
 ### Changes
 
-The [macOS workflow](.github/workflows/macos.yml) verifies arm64 on macOS 15 and 26, runs the complete Swift test suite and checks the app archive on both runners. The [installation guide](README_en.md) and [contributor guide](AGENTS.md) describe the same support policy. The original 1.0.2 build and troubleshooting records remain in the release archive.
+The [macOS workflow](../.github/workflows/macos.yml) verifies arm64 on macOS 15 and 26, runs the complete Swift test suite and checks the app archive on both runners. The [installation guide](../README_en.md) and [contributor guide](../AGENTS.md) describe the same support policy. The original 1.0.2 build and troubleshooting records remain in the release archive.
 
 ### Verification
 
@@ -800,7 +800,7 @@ No application or project migration is required. The macOS 26 and 27 icon styles
 
 ### Changes
 
-The [test run script](Scripts/NewTestRun.mjs) now files new runs under 1.0.3. The application stays at 1.0.2 (build 4).
+The [test run script](../Scripts/NewTestRun.mjs) now files new runs under 1.0.3. The application stays at 1.0.2 (build 4).
 
 ### Verification
 
@@ -812,7 +812,7 @@ The [1.0.2 archive](https://github.com/BlankC6874/icon-kiln/blob/v1.0.2/CHANGELO
 
 ### Changes
 
-Set the [app version](macos/Info.plist) to 1.0.2 (build 4). Update the [install and rollback guide](README_en.md), [project format rules](AGENTS.md) and [editor feedback](DESIGN.md). The [Apple icon experiment](Experiments/AppleIcon/README.md) covers no-fill designs, Mono contrast and an Icon Composer round trip.
+Set the [app version](../macos/Info.plist) to 1.0.2 (build 4). Update the [install and rollback guide](../README_en.md), [project format rules](../AGENTS.md) and [editor feedback](DESIGN.md). The [Apple icon experiment](../Experiments/AppleIcon/README.md) covers no-fill designs, Mono contrast and an Icon Composer round trip.
 
 ### Verification
 
@@ -832,7 +832,7 @@ Back up projects before upgrading. Format v2 projects require 1.0.2 or later. Th
 
 ### Changes
 
-The [preview](Sources/IconKiln/IconKilnApp.swift) exposes an image role with its template, format and applicable size or appearance. Save status and render errors can trigger VoiceOver announcements. Increased contrast adds outlines to selected [templates](Sources/IconKiln/TemplateBrowser.swift) and layers.
+The [preview](../Sources/IconKiln/IconKilnApp.swift) exposes an image role with its template, format and applicable size or appearance. Save status and render errors can trigger VoiceOver announcements. Increased contrast adds outlines to selected [templates](../Sources/IconKiln/TemplateBrowser.swift) and layers.
 
 ### Verification
 
@@ -842,7 +842,7 @@ On macOS 27.2.1, dragged a cutout into a 700 × 536 window. The accessibility tr
 
 ### Changes
 
-Added [offline regression tests](Tests/IconKilnTests/AppSettingsTests.swift) for [update checks](Sources/IconKiln/AppSettings.swift), covering manual checks, opt-in checks at launch and recognition of stable releases.
+Added [offline regression tests](../Tests/IconKilnTests/AppSettingsTests.swift) for [update checks](../Sources/IconKiln/AppSettings.swift), covering manual checks, opt-in checks at launch and recognition of stable releases.
 
 ### Verification
 
@@ -852,41 +852,41 @@ Both tests passed with `swift test --filter AppSettingsTests` on Apple silicon r
 
 ### Changes
 
-Each [export command](Sources/IconKiln/IconKilnApp.swift) records the canvas revision. The [editor](Sources/IconKiln/EditorSession.swift) checks the revision and preview before opening the save panel so a keyboard shortcut cannot export an earlier size or appearance.
+Each [export command](../Sources/IconKiln/IconKilnApp.swift) records the canvas revision. The [editor](../Sources/IconKiln/EditorSession.swift) checks the revision and preview before opening the save panel so a keyboard shortcut cannot export an earlier size or appearance.
 
 ### Verification
 
-Ran [EditorSessionTests](Tests/IconKilnTests/EditorSessionTests.swift) on Apple silicon running macOS 27.2.1. After 60 changes to size and padding and 20 undo and redo cycles, the final preview matched a direct 128 px render byte for byte. Switching to Dark invalidated the previous ICNS command. The new command waited for the Apple render while both layered ZIPs remained available.
+Ran [EditorSessionTests](../Tests/IconKilnTests/EditorSessionTests.swift) on Apple silicon running macOS 27.2.1. After 60 changes to size and padding and 20 undo and redo cycles, the final preview matched a direct 128 px render byte for byte. Switching to Dark invalidated the previous ICNS command. The new command waited for the Apple render while both layered ZIPs remained available.
 
 ## 2026-12-14 · Protect unsaved work when closing, quitting or switching projects · [18f9b5a](https://github.com/BlankC6874/icon-kiln/commit/18f9b5a32c33bf88bcf4ab179e817fd2d1f03c0c)
 
 ### Changes
 
-The [main window](Sources/IconKiln/IconKilnApp.swift) offers to save, discard or cancel when closing, quitting or opening another project. The [editor](Sources/IconKiln/EditorSession.swift) resets undo history only after the new project opens successfully. Finish or close open batch and text sheets before quitting.
+The [main window](../Sources/IconKiln/IconKilnApp.swift) offers to save, discard or cancel when closing, quitting or opening another project. The [editor](../Sources/IconKiln/EditorSession.swift) resets undo history only after the new project opens successfully. Finish or close open batch and text sheets before quitting.
 
 ### Verification
 
-Tested the close button, ⌘W, ⌘Q and dragging in another project in the packaged app on Apple silicon running macOS 27.2.1. Cancelling kept the canvas intact. Discarding opened the new project with a fresh undo history. A project saved on quit reopened successfully. [Session tests](Tests/IconKilnTests/EditorSessionTests.swift) confirmed that failed writes and missing files preserved the canvas and that a stale confirmation could not overwrite newer edits.
+Tested the close button, ⌘W, ⌘Q and dragging in another project in the packaged app on Apple silicon running macOS 27.2.1. Cancelling kept the canvas intact. Discarding opened the new project with a fresh undo history. A project saved on quit reopened successfully. [Session tests](../Tests/IconKilnTests/EditorSessionTests.swift) confirmed that failed writes and missing files preserved the canvas and that a stale confirmation could not overwrite newer edits.
 
 ## 2026-12-14 · Distinguish incompatible Icon Composer tools from render failures · [63d8215](https://github.com/BlankC6874/icon-kiln/commit/63d821564bbec59eb6468ace42a79e7e6a871e83)
 
 ### Changes
 
-The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) identifies missing or incompatible tools, failed renders and timeouts separately. The version check and render share a 20-second limit. Static app icon exports require a valid Apple render. Both layered ZIPs can be saved independently.
+The [Apple preview](../Sources/IconKilnCore/AppleIconPreview.swift) identifies missing or incompatible tools, failed renders and timeouts separately. The version check and render share a 20-second limit. Static app icon exports require a valid Apple render. Both layered ZIPs can be saved independently.
 
 ### Verification
 
-All three [LayeredExportTests](Tests/IconKilnCoreTests/LayeredExportTests.swift) passed on Apple silicon running macOS 27.2.1. Tests simulated a missing tool, malformed version data, process failure, invalid image output, timeout and cancellation. PNG, ICNS and iconset exports left existing files intact. Both layered ZIPs extracted with readable manifests. After a successful retry the PNG matched the preview.
+All three [LayeredExportTests](../Tests/IconKilnCoreTests/LayeredExportTests.swift) passed on Apple silicon running macOS 27.2.1. Tests simulated a missing tool, malformed version data, process failure, invalid image output, timeout and cancellation. PNG, ICNS and iconset exports left existing files intact. Both layered ZIPs extracted with readable manifests. After a successful retry the PNG matched the preview.
 
 ## 2026-12-14 · Preserve holes and translucent artwork in nearly square app icons · [3645680](https://github.com/BlankC6874/icon-kiln/commit/364568016bd49e0e949bab6abc36112cfdb6772c)
 
 ### Changes
 
-The [app icon importer](Sources/IconKilnCore/Artwork.swift) uses gaps in the silhouette, aspect ratio and opacity to recognize nearly square artwork and prevent Finder’s backplate from filling its holes. Standard rounded squares retain their Finder appearance.
+The [app icon importer](../Sources/IconKilnCore/Artwork.swift) uses gaps in the silhouette, aspect ratio and opacity to recognize nearly square artwork and prevent Finder’s backplate from filling its holes. Standard rounded squares retain their Finder appearance.
 
 ### Verification
 
-Tested [compiled asset catalogs](Tests/IconKilnCoreTests/IconProjectTests.swift) with automatic fitting on and off on Apple silicon running macOS 27.2.1. The near-square, cutout, narrow and translucent samples retained the same source pixels with either setting. The center of a 44 × 44 px hole had an alpha value of 0, the 40% opacity sample measured 102 and the narrow icon kept its 768 px width.
+Tested [compiled asset catalogs](../Tests/IconKilnCoreTests/IconProjectTests.swift) with automatic fitting on and off on Apple silicon running macOS 27.2.1. The near-square, cutout, narrow and translucent samples retained the same source pixels with either setting. The center of a 44 × 44 px hole had an alpha value of 0, the 40% opacity sample measured 102 and the narrow icon kept its 768 px width.
 
 ### Compatibility and migration
 
@@ -896,11 +896,11 @@ Saved projects keep their original snapshots. To remove a system backplate from 
 
 ### Changes
 
-[Batch naming](Sources/IconKilnCore/BatchExport.swift) adds a number to Unicode names the file system treats as identical. The [queue](Sources/IconKiln/BatchSession.swift) moves a file into the ZIP folder only after rendering and checking cancellation and the output limit. Failed attempts and retries leave earlier results intact.
+[Batch naming](../Sources/IconKilnCore/BatchExport.swift) adds a number to Unicode names the file system treats as identical. The [queue](../Sources/IconKiln/BatchSession.swift) moves a file into the ZIP folder only after rendering and checking cancellation and the output limit. Failed attempts and retries leave earlier results intact.
 
 ### Verification
 
-Seven tests passed with `swift test --filter Batch` on Apple silicon running macOS 27.2.1. An [independent check](Scripts/CheckBatchExports.mjs) confirmed that two 256 px icons from a PNG and SVG sharing a base name stayed pixel-identical after fixing and retrying a third input. Cancelled a batch of 32 PNGs, JPEGs, SVGs and apps after five successes. Retrying completed all 32 with the first five unchanged byte for byte.
+Seven tests passed with `swift test --filter Batch` on Apple silicon running macOS 27.2.1. An [independent check](../Scripts/CheckBatchExports.mjs) confirmed that two 256 px icons from a PNG and SVG sharing a base name stayed pixel-identical after fixing and retrying a third input. Cancelled a batch of 32 PNGs, JPEGs, SVGs and apps after five successes. Retrying completed all 32 with the first five unchanged byte for byte.
 
 Eight styles produced 52 exports. Across 160 pairs of ICNS and iconset images, iconutil, pngjs and sips confirmed matching alpha and premultiplied colors in a common color space.
 
@@ -908,11 +908,11 @@ Eight styles produced 52 exports. Across 160 pairs of ICNS and iconset images, i
 
 ### Changes
 
-[Project files](Sources/IconKilnCore/IconProject.swift) use format version 2 for the DMG style, new drive face alignment, fitted app icons or an explicit choice of no background color. Other projects retain format version 1.
+[Project files](../Sources/IconKilnCore/IconProject.swift) use format version 2 for the DMG style, new drive face alignment, fitted app icons or an explicit choice of no background color. Other projects retain format version 1.
 
 ### Verification
 
-Ran [project tests](Tests/IconKilnCoreTests/IconProjectTests.swift) and exchanged files between the 1.0.1 and current source builds on Apple silicon running macOS 27.2.1. Five older projects covering a plain document, folder, system drive, removable media and app icon rendered identically at 256 px after saving in the new build and reopening in 1.0.1. Before the fix, 1.0.1 changed the layout or background of four samples. It now rejects all six samples that require new features.
+Ran [project tests](../Tests/IconKilnCoreTests/IconProjectTests.swift) and exchanged files between the 1.0.1 and current source builds on Apple silicon running macOS 27.2.1. Five older projects covering a plain document, folder, system drive, removable media and app icon rendered identically at 256 px after saving in the new build and reopening in 1.0.1. Before the fix, 1.0.1 changed the layout or background of four samples. It now rejects all six samples that require new features.
 
 ### Compatibility and migration
 
@@ -922,19 +922,19 @@ Ran [project tests](Tests/IconKilnCoreTests/IconProjectTests.swift) and exchange
 
 ### Changes
 
-Choosing Folder → Tinted used to build up opacity along translucent edges and shadows. [Folder rendering](Sources/IconKilnCore/TemplateArtwork.swift) now restores the system image’s alpha after tinting. Artwork placement and the tint in fully opaque areas remain unchanged.
+Choosing Folder → Tinted used to build up opacity along translucent edges and shadows. [Folder rendering](../Sources/IconKilnCore/TemplateArtwork.swift) now restores the system image’s alpha after tinting. Artwork placement and the tint in fully opaque areas remain unchanged.
 
 ### Verification
 
 Independently decoded static exports on Apple Silicon running macOS 27.2.1. The number of pixels with different alpha values from the system folder at 1024 px fell from 99,645 to zero. All three folder layouts, both document styles and both drive styles matched their system backgrounds at seven sizes, including with enlarged and offset artwork. Exports of nine legacy styles were unchanged.
 
-[Regression tests](Tests/IconKilnCoreTests/IconProjectTests.swift) cover tinted folder transparency and app icon margins at every size. All 34 Swift tests and 12 Node tests passed. Both README trees passed `npm run check:readme` and both localization files passed `plutil -lint`. Physical Macs running macOS 14 and 26 remain untested.
+[Regression tests](../Tests/IconKilnCoreTests/IconProjectTests.swift) cover tinted folder transparency and app icon margins at every size. All 34 Swift tests and 12 Node tests passed. Both README trees passed `npm run check:readme` and both localization files passed `plutil -lint`. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-14 · Match Finder margins in static app icon exports · [284c9f7](https://github.com/BlankC6874/icon-kiln/commit/284c9f7c2e1fc897e3a8e1b4e9a34da7c02bbee5)
 
 ### Changes
 
-The edge-to-edge ictool render used to fill PNG, ICNS and iconset files, making icons look oversized beside system apps. [Each output size now centers the icon face](Sources/IconKilnCore/AppleIconPreview.swift) with the same margins as Finder. A 1024 px file has an 824 × 824 px face and 100 px on each side. Preview, single export and batch export share this framing. [Canvas dragging](Sources/IconKiln/IconKilnApp.swift) uses the visible face for offsets. Both layered ZIPs retain the full design for Icon Composer and Xcode.
+The edge-to-edge ictool render used to fill PNG, ICNS and iconset files, making icons look oversized beside system apps. [Each output size now centers the icon face](../Sources/IconKilnCore/AppleIconPreview.swift) with the same margins as Finder. A 1024 px file has an 824 × 824 px face and 100 px on each side. Preview, single export and batch export share this framing. [Canvas dragging](../Sources/IconKiln/IconKilnApp.swift) uses the visible face for offsets. Both layered ZIPs retain the full design for Icon Composer and Xcode.
 
 ### Verification
 
@@ -950,7 +950,7 @@ Existing projects keep their layers, scale and edge padding. Export again to inc
 
 ### Changes
 
-Some Mac apps ship both a standalone icon and a named asset. Importing the Finder rendition embedded the system’s gray backplate in the layer. The [importer](Sources/IconKilnCore/Artwork.swift) now uses the named image’s alpha silhouette to recognize circles and other cutouts, preserving gray artwork, shadows and transparent holes. Standard rounded squares retain their Finder appearance and custom Finder icons still take priority. Added [tests with compiled asset catalogs](Tests/IconKilnCoreTests/IconProjectTests.swift) and [app import checks](AGENTS.md).
+Some Mac apps ship both a standalone icon and a named asset. Importing the Finder rendition embedded the system’s gray backplate in the layer. The [importer](../Sources/IconKilnCore/Artwork.swift) now uses the named image’s alpha silhouette to recognize circles and other cutouts, preserving gray artwork, shadows and transparent holes. Standard rounded squares retain their Finder appearance and custom Finder icons still take priority. Added [tests with compiled asset catalogs](../Tests/IconKilnCoreTests/IconProjectTests.swift) and [app import checks](../AGENTS.md).
 
 ### Verification
 
@@ -966,7 +966,7 @@ Existing projects retain their saved pixels. If a layer already has a gray backg
 
 ### Changes
 
-The [App Icon canvas](Sources/IconKiln/IconKilnApp.swift) attaches hover hints to the segmented controls. When the inspector narrows, the labels move above the controls and the color swatch stays beside the background options.
+The [App Icon canvas](../Sources/IconKiln/IconKilnApp.swift) attaches hover hints to the segmented controls. When the inspector narrows, the labels move above the controls and the color swatch stays beside the background options.
 
 ### Verification
 
@@ -976,7 +976,7 @@ Checked the packaged app in English and Simplified Chinese on Apple Silicon runn
 
 ### Changes
 
-Drag a Mac app onto the App Icon canvas to [fit the artwork proportionally without its transparent margins or faint outer shadow](Sources/IconKilnCore/Artwork.swift). Background defaults to None. Selecting App Icon after importing works the same way. To keep the original margins, turn off [Automatically fit app icons](Sources/IconKiln/AppSettings.swift) in Settings → Import. The option is on by default. The Open panel and [batch imports](Sources/IconKilnCore/BatchExport.swift) use the same preference. Other templates keep the complete snapshot.
+Drag a Mac app onto the App Icon canvas to [fit the artwork proportionally without its transparent margins or faint outer shadow](../Sources/IconKilnCore/Artwork.swift). Background defaults to None. Selecting App Icon after importing works the same way. To keep the original margins, turn off [Automatically fit app icons](../Sources/IconKiln/AppSettings.swift) in Settings → Import. The option is on by default. The Open panel and [batch imports](../Sources/IconKilnCore/BatchExport.swift) use the same preference. Other templates keep the complete snapshot.
 
 ### Verification
 
@@ -986,13 +986,13 @@ Checked all ten ICNS and iconset slots with iconutil and pngjs. The two legacy s
 
 ### Compatibility and migration
 
-[Projects](Sources/IconKilnCore/IconProject.swift) store the complete PNG and its fitted bounds. The preference applies to future imports. Older layers retain their framing. Reimport an app with the setting enabled to fit its icon.
+[Projects](../Sources/IconKilnCore/IconProject.swift) store the complete PNG and its fitted bounds. The preference applies to future imports. Older layers retain their framing. Reimport an app with the setting enabled to fit its icon.
 
 ## 2026-12-14 · Allow app icons without a custom background color · [76fd00e](https://github.com/BlankC6874/icon-kiln/commit/76fd00ea4c8b01c3cb30f7a95b46686f0be29ef7)
 
 ### Changes
 
-Under [Canvas](Sources/IconKiln/IconKilnApp.swift), set Background to None or choose Color and click the swatch. The choice supports undo and redo and persists in the project. With None selected, [App Icon ZIP and Layer Assets ZIP](Sources/IconKilnCore/LayeredExport.swift) both omit the custom background color. Apple may still render a system backplate.
+Under [Canvas](../Sources/IconKiln/IconKilnApp.swift), set Background to None or choose Color and click the swatch. The choice supports undo and redo and persists in the project. With None selected, [App Icon ZIP and Layer Assets ZIP](../Sources/IconKilnCore/LayeredExport.swift) both omit the custom background color. Apple may still render a system backplate.
 
 ### Verification
 
@@ -1006,7 +1006,7 @@ Older projects keep their background colors. The Original template still stores 
 
 ### Changes
 
-Open Help → Choose Artwork to Import to [compare three versions of a camera logo](Sources/IconKiln/FolderLayoutExamples.swift) and see how a white background or wide transparent margins affect a folder badge. [Five short tips](Sources/IconKiln/HelpTopic.swift) cover choosing images for covers, documents, drives and app icons, then checking legibility with a 64 px PNG.
+Open Help → Choose Artwork to Import to [compare three versions of a camera logo](../Sources/IconKiln/FolderLayoutExamples.swift) and see how a white background or wide transparent margins affect a folder badge. [Five short tips](../Sources/IconKiln/HelpTopic.swift) cover choosing images for covers, documents, drives and app icons, then checking legibility with a 64 px PNG.
 
 ### Verification
 
@@ -1016,7 +1016,7 @@ Opened the unpacked app in English and Simplified Chinese on Apple Silicon runni
 
 ### Changes
 
-The editor screenshots in the [English README](README_en.md) and [Chinese README](README.md) now show System Drive as the default Storage Media artwork.
+The editor screenshots in the [English README](../README_en.md) and [Chinese README](../README.md) now show System Drive as the default Storage Media artwork.
 
 ### Verification
 
@@ -1026,7 +1026,7 @@ Opened the same bowl photo project in both languages in the packaged app. Verifi
 
 ### Changes
 
-The [inspector](Sources/IconKiln/IconKilnApp.swift) places the Document Style and Media Style labels above their menus when space is tight and beside them in wider panes.
+The [inspector](../Sources/IconKiln/IconKilnApp.swift) places the Document Style and Media Style labels above their menus when space is tight and beside them in wider panes.
 
 ### Verification
 
@@ -1036,7 +1036,7 @@ At the minimum inspector width of 248 points in the packaged English app, DMG In
 
 ### Changes
 
-The [drive frame](Sources/IconKilnCore/TemplateArtwork.swift) centers artwork on the face above the thick bottom edge. The 374 × 374 frame moves up 47 px on a 1024 × 1024 canvas. The clipping region moves with the artwork, and layers remain draggable in the preview.
+The [drive frame](../Sources/IconKilnCore/TemplateArtwork.swift) centers artwork on the face above the thick bottom edge. The 374 × 374 frame moves up 47 px on a 1024 × 1024 canvas. The clipping region moves with the artwork, and layers remain draggable in the preview.
 
 ### Verification
 
@@ -1044,17 +1044,17 @@ On both Finder icons the top of the face was 73 px from the top of the image. Th
 
 ### Compatibility and migration
 
-The [project reader](Sources/IconKilnCore/IconProject.swift) preserves the frame used by existing drive compositions. The 512 px PNG exports from System Drive and External Drive projects saved in 1.0.1 each matched the original byte for byte. New projects use the face center.
+The [project reader](../Sources/IconKilnCore/IconProject.swift) preserves the frame used by existing drive compositions. The 512 px PNG exports from System Drive and External Drive projects saved in 1.0.1 each matched the original byte for byte. New projects use the face center.
 
 ## 2026-12-14 · Move DMG Installer into Document Style · [3a04fee](https://github.com/BlankC6874/icon-kiln/commit/3a04fee213e7075f93853a2e6b3ff02447d8d0f4)
 
 ### Changes
 
-[Document](Sources/IconKilnCore/SystemIcon.swift) offers Plain Document and DMG Installer. Storage Media offers System Drive and Removable Media. The cards default to Plain Document and System Drive. The [editor](Sources/IconKiln/EditorSession.swift) remembers both selections independently on the same canvas. Batch summaries and the bilingual guide reflect the new categories.
+[Document](../Sources/IconKilnCore/SystemIcon.swift) offers Plain Document and DMG Installer. Storage Media offers System Drive and Removable Media. The cards default to Plain Document and System Drive. The [editor](../Sources/IconKiln/EditorSession.swift) remembers both selections independently on the same canvas. Batch summaries and the bilingual guide reflect the new categories.
 
 ### Verification
 
-On Apple Silicon running macOS 27.2.1, tested the empty canvas, photo import, category switching, undo, redo and clear in the unpacked app. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare 256 px PNGs before and after reopening a DMG project and verify all ten ICNS and iconset slots. Batch and single PNGs matched pixel for pixel. Checked the 128 px transparency fixture with [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs). Physical Macs running macOS 14 and 26 remain untested.
+On Apple Silicon running macOS 27.2.1, tested the empty canvas, photo import, category switching, undo, redo and clear in the unpacked app. Used [CheckClassicExports.mjs](../Scripts/CheckClassicExports.mjs) to compare 256 px PNGs before and after reopening a DMG project and verify all ten ICNS and iconset slots. Batch and single PNGs matched pixel for pixel. Checked the 128 px transparency fixture with [CheckNativePNG.mjs](../Scripts/CheckNativePNG.mjs). Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -1064,7 +1064,7 @@ Existing DMG projects reopen with DMG Installer selected under Document. A proje
 
 ### Changes
 
-The [template row](Sources/IconKiln/TemplateBrowser.swift) keeps all four cards on a single line. In a narrow inspector, scroll horizontally with a trackpad or drag the native scrollbar. When opening a project or using Undo changes the selected category, its card scrolls into view. The [README](README_en.md#edit-and-save) shows the updated editor.
+The [template row](../Sources/IconKiln/TemplateBrowser.swift) keeps all four cards on a single line. In a narrow inspector, scroll horizontally with a trackpad or drag the native scrollbar. When opening a project or using Undo changes the selected category, its card scrolls into view. The [README](../README_en.md#edit-and-save) shows the updated editor.
 
 ### Verification
 
@@ -1074,11 +1074,11 @@ In the unpacked app on Apple Silicon running macOS 27.2.1, narrowed the window t
 
 ### Changes
 
-Select Storage Media, then choose a [Media Style under Canvas](Sources/IconKiln/IconKilnApp.swift). The card starts with the [standard Finder icon for a .dmg file](Sources/IconKilnCore/SystemIcon.swift). System Drive and Removable Media use their original drive faces. The chosen style is reflected in the card, preview and static exports. The editor remembers it when switching categories on the same canvas. The batch panel names the style it will apply. [Editing guide](README_en.md#edit-and-save)
+Select Storage Media, then choose a [Media Style under Canvas](../Sources/IconKiln/IconKilnApp.swift). The card starts with the [standard Finder icon for a .dmg file](../Sources/IconKilnCore/SystemIcon.swift). System Drive and Removable Media use their original drive faces. The chosen style is reflected in the card, preview and static exports. The editor remembers it when switching categories on the same canvas. The batch panel names the style it will apply. [Editing guide](../README_en.md#edit-and-save)
 
 ### Verification
 
-On Apple Silicon running macOS 27.2.1, created a regular DMG with hdiutil. Its Finder icon matched the template’s 1024 px source byte for byte. Checked all three empty canvases in the unpacked app and imported the same photo on each to compare their compositions. Clearing the canvas restored the default card artwork. Saved and reopened an edited DMG project and compared its 256 px PNG pixel for pixel. The batch and single PNGs also matched. Used [CheckClassicExports.mjs](Scripts/CheckClassicExports.mjs) to compare all ten ICNS and iconset slots and [CheckNativePNG.mjs](Scripts/CheckNativePNG.mjs) to verify the 128 px transparency fixture. All 25 Swift tests passed. Physical Macs running macOS 14 and 26 remain untested.
+On Apple Silicon running macOS 27.2.1, created a regular DMG with hdiutil. Its Finder icon matched the template’s 1024 px source byte for byte. Checked all three empty canvases in the unpacked app and imported the same photo on each to compare their compositions. Clearing the canvas restored the default card artwork. Saved and reopened an edited DMG project and compared its 256 px PNG pixel for pixel. The batch and single PNGs also matched. Used [CheckClassicExports.mjs](../Scripts/CheckClassicExports.mjs) to compare all ten ICNS and iconset slots and [CheckNativePNG.mjs](../Scripts/CheckNativePNG.mjs) to verify the 128 px transparency fixture. All 25 Swift tests passed. Physical Macs running macOS 14 and 26 remain untested.
 
 ### Compatibility and migration
 
@@ -1088,7 +1088,7 @@ System Drive and External Drive projects saved in 1.0.1 reopen with the correspo
 
 ### Changes
 
-The [local Git convention](AGENTS.md#本地-git-提交) calls for a local commit after each independently verifiable change, before starting the next. Push the commits together and open a PR once all changes requested in the session are complete and verified locally.
+The [local Git convention](../AGENTS.md#本地-git-提交) calls for a local commit after each independently verifiable change, before starting the next. Push the commits together and open a PR once all changes requested in the session are complete and verified locally.
 
 ### Verification
 
@@ -1098,7 +1098,7 @@ Reviewed the branch history. The Git convention, storage styles and horizontal t
 
 ### Changes
 
-Select App Icon and add a layer to switch between Default, Dark and Mono in the [Canvas inspector](Sources/IconKiln/IconKilnApp.swift), between Style and Background. When the inspector is narrow, the full label appears above the three segments. The Apple render status shares its position at the bottom of the preview pane with the Finder caption for Folder. Hover over the control or read the [guide](README_en.md#layered-app-icons) for how appearance affects static exports and layered icons.
+Select App Icon and add a layer to switch between Default, Dark and Mono in the [Canvas inspector](../Sources/IconKiln/IconKilnApp.swift), between Style and Background. When the inspector is narrow, the full label appears above the three segments. The Apple render status shares its position at the bottom of the preview pane with the Finder caption for Folder. Hover over the control or read the [guide](USER_GUIDE_EN.md#layered-app-icons) for how appearance affects static exports and layered icons.
 
 ### Verification
 
@@ -1108,7 +1108,7 @@ Switched all three appearances on one two-layer project in the packaged app and 
 
 ### Changes
 
-The [editor](Sources/IconKiln/IconKilnApp.swift) constrains its native divider using the current window width. Drag left to expand the inspector to half the window, or right to give the preview more space. The square follows the middle of the left pane and keeps its side length as the divider moves.
+The [editor](../Sources/IconKiln/IconKilnApp.swift) constrains its native divider using the current window width. Drag left to expand the inspector to half the window, or right to give the preview more space. The square follows the middle of the left pane and keeps its side length as the divider moves.
 
 ### Verification
 
@@ -1118,7 +1118,7 @@ In the unpacked app on macOS 27.2.1 arm64, dragged past the midpoint in windows 
 
 ### Changes
 
-The [preview](Sources/IconKiln/IconKilnApp.swift) centers the square in the entire left pane. Render status, Retry and the folder caption use a separate bottom margin. Switching template or appearance preserves the square’s space. Both READMEs show the updated editor. [Design conventions](DESIGN.md#原生操作)
+The [preview](../Sources/IconKiln/IconKilnApp.swift) centers the square in the entire left pane. Render status, Retry and the folder caption use a separate bottom margin. Switching template or appearance preserves the square’s space. Both READMEs show the updated editor. [Design conventions](DESIGN.md#原生操作)
 
 ### Verification
 
@@ -1128,7 +1128,7 @@ With the same bowl photo in an 864 × 536 point window in 1.0.1, the Document, F
 
 ### Changes
 
-The [template chooser](Sources/IconKiln/TemplateBrowser.swift) shows App Icon, Folder, Document and External Drive. Cards wrap to the available width and the section fits its rows. Removed the fixed-height scroll area and System Drive thumbnail generation. Updated the first-use guide in both languages.
+The [template chooser](../Sources/IconKiln/TemplateBrowser.swift) shows App Icon, Folder, Document and External Drive. Cards wrap to the available width and the section fits its rows. Removed the fixed-height scroll area and System Drive thumbnail generation. Updated the first-use guide in both languages.
 
 ### Verification
 
@@ -1136,13 +1136,13 @@ Checked all four template buttons in the packaged app and its accessibility tree
 
 ### Compatibility and migration
 
-Existing projects using the [`systemDisk` template](Sources/IconKilnCore/SystemIcon.swift) can be opened, edited and exported with their saved composition. No conversion is required.
+Existing projects using the [`systemDisk` template](../Sources/IconKilnCore/SystemIcon.swift) can be opened, edited and exported with their saved composition. No conversion is required.
 
 ## 2026-12-09 · Remove unused suffix and enumeration APIs from classic exports · [742f544](https://github.com/BlankC6874/icon-kiln/commit/742f5448a71748bb55232fc0b39c024e8047b66a)
 
 ### Changes
 
-Removed the unused `suffix` property and `CaseIterable` conformance from the [classic exporter](Sources/IconKilnCore/ClassicExport.swift). The editor save panel and batch filename builder continue to get extensions from [ExportFormat](Sources/IconKilnCore/ExportFormat.swift).
+Removed the unused `suffix` property and `CaseIterable` conformance from the [classic exporter](../Sources/IconKilnCore/ClassicExport.swift). The editor save panel and batch filename builder continue to get extensions from [ExportFormat](../Sources/IconKilnCore/ExportFormat.swift).
 
 ### Verification
 
@@ -1156,13 +1156,13 @@ The [design guide](DESIGN.md#原生操作) describes Move Up and Move Down as th
 
 ### Verification
 
-Checked the layer buttons and drag gesture in the [editor](Sources/IconKiln/IconKilnApp.swift) against the [session implementation](Sources/IconKiln/EditorSession.swift). The buttons swap adjacent layers and the gesture updates coordinates on the selected layer. `git diff --check` passed.
+Checked the layer buttons and drag gesture in the [editor](../Sources/IconKiln/IconKilnApp.swift) against the [session implementation](../Sources/IconKiln/EditorSession.swift). The buttons swap adjacent layers and the gesture updates coordinates on the selected layer. `git diff --check` passed.
 
 ## 2026-12-09 · Standardize GitHub release titles and bilingual notes · [9d0fa2b](https://github.com/BlankC6874/icon-kiln/commit/9d0fa2b9cf8b8555b79900ee7ad51de1ef4a8621)
 
 ### Changes
 
-The [release guidelines](AGENTS.md#github-release-发布规范) specify the app name and version as the release title. The notes open with “发布说明/Release Notes”. Chinese comes first, followed by a horizontal rule and the English text.
+The [release guidelines](../AGENTS.md#github-release-发布规范) specify the app name and version as the release title. The notes open with “发布说明/Release Notes”. Chinese comes first, followed by a horizontal rule and the English text.
 
 ### Verification
 
@@ -1172,7 +1172,7 @@ Parsed a sample with the repository’s Markdown parser and confirmed one level-
 
 ### Changes
 
-Following the 1.0.1 release, the [directory script](Scripts/NewTestRun.mjs) now creates an independent directory for each new run under `test-results/test-results-1.0.2/`. The 1.0.1 package, screenshots and upgrade and rollback records remain in their original archive.
+Following the 1.0.1 release, the [directory script](../Scripts/NewTestRun.mjs) now creates an independent directory for each new run under `test-results/test-results-1.0.2/`. The 1.0.1 package, screenshots and upgrade and rollback records remain in their original archive.
 
 ### Verification
 
@@ -1182,37 +1182,37 @@ Ran `node Scripts/NewTestRun.mjs cycle-start` on macOS 27.2.1 and verified the n
 
 ### Changes
 
-When a canvas differs from its last opened or saved project, the [editor](Sources/IconKiln/IconKilnApp.swift) offers Save Project and Clear…, Clear Without Saving, and Cancel. Saving clears the canvas and undo history once the write succeeds. Undoing back to a saved state allows an immediate clear. Exporting a finished icon leaves project edits available to save.
+When a canvas differs from its last opened or saved project, the [editor](../Sources/IconKiln/IconKilnApp.swift) offers Save Project and Clear…, Clear Without Saving, and Cancel. Saving clears the canvas and undo history once the write succeeds. Undoing back to a saved state allows an immediate clear. Exporting a finished icon leaves project edits available to save.
 
 ### Verification
 
-In the unpacked app on macOS 27.2.1 arm64, changed a folder cover to a badge and cancelled both the alert and the save panel. Each kept the layer and badge layout. Saving and clearing produced a project that reopened with the original artwork and the badge. An unchanged reopened project cleared immediately. Clear Without Saving emptied an edited canvas. [Session tests](Tests/IconKilnTests/EditorSessionTests.swift) also exercised failed writes, a new edit while saving and undo/redo across the saved state.
+In the unpacked app on macOS 27.2.1 arm64, changed a folder cover to a badge and cancelled both the alert and the save panel. Each kept the layer and badge layout. Saving and clearing produced a project that reopened with the original artwork and the badge. An unchanged reopened project cleared immediately. Clear Without Saving emptied an edited canvas. [Session tests](../Tests/IconKilnTests/EditorSessionTests.swift) also exercised failed writes, a new edit while saving and undo/redo across the saved state.
 
 ## 2026-12-09 · Check batch sizes and replacement layers and save new results before leaving · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### Changes
 
-[Batch Export](Sources/IconKiln/BatchView.swift) shows the template, folder layout, PNG dimensions or size slots, and the image layer each input will replace. A text-only template identifies the input as a new bottom layer. Users can save partial successes and save again after a successful retry. Closing or picking another batch prompts for outstanding icons. The [batch session](Sources/IconKiln/BatchSession.swift) records a save once the ZIP write succeeds.
+[Batch Export](../Sources/IconKiln/BatchView.swift) shows the template, folder layout, PNG dimensions or size slots, and the image layer each input will replace. A text-only template identifies the input as a new bottom layer. Users can save partial successes and save again after a successful retry. Closing or picking another batch prompts for outstanding icons. The [batch session](../Sources/IconKiln/BatchSession.swift) records a save once the ZIP write succeeds.
 
 ### Verification
 
-In the unpacked app on macOS 27.2.1 arm64, selected two valid inputs and one damaged image. ⌘W, Esc, Close and Choose New Batch all prompted about outstanding results. Cancelling preserved the queue. Saving the partial ZIP allowed the next batch to be selected. Repairing the input and retrying took the queue from 2/3 to 3/3 and prompted again. Independent decoding with `node Scripts/CheckBatchExports.mjs` found two pixel-identical earlier outputs and one additional image, all 256 × 256 with transparent corners. [Session tests](Tests/IconKilnTests/BatchSessionTests.swift) covered a write failure, another failed retry and updating a previously saved ZIP.
+In the unpacked app on macOS 27.2.1 arm64, selected two valid inputs and one damaged image. ⌘W, Esc, Close and Choose New Batch all prompted about outstanding results. Cancelling preserved the queue. Saving the partial ZIP allowed the next batch to be selected. Repairing the input and retrying took the queue from 2/3 to 3/3 and prompted again. Independent decoding with `node Scripts/CheckBatchExports.mjs` found two pixel-identical earlier outputs and one additional image, all 256 × 256 with transparent corners. [Session tests](../Tests/IconKilnTests/BatchSessionTests.swift) covered a write failure, another failed retry and updating a previously saved ZIP.
 
 ## 2026-12-09 · Give the app a three-layer kiln icon · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### Changes
 
-The [editable Icon Composer source](macos/AppIcon.icon) separates the kiln arch, firelight and glazed tile into original vector layers. The [packaging script](Scripts/PackageMacOS.sh) compiles layered artwork with the macOS 27 SDK or later and includes a ten-slot ICNS of the same Apple render in every build. Both READMEs share the [classic artwork](macos/app-icon.png).
+The [editable Icon Composer source](../macos/AppIcon.icon) separates the kiln arch, firelight and glazed tile into original vector layers. The [packaging script](../Scripts/PackageMacOS.sh) compiles layered artwork with the macOS 27 SDK or later and includes a ten-slot ICNS of the same Apple render in every build. Both READMEs share the [classic artwork](../macos/app-icon.png).
 
 ### Verification
 
-Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 with Xcode 27.2. Rendered Default, Dark and Mono for both design generations and inspected 16, 32, 48 and 64 px thumbnails. NSWorkspace returned the new kiln icon from the unpacked app. The [package check](Scripts/CheckMacOSPackage.sh) verified the signature, ten ICNS slots and three appearances in the compiled assets. Physical Macs running macOS 14 and 26 remain untested.
+Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 with Xcode 27.2. Rendered Default, Dark and Mono for both design generations and inspected 16, 32, 48 and 64 px thumbnails. NSWorkspace returned the new kiln icon from the unpacked app. The [package check](../Scripts/CheckMacOSPackage.sh) verified the signature, ten ICNS slots and three appearances in the compiled assets. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-09 · Prepare the 1.0.1 release overview with real editor screenshots and downloads · [d8b0ce8](https://github.com/BlankC6874/icon-kiln/commit/d8b0ce8f1ce3a79d7ef5eccc9dfa808370650f8e)
 
 ### Changes
 
-The [English](README_en.md) and [Chinese](README.md) release overviews link the Apple Silicon package and source. Actual editor screenshots show a ceramic bowl photograph on a folder cover. The guides explain the three layouts, exporting icons, saving editable projects, first launch, upgrades and rollback. Developer verification steps and the complete file tree are expandable. Updated the [contributor guide](AGENTS.md), [design conventions](DESIGN.md), and app version to 1.0.1 (build 3).
+The [English](../README_en.md) and [Chinese](../README.md) release overviews link the Apple Silicon package and source. Actual editor screenshots show a ceramic bowl photograph on a folder cover. The guides explain the three layouts, exporting icons, saving editable projects, first launch, upgrades and rollback. Developer verification steps and the complete file tree are expandable. Updated the [contributor guide](../AGENTS.md), [design conventions](DESIGN.md), and app version to 1.0.1 (build 3).
 
 ### Verification
 
@@ -1226,7 +1226,7 @@ Checked both screenshots, UI labels and walkthroughs on macOS 27.2.1 arm64. All 
 
 ### Changes
 
-Help → Icon Kiln Help opens six [task guides](Sources/IconKiln/HelpTopic.swift). The first compares Badge, Tinted and Cover using [the same landscape](Sources/IconKiln/FolderLayoutExamples.swift), then walks through exporting a PNG and saving an editable project. The other guides cover layers and cropping, formats and sizes, layered app icons, batch export and changing an icon in Finder. Both the [system Help menu search](Sources/IconKiln/HelpMenuSearch.swift) and the guide sidebar search titles and instructions. Select a result to see the matching steps, or choose Read Entire Topic to see them in context.
+Help → Icon Kiln Help opens six [task guides](../Sources/IconKiln/HelpTopic.swift). The first compares Badge, Tinted and Cover using [the same landscape](../Sources/IconKiln/FolderLayoutExamples.swift), then walks through exporting a PNG and saving an editable project. The other guides cover layers and cropping, formats and sizes, layered app icons, batch export and changing an icon in Finder. Both the [system Help menu search](../Sources/IconKiln/HelpMenuSearch.swift) and the guide sidebar search titles and instructions. Select a result to see the matching steps, or choose Read Entire Topic to see them in context.
 
 ### Verification
 
@@ -1236,7 +1236,7 @@ In the previous unpacked arm64 app on macOS 27.2.1, choosing Icon Kiln Help disp
 
 ### Changes
 
-The [File menu](Sources/IconKiln/IconKilnApp.swift) provides Close Window (⌘W). Editor commands such as Export and Delete Selected Layer are disabled while the help window has focus. Closing Help returns to the canvas.
+The [File menu](../Sources/IconKiln/IconKilnApp.swift) provides Close Window (⌘W). Editor commands such as Export and Delete Selected Layer are disabled while the help window has focus. Closing Help returns to the canvas.
 
 ### Verification
 
@@ -1246,7 +1246,7 @@ Opened the archived transparent bands project in the unpacked arm64 app on macOS
 
 ### Changes
 
-Every template now previews PNG at the selected output size. Switching to ICNS or iconset ZIP shows the largest 1024-pixel slot. The suggested filenames are `icon.icns` and `iconset.zip`. For App Icon, the canvas scales the current Apple render to the selected PNG size and reuses the master when that size changes. Both layered ZIP formats use the full 1024 × 1024 canvas. Switching back to PNG restores the last size. See the [editor preview](Sources/IconKiln/IconKilnApp.swift) and [export size rules](Sources/IconKilnCore/ExportFormat.swift).
+Every template now previews PNG at the selected output size. Switching to ICNS or iconset ZIP shows the largest 1024-pixel slot. The suggested filenames are `icon.icns` and `iconset.zip`. For App Icon, the canvas scales the current Apple render to the selected PNG size and reuses the master when that size changes. Both layered ZIP formats use the full 1024 × 1024 canvas. Switching back to PNG restores the last size. See the [editor preview](../Sources/IconKiln/IconKilnApp.swift) and [export size rules](../Sources/IconKilnCore/ExportFormat.swift).
 
 ### Verification
 
@@ -1262,7 +1262,7 @@ Existing projects retain their saved PNG size. Previously exported ICNS, iconset
 
 ### Changes
 
-[Static exports](Sources/IconKilnCore/ClassicExport.swift) use one 1024-pixel Apple render for the selected style and appearance. ICNS and iconset include ten standard slots. The editor enables static export when the current render is ready. [Batch export](Sources/IconKilnCore/BatchExport.swift) renders each input with the same settings.
+[Static exports](../Sources/IconKilnCore/ClassicExport.swift) use one 1024-pixel Apple render for the selected style and appearance. ICNS and iconset include ten standard slots. The editor enables static export when the current render is ready. [Batch export](../Sources/IconKilnCore/BatchExport.swift) renders each input with the same settings.
 
 ### Verification
 
@@ -1272,7 +1272,7 @@ Opened the legacy transparency fixture in the unpacked arm64 app on macOS 27.2.1
 
 ### Changes
 
-The [editor](Sources/IconKiln/IconKilnApp.swift) lists the formats supported by the selected template. All five offer static formats. App Icon also offers App Icon ZIP and Layer Assets ZIP.
+The [editor](../Sources/IconKiln/IconKilnApp.swift) lists the formats supported by the selected template. All five offer static formats. App Icon also offers App Icon ZIP and Layer Assets ZIP.
 
 ### Verification
 
@@ -1280,13 +1280,13 @@ In the packaged app, selected Folder, Document, System Drive and External Drive 
 
 ### Compatibility and migration
 
-The [project reader](Sources/IconKilnCore/IconProject.swift) restores the app icon template from the layered export format in older projects. New projects store the template, format, style and preview appearance. Reopen newly saved app icon projects with this build or later.
+The [project reader](../Sources/IconKilnCore/IconProject.swift) restores the app icon template from the layered export format in older projects. New projects store the template, format, style and preview appearance. Reopen newly saved app icon projects with this build or later.
 
 ## 2026-12-09 · Align the restart button within the language settings group · [743159f](https://github.com/BlankC6874/icon-kiln/commit/743159f043949ac6f5eb7a81e2ad4c340fe4bec1)
 
 ### Changes
 
-[Language settings](Sources/IconKiln/AppSettings.swift) keeps the picker, explanation and conditional Restart Now button in one group. The restart button aligns with the right edge of Check Now in Updates.
+[Language settings](../Sources/IconKiln/AppSettings.swift) keeps the picker, explanation and conditional Restart Now button in one group. The restart button aligns with the right edge of Check Now in Updates.
 
 ### Verification
 
@@ -1296,7 +1296,7 @@ Opened Settings with ⌘, in the unpacked arm64 app on macOS 27.2.1. Switched fr
 
 ### Changes
 
-[Settings](Sources/IconKiln/AppSettings.swift) shows Restart Now when the selected language preference differs from the one at launch. With canvas content or edit history, users can cancel, save and restart, or discard the canvas. After saving, the [editor](Sources/IconKiln/EditorSession.swift) reopens the project in the new language.
+[Settings](../Sources/IconKiln/AppSettings.swift) shows Restart Now when the selected language preference differs from the one at launch. With canvas content or edit history, users can cancel, save and restart, or discard the canvas. After saving, the [editor](../Sources/IconKiln/EditorSession.swift) reopens the project in the new language.
 
 ### Verification
 
@@ -1306,7 +1306,7 @@ Opened the v1 transparency fixture in the unpacked arm64 app on macOS 27.2.1. Re
 
 ### Changes
 
-The orange device card uses the [English label](Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) External Drive.
+The orange device card uses the [English label](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) External Drive.
 
 ### Verification
 
@@ -1316,7 +1316,7 @@ Checked the template browser in the unpacked arm64 app on macOS 27.2.1. The card
 
 ### Changes
 
-The [settings window](Sources/IconKiln/AppSettings.swift) uses the title Settings or 设置.
+The [settings window](../Sources/IconKiln/AppSettings.swift) uses the title Settings or 设置.
 
 ### Verification
 
@@ -1326,7 +1326,7 @@ Launched the same packaged app in English and Simplified Chinese and pressed ⌘
 
 ### Changes
 
-Open [language settings](Sources/IconKiln/AppSettings.swift) from Icon Kiln → Settings… (⌘,). Choose System Default, Simplified Chinese or English. After relaunch, the system menus, file panels, editor, batch sheet and help use the selected language. The [packaging script](Scripts/PackageMacOS.sh) includes both translations in the application bundle.
+Open [language settings](../Sources/IconKiln/AppSettings.swift) from Icon Kiln → Settings… (⌘,). Choose System Default, Simplified Chinese or English. After relaunch, the system menus, file panels, editor, batch sheet and help use the selected language. The [packaging script](../Scripts/PackageMacOS.sh) includes both translations in the application bundle.
 
 ### Verification
 
@@ -1340,7 +1340,7 @@ Saved projects retain their export identifiers and user-provided layer names. Op
 
 ### Changes
 
-[Update settings](Sources/IconKiln/AppSettings.swift) show the installed version. Check Now queries the latest official release. Users can also enable checking at launch. When an update is available, the editor and settings link to its release page for download.
+[Update settings](../Sources/IconKiln/AppSettings.swift) show the installed version. Check Now queries the latest official release. Users can also enable checking at launch. When an update is available, the editor and settings link to its release page for download.
 
 ### Verification
 
@@ -1354,7 +1354,7 @@ Launch checking is off by default. Editing and exporting continue to work offlin
 
 ### Changes
 
-The [File menu](Sources/IconKiln/IconKilnApp.swift) offers Add Layers (⌘O), Add Text Layer (⌥⌘N), Delete Selected Layer (⌘⌫), Save Project (⇧⌘S), Export (⌘S) and Batch Export (⇧⌘B). The menu and inspector share an undoable deletion action.
+The [File menu](../Sources/IconKiln/IconKilnApp.swift) offers Add Layers (⌘O), Add Text Layer (⌥⌘N), Delete Selected Layer (⌘⌫), Save Project (⇧⌘S), Export (⌘S) and Batch Export (⇧⌘B). The menu and inspector share an undoable deletion action.
 
 ### Verification
 
@@ -1364,7 +1364,7 @@ Checked the unpacked arm64 app on macOS 27.2.1. Delete, Save Project and Export 
 
 ### Changes
 
-The [Edit menu](Sources/IconKiln/IconKilnApp.swift) lists layer selection and horizontal nudging after the system clipboard commands. Their existing Option-Command arrow shortcuts remain available.
+The [Edit menu](../Sources/IconKiln/IconKilnApp.swift) lists layer selection and horizontal nudging after the system clipboard commands. Their existing Option-Command arrow shortcuts remain available.
 
 ### Verification
 
@@ -1374,7 +1374,7 @@ Invoked Nudge Right from Edit in the unpacked app and confirmed all four command
 
 ### Changes
 
-Once the preview is ready, the [app icon card](Sources/IconKiln/IconKilnApp.swift) shows only the template name. Updates and failures still appear on the card, and the canvas retains the render tool and style information.
+Once the preview is ready, the [app icon card](../Sources/IconKiln/IconKilnApp.swift) shows only the template name. Updates and failures still appear on the card, and the canvas retains the render tool and style information.
 
 ### Verification
 
@@ -1384,7 +1384,7 @@ Imported a transparent PNG in the packaged arm64 app on macOS 27.2.1 and verifie
 
 ### Changes
 
-The [editor toolbar](Sources/IconKiln/IconKilnApp.swift) places the history capsule between the window controls and title. Its trailing actions are Open (Add Layers when populated), Batch Export and Save Project, in that order.
+The [editor toolbar](../Sources/IconKiln/IconKilnApp.swift) places the history capsule between the window controls and title. Its trailing actions are Open (Add Layers when populated), Batch Export and Save Project, in that order.
 
 ### Verification
 
@@ -1394,7 +1394,7 @@ Imported a PNG in the unpacked arm64 app on macOS 27.2.1 and used the capsule to
 
 ### Changes
 
-The [preview canvas](Sources/IconKiln/IconKilnApp.swift) drops the small image and repeated appearance name from the caption. It shows the Apple tool version and macOS style, with the appearance indicated by the segmented control.
+The [preview canvas](../Sources/IconKiln/IconKilnApp.swift) drops the small image and repeated appearance name from the caption. It shows the Apple tool version and macOS style, with the appearance indicated by the segmented control.
 
 ### Verification
 
@@ -1404,7 +1404,7 @@ Selected the macOS 26 style and Mono appearance in the unpacked app. The caption
 
 ### Changes
 
-The two arrows in the [toolbar](Sources/IconKiln/IconKilnApp.swift) share one glass background and remain individually actionable.
+The two arrows in the [toolbar](../Sources/IconKiln/IconKilnApp.swift) share one glass background and remain individually actionable.
 
 ### Verification
 
@@ -1414,7 +1414,7 @@ Imported a PNG in the unpacked arm64 app on macOS 27.2.1. The left arrow removed
 
 ### Changes
 
-The [import button](Sources/IconKiln/IconKilnApp.swift) reads 打开… (Open) on an empty canvas and 添加图层… (Add Layers) when it contains layers.
+The [import button](../Sources/IconKiln/IconKilnApp.swift) reads 打开… (Open) on an empty canvas and 添加图层… (Add Layers) when it contains layers.
 
 ### Verification
 
@@ -1424,7 +1424,7 @@ Opened a transparent PNG in the packaged app, undid and redid the import, then c
 
 ### Changes
 
-A question mark at the lower left of the [editor](Sources/IconKiln/IconKilnApp.swift) and [batch export sheet](Sources/IconKiln/BatchView.swift) opens instructions for applying exported artwork to an app, file or folder.
+A question mark at the lower left of the [editor](../Sources/IconKiln/IconKilnApp.swift) and [batch export sheet](../Sources/IconKiln/BatchView.swift) opens instructions for applying exported artwork to an app, file or folder.
 
 ### Verification
 
@@ -1434,7 +1434,7 @@ Opened the help in both views and checked the steps. A PNG exported from the edi
 
 ### Changes
 
-Switching [empty canvas templates](Sources/IconKiln/IconKilnApp.swift) keeps the import button and drop instructions in place. The application icon is scaled proportionally to compensate for transparent padding in the system artwork. The app icon appearance picker appears when the canvas contains a layer and disappears when the last layer is removed.
+Switching [empty canvas templates](../Sources/IconKiln/IconKilnApp.swift) keeps the import button and drop instructions in place. The application icon is scaled proportionally to compensate for transparent padding in the system artwork. The app icon appearance picker appears when the canvas contains a layer and disappears when the last layer is removed.
 
 ### Verification
 
@@ -1444,7 +1444,7 @@ Switched through all five templates in the unpacked app on Apple Silicon running
 
 ### Changes
 
-The [canvas inspector](Sources/IconKiln/IconKilnApp.swift) now uses **样式**, **背景** and **边缘留白（适用所有图层）**. Both READMEs use the new labels.
+The [canvas inspector](../Sources/IconKiln/IconKilnApp.swift) now uses **样式**, **背景** and **边缘留白（适用所有图层）**. Both READMEs use the new labels.
 
 ### Verification
 
@@ -1454,7 +1454,7 @@ Selected the app icon template in the unzipped arm64 build and checked all three
 
 ### Changes
 
-The [inspector](Sources/IconKiln/IconKilnApp.swift) labels padding as applying to all layers and scale as applying only to the selected layer. Both sliders use the same wording for accessibility.
+The [inspector](../Sources/IconKiln/IconKilnApp.swift) labels padding as applying to all layers and scale as applying only to the selected layer. Both sliders use the same wording for accessibility.
 
 ### Verification
 
@@ -1464,7 +1464,7 @@ Imported FMOD Studio.app in the unzipped build on arm64 macOS 27.2.1. Both label
 
 ### Changes
 
-The [appearance selector](Sources/IconKiln/IconKilnApp.swift) sits below the main app icon preview. Hovering explains that Default and Dark export the same design. The same text is available to accessibility tools.
+The [appearance selector](../Sources/IconKiln/IconKilnApp.swift) sits below the main app icon preview. Hovering explains that Default and Dark export the same design. The same text is available to accessibility tools.
 
 ### Verification
 
@@ -1474,7 +1474,7 @@ Imported FMOD Studio.app into the unzipped build on arm64 macOS 27.2.1. The enti
 
 ### Changes
 
-The [editor](Sources/IconKiln/IconKilnApp.swift) requests Apple rendering automatically. The canvas and [template card](Sources/IconKiln/TemplateBrowser.swift) retain the previous image and indicate when an update is pending. The first render shows progress. Failures explain the issue and offer a retry.
+The [editor](../Sources/IconKiln/IconKilnApp.swift) requests Apple rendering automatically. The canvas and [template card](../Sources/IconKiln/TemplateBrowser.swift) retain the previous image and indicate when an update is pending. The first render shows progress. Failures explain the issue and offer a retry.
 
 ### Verification
 
@@ -1484,7 +1484,7 @@ Changed padding from 0% to 10% on the dark FMOD icon in the unzipped build. A 52
 
 ### Changes
 
-The [contributor guide](AGENTS.md) and [design guidance](DESIGN.md) call for controls next to the content they affect and clear distinctions between preview and export settings. Both READMEs describe the app icon workflow.
+The [contributor guide](../AGENTS.md) and [design guidance](DESIGN.md) call for controls next to the content they affect and clear distinctions between preview and export settings. Both READMEs describe the app icon workflow.
 
 ### Verification
 
@@ -1494,7 +1494,7 @@ Checked the labels, placement and export behavior in the packaged app against bo
 
 ### Changes
 
-The [inspector](Sources/IconKiln/IconKilnApp.swift) tracks the pointer across the entire crop row while the checkbox stays disabled. Entering the row displays the reason beside it inside the inspector. Leaving dismisses the text. The checkbox exposes the same explanation to accessibility tools.
+The [inspector](../Sources/IconKiln/IconKilnApp.swift) tracks the pointer across the entire crop row while the checkbox stays disabled. Entering the row displays the reason beside it inside the inspector. Leaving dismisses the text. The checkbox exposes the same explanation to accessibility tools.
 
 ### Verification
 
@@ -1504,7 +1504,7 @@ Imported REAPER.app in the unzipped application on arm64 macOS 27.2.1 and confir
 
 ### Changes
 
-[App icon import](Sources/IconKilnCore/Artwork.swift) reads the largest available representation in the app’s declared legacy icon file and fits it onto a transparent layer. This omits the gray plate the system adds to icons such as REAPER’s. Finder custom icons take precedence. Apps with named asset catalog icons or no readable standalone artwork keep their Finder appearance.
+[App icon import](../Sources/IconKilnCore/Artwork.swift) reads the largest available representation in the app’s declared legacy icon file and fits it onto a transparent layer. This omits the gray plate the system adds to icons such as REAPER’s. Finder custom icons take precedence. Apps with named asset catalog icons or no readable standalone artwork keep their Finder appearance.
 
 ### Verification
 
@@ -1518,7 +1518,7 @@ Existing projects retain their saved pixels. To replace an older gray-backed lay
 
 ### Changes
 
-The [layer inspector](Sources/IconKiln/IconKilnApp.swift) dims **填满并裁切** when an image and its template frame share an aspect ratio. Hover and accessibility help explain why. Switching back to a frame with a different ratio restores the layer’s previous choice. The [renderer](Sources/IconKilnCore/Artwork.swift) uses the oriented source dimensions for layout so thumbnail rounding cannot change crop availability.
+The [layer inspector](../Sources/IconKiln/IconKilnApp.swift) dims **填满并裁切** when an image and its template frame share an aspect ratio. Hover and accessibility help explain why. Switching back to a frame with a different ratio restores the layer’s previous choice. The [renderer](../Sources/IconKilnCore/Artwork.swift) uses the oriented source dimensions for layout so thumbnail rounding cannot change crop availability.
 
 ### Verification
 
@@ -1528,7 +1528,7 @@ On arm64 macOS 27.2.1, imported REAPER.app in the unzipped application. The app 
 
 ### Changes
 
-Choose a `.app` in the open panel or drop it onto the canvas. The [importer](Sources/IconKilnCore/IconProject.swift) captures its current Finder icon as one 1024 × 1024 PNG layer stored in the project. The [batch panel](Sources/IconKiln/BatchSession.swift) accepts apps as well. Edited artwork uses the existing export formats and save panel.
+Choose a `.app` in the open panel or drop it onto the canvas. The [importer](../Sources/IconKilnCore/IconProject.swift) captures its current Finder icon as one 1024 × 1024 PNG layer stored in the project. The [batch panel](../Sources/IconKiln/BatchSession.swift) accepts apps as well. Edited artwork uses the existing export formats and save panel.
 
 ### Verification
 
@@ -1538,7 +1538,7 @@ Used the open panel in the unpacked arm64 app on macOS 27.2.1 to import a sample
 
 ### Changes
 
-The [template panel](Sources/IconKiln/TemplateBrowser.swift) uses the two-character heading. Both READMEs follow the label shown in the app.
+The [template panel](../Sources/IconKiln/TemplateBrowser.swift) uses the two-character heading. Both READMEs follow the label shown in the app.
 
 ### Verification
 
@@ -1548,7 +1548,7 @@ Checked the heading in the unpacked app before and after importing an applicatio
 
 ### Changes
 
-The [template browser](Sources/IconKiln/TemplateBrowser.swift) shows unmodified [system artwork](Sources/IconKilnCore/SystemIcon.swift) for applications, folders, documents, the system disk and removable media. Selecting a card shows the system icon on the empty canvas. Importing adds the current layers to the previews. The folder has one card with badge, tint and cover compositions. The catalog drops the original-image template and hand-drawn styles.
+The [template browser](../Sources/IconKiln/TemplateBrowser.swift) shows unmodified [system artwork](../Sources/IconKilnCore/SystemIcon.swift) for applications, folders, documents, the system disk and removable media. Selecting a card shows the system icon on the empty canvas. Importing adds the current layers to the previews. The folder has one card with badge, tint and cover compositions. The catalog drops the original-image template and hand-drawn styles.
 
 ### Verification
 
@@ -1556,13 +1556,13 @@ All 12 Swift tests passed on arm64 macOS 27.2.1. Built with `bash Scripts/Packag
 
 ### Compatibility and migration
 
-New projects start with the system folder. Existing files retain their saved compositions and layers. The [archived project](Tests/fixtures/alpha-bands-v1.iconkiln) exercises original-image compatibility.
+New projects start with the system folder. Existing files retain their saved compositions and layers. The [archived project](../Tests/fixtures/alpha-bands-v1.iconkiln) exercises original-image compatibility.
 
 ## 2026-12-09 · Compare current artwork in the template browser · [2d5b519](https://github.com/BlankC6874/icon-kiln/commit/2d5b519f564bbd7dd3c99a52b452a61c43440e1c)
 
 ### Changes
 
-The [template browser](Sources/IconKiln/TemplateBrowser.swift) builds scrollable thumbnails from the current layers. Selecting the app icon enters layered export. A static template restores the classic format. Version 1 projects can store the selected template and export format.
+The [template browser](../Sources/IconKiln/TemplateBrowser.swift) builds scrollable thumbnails from the current layers. Selecting the app icon enters layered export. A static template restores the classic format. Version 1 projects can store the selected template and export format.
 
 ### Verification
 
@@ -1576,7 +1576,7 @@ All four original templates retain their compositions. Older projects without a 
 
 ### Changes
 
-The [Apple preview](Sources/IconKilnCore/AppleIconPreview.swift) and [layered exports](Sources/IconKilnCore/LayeredExport.swift) use the same document builder. A compatible local Icon Composer renders current artwork for macOS design generations 26 and 27 in Default, Dark and Mono. The canvas includes the tool version and a 32-point preview. Disabling the tool or a rendering failure displays an approximate composition.
+The [Apple preview](../Sources/IconKilnCore/AppleIconPreview.swift) and [layered exports](../Sources/IconKilnCore/LayeredExport.swift) use the same document builder. A compatible local Icon Composer renders current artwork for macOS design generations 26 and 27 in Default, Dark and Mono. The canvas includes the tool version and a 32-point preview. Disabling the tool or a rendering failure displays an approximate composition.
 
 ### Verification
 
@@ -1586,7 +1586,7 @@ Viewed all six combinations in the unpacked app. Each displayed ictool 27.0 (129
 
 ### Changes
 
-The [template renderer](Sources/IconKilnCore/TemplateArtwork.swift) uses the current system folder image for a plain badge, tinted badge or cover. Additional templates include an external drive, USB stick, SD card and photo stack. The [full-page document](Sources/IconKilnCore/Artwork.swift) crops artwork around its folded corner. Folder previews and static exports use the same compositing rules.
+The [template renderer](../Sources/IconKilnCore/TemplateArtwork.swift) uses the current system folder image for a plain badge, tinted badge or cover. Additional templates include an external drive, USB stick, SD card and photo stack. The [full-page document](../Sources/IconKilnCore/Artwork.swift) crops artwork around its folded corner. Folder previews and static exports use the same compositing rules.
 
 ### Verification
 
@@ -1596,7 +1596,7 @@ Exported three Finder-style folders, two documents, three devices and a photo st
 
 ### Changes
 
-The [readme-tree workflow](.github/workflows/readme-tree.yml) runs on pull requests targeting main and pushes to main. The [checker](Scripts/CheckReadmeTree.mjs) compares full paths against the Git index, including parent directories and exact casing. It flags duplicates, missing descriptions and misaligned comment markers with the README filename and line number. Stage new paths before running `npm run check:readme` locally.
+The [readme-tree workflow](../.github/workflows/readme-tree.yml) runs on pull requests targeting main and pushes to main. The [checker](../Scripts/CheckReadmeTree.mjs) compares full paths against the Git index, including parent directories and exact casing. It flags duplicates, missing descriptions and misaligned comment markers with the README filename and line number. Stage new paths before running `npm run check:readme` locally.
 
 ### Verification
 
@@ -1606,7 +1606,7 @@ Ran `npm ci`, `npm test` and `npm run check:readme` in a clean checkout on macOS
 
 ### Changes
 
-The [Chinese](README.md#仓库结构) and [English](README_en.md#repository-structure) trees place every description in a single column with space after the longest path. The [contributor guide](AGENTS.md#文档随行为更新) describes how to maintain the alignment.
+The [Chinese](README.md#仓库结构) and [English](README_EN.md#repository-structure) trees place every description in a single column with space after the longest path. The [contributor guide](../AGENTS.md#文档随行为更新) describes how to maintain the alignment.
 
 ### Verification
 
@@ -1616,7 +1616,7 @@ Compared the path and description text on all 76 rows in each tree. Every `#` st
 
 ### Changes
 
-Each change title ends with a middle dot and its implementation commit ID. The 21 historical entries in each language now identify the corresponding changes in Git. The [contributor instructions](AGENTS.md#changelog-条目验收) explain how to record the ID after committing the change. The [PR check](Scripts/CheckChangelog.mjs) compares dates and IDs across languages and verifies that each commit is reachable from the branch.
+Each change title ends with a middle dot and its implementation commit ID. The 21 historical entries in each language now identify the corresponding changes in Git. The [contributor instructions](../AGENTS.md#changelog-条目验收) explain how to record the ID after committing the change. The [PR check](../Scripts/CheckChangelog.mjs) compares dates and IDs across languages and verifies that each commit is reachable from the branch.
 
 ### Verification
 
@@ -1630,7 +1630,7 @@ Use the new heading anchors, including the commit ID, in PR descriptions and boo
 
 ### Changes
 
-The [Chinese](README.md#仓库结构) and [English](README_en.md#repository-structure) trees show where to find each source file, tool, sample, test, project manifest and document, with its purpose beside the name. The [contributor instructions](AGENTS.md#文档随行为更新) require updating both trees when a path or responsibility changes.
+The [Chinese](README.md#仓库结构) and [English](README_EN.md#repository-structure) trees show where to find each source file, tool, sample, test, project manifest and document, with its purpose beside the name. The [contributor instructions](../AGENTS.md#文档随行为更新) require updating both trees when a path or responsibility changes.
 
 ### Verification
 
@@ -1640,7 +1640,7 @@ Reconstructed the full paths from each README tree and compared them with `git l
 
 ### Changes
 
-The [sample source](Experiments/AppleIcon/IconProbe/IconProbe.swift) and [Xcode project](Experiments/AppleIcon/IconProbe.xcodeproj) now sit side by side under AppleIcon. The [generator](Experiments/AppleIcon/Generate.ts) and [layered export check](Scripts/CheckLayeredExports.sh) copy both into each standalone project. The [experiment guide](Experiments/AppleIcon/README.md#复跑) uses the new sample, reference and script paths.
+The [sample source](../Experiments/AppleIcon/IconProbe/IconProbe.swift) and [Xcode project](../Experiments/AppleIcon/IconProbe.xcodeproj) now sit side by side under AppleIcon. The [generator](../Experiments/AppleIcon/Generate.ts) and [layered export check](../Scripts/CheckLayeredExports.sh) copy both into each standalone project. The [experiment guide](../Experiments/AppleIcon/README.md#复跑) uses the new sample, reference and script paths.
 
 ### Verification
 
@@ -1654,7 +1654,7 @@ Remove `probe/` from local project paths and use `Reference/`, `Samples/`, `Chec
 
 ### Changes
 
-The [Apple icon experiment](Experiments/AppleIcon/README.md) now lives at `Experiments/AppleIcon/`. The [naming guide](AGENTS.md#文件与目录命名) applies PascalCase to these two directories. Packaging, layered export checks, native tests and artwork credits use the new location.
+The [Apple icon experiment](../Experiments/AppleIcon/README.md) now lives at `Experiments/AppleIcon/`. The [naming guide](../AGENTS.md#文件与目录命名) applies PascalCase to these two directories. Packaging, layered export checks, native tests and artwork credits use the new location.
 
 ### Verification
 
@@ -1668,7 +1668,7 @@ Update the `experiments/apple-icon/` prefix in local commands and bookmarks to `
 
 ### Changes
 
-The [Scripts directory](Scripts/) and its file stems now use PascalCase. Extensions and the `.test.mjs` suffix follow the existing [naming convention](AGENTS.md#文件与目录命名). npm, GitHub Actions, the Apple icon experiment and the [build instructions](README_en.md#build-from-source) use the new paths.
+The [Scripts directory](../Scripts/) and its file stems now use PascalCase. Extensions and the `.test.mjs` suffix follow the existing [naming convention](../AGENTS.md#文件与目录命名). npm, GitHub Actions, the Apple icon experiment and the [build instructions](../README_en.md#build-from-source) use the new paths.
 
 ### Verification
 
@@ -1682,17 +1682,17 @@ Update both the directory and filenames in local commands, bookmarks and automat
 
 ### Changes
 
-Each of the five [toolbar actions](Sources/IconKiln/IconKilnApp.swift) has a symbol with its name underneath. The [packaging script](Scripts/PackageMacOS.sh) records the build SDK in the executable so supported systems draw the native Liquid Glass controls. The minimum deployment target is macOS 14.
+Each of the five [toolbar actions](../Sources/IconKiln/IconKilnApp.swift) has a symbol with its name underneath. The [packaging script](../Scripts/PackageMacOS.sh) records the build SDK in the executable so supported systems draw the native Liquid Glass controls. The minimum deployment target is macOS 14.
 
 ### Verification
 
-On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Physical Macs running macOS 14 and 26 remain untested.
+On Apple Silicon with macOS 27.2.1 and Xcode 27.2, a clean source build passed all ten `swift test` cases. Ran `bash scripts/package-macos.sh` and launched the extracted app. The executable reported SDK 27.2 and minimum OS 14.0 in `vtool -show-build`. All five captions were visible in a 650-point-wide window. Opened the transparency fixture, undid the import to return to an empty canvas, then restored the layer with Redo. The batch button opened the queue and Save Project wrote a project file. The [independent PNG check](../Scripts/CheckNativePNG.mjs) confirmed a 128 × 128 export with alpha samples of 0, 0, 128 and 255. Physical Macs running macOS 14 and 26 remain untested.
 
 ## 2026-12-08 · Archive local test runs by release version · [f7ae30e](https://github.com/BlankC6874/icon-kiln/commit/f7ae30e37e522ccd7b33eacb02a82459469dd7bb)
 
 ### Changes
 
-The [run directory script](Scripts/NewTestRun.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](Experiments/AppleIcon/README.md#复跑) uses the same script. The [archive convention](AGENTS.md#本地验收归档) specifies when to advance the version after a release.
+The [run directory script](../Scripts/NewTestRun.mjs) creates a separate directory for each run under its target release. The [Apple icon experiment](../Experiments/AppleIcon/README.md#复跑) uses the same script. The [archive convention](../AGENTS.md#本地验收归档) specifies when to advance the version after a release.
 
 ### Verification
 
@@ -1706,7 +1706,7 @@ Historical runs can be found by appending their original directory names to `tes
 
 ### Changes
 
-The [packaging script](Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](LICENSE) and [asset credits](NOTICE.md). The [installation guide](README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
+The [packaging script](../Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](../LICENSE) and [asset credits](../NOTICE.md). The [installation guide](../README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
 
 ### Verification
 
@@ -1716,17 +1716,17 @@ On Apple Silicon running macOS 27.2.1 with Xcode 27.2, a clean source tree passe
 
 ### Changes
 
-The [batch sheet](Sources/IconKiln/BatchView.swift) applies the current canvas to multiple inputs, reports each result, and supports cancellation, retry, and saving successful items. The [walkthrough](README_en.md#batch-export) covers limits, filename collisions, and keyboard commands.
+The [batch sheet](../Sources/IconKiln/BatchView.swift) applies the current canvas to multiple inputs, reports each result, and supports cancellation, retry, and saving successful items. The [walkthrough](USER_GUIDE_EN.md#batch-export) covers limits, filename collisions, and keyboard commands.
 
 ### Verification
 
-In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](Scripts/CheckBatchExports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
+In the extracted app on Apple Silicon and macOS 27.2.1, two inputs with matching stems succeeded alongside one invalid file. Repairing it in place and retrying completed all three. The [independent decoder](../Scripts/CheckBatchExports.mjs) checked three 256 px PNGs and pixel stability across retry. Cancelling a 19-item ICNS queue retained four completed items. Used keyboard shortcuts in the narrow window to select, nudge and save; reopening the project restored its layers. Enabled VoiceOver for list navigation, verified filenames, errors and actions in the accessibility tree, and restored the prior setting. Spoken output was not captured or checked. All ten native tests passed.
 
 ## 2026-12-08 · Export editable layered app icons · [df1c14a](https://github.com/BlankC6874/icon-kiln/commit/df1c14a7ebd13f39234a7a20ae7d565d8753d34b)
 
 ### Changes
 
-The [native editor](Sources/IconKiln/IconKilnApp.swift) supports layer tint, an editable app icon background, a Composer package and a separate archive of layers and original artwork. See the [walkthrough](README_en.md#layered-app-icons).
+The [native editor](../Sources/IconKiln/IconKilnApp.swift) supports layer tint, an editable app icon background, a Composer package and a separate archive of layers and original artwork. See the [walkthrough](USER_GUIDE_EN.md#layered-app-icons).
 
 ### Verification
 
@@ -1750,13 +1750,13 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- The [M2 editor](Sources/IconKiln/IconKilnApp.swift) imports PNG, JPEG, and static SVG. Compose image and text layers using original, tile, folder, or document templates and undo or redo edits. The [portable project format](Sources/IconKilnCore/IconProject.swift) embeds original artwork and editing parameters in one versioned file.
-- [Classic export](Sources/IconKilnCore/ClassicExport.swift) renders the same composition to PNG, ten standard iconset members, and ICNS. Dedicated alpha masks preserve translucent edges in the 16 px and 32 px standard-resolution ICNS slots. The [user guide](README_en.md) covers input limits, manual Finder use, and verification steps.
+- The [M2 editor](../Sources/IconKiln/IconKilnApp.swift) imports PNG, JPEG, and static SVG. Compose image and text layers using original, tile, folder, or document templates and undo or redo edits. The [portable project format](../Sources/IconKilnCore/IconProject.swift) embeds original artwork and editing parameters in one versioned file.
+- [Classic export](../Sources/IconKilnCore/ClassicExport.swift) renders the same composition to PNG, ten standard iconset members, and ICNS. Dedicated alpha masks preserve translucent edges in the 16 px and 32 px standard-resolution ICNS slots. The [user guide](../README_en.md) covers input limits, manual Finder use, and verification steps.
 
 ### Verification
 
 - On Apple Silicon with macOS 27.2.1, all seven Swift tests passed in a clean source tree. Ran `bash scripts/package-macos.sh`, verified the extracted app’s signature, and used it to import a JPEG, select the folder template, add a text layer, undo, redo, save the project, and export. Reopening the project after clearing the canvas restored its template and layers.
-- The [independent format check](Scripts/CheckClassicExports.mjs) confirmed the edits changed the PNG and the 256 × 256 export after reopening was pixel-identical to the saved composition. Decoding the ICNS with iconutil and reading the ZIP with unzip yielded ten matching names, dimensions, and pixel buffers when decoded with pngjs. Also opened and exported a static SVG through the app. The 128 × 128 PNG baseline returned alpha values of 0, 0, 128, and 255. All four npm tests passed.
+- The [independent format check](../Scripts/CheckClassicExports.mjs) confirmed the edits changed the PNG and the 256 × 256 export after reopening was pixel-identical to the saved composition. Decoding the ICNS with iconutil and reading the ZIP with unzip yielded ten matching names, dimensions, and pixel buffers when decoded with pngjs. Also opened and exported a static SVG through the app. The 128 × 128 PNG baseline returned alpha values of 0, 0, 128, and 255. All four npm tests passed.
 
 ### Compatibility and migration
 
@@ -1766,7 +1766,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- The [naming guide](AGENTS.md#文件与目录命名) specifies `CHANGELOG.md` and `CHANGELOG_en.md`. Both READMEs, the language switchers, and the [PR checker](Scripts/CheckChangelog.mjs) now use the new names.
+- The [naming guide](../AGENTS.md#文件与目录命名) specifies `CHANGELOG.md` and `CHANGELOG_en.md`. Both READMEs, the language switchers, and the [PR checker](../Scripts/CheckChangelog.mjs) now use the new names.
 
 ### Verification
 
@@ -1776,8 +1776,8 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Moved the [native tests](Tests) to the default SwiftPM layout and the packaging resources to [macos](macos). The [M1 sample source](Experiments/AppleIcon/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
-- The [packaging script](Scripts/PackageMacOS.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
+- Moved the [native tests](../Tests) to the default SwiftPM layout and the packaging resources to [macos](../macos). The [M1 sample source](../Experiments/AppleIcon/IconProbe/IconProbe.swift) now shares its name with the Xcode target. The [naming guide](../AGENTS.md#文件与目录命名) covers directories, source files, assets, documentation, and build outputs.
+- The [packaging script](../Scripts/PackageMacOS.sh) now produces a lowercase ZIP name. The existing local ZIP was renamed in place. Files from the two native verification runs now live in `test-results/native-001/` and `test-results/native-002/`.
 
 ### Verification
 
@@ -1792,7 +1792,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added an [English README](README_en.md) and an English changelog covering all eight previous entries. Appended an English translation to the Chinese GitHub About description. The [contributor guidelines](AGENTS.md#文档随行为更新) now require contributors to keep both editions in sync and write commits, pull requests, and merge messages in Chinese and English.
+- Added an [English README](../README_en.md) and an English changelog covering all eight previous entries. Appended an English translation to the Chinese GitHub About description. The [contributor guidelines](../AGENTS.md#文档随行为更新) now require contributors to keep both editions in sync and write commits, pull requests, and merge messages in Chinese and English.
 
 ### Verification
 
@@ -1802,7 +1802,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Updated GitHub About to match the [README](README_en.md) and describe offline PNG processing in the SwiftUI app. Removed the old web build, browser test artifacts, and the [ignore rule for Playwright reports](.gitignore). Reinstalled development dependencies from the [current lockfile](package-lock.json).
+- Updated GitHub About to match the [README](../README_en.md) and describe offline PNG processing in the SwiftUI app. Removed the old web build, browser test artifacts, and the [ignore rule for Playwright reports](../.gitignore). Reinstalled development dependencies from the [current lockfile](../package-lock.json).
 
 ### Verification
 
@@ -1813,7 +1813,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Removed the Render setup link from the [migration notes](README_en.md#moving-from-the-web-prototype), deleted the merged deployment branch, and removed the empty GitHub production environment. [PR #3](https://github.com/BlankC6874/icon-kiln/pull/3) preserves the configuration and container test results.
+- Removed the Render setup link from the [migration notes](USER_GUIDE_EN.md#moving-from-the-web-prototype), deleted the merged deployment branch, and removed the empty GitHub production environment. [PR #3](https://github.com/BlankC6874/icon-kiln/pull/3) preserves the configuration and container test results.
 
 ### Verification
 
@@ -1823,8 +1823,8 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added the [SwiftUI editor](Sources/IconKiln/IconKilnApp.swift), [local PNG processing](Sources/IconKilnCore/PNGIcon.swift), and a [packaging script](Scripts/PackageMacOS.sh). Users can open a PNG in the system file picker, choose a square output size, preview the result, and export it. The M1 samples and compatibility matrix remain available.
-- Updated the [M0–M5 roadmap](AGENTS.md#实施顺序) for the native app and removed the web entry point and Render release workflow. The first test package stays local. A public GitHub Release is planned after all milestones pass acceptance.
+- Added the [SwiftUI editor](../Sources/IconKiln/IconKilnApp.swift), [local PNG processing](../Sources/IconKilnCore/PNGIcon.swift), and a [packaging script](../Scripts/PackageMacOS.sh). Users can open a PNG in the system file picker, choose a square output size, preview the result, and export it. The M1 samples and compatibility matrix remain available.
+- Updated the [M0–M5 roadmap](../AGENTS.md#实施顺序) for the native app and removed the web entry point and Render release workflow. The first test package stays local. A public GitHub Release is planned after all milestones pass acceptance.
 
 ### Verification
 
@@ -1854,7 +1854,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added the [M1 compatibility experiments](Experiments/AppleIcon/README.md) with the native reference project, original assets, extracted sample projects, Apple rendering comparisons, and outstanding checks. The [README](README_en.md#m1-layered-icon-experiments) links to the reproduction steps.
+- Added the [M1 compatibility experiments](../Experiments/AppleIcon/README.md) with the native reference project, original assets, extracted sample projects, Apple rendering comparisons, and outstanding checks. The [README](BUILDING_EN.md#m1-layered-icon-experiments) links to the reproduction steps.
 
 ### Verification
 
@@ -1866,7 +1866,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added a [workflow](.github/workflows/changelog.yml) that runs the [changelog checker](Scripts/CheckChangelog.mjs) when a pull request changes. It checks dates and placement of new entries, section order and content, repository paths, and links from the PR description to each new entry. Errors include the changelog line number.
+- Added a [workflow](../.github/workflows/changelog.yml) that runs the [changelog checker](../Scripts/CheckChangelog.mjs) when a pull request changes. It checks dates and placement of new entries, section order and content, repository paths, and links from the PR description to each new entry. Errors include the changelog line number.
 
 ### Verification
 
@@ -1877,7 +1877,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- The [web prototype and startup guide](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md) covered upload, preview, download, and deletion. From M1 onward, each milestone starts on a branch from the latest `main` and merges through a pull request after the [merge checks](AGENTS.md#pr-合并验收) pass.
+- The [web prototype and startup guide](https://github.com/BlankC6874/icon-kiln/blob/db7827c9bc3e92b0c035c2f2840bde216d41b52e/README.md) covered upload, preview, download, and deletion. From M1 onward, each milestone starts on a branch from the latest `main` and merges through a pull request after the [merge checks](../AGENTS.md#pr-合并验收) pass.
 
 ### Verification
 
@@ -1887,8 +1887,8 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- The [contributor guide](AGENTS.md#贡献者工作方式) assigned responsibilities by file, specified when to check compatibility and update documentation, and tied verification to the scope of each change.
-- Added [changelog requirements](AGENTS.md#changelog-条目验收) and [PR merge criteria](AGENTS.md#pr-合并验收). Authors record reproducible results. Reviewers check the final diff against the stated scope and evidence.
+- The [contributor guide](../AGENTS.md#贡献者工作方式) assigned responsibilities by file, specified when to check compatibility and update documentation, and tied verification to the scope of each change.
+- Added [changelog requirements](../AGENTS.md#changelog-条目验收) and [PR merge criteria](../AGENTS.md#pr-合并验收). Authors record reproducible results. Reviewers check the final diff against the stated scope and evidence.
 
 ### Verification
 
