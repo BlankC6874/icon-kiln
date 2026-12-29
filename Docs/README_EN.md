@@ -20,7 +20,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── workflows/                          # CI jobs for pull requests and main
 │       ├── changelog.yml                   # Checks bilingual release notes, development history and PR links
 │       ├── macos.yml                       # Runs tests and verifies app packages on Apple silicon with macOS 15 and 26
-│       └── readme-tree.yml                 # Checks paths, descriptions and alignment in both README trees
+│       └── readme-tree.yml                 # Checks both file trees, document links, image paths and anchors
 ├── Docs/                                   # Guides, design notes, development logs and screenshots
 │   ├── Images/                             # Editor screenshots for the release overview
 │   │   ├── EditorEn.jpg                    # Folder cover example in the English editor
@@ -75,6 +75,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckChangelog.mjs                  # Checks Git history, builds and PR links locally and in CI
 │   ├── CheckChangelog.test.mjs             # Tests migration, version ordering, bilingual entries and PR links
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
+│   ├── CheckDocs.mjs                       # Validates repository paths and anchors in Markdown and HTML links
+│   ├── CheckDocs.test.mjs                  # Tests broken links, case, images, encoding and repeated headings
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha

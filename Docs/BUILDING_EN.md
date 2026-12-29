@@ -25,8 +25,11 @@ Use a checkout with full Git history and tags. These commands install dependenci
 npm ci
 npm test
 npm run check:readme
+npm run check:docs
 node Scripts/CheckChangelog.mjs --local
 ```
+
+`npm run check:docs` checks local links, images and section anchors in tracked Markdown, including HTML `href` and `src` attributes. Paths must match the case recorded in Git. Check external links separately.
 
 **Check both logs.** For changes that affect users or source builds, update **Unreleased** in both [changelogs](../CHANGELOG_en.md). Add each implementation and its verification to both [development logs](DEVELOPMENT_LOG_EN.md). Documentation and routine CI work need only a development entry.
 

@@ -25,8 +25,11 @@ bash Scripts/PackageMacOS.sh
 npm ci
 npm test
 npm run check:readme
+npm run check:docs
 node Scripts/CheckChangelog.mjs --local
 ```
+
+`npm run check:docs` 会检查已跟踪 Markdown 中的本地链接、图片和章节锚点，包括 HTML 的 `href` 和 `src` 属性。路径大小写须与 Git 一致。外链需单独核对。
 
 **检查双语日志。** 影响使用或源码构建的重要变化，写入两份[变更日志](../CHANGELOG.md)的「未发布」区。每项实现及验收结果写入两份[工程记录](DEVELOPMENT_LOG.md)。文档整理和常规 CI 维护只写工程记录。
 

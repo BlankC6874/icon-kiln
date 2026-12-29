@@ -20,7 +20,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   └── workflows/                          # PR 和主分支的持续集成任务
 │       ├── changelog.yml                   # 校验双语变更日志、工程记录和 PR 链接
 │       ├── macos.yml                       # 在 macOS 15 和 26 的 Apple 芯片环境运行测试并校验应用包
-│       └── readme-tree.yml                 # 检查两份 README 的路径、资源说明和对齐
+│       └── readme-tree.yml                 # 检查双语文件树、文档链接、图片路径和章节锚点
 ├── Docs/                                   # 使用指南、构建说明、设计规范、工程记录与截图
 │   ├── Images/                             # 发行首页所用的工作台截图
 │   │   ├── EditorEn.jpg                    # 英文工作台中的文件夹封面示例
@@ -75,6 +75,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckChangelog.mjs                  # 在本地和 CI 中核对 Git 历史、构建号与 PR 链接
 │   ├── CheckChangelog.test.mjs             # 测试历史迁移、版本顺序、双语条目与 PR 链接
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
+│   ├── CheckDocs.mjs                       # 校验 Markdown 和 HTML 引用的仓库路径与章节锚点
+│   ├── CheckDocs.test.mjs                  # 测试失效链接、大小写、图片、编码和重复标题
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha

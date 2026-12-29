@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node --test \"Scripts/*.test.mjs\"",
+    "check:docs": "node Scripts/CheckDocs.mjs",
     "check:readme": "node Scripts/CheckReadmeTree.mjs"
   },
   "devDependencies": {
