@@ -209,9 +209,10 @@ function checkReleases(log, development, edition, { repository, taggedBuilds, ca
     const target = next ? '/compare/v' + next + '...' + tag : '/tree/' + tag
     if (!hasLink(tokens, version, root + target)) report(line, '版本号应链接到 ' + root + target)
     const build = edition.build.exec(visibleText(content(body)))?.[1]
-    const [download, record] = links(body)
+    const [download, ...recordLinks] = links(body)
     const path = edition.development + '#'
-    const index = record?.startsWith(path) ? records.get(decode(record.slice(path.length))) : undefined
+    // The release commit and the later download checks may have separate entries.
+    const indices = recordLinks.map(href => href.startsWith(path) ? records.get(decode(href.slice(path.length))) : undefined)
     const released = taggedBuilds.get(tag)
     // Only the newest entry can describe a pending release or a higher replacement build.
     const pending = i === 1 && candidate.tag === tag && candidate.build === build &&
@@ -220,11 +221,12 @@ function checkReleases(log, development, edition, { repository, taggedBuilds, ca
       report(line, '版本与构建号须匹配发布标签或待发布版本的 macos/Info.plist。')
     }
     if (body.length !== 3 || body[0].type !== 'paragraph_open' ||
-        download !== root + '/releases/tag/' + tag || index === undefined) {
-      report(line, '构建号后应依次链接本版本发布页和对应语言的工程记录标题。')
+        download !== root + '/releases/tag/' + tag || indices.length < 1 || indices.length > 2 ||
+        indices.includes(undefined) || new Set(indices).size !== indices.length) {
+      report(line, '构建号后应依次链接本版本发布页和对应语言的工程记录标题，发布后复核可另附一条记录。')
     }
     if (!sections.length) report(line, '正式版本需要至少一项分类变更。')
-    return [version, date, build, index, groups]
+    return [version, date, build, indices, groups]
   })
   for (const tag of taggedBuilds.keys()) {
     if (!known.has(tag)) report(1, '缺少已发布版本 ' + tag + '。')

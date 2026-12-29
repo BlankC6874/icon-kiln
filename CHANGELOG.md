@@ -2,7 +2,7 @@
 
 简体中文 · [English](CHANGELOG_en.md) · [工程记录](development-log.md) · [安装、更新与回退](README.md#安装更新与回退)
 
-点击版本号可查看与上一版的差异，1.0.0 链接到首版源码。点击「工程记录」可查看对应版本的验收结果，或在[工程记录页首](development-log.md)查找历史 PR。
+点击版本号可查看与上一版的差异，1.0.0 链接到首版源码。「工程记录」列出构建和测试结果，「发布后复核」链接到正式包的验收记录。[工程记录页首](development-log.md)可查找历史 PR。
 
 日志格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。应用版本、构建号和项目格式分别编号。
 
@@ -10,7 +10,7 @@
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
-构建 11 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [工程记录](development-log.md#2026-12-22--更新-106-正式版下载与升级说明--d2a582c)
+构建 11 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [工程记录](development-log.md#2026-12-22--更新-106-正式版下载与升级说明--d2a582c) · [发布后复核](development-log.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
 
 ### 新增
 
@@ -33,7 +33,7 @@
 
 ## [1.0.5](https://github.com/BlankC6874/icon-kiln/compare/v1.0.4...v1.0.5) - 2026-12-18
 
-构建 8 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [工程记录](development-log.md#2026-12-18--更新-105-的下载与升级说明--432aa71)
+构建 8 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [工程记录](development-log.md#2026-12-18--更新-105-的下载与升级说明--432aa71) · [发布后复核](development-log.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
 
 ### 新增
 
@@ -53,7 +53,7 @@
 
 ## [1.0.4](https://github.com/BlankC6874/icon-kiln/compare/v1.0.3...v1.0.4) - 2026-12-17
 
-构建 7 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [工程记录](development-log.md#2026-12-18--将旁白修复纳入-104-构建-7--0990627)
+构建 7 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [工程记录](development-log.md#2026-12-18--将旁白修复纳入-104-构建-7--0990627) · [构建 6 发布后复核](development-log.md#2026-12-17--核对-104-发布文件并推进验收归档--19eb6bb)
 
 ### 新增
 
@@ -79,7 +79,7 @@
 
 ## [1.0.3](https://github.com/BlankC6874/icon-kiln/compare/v1.0.2...v1.0.3) - 2026-12-15
 
-构建 5 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [工程记录](development-log.md#2026-12-15--更新-103-版本号并说明如何核对升级--08094ab)
+构建 5 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [工程记录](development-log.md#2026-12-15--更新-103-版本号并说明如何核对升级--08094ab) · [发布后复核](development-log.md#2026-12-15--核对-103-发布文件并推进验收归档--ab6ffbf)
 
 ### 新增
 
@@ -98,7 +98,7 @@
 
 ## [1.0.2](https://github.com/BlankC6874/icon-kiln/compare/v1.0.1...v1.0.2) - 2026-12-14
 
-构建 4 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [工程记录](development-log.md#2026-12-14--发布-102-的版本与升级说明--bd75f39)
+构建 4 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [工程记录](development-log.md#2026-12-14--发布-102-的版本与升级说明--bd75f39) · [发布后复核](development-log.md#2026-12-14--核对-102-发布文件并推进验收归档--51fa130)
 
 ### 新增
 
@@ -128,7 +128,7 @@
 
 ## [1.0.1](https://github.com/BlankC6874/icon-kiln/compare/v1.0.0...v1.0.1) - 2026-12-09
 
-构建 3 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [工程记录](development-log.md#2026-12-09--以实机截图和下载指引整理-101-发布首页--d8b0ce8)
+构建 3 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [工程记录](development-log.md#2026-12-09--以实机截图和下载指引整理-101-发布首页--d8b0ce8) · [发布后复核](development-log.md#2026-12-09--将新验收记录归入-102--90735a5)
 
 ### 新增
 

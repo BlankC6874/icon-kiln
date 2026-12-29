@@ -2,7 +2,7 @@
 
 [简体中文](CHANGELOG.md) · English · [Development log](development-log_en.md) · [Install, update and roll back](README_en.md#install-update-and-roll-back)
 
-Select a version to compare it with the previous release. Version 1.0.0 links to its source. Follow **Development log** for a release to see its verification results, or open the [development log](development-log_en.md) to find past pull requests.
+Select a version to compare it with the previous release. Version 1.0.0 links to its source. See **Development log** for build and test results and **Post-release checks** for verification of the published downloads. Find past pull requests at the [top of the development log](development-log_en.md).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App versions, build numbers and project formats are numbered separately.
 
@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
-Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [Development log](development-log_en.md#2026-12-22--update-download-and-upgrade-instructions-for-106--d2a582c)
+Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [Development log](development-log_en.md#2026-12-22--update-download-and-upgrade-instructions-for-106--d2a582c) · [Post-release checks](development-log_en.md#2026-12-23--archive-105-and-106-release-checks-and-advance-the-test-directory-to-107--869c9ab)
 
 ### Added
 
@@ -33,7 +33,7 @@ Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln
 
 ## [1.0.5](https://github.com/BlankC6874/icon-kiln/compare/v1.0.4...v1.0.5) - 2026-12-18
 
-Build 8 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [Development log](development-log_en.md#2026-12-18--update-download-and-upgrade-instructions-for-105--432aa71)
+Build 8 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [Development log](development-log_en.md#2026-12-18--update-download-and-upgrade-instructions-for-105--432aa71) · [Post-release checks](development-log_en.md#2026-12-23--archive-105-and-106-release-checks-and-advance-the-test-directory-to-107--869c9ab)
 
 ### Added
 
@@ -53,7 +53,7 @@ Build 8 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ## [1.0.4](https://github.com/BlankC6874/icon-kiln/compare/v1.0.3...v1.0.4) - 2026-12-17
 
-Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [Development log](development-log_en.md#2026-12-18--ship-voiceover-fixes-in-104-build-7--0990627)
+Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [Development log](development-log_en.md#2026-12-18--ship-voiceover-fixes-in-104-build-7--0990627) · [Build 6 post-release checks](development-log_en.md#2026-12-17--verify-the-104-release-and-advance-the-test-archive--19eb6bb)
 
 ### Added
 
@@ -79,7 +79,7 @@ Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ## [1.0.3](https://github.com/BlankC6874/icon-kiln/compare/v1.0.2...v1.0.3) - 2026-12-15
 
-Build 5 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [Development log](development-log_en.md#2026-12-15--set-version-103-and-document-how-to-verify-the-upgrade--08094ab)
+Build 5 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [Development log](development-log_en.md#2026-12-15--set-version-103-and-document-how-to-verify-the-upgrade--08094ab) · [Post-release checks](development-log_en.md#2026-12-15--verify-the-103-release-files-and-advance-the-test-archive--ab6ffbf)
 
 ### Added
 
@@ -98,7 +98,7 @@ Build 5 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ## [1.0.2](https://github.com/BlankC6874/icon-kiln/compare/v1.0.1...v1.0.2) - 2026-12-14
 
-Build 4 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [Development log](development-log_en.md#2026-12-14--prepare-102-build-4-and-document-upgrades--bd75f39)
+Build 4 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [Development log](development-log_en.md#2026-12-14--prepare-102-build-4-and-document-upgrades--bd75f39) · [Post-release checks](development-log_en.md#2026-12-14--verify-the-102-release-and-advance-the-test-archive--51fa130)
 
 ### Added
 
@@ -128,7 +128,7 @@ Build 4 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ## [1.0.1](https://github.com/BlankC6874/icon-kiln/compare/v1.0.0...v1.0.1) - 2026-12-09
 
-Build 3 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [Development log](development-log_en.md#2026-12-09--prepare-the-101-release-overview-with-real-editor-screenshots-and-downloads--d8b0ce8)
+Build 3 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [Development log](development-log_en.md#2026-12-09--prepare-the-101-release-overview-with-real-editor-screenshots-and-downloads--d8b0ce8) · [Post-release checks](development-log_en.md#2026-12-09--collect-new-acceptance-runs-under-102--90735a5)
 
 ### Added
 

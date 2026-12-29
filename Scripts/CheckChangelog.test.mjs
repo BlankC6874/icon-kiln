@@ -253,6 +253,22 @@ test('未发布置顶，版本比较、首版源码、下载与工程记录链�
   rejects(en.releases, anchor(en, old), anchor(en, current), /中英文版本/)
 })
 
+test('发布后复核可另附一条工程记录，两种语言须指向同一项复核', () => {
+  const docs = documents([extra, current, old])
+  const validateBoth = input => validate(input, { body: prLinks(extra) + '\n' + prLinks(current) })
+  const withReview = (lang, id) => docs[lang.releases].replace(anchor(lang, old) + ')',
+    anchor(lang, old) + ') · [Review](' + lang.development + '#' + anchor(lang, id) + ')')
+  const reviewed = { ...docs, [zh.releases]: withReview(zh, current), [en.releases]: withReview(en, current) }
+  assert.deepEqual(validateBoth(reviewed), [])
+  for (const other of [docs[en.releases], withReview(en, extra)]) {
+    assert.ok(validateBoth({ ...reviewed, [en.releases]: other }).some(e => e.message.includes('中英文版本')))
+  }
+  for (const other of [withReview(en, old), withReview(en, 'missing'),
+    withReview(en, current).replace('[Review](development-log_en.md', '[Review](development-log.md')]) {
+    assert.ok(validateBoth({ ...reviewed, [en.releases]: other }).some(e => e.message.includes('发布后复核')))
+  }
+})
+
 test('未发布区允许增补和整理，各版本分类按顺序列出，省略无内容的分类', () => {
   const docs = documents()
   for (const lang of editions) {
