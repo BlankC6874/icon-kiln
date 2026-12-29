@@ -2,7 +2,7 @@
 
 <h1 align="center">Icon Kiln</h1>
 
-<p align="center">简体中文 · <a href="README_en.md">English</a> · <a href="CHANGELOG.md">变更日志</a></p>
+<p align="center">简体中文 · <a href="README_en.md">English</a> · <a href="CHANGELOG.md">变更日志</a> · <a href="development-log.md">工程记录</a></p>
 
 把照片、透明标志或一组图层做成 Mac 图标。Icon Kiln 是面向 Apple 芯片 Mac 的原生图标编辑器，可以在本机为 Finder 文件夹做封面，也可以为 Xcode 制作能随系统外观变化的分层应用图标。
 
@@ -303,9 +303,11 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       └── EditorSessionTests.swift        # 核对保存保护、项目撤销记录和预览更新
 ├── .gitignore                              # 排除本机依赖、构建产物和验收记录
 ├── AGENTS.md                               # 开发规范、里程碑和验收要求
-├── CHANGELOG.md                            # 中文版变更、验证与迁移记录
-├── CHANGELOG_en.md                         # 英文版变更、验证与迁移记录
+├── CHANGELOG.md                            # 按版本整理的中文变更与升级说明
+├── CHANGELOG_en.md                         # 按版本整理的英文变更与升级说明
 ├── DESIGN.md                               # 原生工作台的布局、交互与可访问性约定
+├── development-log.md                      # 中文实现、验收记录与历史 PR 索引
+├── development-log_en.md                   # 英文实现、验收记录与历史 PR 索引
 ├── LICENSE                                 # GPL-3.0-only 许可证全文
 ├── NOTICE.md                               # 素材来源和第三方依赖归属
 ├── package-lock.json                       # 锁定 Node 验收工具的依赖版本

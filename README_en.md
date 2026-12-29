@@ -2,7 +2,7 @@
 
 <h1 align="center">Icon Kiln</h1>
 
-<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a></p>
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="CHANGELOG_en.md">Changelog</a> · <a href="development-log_en.md">Development log</a></p>
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
@@ -303,9 +303,11 @@ icon-kiln/                                  # Icon Kiln repository root
 │       └── EditorSessionTests.swift        # Checks save protection, undo history and preview freshness
 ├── .gitignore                              # Excludes local dependencies, builds and verification output
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
-├── CHANGELOG.md                            # Changes, verification and migration notes in Chinese
-├── CHANGELOG_en.md                         # Changes, verification and migration notes in English
+├── CHANGELOG.md                            # Release highlights and upgrade notes in Chinese
+├── CHANGELOG_en.md                         # Release highlights and upgrade notes in English
 ├── DESIGN.md                               # Layout, interaction and accessibility guidelines for the editor
+├── development-log.md                      # Implementation, verification and past PRs in Chinese
+├── development-log_en.md                   # Implementation, verification and past PRs in English
 ├── LICENSE                                 # Full GPL-3.0-only license text
 ├── NOTICE.md                               # Artwork provenance and third-party dependency credits
 ├── package-lock.json                       # Pins dependency versions for the Node verification tools
