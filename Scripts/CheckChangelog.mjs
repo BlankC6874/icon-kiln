@@ -8,26 +8,33 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['
 const repositoryName = 'BlankC6874/icon-kiln'
 
 // A permalink to an earlier revision is valid only if that revision contains the entry.
-export function prLinkResolver(pr, readRevision, file = 'development-log.md') {
+export function prLinkResolver(pr, readRevision, file = editions[0].development) {
   const cache = new Map()
+  const legacy = editions.find(edition => edition.development === file)?.legacy
   return (href, entry) => {
     let url
     try { url = new URL(href) } catch { return false }
     if (url.origin !== 'https://github.com' || decode(url.hash.slice(1)) !== entry.anchor) return false
-    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)\/(development-log(?:_en)?\.md)$/.exec(decode(url.pathname))
-    if (!match || match[3] !== file) return false
-    const [, repo, ref] = match
+    const match = /^\/([^/]+\/[^/]+)\/blob\/(.+)$/.exec(decode(url.pathname))
+    if (!match) return false
+    const [, repo, target] = match
+    const path = [file, legacy].find(name => name && target.endsWith('/' + name))
+    if (!path) return false
+    const ref = target.slice(0, -path.length - 1)
+    const permalink = /^[a-f\d]{7,40}$/i.test(ref)
+    if (path !== file && !permalink) return false
     const sameRepo = name => repo.toLowerCase() === name?.toLowerCase()
     let revision
     if (sameRepo(pr.head.repo?.full_name) && ref === pr.head.ref) revision = pr.head.sha
     else if (sameRepo(pr.base.repo.full_name) && ref === pr.base.ref) revision = pr.base.sha
-    else if ((sameRepo(pr.base.repo.full_name) || sameRepo(pr.head.repo?.full_name)) && /^[a-f\d]{7,40}$/i.test(ref)) revision = ref
+    else if ((sameRepo(pr.base.repo.full_name) || sameRepo(pr.head.repo?.full_name)) && permalink) revision = ref
     if (!revision) return false
-    if (!cache.has(revision)) {
-      const doc = readRevision(revision)
-      cache.set(revision, new Map(parseLog(doc).entries.map(e => [e.anchor, e.title])))
+    const key = revision + ':' + path
+    if (!cache.has(key)) {
+      const doc = readRevision(revision, path)
+      cache.set(key, new Map(parseLog(doc).entries.map(e => [e.anchor, e.title])))
     }
-    return cache.get(revision).get(entry.anchor) === entry.title
+    return cache.get(key).get(entry.anchor) === entry.title
   }
 }
 
@@ -50,35 +57,55 @@ function releaseBuilds(head) {
   return builds
 }
 
-function checkRevision(pr) {
+// Only a PR update may read an older layout for the remote head. Check the Git
+// spelling explicitly even on a case-insensitive working volume.
+export function logLayout(files, previousHead = false) {
+  if (!files.has('README_EN.md') && !(previousHead && files.has('README_en.md'))) {
+    throw new Error('Git 中缺少英文首页或文件名大小写不符：README_EN.md')
+  }
+  const atRoot = previousHead && editions.every(e => !files.has(e.development) && files.has(e.legacy))
+  return editions.map(edition => {
+    const development = atRoot ? edition.legacy : edition.development
+    const releases = previousHead && !files.has(edition.releases) && files.has(edition.legacyReleases)
+      ? edition.legacyReleases : edition.releases
+    for (const file of [development, releases]) {
+      if (!files.has(file)) throw new Error('Git 中缺少日志文件或文件名大小写不符：' + file)
+    }
+    return { ...edition, development, releases }
+  })
+}
+
+function checkRevision(pr, previousHead = false) {
   const head = pr?.head.sha ?? 'HEAD'
   const repository = pr?.base.repo.full_name ?? repositoryName
   const read = file => pr ? git('show', head + ':' + file) : readFileSync(file, 'utf8')
   const documents = {}
   const base = pr && {}
   const parent = pr && git('merge-base', pr.base.sha, head).trim()
-  const baseFiles = pr && new Set(git('ls-tree', '--name-only', parent).split('\n'))
-  const files = pr ? git('ls-tree', '-rz', '--name-only', head) : git('ls-files', '-z')
+  const tree = revision => git('ls-tree', '-rz', '--name-only', revision)
+  const baseFiles = pr && new Set(tree(parent).split('\0'))
+  const files = new Set((pr ? tree(head) : git('ls-files', '-z')).split('\0').filter(Boolean))
+  const layout = logLayout(files, previousHead)
   const resolvers = new Map()
-  for (const { development, releases } of editions) {
+  for (const { development, legacy, releases, legacyReleases } of layout) {
     for (const file of [development, releases]) {
       documents[file] = read(file)
     }
     if (!pr) continue
-    const previous = baseFiles.has(development) ? development : releases
-    base[previous] = git('show', parent + ':' + previous)
-    resolvers.set(development, prLinkResolver(pr, revision => {
+    const previous = [development, legacy, releases, legacyReleases].find(path => baseFiles.has(path))
+    if (!previous) throw new Error('无法从合并基准读取工程记录：' + development)
+    base[previous === legacyReleases ? releases : previous] = git('show', parent + ':' + previous)
+    resolvers.set(development, prLinkResolver(pr, (revision, path) => {
       try {
         // A future local commit cannot satisfy the remote PR's links.
         git('merge-base', '--is-ancestor', revision, head)
-        return git('show', revision + ':' + development)
+        return git('show', revision + ':' + path)
       } catch { return '' }
     }, development))
   }
   const commits = git('rev-list', head).trim().split('\n')
   return checkLogs({
-    documents, base, repository,
-    files: new Set(files.split('\0').filter(Boolean)),
+    documents, base, repository, files, layout,
     taggedBuilds: releaseBuilds(head),
     candidate: appVersion(read('macos/Info.plist')),
     body: pr?.body,
@@ -100,7 +127,7 @@ function preflightUpdate(number, draft) {
   const head = git('rev-parse', 'HEAD').trim()
   const revisions = new Set([pr.head.sha, head])
   for (const sha of revisions) {
-    const errors = checkRevision({ ...pr, head: { ...pr.head, sha } })
+    const errors = checkRevision({ ...pr, head: { ...pr.head, sha } }, sha !== head)
     for (const { file, line, message } of errors) {
       console.error(sha.slice(0, 7) + ' ' + file + ':' + line + ' ' + message)
     }

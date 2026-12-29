@@ -16,8 +16,8 @@ function document(heading, lines) {
 }
 function check(englishRows = rows, tracked = files) {
   return checkReadmeTrees({
-    'README.md': document('仓库结构', rows),
-    'README_en.md': document('Repository structure', englishRows)
+    'Docs/README.md': document('仓库结构', rows),
+    'Docs/README_EN.md': document('Repository structure', englishRows)
   }, tracked)
 }
 
@@ -27,7 +27,7 @@ test('checks scoped fences, nested names and display columns including wide char
 
 test('reports a new Git path and its missing parent in both READMEs', () => {
   const errors = check(rows, [...files, 'Extra/input.svg'])
-  for (const file of ['README.md', 'README_en.md']) {
+  for (const file of ['Docs/README.md', 'Docs/README_EN.md']) {
     assert.deepEqual(errors.filter(e => e.file === file).map(e => e.message).sort(),
       ['Missing path: Extra/', 'Missing path: Extra/input.svg'])
   }
@@ -43,20 +43,20 @@ test('reports a missing row, wrong case, wrong parent, duplicate and file/direct
     [rows.filter((_, i) => i !== 1), 'No parent directory at this depth for README.md']
   ]) {
     const errors = check(changed)
-    assert.ok(errors.some(e => e.file === 'README_en.md' && e.message === message), message)
+    assert.ok(errors.some(e => e.file === 'Docs/README_EN.md' && e.message === message), message)
   }
 })
 
 test('rejects absent descriptions including whitespace-only text and a missing delimiter', () => {
   for (const suffix of ['', '#', '#   ']) {
     const changed = rows.map(s => s.replace('# Guide', suffix))
-    assert.ok(check(changed).some(e => e.file === 'README_en.md' && e.line === 8 && e.message.includes('description')))
+    assert.ok(check(changed).some(e => e.file === 'Docs/README_EN.md' && e.line === 8 && e.message.includes('description')))
   }
 })
 
 test('pinpoints a misplaced # even on the root row and rejects inconsistent editions', () => {
   assert.deepEqual(check(rows.map(s => s.replace('# Project', ' # Project'))), [
-    { file: 'README_en.md', line: 6, message: 'Expected # at column 24, found 25' }
+    { file: 'Docs/README_EN.md', line: 6, message: 'Expected # at column 24, found 25' }
   ])
   assert.equal(check(rows.map(s => s.replace(' #', '  #'))).length, rows.length)
 })
@@ -69,7 +69,7 @@ test('requires the named section, its own tree, and the repository root', () => 
     [en.replace('```text', '```sh'), 'Expected one text tree'],
     [en.replace('icon-kiln/', 'wrong-dir/'), 'Expected repository root']
   ]) {
-    assert.ok(checkReadmeTrees({ 'README.md': zh, 'README_en.md': changed }, files)
-      .some(e => e.file === 'README_en.md' && e.message.includes(message)))
+    assert.ok(checkReadmeTrees({ 'Docs/README.md': zh, 'Docs/README_EN.md': changed }, files)
+      .some(e => e.file === 'Docs/README_EN.md' && e.message.includes(message)))
   }
 })

@@ -1,16 +1,20 @@
 # Icon Kiln 变更日志
 
-简体中文 · [English](CHANGELOG_en.md) · [工程记录](development-log.md) · [安装、更新与回退](README.md#安装更新与回退)
+简体中文 · [English](CHANGELOG_EN.md) · [工程记录](Docs/DEVELOPMENT_LOG.md) · [安装、更新与回退](README.md#安装更新与回退)
 
-点击版本号可查看与上一版的差异，1.0.0 链接到首版源码。「工程记录」列出构建和测试结果，「发布后复核」链接到正式包的验收记录。[工程记录页首](development-log.md)可查找历史 PR。
+点击版本号可查看与上一版的差异，1.0.0 链接到首版源码。「工程记录」列出构建和测试结果，「发布后复核」链接到正式包的验收记录。[工程记录页首](Docs/DEVELOPMENT_LOG.md)可查找历史 PR。
 
 日志格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。应用版本、构建号和项目格式分别编号。
 
 ## [未发布](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
+### 变更
+
+- 简体中文界面在「设置」中说明了自动贴合和按实际像素预览的适用范围。现在可以在「帮助」中搜索「最近打开」「添加文字图层」和「重试未完成项」，查看具体步骤。
+
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
-构建 11 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [工程记录](development-log.md#2026-12-22--更新-106-正式版下载与升级说明--d2a582c) · [发布后复核](development-log.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
+构建 11 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-22--更新-106-正式版下载与升级说明--d2a582c) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
 
 ### 新增
 
@@ -18,7 +22,7 @@
 - 「文件 → 最近打开」列出最近打开或保存的 10 个项目。同名项目旁会显示所在目录。
 - 按 ⌘L 锁定或解锁选中的图层。锁定后无法移动、删除或批量替换该层，导出效果不变。
 - 「构图预设」可在本机保存布局和导出设置。图层类型和顺序相同的项目可以共用预设，各自保留原有图片和文字。
-- 选「文档 → 样式 → 自适应文档」后，大图可显示扩展名，16 和 32 点的小图会放大图案并隐藏文字。ICNS 和 iconset ZIP 保留两种布局，由接收应用选图。PNG 只保存一张图。[手动导出](README.md#手动导出自适应文档图标106)不会更改文件关联。
+- 选「文档 → 样式 → 自适应文档」后，大图可显示扩展名，16 和 32 点的小图会放大图案并隐藏文字。ICNS 和 iconset ZIP 保留两种布局，由接收应用选图。PNG 只保存一张图。[手动导出](Docs/USER_GUIDE.md#手动导出自适应文档图标106)不会更改文件关联。
 - 导出单个图标或保存批量 ZIP 后，点「在 Finder 中显示」即可定位文件。
 
 ### 变更
@@ -33,7 +37,7 @@
 
 ## [1.0.5](https://github.com/BlankC6874/icon-kiln/compare/v1.0.4...v1.0.5) - 2026-12-18
 
-构建 8 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [工程记录](development-log.md#2026-12-18--更新-105-的下载与升级说明--432aa71) · [发布后复核](development-log.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
+构建 8 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.5) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-18--更新-105-的下载与升级说明--432aa71) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)
 
 ### 新增
 
@@ -53,7 +57,7 @@
 
 ## [1.0.4](https://github.com/BlankC6874/icon-kiln/compare/v1.0.3...v1.0.4) - 2026-12-17
 
-构建 7 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [工程记录](development-log.md#2026-12-18--将旁白修复纳入-104-构建-7--0990627) · [构建 6 发布后复核](development-log.md#2026-12-17--核对-104-发布文件并推进验收归档--19eb6bb)
+构建 7 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-18--将旁白修复纳入-104-构建-7--0990627) · [构建 6 发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-17--核对-104-发布文件并推进验收归档--19eb6bb)
 
 ### 新增
 
@@ -79,7 +83,7 @@
 
 ## [1.0.3](https://github.com/BlankC6874/icon-kiln/compare/v1.0.2...v1.0.3) - 2026-12-15
 
-构建 5 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [工程记录](development-log.md#2026-12-15--更新-103-版本号并说明如何核对升级--08094ab) · [发布后复核](development-log.md#2026-12-15--核对-103-发布文件并推进验收归档--ab6ffbf)
+构建 5 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.3) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-15--更新-103-版本号并说明如何核对升级--08094ab) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-15--核对-103-发布文件并推进验收归档--ab6ffbf)
 
 ### 新增
 
@@ -98,7 +102,7 @@
 
 ## [1.0.2](https://github.com/BlankC6874/icon-kiln/compare/v1.0.1...v1.0.2) - 2026-12-14
 
-构建 4 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [工程记录](development-log.md#2026-12-14--发布-102-的版本与升级说明--bd75f39) · [发布后复核](development-log.md#2026-12-14--核对-102-发布文件并推进验收归档--51fa130)
+构建 4 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.2) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-14--发布-102-的版本与升级说明--bd75f39) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-14--核对-102-发布文件并推进验收归档--51fa130)
 
 ### 新增
 
@@ -128,7 +132,7 @@
 
 ## [1.0.1](https://github.com/BlankC6874/icon-kiln/compare/v1.0.0...v1.0.1) - 2026-12-09
 
-构建 3 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [工程记录](development-log.md#2026-12-09--以实机截图和下载指引整理-101-发布首页--d8b0ce8) · [发布后复核](development-log.md#2026-12-09--将新验收记录归入-102--90735a5)
+构建 3 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.1) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-09--以实机截图和下载指引整理-101-发布首页--d8b0ce8) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-09--将新验收记录归入-102--90735a5)
 
 ### 新增
 
@@ -154,7 +158,7 @@
 
 ## [1.0.0](https://github.com/BlankC6874/icon-kiln/tree/v1.0.0) - 2026-12-08
 
-构建 2 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.0) · [工程记录](development-log.md#2026-12-08--准备首个-apple-silicon-正式安装包--afe7871)
+构建 2 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.0) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-08--准备首个-apple-silicon-正式安装包--afe7871)
 
 ### 新增
 

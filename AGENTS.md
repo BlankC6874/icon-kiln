@@ -8,9 +8,9 @@
 
 ### 文件归属与兼容性
 
-- [Sources/IconKiln](Sources/IconKiln) 负责 SwiftUI 窗口、菜单和 AppKit 文件面板。改 UI 前读 [DESIGN.md](DESIGN.md)，用原生控件，区分只影响预览的偏好与会改变成品的参数。
+- [Sources/IconKiln](Sources/IconKiln) 负责 SwiftUI 窗口、菜单和 AppKit 文件面板。改 UI 前读 [DESIGN.md](Docs/DESIGN.md)，用原生控件，区分只影响预览的偏好与会改变成品的参数。
 - [Sources/IconKilnCore](Sources/IconKilnCore) 负责图像处理、项目和导出。生产入口和[测试](Tests)共用图像模块。移动文件或改接口时核对 [Package.swift](Package.swift)、打包、CI、菜单、测试和文档示例。
-- 在仓库根目录执行命令。原生构建需要 Xcode 和 macOS SDK。文档检查及独立解码使用 Node.js 22.18+，首次运行前 `npm ci`。[README](README.md#从源码构建和检查) 提供样本、输出文件名和复跑步骤。
+- 在仓库根目录执行命令。原生构建需要 Xcode 和 macOS SDK。文档检查及独立解码使用 Node.js 22.18+，首次运行前 `npm ci`。[构建与验收指南](Docs/BUILDING.md)提供样本、输出文件名和复跑步骤。
 
 ### 按改动范围验收
 
@@ -18,9 +18,9 @@
 
 | 改动 | 操作和通过条件 |
 | --- | --- |
-| 仅说明文字 | 核对涉及的文件、链接和命令，运行 `git diff --check`。涉及 README 结构树或变更日志时，另按下文检查。 |
+| 仅说明文字 | 运行 `npm run check:docs` 和 `git diff --check`，另行核对外链和命令。涉及 README 结构树或变更日志时，另按下文检查。 |
 | 构建、启动、打包 | 从干净源码运行 `swift test`、`bash Scripts/PackageMacOS.sh`。解压 `dist/macos/` 下的分发 ZIP，启动其中的 `Icon Kiln.app` 并核对资源。 |
-| 工作台 | 按[界面走查](DESIGN.md#工作台界面走查)在原生应用验证受影响的操作、双语文案、键盘、VoiceOver 和窄窗口。首次使用者应能判断哪些设置影响导出。 |
+| 工作台 | 按[界面走查](Docs/DESIGN.md#工作台界面走查)在原生应用验证受影响的操作、双语文案、键盘、VoiceOver 和窄窗口。首次使用者应能判断哪些设置影响导出。 |
 | 导入、处理、导出 | 运行 `swift test` 并复验 PNG 透明度基线。从打包应用打开样本并导出，用可读取相应格式的独立工具解码，核对文件名、尺寸、透明度和小尺寸可读性。 |
 | PNG 透明度基线 | 在打包应用打开含[透明色块](Tests/fixtures/alpha-bands.png)的[旧项目](Tests/fixtures/alpha-bands-v1.iconkiln)，导出 128 px。`node Scripts/CheckNativePNG.mjs "$run/alpha-128.png"` 应得到 Alpha 采样 0、0、128、255。 |
 | 经典格式或项目读写 | 从解压的应用导入照片、编辑、保存项目、清除、重开并导出。`node Scripts/CheckClassicExports.mjs "$run"` 核对 PNG 逐像素还原和 ICNS、iconset 各十档输出。格式变更再验[新旧版互读](#文件生命周期)。 |
@@ -38,16 +38,18 @@
 
 ### 文件与目录命名
 
-- kebab-case 用于普通目录、工作流、测试素材、参照图、专题文档、分发 ZIP 和验收目录，如 `Tests/fixtures/alpha-bands.png`、`icon-kiln-macos-arm64.zip`。
+- kebab-case 用于普通目录、工作流、测试素材、参照图、`Docs/` 以外的专题文档、分发 ZIP 和验收目录，如 `Tests/fixtures/alpha-bands.png`、`icon-kiln-macos-arm64.zip`。
 - PascalCase 用于 Swift 模块、源码、测试、命名工程和基准包，以及 `Scripts/` 和 `Experiments/AppleIcon/` 的目录与脚本。模块同 target 名，Swift 文件同主要类型名。例见 `Scripts/CheckChangelog.test.mjs`、`IconProbe.xcodeproj`。
-- Finder 名为 `Icon Kiln.app`，可执行文件和 Swift 产品名为 `IconKiln`。仓库入口与规范沿用约定全名，子目录入口用 `README.md`，英文版在主名后加 `_en`。
+- Finder 名为 `Icon Kiln.app`，可执行文件和 Swift 产品名为 `IconKiln`。仓库入口与规范沿用约定全名，子目录入口用 `README.md`，根目录的英文文档统一加 `_EN` 后缀，如 `README_EN.md` 和 `CHANGELOG_EN.md`。
+- `Docs/` 内的 Markdown 文件主名全大写，单词之间用下划线，英文版加 `_EN`，扩展名保留 `.md`，如 `USER_GUIDE_EN.md`。子目录与自制资源的主名用 PascalCase，如 `Docs/Images/EditorZh.jpg`。第三方资源保留原名。
 - 保留工具路径、清单、原生包结构、生成文件和缓存的原名，以及扩展名、测试标记、架构和随机后缀的拼写。路径大小写须精确匹配。
 
 ### 文档随行为更新
 
-- [中文 README](README.md) 与[英文 README](README_en.md)、[中文变更日志](CHANGELOG.md)与[英文变更日志](CHANGELOG_en.md)、[中文工程记录](development-log.md)与[英文工程记录](development-log_en.md)分别成对维护。每一对在同一提交中同步，页首可切换语言。变更日志和同语言的工程记录在页首互链。两版可独立使用，命令、路径、版本、限制、结果和待验范围一致。引用界面时保留实际标签，按需加译名。
-- 功能、启动、打包、导入限制、文件生命周期或导出步骤变化时，同步说明怎样操作、怎样判断成功。交互、布局和反馈写入 DESIGN.md。长期实验或测量单独成文，记录样本、环境、工具版本、命令和结果，区分实测与推断。从 README 或里程碑及对应 PR 链入。
-- 增删、移动、重命名文件或改变职责时，同步两棵 README 树。逐项覆盖 Git 跟踪的文件和父目录，用对应语言写用途，空格对齐所有 `#`，最长路径后仍留空隙。新增文件先加入索引，再运行 `npm run check:readme`。[CI](.github/workflows/readme-tree.yml) 检查路径、大小写、层级、非空说明和对齐，审阅时对照源码核实用途。
+- [中文 README](README.md) 与[英文 README](README_EN.md)、[中文变更日志](CHANGELOG.md)与[英文变更日志](CHANGELOG_EN.md)、[中文工程记录](Docs/DEVELOPMENT_LOG.md)与[英文工程记录](Docs/DEVELOPMENT_LOG_EN.md)分别成对维护。[文档索引](Docs/README.md)、[使用指南](Docs/USER_GUIDE.md)和[构建与验收](Docs/BUILDING.md)也按此规则维护。每一对在同一提交中同步，页首可切换语言。变更日志和同语言的工程记录在页首互链。两版可独立使用，命令、路径、版本、限制、结果和待验范围一致。引用界面时保留实际标签，按需加译名。
+- 功能、启动、打包、导入限制、文件生命周期或导出步骤变化时，同步说明怎样操作、怎样判断成功。交互、布局和反馈写入 [设计规范](Docs/DESIGN.md)。长期实验或测量单独成文，记录样本、环境、工具版本、命令和结果，区分实测与推断。从 README 或里程碑及对应 PR 链入。
+- 增删、移动、重命名文件或改变职责时，同步[中文文件树](Docs/README.md#仓库结构)和[英文文件树](Docs/README_EN.md#repository-structure)。逐项覆盖 Git 跟踪的文件和父目录，用对应语言写用途，空格对齐所有 `#`，最长路径后仍留空隙。新增文件先加入索引，再运行 `npm run check:readme`。[CI](.github/workflows/readme-tree.yml) 检查路径、大小写、层级、非空说明和对齐，审阅时对照源码核实用途。
+- 在仓库根目录运行 `npm run check:docs`，检查所有已跟踪 Markdown 中的本地链接、图片和章节锚点。检查按 Git 路径区分大小写，包括内嵌 HTML 中的 `href` 和 `src`。
 - GitHub About 先中文后英文，只描述已交付功能。修改后从 GitHub 读回核对。
 
 ### 本地 Git 提交
@@ -65,7 +67,7 @@
 参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。先在「未发布 / Unreleased」中写清操作、效果和必要限制。同一功能多次迭代，合并成用户最终看到的变化。「修复」只收录已发布版本中存在的问题。未发布区可暂时留空，不预填下一版本号或计划。
 
 - 二级标题依次为 `## [未发布](比较链接)` 和 `## [X.Y.Z](比较链接) - YYYY-MM-DD`。按版本号从新到旧，日期填首次发布日期。未发布区链接到 `compare/v最新版...main`，正式版链接到 `compare/v上一版...v本版`，首版链接到 `tree/v1.0.0`。使用本仓库的完整 GitHub 地址。
-- 每个正式版本标题下另起一段写构建号，依次链接该版本的 GitHub Release 和同语言的工程记录标题。参照 [1.0.6 中文版](CHANGELOG.md#106---2026-12-22)与[英文版](CHANGELOG_en.md#106---2026-12-22)。同版本重发时保留首发日期，更新构建号，在对应分类写明重发日期、原构建与新构建的提交链接、修复和升级方法。
+- 每个正式版本标题下另起一段写构建号，依次链接该版本的 GitHub Release 和同语言的工程记录标题。参照 [1.0.6 中文版](CHANGELOG.md#106---2026-12-22)与[英文版](CHANGELOG_EN.md#106---2026-12-22)。同版本重发时保留首发日期，更新构建号，在对应分类写明重发日期、原构建与新构建的提交链接、修复和升级方法。
 - 发布后若另有下载、升级或回退的验收记录，在「工程记录」后附上「发布后复核 / Post-release checks」链接。两种语言须指向同一项复核。复核只覆盖旧构建时，在链接文字中注明构建号。
 - 三级标题依次为「新增 / Added」「变更 / Changed」「弃用 / Deprecated」「移除 / Removed」「修复 / Fixed」「安全 / Security」「兼容与迁移 / Compatibility and migration」。省略空分类，每项变化用一个无序列表项。中英文版本、日期、构建号、工程记录、分类、条目数和顺序须对应。
 - 发布前将「未发布」中的交付内容移入新版本，保留未发布标题，更新比较链接。核对 [Info.plist](macos/Info.plist) 中的应用版本和构建号。项目格式单独说明，列出旧版能否打开及升级或回退步骤。
@@ -76,7 +78,7 @@
 
 二级标题写作 `## YYYY-MM-DD · 具体变化 · [短 ID](https://github.com/BlankC6874/icon-kiln/commit/完整SHA)`，仅给提交 ID 加链接。按以下顺序使用对应语言的三级标题。
 
-1. **工作内容 / Changes**。写明用户操作或开发流程的变化，用仓库相对链接指向实现、文档和新增的专题。
+1. **工作内容 / Changes**。写明用户操作或开发流程的变化，用相对于工程记录所在目录的链接指向实现、文档和新增的专题。
 2. **验证 / Verification**。记录环境、命令或操作、可判断成败的结果和本次待验项。历史证据附日期与出处。
 3. **兼容与迁移 / Compatibility and migration**。影响已有用户或部署时加入，说明项目包、API、配置默认值或导出格式的变化及所需操作。
 
@@ -94,7 +96,7 @@
 
 ### PR 合并验收
 
-1. 两种语言各写明目的、验收入口、预期与实测结果、待验项及其影响。逐条链接已含完整标题的工程记录提交或功能分支上的 `development-log.md#条目锚点` 和 `development-log_en.md#英文条目锚点`。变基改写实现提交后，同步更新两版标题和 PR 锚点。
+1. 两种语言各写明目的、验收入口、预期与实测结果、待验项及其影响。逐条链接已含完整标题的工程记录提交或功能分支上的 `Docs/DEVELOPMENT_LOG.md#条目锚点` 和 `Docs/DEVELOPMENT_LOG_EN.md#英文条目锚点`。变基改写实现提交后，同步更新两版标题和 PR 锚点。
 2. 对照最终差异和提交历史，核实覆盖场景、验收证据、双语 README、变更日志、工程记录、设计和迁移说明。修复缺陷时交代触发条件与修复结果。后续提交改变行为时复跑相关检查并更新记录。
 3. 适用的本地检查及已配置的 CI 全部通过、证据覆盖交付范围后合并。关键验收失败或待验时先修复复验，或缩小交付范围并同步实现与说明。填写双语合并标题和说明，核对 GitHub 最终提交消息。
 
@@ -137,7 +139,7 @@
 | M2 经典格式 | 打包应用完成模版、图层与撤销操作，独立核对 PNG、ICNS、iconset，重开项目保持构图。 |
 | M3 分层图标 | 导入多层素材，导出可编辑的 `AppIcon.icon` 和带顺序、参数的素材 ZIP，复验 M1 编辑与编译。 |
 | M4 批量与可访问性 | 验证重名、取消、部分失败重试、额度提示、键盘、VoiceOver、窄窗口和重启续作。 |
-| M5 正式分发 | 核实构建、安装、升级、回滚、README 样例、兼容矩阵和许可，发布安装包、源码及校验值。 |
+| M5 正式分发 | 核实构建、安装、升级、回滚、构建指南中的样例、兼容矩阵和许可，发布安装包、源码及校验值。 |
 
 ## 一手资料
 

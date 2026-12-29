@@ -1,0 +1,97 @@
+# 构建与验收
+
+简体中文 · [English](BUILDING_EN.md) · [项目首页](../README.md) · [文档目录](README.md) · [使用指南](USER_GUIDE.md)
+
+## 构建 Mac 应用
+
+1.0.6 正式版为**构建 11**。可在「设置…」→「更新」核对运行版本。
+
+在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](../macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
+
+```sh
+swift test
+bash Scripts/PackageMacOS.sh
+```
+
+运行 `open "dist/macos/Icon Kiln.app"` 可打开本地构建的应用。直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
+
+打包脚本在 `dist/macos/` 下生成 arm64 应用、ZIP 和校验文件。运行 `bash Scripts/CheckMacOSPackage.sh dist/macos`，可独立复核归档内的签名、架构、版本、图标和许可证。
+
+## 检查文档与日志
+
+在包含完整 Git 历史和标签的仓库中运行以下命令，安装依赖并检查测试样例、两份[文件树](README.md#仓库结构)和四份日志。
+
+```sh
+npm ci
+npm test
+npm run check:readme
+npm run check:docs
+node Scripts/CheckChangelog.mjs --local
+```
+
+`npm run check:docs` 会检查已跟踪 Markdown 中的本地链接、图片和章节锚点，包括 HTML 的 `href` 和 `src` 属性。路径大小写须与 Git 一致。外链需单独核对。
+
+**检查双语日志。** 影响使用或源码构建的重要变化，写入两份[变更日志](../CHANGELOG.md)的「未发布」区。每项实现及验收结果写入两份[工程记录](DEVELOPMENT_LOG.md)。文档整理和常规 CI 维护只写工程记录。
+
+**新建 PR。** 提交日志后，在描述中逐条链接新增的中英文工程记录，优先使用包含条目的提交完整 SHA。更新 `origin/main` 后，用 `node Scripts/CheckChangelog.mjs --draft pr.md` 检查候选描述。
+
+**更新已有 PR。** 登录 GitHub CLI。保留原有链接，补齐新增链接。运行 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`，通过后先更新 GitHub 上的描述。再运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。
+
+请替换 PR 编号和描述文件路径。详见[日志验收流程](../AGENTS.md#changelog-条目验收)。
+
+## 检查 Finder 项目图标
+
+在已登录的 Mac 上，先确认双击 `.iconkiln` 会打开 `dist/macos/Icon Kiln.app`。在系统默认彩色图标外观下运行以下命令，每次使用新的输出目录。
+
+```sh
+swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon)/frames"
+```
+
+[检查脚本](../Scripts/CheckProjectIcon.swift)用同一份[项目样本](../Tests/fixtures/alpha-bands-v1.iconkiln)检查 18 种点尺寸的 1× 和 2× 图像。它检查窑炉徽标的颜色，并在 16、32、128、256、512 点两种倍率下与 Quick Look 对照。中间尺寸可能选用不同构图。
+
+升级后首次读取可能仍是旧图，脚本最多重试 3 秒。可比较 `first-`、`workspace-` 和 `reference-` 开头的 PNG。脚本不改默认打开方式，也不清空系统缓存。
+
+## 复跑导出验收
+
+先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
+
+```sh
+run=$(node Scripts/NewTestRun.mjs classic)
+printf '%s\n' "$run"
+```
+
+每次将文件保存到命令输出的目录。可运行 `open "$run"` 在 Finder 中打开该目录。
+
+### 经典格式
+
+打开[满幅照片](../Experiments/AppleIcon/Samples/photo.png)，选「文档」→「样式」→「普通文档」，导出 256 px 的 `original.png`。切换到文件夹模版，添加文字，撤销、重做，导出 `edited.png`。保存项目、清除画布、重新打开项目，依次导出 `restored.png`、`edited.icns` 和 `edited.zip`（iconset ZIP）。三张 PNG 都选 256 px。
+
+运行以下命令核对编辑产生的变化、项目重开前后的逐像素一致性，以及两种多尺寸格式的十个成员。
+
+```sh
+node Scripts/CheckClassicExports.mjs "$run"
+```
+
+### 透明度与旧项目
+
+从打包应用打开[旧版透明色块项目](../Tests/fixtures/alpha-bands-v1.iconkiln)，以 128 px 导出为 `alpha-128.png`。运行 `node Scripts/CheckNativePNG.mjs "$run/alpha-128.png"`，应得到 128 × 128 和 Alpha 采样 0、0、128、255。
+
+### M1 分层图标实验
+
+依次导入[后景](../Experiments/AppleIcon/Samples/back.svg)与[前景](../Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。
+
+选中前景，勾选「为此图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。「背景」选「无色」时，两个分层 ZIP 均省略自定义底色。Apple 渲染仍可能在透明处显示系统底板，深色和单色外观由系统派生。
+
+解压第一份得到可在 Icon Composer 编辑的 `AppIcon.icon`。一组内按前到后排列图层。自动裁边后，清单 `layers.json` 中的 `trimmedBounds` 从左上角起算，PNG 使用方向校正后的原始像素，SVG 以长边 2048 px 测量。
+
+未变换的 1024 × 1024 SVG 保留为矢量。位移、缩放、裁切、透明度、文字及其他尺寸的素材分别绘入独立的 1024 像素透明 PNG。图层填色和背景保留为 Composer 参数。第二份 ZIP 含相同顺序的素材、原始输入及记录变换的 `layers.json`。
+
+应用图标验收前，在仓库根目录运行 `swift run --quiet CheckIconComposer`。它会用工作台的渲染代码检查 1024 px 样本，打印工具路径和版本。两份分层验收脚本会自动运行这项检查。
+
+若需对照特定版本，可为验收命令设置 `ICTOOL`，值为 Icon Composer 包中 `Contents/Executables/ictool` 的完整路径。指定的工具失败时验收会停止。应用本身不读取此变量。
+
+从仓库根目录运行 `bash Scripts/CheckLayeredExports.sh "$run"`，核对两份示例导出、六张渲染图和 Xcode 编译。在生成的示例工程中用 Icon Composer 打开图标，将前景填充从 Solid 切回 Automatic，保存、重开并按 [Apple 工具链实验](../Experiments/AppleIcon/README.md#原生编辑与编译)重新编译。26/27 渲染世代与真实系统的覆盖范围见[兼容矩阵](../Experiments/AppleIcon/README.md#观察矩阵)。
+
+### 复核部分失败和重试
+
+使用 256 px PNG、文件夹模版。把[透明色块](../Tests/fixtures/alpha-bands.png)另存为 `logo.png`，把[前景 SVG](../Experiments/AppleIcon/Samples/front.svg) 另存为 `logo.svg`，再创建内容为纯文本的 `repair.png`。三项一起处理，将成功项保存为 `partial.zip`。用透明色块替换损坏文件并重试，将结果保存为 `complete.zip`。运行 `node Scripts/CheckBatchExports.mjs "$run"` 验证重名处理、尺寸和重试前后的像素。
