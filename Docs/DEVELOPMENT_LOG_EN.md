@@ -23,6 +23,30 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Check documentation links and images in CI · [ede6ac5](https://github.com/BlankC6874/icon-kiln/commit/ede6ac5f4201fbf885eff1224178946255df9914)
+
+### Changes
+
+Run `npm run check:docs` to check local links, images and section anchors in tracked Markdown. The [checker](../Scripts/CheckDocs.mjs) matches Git paths case-sensitively and handles Chinese anchors, repeated headings and HTML `href` and `src` attributes. The [documentation workflow](../.github/workflows/readme-tree.yml) checks both file trees and document references on PRs and pushes to main. External URLs still require separate checks.
+
+### Verification
+
+All 32 tests passed with `npm test` on macOS 27.3.1 arm64 and Node.js 26.15.1. The [reference tests](../Scripts/CheckDocs.test.mjs) cover old paths, incorrect case, missing images, broken anchors and encoding errors. Before these log entries were added, `npm run check:docs` verified 1,047 local references in 16 documents and `npm run check:readme` confirmed both trees covered all 110 tracked files.
+
+## 2026-12-29 · Move guides to Docs and trim both READMEs · [322b960](https://github.com/BlankC6874/icon-kiln/commit/322b960fabeb3091185e1c40b38514ab0c5dc9b8)
+
+### Changes
+
+The [English](../README_en.md) and [Chinese](../README.md) home pages each went from 337 lines to 50. Both retain downloads, checksum and installation instructions, a folder icon example, build links and credits. The [documentation index](README_EN.md) links the [user guide](USER_GUIDE_EN.md), [build and verification guide](BUILDING_EN.md), [design guide](DESIGN.md), development log and full file tree. The [naming rules](../AGENTS.md#文件与目录命名) cover file names and language suffixes in `Docs/`.
+
+The [log checker](../Scripts/Changelog.mjs) compares historical entries after relocating relative links. The [PR link checker](../Scripts/CheckChangelog.mjs) still accepts permalinks to the original files in earlier commits.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Xcode 27.3, a clean archive of this commit passed all 121 tests with `swift test`. Both `bash Scripts/PackageMacOS.sh` and `bash Scripts/CheckMacOSPackage.sh dist/macos` passed. Checks on the extracted app covered icons, both localizations, signature, project association, license and notices. The GUI walkthrough was not repeated for this migration.
+
+Each development log had 159 entries before the move. A comparison confirmed the same titles, order and text apart from relative link destinations. Both screenshots were byte-identical to their originals. All five layer assets in the two Icon Composer manifests resolved. We checked the 248 original distinct external URLs against Git objects, the GitHub API and public pages, plus the new checksum download link. We did not download the release archive again.
+
 ## 2026-12-29 · Revise Simplified Chinese copy in the editor, Settings and Help · [20b211f](https://github.com/BlankC6874/icon-kiln/commit/20b211f733919e8b1c69dc42746377ca67fdd325)
 
 ### Changes

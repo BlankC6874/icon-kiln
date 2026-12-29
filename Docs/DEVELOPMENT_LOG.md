@@ -23,6 +23,30 @@
 
 </details>
 
+## 2026-12-29 · 在持续集成中检查文档链接与图片 · [ede6ac5](https://github.com/BlankC6874/icon-kiln/commit/ede6ac5f4201fbf885eff1224178946255df9914)
+
+### 工作内容
+
+运行 `npm run check:docs` 可检查所有已跟踪 Markdown 的本地链接、图片和章节锚点。[检查脚本](../Scripts/CheckDocs.mjs)按 Git 中的路径区分大小写，支持中文锚点、重复标题和 HTML 的 `href`、`src` 属性。[文档工作流](../.github/workflows/readme-tree.yml)在 PR 和主分支上同时检查两份文件树及文档引用。外链仍需单独核对。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `npm test`，32 项测试全部通过。[引用检查用例](../Scripts/CheckDocs.test.mjs)覆盖旧路径、大小写错误、缺图、错误锚点和编码错误。追加本次工程记录前，`npm run check:docs` 核对了 16 份文档中的 1,047 处本地引用，`npm run check:readme` 确认两份文件树均覆盖 110 个跟踪文件。
+
+## 2026-12-29 · 将文档迁入 Docs 并精简双语首页 · [322b960](https://github.com/BlankC6874/icon-kiln/commit/322b960fabeb3091185e1c40b38514ab0c5dc9b8)
+
+### 工作内容
+
+[项目首页](../README.md)和[英文首页](../README_en.md)都从 337 行精简到 50 行。首页保留下载、校验、安装、文件夹图标示例、构建入口和特别鸣谢。[文档索引](README.md)汇集[使用指南](USER_GUIDE.md)、[构建与验收](BUILDING.md)、[设计规范](DESIGN.md)、工程记录和完整文件树。[命名约定](../AGENTS.md#文件与目录命名)说明 `Docs/` 内的文件名和中英文后缀。
+
+[日志检查](../Scripts/Changelog.mjs)按迁移后的相对路径比对历史正文。[PR 链接检查](../Scripts/CheckChangelog.mjs)仍能识别指向旧提交中原文件的永久链接。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Xcode 27.3 上，从该提交的干净归档运行 `swift test`、`bash Scripts/PackageMacOS.sh` 和 `bash Scripts/CheckMacOSPackage.sh dist/macos`。121 项测试通过，解压后核对了图标、双语资源、签名、项目关联、许可证和第三方声明。本次未重新走查图形界面。
+
+迁移前两份工程记录各有 159 条。逐条对比确认，除了相对链接的目标，标题、顺序和正文均保留。两张截图与原文件逐字节一致，两份 Icon Composer 清单中的五个图层资源都能找到。按 Git 对象、GitHub API 和公开页面核对了原有的 248 个不同外链，另核对了首页新增的校验文件下载地址。未重新下载正式包。
+
 ## 2026-12-29 · 修订简体中文工作台、设置与帮助文案 · [20b211f](https://github.com/BlankC6874/icon-kiln/commit/20b211f733919e8b1c69dc42746377ca67fdd325)
 
 ### 工作内容
