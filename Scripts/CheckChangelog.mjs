@@ -60,6 +60,9 @@ function releaseBuilds(head) {
 // Only a PR update may read an older layout for the remote head. Check the Git
 // spelling explicitly even on a case-insensitive working volume.
 export function logLayout(files, previousHead = false) {
+  if (!files.has('README_EN.md') && !(previousHead && files.has('README_en.md'))) {
+    throw new Error('Git 中缺少英文首页或文件名大小写不符：README_EN.md')
+  }
   const atRoot = previousHead && editions.every(e => !files.has(e.development) && files.has(e.legacy))
   return editions.map(edition => {
     const development = atRoot ? edition.legacy : edition.development

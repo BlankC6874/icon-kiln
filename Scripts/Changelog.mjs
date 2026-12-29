@@ -92,10 +92,11 @@ function checkPaths(section, file, files, report) {
 
 // Only the root-to-Docs transition changes historical lines. Derive the exact
 // expected text from the merge base, preserving labels, anchors and examples.
-function relocateHistory(text, layout) {
+function relocateHistory(text, { layout, files }) {
   const moved = new Map(editions.map(({ legacy, development }) => [legacy, posix.basename(development)]))
   moved.set('DESIGN.md', 'DESIGN.md')
-  // The PR's previous head can already use Docs but still have the old changelog name.
+  // The PR's previous head can already use Docs but still have older root filenames.
+  if (files.has('README_EN.md')) moved.set('README_en.md', '../README_EN.md')
   for (const { releases, legacyReleases } of layout) {
     if (legacyReleases) moved.set(legacyReleases, '../' + releases)
   }
@@ -131,7 +132,7 @@ function checkDevelopment(log, edition, options, report) {
   let added = 0
   if (base) {
     const migrating = base[file] === undefined && base[legacy] !== undefined
-    const previous = migrating ? relocateHistory(base[legacy], options.layout) : base[file] ?? base[releases]
+    const previous = migrating ? relocateHistory(base[legacy], options) : base[file] ?? base[releases]
     const { entries: old, header } = parseLog(previous)
     if (base[file] || migrating) {
       const retained = new Set(links(log.header))

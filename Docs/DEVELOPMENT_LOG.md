@@ -37,7 +37,7 @@
 
 ### 工作内容
 
-[中文首页](../README.md)和[英文首页](../README_en.md)删除了简介与工作台截图之间的版本下载和发布说明链接。安装步骤保留了校验文件链接和验证命令。
+[中文首页](../README.md)和[英文首页](../README_EN.md)删除了简介与工作台截图之间的版本下载和发布说明链接。安装步骤保留了校验文件链接和验证命令。
 
 ### 验证
 
@@ -57,7 +57,7 @@
 
 ### 工作内容
 
-[项目首页](../README.md)和[英文首页](../README_en.md)都从 337 行精简到 50 行。首页保留下载、校验、安装、文件夹图标示例、构建入口和特别鸣谢。[文档索引](README.md)汇集[使用指南](USER_GUIDE.md)、[构建与验收](BUILDING.md)、[设计规范](DESIGN.md)、工程记录和完整文件树。[命名约定](../AGENTS.md#文件与目录命名)说明 `Docs/` 内的文件名和中英文后缀。
+[项目首页](../README.md)和[英文首页](../README_EN.md)都从 337 行精简到 50 行。首页保留下载、校验、安装、文件夹图标示例、构建入口和特别鸣谢。[文档索引](README.md)汇集[使用指南](USER_GUIDE.md)、[构建与验收](BUILDING.md)、[设计规范](DESIGN.md)、工程记录和完整文件树。[命名约定](../AGENTS.md#文件与目录命名)说明 `Docs/` 内的文件名和中英文后缀。
 
 [日志检查](../Scripts/Changelog.mjs)按迁移后的相对路径比对历史正文。[PR 链接检查](../Scripts/CheckChangelog.mjs)仍能识别指向旧提交中原文件的永久链接。
 
@@ -83,7 +83,7 @@
 
 ### 工作内容
 
-[特别鸣谢](../README.md#特别鸣谢)和 [Credits](../README_en.md#credits) 链接到 chinese-skill 仓库与 Keep a Changelog 官网，说明两者分别如何帮助审校简体中文界面和按版本整理[变更日志](../CHANGELOG.md)。两份 README 均将离线帮助主题数更正为 8 个。
+[特别鸣谢](../README.md#特别鸣谢)和 [Credits](../README_EN.md#credits) 链接到 chinese-skill 仓库与 Keep a Changelog 官网，说明两者分别如何帮助审校简体中文界面和按版本整理[变更日志](../CHANGELOG.md)。两份 README 均将离线帮助主题数更正为 8 个。
 
 ### 验证
 
@@ -153,7 +153,7 @@
 
 ### 工作内容
 
-[验收脚本](../Scripts/NewTestRun.mjs)将新结果写入 `test-results/test-results-1.0.7/`。[中文](../README.md#从源码构建和检查)和[英文](../README_en.md#build-from-source)示例已同步。历史目录保留原名，应用仍为 1.0.6（构建 11）。
+[验收脚本](../Scripts/NewTestRun.mjs)将新结果写入 `test-results/test-results-1.0.7/`。[中文](../README.md#从源码构建和检查)和[英文](../README_EN.md#build-from-source)示例已同步。历史目录保留原名，应用仍为 1.0.6（构建 11）。
 
 ### 验证
 
@@ -182,7 +182,7 @@
 
 ### 工作内容
 
-[安装说明](../README.md#安装更新与回退)指向 1.0.6 构建 11，列出项目升级、回退和同构建测试包的替换方法。同步[英文说明](../README_en.md#install-update-and-roll-back)和自适应文档的使用入口。
+[安装说明](../README.md#安装更新与回退)指向 1.0.6 构建 11，列出项目升级、回退和同构建测试包的替换方法。同步[英文说明](../README_EN.md#install-update-and-roll-back)和自适应文档的使用入口。
 
 ### 验证
 
@@ -352,7 +352,7 @@ Finder 显示窑炉图标，但本机缓存沿用了首轮测试图稿。最终 
 
 ### 工作内容
 
-[中文说明](../README.md#安装更新与回退)和[英文说明](../README_en.md#install-update-and-roll-back)指向 1.0.5（构建 8）的应用 ZIP、校验值与源码。说明如何从 1.0.4 检查更新，以及如何替换同构建号的测试版。
+[中文说明](../README.md#安装更新与回退)和[英文说明](../README_EN.md#install-update-and-roll-back)指向 1.0.5（构建 8）的应用 ZIP、校验值与源码。说明如何从 1.0.4 检查更新，以及如何替换同构建号的测试版。
 
 ### 验证
 
@@ -468,7 +468,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 ### 工作内容
 
-[候选元数据](../macos/Info.plist)使用 1.0.5 构建 8。[中文说明](../README.md)和[英文说明](../README_en.md)保留正式版 1.0.4 构建 7 下载入口。
+[候选元数据](../macos/Info.plist)使用 1.0.5 构建 8。[中文说明](../README.md)和[英文说明](../README_EN.md)保留正式版 1.0.4 构建 7 下载入口。
 
 ### 验证
 
@@ -534,7 +534,7 @@ macOS 27.3 上通过 `swift test --filter AppSettingsTests`。中英文窗口检
 
 ### 工作内容
 
-[中文 README](../README.md) 和[英文 README](../README_en.md) 中的 Icon Kiln 标题、语言和变更日志导航与上方图标居中对齐。
+[中文 README](../README.md) 和[英文 README](../README_EN.md) 中的 Icon Kiln 标题、语言和变更日志导航与上方图标居中对齐。
 
 ### 验证
 
@@ -1060,7 +1060,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 工作内容
 
-[中文 README](../README.md) 和[英文 README](../README_en.md) 的工作台截图现在用系统盘展示存储介质的默认样式。
+[中文 README](../README.md) 和[英文 README](../README_EN.md) 的工作台截图现在用系统盘展示存储介质的默认样式。
 
 ### 验证
 
@@ -1256,7 +1256,7 @@ Icon Composer 改色后保存重开，三层原始素材及无色背景保留，
 
 ### 工作内容
 
-[中文首页](../README.md)和[英文首页](../README_en.md)提供 Apple Silicon 包与源码入口，以陶碗照片做文件夹封面的真实工作台截图说明三种构图，列出成品与项目的保存方式。安装、首次打开、更新与回退说明集中在下载入口下方，开发者可展开完整验收步骤与文件树。更新[贡献约定](../AGENTS.md)和[设计说明](DESIGN.md)，将正式应用标为 1.0.1（构建 3）。
+[中文首页](../README.md)和[英文首页](../README_EN.md)提供 Apple Silicon 包与源码入口，以陶碗照片做文件夹封面的真实工作台截图说明三种构图，列出成品与项目的保存方式。安装、首次打开、更新与回退说明集中在下载入口下方，开发者可展开完整验收步骤与文件树。更新[贡献约定](../AGENTS.md)和[设计说明](DESIGN.md)，将正式应用标为 1.0.1（构建 3）。
 
 ### 验证
 
@@ -1836,7 +1836,7 @@ Apple Silicon、macOS 27.2.1、Xcode 27.2。从解压应用导入两张 SVG、�
 
 ### 工作内容
 
-- 增加[英文使用说明](../README_en.md)和[英文变更日志](../CHANGELOG_EN.md)，补齐已有八条历史记录，并在仓库 About 的中文简介后追加英文。[贡献规范](../AGENTS.md#文档随行为更新)要求同步维护两种文档，提交、PR 和合并消息均使用中英双语。
+- 增加[英文使用说明](../README_EN.md)和[英文变更日志](../CHANGELOG_EN.md)，补齐已有八条历史记录，并在仓库 About 的中文简介后追加英文。[贡献规范](../AGENTS.md#文档随行为更新)要求同步维护两种文档，提交、PR 和合并消息均使用中英双语。
 
 ### 验证
 

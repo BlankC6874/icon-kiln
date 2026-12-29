@@ -37,7 +37,7 @@ On macOS 27.3.1 arm64 with Node.js 26.15.1, `npm test` passed all 33 tests, incl
 
 ### Changes
 
-The [English](../README_en.md) and [Chinese](../README.md) home pages no longer show the version download and release notes row between the introduction and editor screenshot. The installation steps retain the checksum link and verification command.
+The [English](../README_EN.md) and [Chinese](../README.md) home pages no longer show the version download and release notes row between the introduction and editor screenshot. The installation steps retain the checksum link and verification command.
 
 ### Verification
 
@@ -57,7 +57,7 @@ All 32 tests passed with `npm test` on macOS 27.3.1 arm64 and Node.js 26.15.1. T
 
 ### Changes
 
-The [English](../README_en.md) and [Chinese](../README.md) home pages each went from 337 lines to 50. Both retain downloads, checksum and installation instructions, a folder icon example, build links and credits. The [documentation index](README_EN.md) links the [user guide](USER_GUIDE_EN.md), [build and verification guide](BUILDING_EN.md), [design guide](DESIGN.md), development log and full file tree. The [naming rules](../AGENTS.md#文件与目录命名) cover file names and language suffixes in `Docs/`.
+The [English](../README_EN.md) and [Chinese](../README.md) home pages each went from 337 lines to 50. Both retain downloads, checksum and installation instructions, a folder icon example, build links and credits. The [documentation index](README_EN.md) links the [user guide](USER_GUIDE_EN.md), [build and verification guide](BUILDING_EN.md), [design guide](DESIGN.md), development log and full file tree. The [naming rules](../AGENTS.md#文件与目录命名) cover file names and language suffixes in `Docs/`.
 
 The [log checker](../Scripts/Changelog.mjs) compares historical entries after relocating relative links. The [PR link checker](../Scripts/CheckChangelog.mjs) still accepts permalinks to the original files in earlier commits.
 
@@ -83,7 +83,7 @@ We launched the unzipped app in Simplified Chinese and English and checked the 6
 
 ### Changes
 
-[Special thanks in Chinese](../README.md#特别鸣谢) and [Credits in English](../README_en.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](../CHANGELOG_EN.md) by release. Both READMEs now list the correct total of eight offline topics.
+[Special thanks in Chinese](../README.md#特别鸣谢) and [Credits in English](../README_EN.md#credits) link to the chinese-skill repository and the Keep a Changelog website. They explain how these resources helped us review Simplified Chinese copy and organize the [changelog](../CHANGELOG_EN.md) by release. Both READMEs now list the correct total of eight offline topics.
 
 ### Verification
 
@@ -113,7 +113,7 @@ On macOS 27.3.1 arm64 with Node.js 26.15.1, `node Scripts/CheckChangelog.mjs --l
 
 ### Changes
 
-The [log rules](../Scripts/Changelog.mjs) check release notes and development entries separately. The [command-line check](../Scripts/CheckChangelog.mjs) reads builds from Git tags and verifies development entries and PR links in both languages. Use `--draft` to check a description before opening a PR. The [workflow](../.github/workflows/changelog.yml) also checks all four files after a merge to main. See the [contribution rules](../AGENTS.md#changelog-条目验收) and [local checks](../README_en.md#build-from-source).
+The [log rules](../Scripts/Changelog.mjs) check release notes and development entries separately. The [command-line check](../Scripts/CheckChangelog.mjs) reads builds from Git tags and verifies development entries and PR links in both languages. Use `--draft` to check a description before opening a PR. The [workflow](../.github/workflows/changelog.yml) also checks all four files after a merge to main. See the [contribution rules](../AGENTS.md#changelog-条目验收) and [local checks](../README_EN.md#build-from-source).
 
 ### Verification
 
@@ -129,7 +129,7 @@ New PRs link to both development entries for every implementation. Maintenance a
 
 ### Changes
 
-The [changelog](../CHANGELOG_EN.md#106---2026-12-22) and [installation guide](../README_en.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](../AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
+The [changelog](../CHANGELOG_EN.md#106---2026-12-22) and [installation guide](../README_EN.md#install-update-and-roll-back) give separate instructions for saving v5 and v6 projects for 1.0.5. The [file lifecycle](../AGENTS.md#文件生命周期) covers the effect of retained extension labels. The notes also explain when restoring an imported icon requires a matching backup and how to install 1.0.4 build 7 over build 6.
 
 ### Verification
 
@@ -153,7 +153,7 @@ Of 308 changelog links in 51 historical PR descriptions, all 305 pinned links ma
 
 ### Changes
 
-The [test script](../Scripts/NewTestRun.mjs) now saves new runs under `test-results/test-results-1.0.7/`. The [English](../README_en.md#build-from-source) and [Chinese](../README.md#从源码构建和检查) examples use the same path. Existing directories keep their names. The app remains at 1.0.6 build 11.
+The [test script](../Scripts/NewTestRun.mjs) now saves new runs under `test-results/test-results-1.0.7/`. The [English](../README_EN.md#build-from-source) and [Chinese](../README.md#从源码构建和检查) examples use the same path. Existing directories keep their names. The app remains at 1.0.6 build 11.
 
 ### Verification
 
@@ -182,7 +182,7 @@ On macOS 27.3 with Node.js 26.15.0, all 15 tests passed with `npm test`. All 150
 
 ### Changes
 
-The [installation guide](../README_en.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](../README.md#安装更新与回退) and both Adaptive Document links are up to date.
+The [installation guide](../README_EN.md#install-update-and-roll-back) links to 1.0.6 build 11 and covers project compatibility, rollback and same-build replacement. The [Chinese guide](../README.md#安装更新与回退) and both Adaptive Document links are up to date.
 
 ### Verification
 
@@ -210,7 +210,7 @@ Adaptive Document and any retained extension label require v6. To open a copy in
 
 ### Changes
 
-The new [project icon check](../Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](../README_en.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
+The new [project icon check](../Scripts/CheckProjectIcon.swift) verifies the default editor, captures the first draw and retries missing badges or stale standard sizes for a limited time. Follow the [local instructions](../README_EN.md#build-from-source) to compare the first and final images with Quick Look. The app’s opening behavior and icon declarations are unchanged.
 
 ### Verification
 
@@ -244,7 +244,7 @@ All seven tests passed with `swift test --filter CompositionPresetsTests` on mac
 
 ### Changes
 
-The [app bundle](../macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](../README_en.md#build-from-source) to test it. The release download still offers 1.0.5.
+The [app bundle](../macos/Info.plist) identifies itself as 1.0.6 build 9. Follow the [source build instructions](../README_EN.md#build-from-source) to test it. The release download still offers 1.0.5.
 
 ### Verification
 
@@ -352,7 +352,7 @@ The project format is unchanged. Existing files need no conversion. Use an app b
 
 ### Changes
 
-The [English](../README_en.md#install-update-and-roll-back) and [Chinese](../README.md#安装更新与回退) guides link to the 1.0.5 (build 8) app ZIP, checksums and source. They explain how to check for updates from 1.0.4 and replace test copies with the same build number.
+The [English](../README_EN.md#install-update-and-roll-back) and [Chinese](../README.md#安装更新与回退) guides link to the 1.0.5 (build 8) app ZIP, checksums and source. They explain how to check for updates from 1.0.4 and replace test copies with the same build number.
 
 ### Verification
 
@@ -468,7 +468,7 @@ The default is native with System Default. Preferences stay out of projects and 
 
 ### Changes
 
-[Candidate metadata](../macos/Info.plist) specifies 1.0.5 build 8. The [English](../README_en.md) and [Chinese instructions](../README.md) retain the public 1.0.4 build 7 download.
+[Candidate metadata](../macos/Info.plist) specifies 1.0.5 build 8. The [English](../README_EN.md) and [Chinese instructions](../README.md) retain the public 1.0.4 build 7 download.
 
 ### Verification
 
@@ -498,7 +498,7 @@ Published 1.0.4 builds 6 and 7 still compare version numbers only. Install a ver
 
 ### Changes
 
-Incremented the [app build number](../macos/Info.plist) from 6 to 7 while keeping version 1.0.4. Build 7 includes the [VoiceOver percentage and preview fixes](https://github.com/BlankC6874/icon-kiln/pull/45). The [installation guide](../README_en.md#install-update-and-roll-back) explains how to update manually and confirm the running build.
+Incremented the [app build number](../macos/Info.plist) from 6 to 7 while keeping version 1.0.4. Build 7 includes the [VoiceOver percentage and preview fixes](https://github.com/BlankC6874/icon-kiln/pull/45). The [installation guide](../README_EN.md#install-update-and-roll-back) explains how to update manually and confirm the running build.
 
 ### Verification
 
@@ -534,7 +534,7 @@ With VoiceOver enabled on macOS 27.3, `swift test` crashed in the [hostless batc
 
 ### Changes
 
-The Icon Kiln title and the language and changelog navigation now align with the centered icon in the [Chinese README](../README.md) and [English README](../README_en.md).
+The Icon Kiln title and the language and changelog navigation now align with the centered icon in the [Chinese README](../README.md) and [English README](../README_EN.md).
 
 ### Verification
 
@@ -564,7 +564,7 @@ On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed all 80 tests and `bash 
 
 ### Changes
 
-The [installation and rollback guide](../README_en.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](USER_GUIDE_EN.md#layered-app-icons) covers Icon Composer bundled with Xcode.
+The [installation and rollback guide](../README_EN.md#install-update-and-roll-back) points to the 1.0.4 Apple silicon package and explains how to verify build 6 and keep older projects for rollback. The [layered icon guide](USER_GUIDE_EN.md#layered-app-icons) covers Icon Composer bundled with Xcode.
 
 ### Verification
 
@@ -630,7 +630,7 @@ On arm64 macOS 27.3 with Xcode 27.3, `swift test` passed 66 tests, `npm test` pa
 
 ### Changes
 
-Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](../AGENTS.md#changelog-条目验收) and [instructions](../README_en.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](../Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
+Pushing new entries before editing an open PR caused CI to read a description that lacked their links. The [contributor guide](../AGENTS.md#changelog-条目验收) and [instructions](../README_EN.md#build-from-source) now call for retaining existing links and adding new ones before pushing. The [changelog script](../Scripts/CheckChangelog.mjs) checks the proposed description against the current remote head and local HEAD, then reads back the published description for a second check. This local check covers both languages. CI still checks the triggering event.
 
 ### Verification
 
@@ -660,7 +660,7 @@ On arm64 macOS 27.3 with Xcode 27.3, all 55 tests passed under `swift test` and 
 
 ### Changes
 
-[Canvas](../Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](../README_en.md) and the [design notes](DESIGN.md#预览和验收).
+[Canvas](../Sources/IconKiln/IconKilnApp.swift) now uses **Style** for App Icon, Folder, Document and Storage Media. The choices, segmented controls and menus are unchanged. Updated [Help](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings), the [user guide](../README_EN.md) and the [design notes](DESIGN.md#预览和验收).
 
 ### Verification
 
@@ -712,7 +712,7 @@ The [archived 1.0.3 changelog](https://github.com/BlankC6874/icon-kiln/blob/v1.0
 
 ### Changes
 
-Set the [app version](../macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](../README_en.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
+Set the [app version](../macos/Info.plist) to 1.0.3 (build 5) and updated the [download and installation instructions](../README_EN.md). Earlier test builds still reported 1.0.2. Replacing the app on disk leaves existing windows running the previous binary. Settings → Updates now shows the running version.
 
 ### Verification
 
@@ -830,7 +830,7 @@ On Apple silicon with macOS 27.2.1, `swift test` used a private pasteboard to ch
 
 ### Changes
 
-The [macOS workflow](../.github/workflows/macos.yml) verifies arm64 on macOS 15 and 26, runs the complete Swift test suite and checks the app archive on both runners. The [installation guide](../README_en.md) and [contributor guide](../AGENTS.md) describe the same support policy. The original 1.0.2 build and troubleshooting records remain in the release archive.
+The [macOS workflow](../.github/workflows/macos.yml) verifies arm64 on macOS 15 and 26, runs the complete Swift test suite and checks the app archive on both runners. The [installation guide](../README_EN.md) and [contributor guide](../AGENTS.md) describe the same support policy. The original 1.0.2 build and troubleshooting records remain in the release archive.
 
 ### Verification
 
@@ -856,7 +856,7 @@ The [1.0.2 archive](https://github.com/BlankC6874/icon-kiln/blob/v1.0.2/CHANGELO
 
 ### Changes
 
-Set the [app version](../macos/Info.plist) to 1.0.2 (build 4). Update the [install and rollback guide](../README_en.md), [project format rules](../AGENTS.md) and [editor feedback](DESIGN.md). The [Apple icon experiment](../Experiments/AppleIcon/README.md) covers no-fill designs, Mono contrast and an Icon Composer round trip.
+Set the [app version](../macos/Info.plist) to 1.0.2 (build 4). Update the [install and rollback guide](../README_EN.md), [project format rules](../AGENTS.md) and [editor feedback](DESIGN.md). The [Apple icon experiment](../Experiments/AppleIcon/README.md) covers no-fill designs, Mono contrast and an Icon Composer round trip.
 
 ### Verification
 
@@ -1060,7 +1060,7 @@ Opened the unpacked app in English and Simplified Chinese on Apple Silicon runni
 
 ### Changes
 
-The editor screenshots in the [English README](../README_en.md) and [Chinese README](../README.md) now show System Drive as the default Storage Media artwork.
+The editor screenshots in the [English README](../README_EN.md) and [Chinese README](../README.md) now show System Drive as the default Storage Media artwork.
 
 ### Verification
 
@@ -1108,7 +1108,7 @@ Existing DMG projects reopen with DMG Installer selected under Document. A proje
 
 ### Changes
 
-The [template row](../Sources/IconKiln/TemplateBrowser.swift) keeps all four cards on a single line. In a narrow inspector, scroll horizontally with a trackpad or drag the native scrollbar. When opening a project or using Undo changes the selected category, its card scrolls into view. The [README](../README_en.md#edit-and-save) shows the updated editor.
+The [template row](../Sources/IconKiln/TemplateBrowser.swift) keeps all four cards on a single line. In a narrow inspector, scroll horizontally with a trackpad or drag the native scrollbar. When opening a project or using Undo changes the selected category, its card scrolls into view. The [README](../README_EN.md#edit-and-save) shows the updated editor.
 
 ### Verification
 
@@ -1118,7 +1118,7 @@ In the unpacked app on Apple Silicon running macOS 27.2.1, narrowed the window t
 
 ### Changes
 
-Select Storage Media, then choose a [Media Style under Canvas](../Sources/IconKiln/IconKilnApp.swift). The card starts with the [standard Finder icon for a .dmg file](../Sources/IconKilnCore/SystemIcon.swift). System Drive and Removable Media use their original drive faces. The chosen style is reflected in the card, preview and static exports. The editor remembers it when switching categories on the same canvas. The batch panel names the style it will apply. [Editing guide](../README_en.md#edit-and-save)
+Select Storage Media, then choose a [Media Style under Canvas](../Sources/IconKiln/IconKilnApp.swift). The card starts with the [standard Finder icon for a .dmg file](../Sources/IconKilnCore/SystemIcon.swift). System Drive and Removable Media use their original drive faces. The chosen style is reflected in the card, preview and static exports. The editor remembers it when switching categories on the same canvas. The batch panel names the style it will apply. [Editing guide](../README_EN.md#edit-and-save)
 
 ### Verification
 
@@ -1256,7 +1256,7 @@ Opened and saved the project in Icon Composer 27.0 (129) on macOS 27.2.1 arm64 w
 
 ### Changes
 
-The [English](../README_en.md) and [Chinese](../README.md) release overviews link the Apple Silicon package and source. Actual editor screenshots show a ceramic bowl photograph on a folder cover. The guides explain the three layouts, exporting icons, saving editable projects, first launch, upgrades and rollback. Developer verification steps and the complete file tree are expandable. Updated the [contributor guide](../AGENTS.md), [design conventions](DESIGN.md), and app version to 1.0.1 (build 3).
+The [English](../README_EN.md) and [Chinese](../README.md) release overviews link the Apple Silicon package and source. Actual editor screenshots show a ceramic bowl photograph on a folder cover. The guides explain the three layouts, exporting icons, saving editable projects, first launch, upgrades and rollback. Developer verification steps and the complete file tree are expandable. Updated the [contributor guide](../AGENTS.md), [design conventions](DESIGN.md), and app version to 1.0.1 (build 3).
 
 ### Verification
 
@@ -1712,7 +1712,7 @@ Update the `experiments/apple-icon/` prefix in local commands and bookmarks to `
 
 ### Changes
 
-The [Scripts directory](../Scripts/) and its file stems now use PascalCase. Extensions and the `.test.mjs` suffix follow the existing [naming convention](../AGENTS.md#文件与目录命名). npm, GitHub Actions, the Apple icon experiment and the [build instructions](../README_en.md#build-from-source) use the new paths.
+The [Scripts directory](../Scripts/) and its file stems now use PascalCase. Extensions and the `.test.mjs` suffix follow the existing [naming convention](../AGENTS.md#文件与目录命名). npm, GitHub Actions, the Apple icon experiment and the [build instructions](../README_EN.md#build-from-source) use the new paths.
 
 ### Verification
 
@@ -1750,7 +1750,7 @@ Historical runs can be found by appending their original directory names to `tes
 
 ### Changes
 
-The [packaging script](../Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](../LICENSE) and [asset credits](../NOTICE.md). The [installation guide](../README_en.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
+The [packaging script](../Scripts/PackageMacOS.sh) produces the 1.0.0 arm64 ZIP and SHA-256 file. The app includes [GPL-3.0-only](../LICENSE) and [asset credits](../NOTICE.md). The [installation guide](../README_EN.md#install-update-and-roll-back) covers origin checks, notarization status, upgrades and rollback.
 
 ### Verification
 
@@ -1795,7 +1795,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 ### Changes
 
 - The [M2 editor](../Sources/IconKiln/IconKilnApp.swift) imports PNG, JPEG, and static SVG. Compose image and text layers using original, tile, folder, or document templates and undo or redo edits. The [portable project format](../Sources/IconKilnCore/IconProject.swift) embeds original artwork and editing parameters in one versioned file.
-- [Classic export](../Sources/IconKilnCore/ClassicExport.swift) renders the same composition to PNG, ten standard iconset members, and ICNS. Dedicated alpha masks preserve translucent edges in the 16 px and 32 px standard-resolution ICNS slots. The [user guide](../README_en.md) covers input limits, manual Finder use, and verification steps.
+- [Classic export](../Sources/IconKilnCore/ClassicExport.swift) renders the same composition to PNG, ten standard iconset members, and ICNS. Dedicated alpha masks preserve translucent edges in the 16 px and 32 px standard-resolution ICNS slots. The [user guide](../README_EN.md) covers input limits, manual Finder use, and verification steps.
 
 ### Verification
 
@@ -1836,7 +1836,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Added an [English README](../README_en.md) and an English changelog covering all eight previous entries. Appended an English translation to the Chinese GitHub About description. The [contributor guidelines](../AGENTS.md#文档随行为更新) now require contributors to keep both editions in sync and write commits, pull requests, and merge messages in Chinese and English.
+- Added an [English README](../README_EN.md) and an English changelog covering all eight previous entries. Appended an English translation to the Chinese GitHub About description. The [contributor guidelines](../AGENTS.md#文档随行为更新) now require contributors to keep both editions in sync and write commits, pull requests, and merge messages in Chinese and English.
 
 ### Verification
 
@@ -1846,7 +1846,7 @@ An M2 v1 project opened in the app and exported a byte-identical PNG. The 128 px
 
 ### Changes
 
-- Updated GitHub About to match the [README](../README_en.md) and describe offline PNG processing in the SwiftUI app. Removed the old web build, browser test artifacts, and the [ignore rule for Playwright reports](../.gitignore). Reinstalled development dependencies from the [current lockfile](../package-lock.json).
+- Updated GitHub About to match the [README](../README_EN.md) and describe offline PNG processing in the SwiftUI app. Removed the old web build, browser test artifacts, and the [ignore rule for Playwright reports](../.gitignore). Reinstalled development dependencies from the [current lockfile](../package-lock.json).
 
 ### Verification
 

@@ -1,6 +1,6 @@
 # Icon Kiln User Guide
 
-[简体中文](USER_GUIDE.md) · [Project home](../README_en.md) · [Documentation](README_EN.md) · [Install, update and roll back](../README_en.md#install-update-and-roll-back) · [Build from source](BUILDING_EN.md)
+[简体中文](USER_GUIDE.md) · [Project home](../README_EN.md) · [Documentation](README_EN.md) · [Install, update and roll back](../README_EN.md#install-update-and-roll-back) · [Build from source](BUILDING_EN.md)
 
 **⌘S exports an icon. ⇧⌘S saves an editable project.** Save your project separately if you want to keep changes after an export.
 
@@ -268,7 +268,7 @@ Open **Help → Choose Artwork to Import** to compare the effect of a white back
 
 ## Project compatibility and rollback
 
-Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_en.md#install-update-and-roll-back) and open a pre-upgrade copy.
+Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_EN.md#install-update-and-roll-back) and open a pre-upgrade copy.
 
 ### Share a project with a 1.0.5 user
 

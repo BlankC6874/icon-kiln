@@ -1,6 +1,6 @@
 # Build and verification
 
-[简体中文](BUILDING.md) · English · [Project home](../README_en.md) · [Documentation](README_EN.md) · [User guide](USER_GUIDE_EN.md)
+[简体中文](BUILDING.md) · English · [Project home](../README_EN.md) · [Documentation](README_EN.md) · [User guide](USER_GUIDE_EN.md)
 
 ## Build the Mac app
 

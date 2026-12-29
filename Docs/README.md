@@ -152,7 +152,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 ├── package.json                            # 声明 Node 工具依赖、版本要求和 npm 测试入口
 ├── Package.swift                           # SwiftPM 模块、可执行产品、测试与部署目标
 ├── README.md                               # 中文下载、安装和快速上手说明
-└── README_en.md                            # 英文下载、安装和快速上手说明
+└── README_EN.md                            # 英文下载、安装和快速上手说明
 ```
 
 </details>

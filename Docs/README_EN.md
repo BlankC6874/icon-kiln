@@ -1,6 +1,6 @@
 # Icon Kiln documentation
 
-[简体中文](README.md) · English · [Project home](../README_en.md)
+[简体中文](README.md) · English · [Project home](../README_EN.md)
 
 - The [user guide](USER_GUIDE_EN.md) covers layer editing, exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
 - The [changelog](../CHANGELOG_EN.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
@@ -152,7 +152,7 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── package.json                            # Declares Node tool dependencies, the runtime requirement and npm test command
 ├── Package.swift                           # SwiftPM modules, executables, tests and deployment target
 ├── README.md                               # Downloads, installation and first steps in Chinese
-└── README_en.md                            # Downloads, installation and first steps in English
+└── README_EN.md                            # Downloads, installation and first steps in English
 ```
 
 </details>

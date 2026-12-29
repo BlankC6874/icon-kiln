@@ -57,8 +57,9 @@ function documents(ids = [current, old]) {
 
 function validate(docs = documents(), {
   base = documents([old]), body = prLinks(current), previous = docs, candidate = { tag: 'v1.0.10', build: '11' },
-  previousHead = false
+  previousHead = false, readme = 'README_EN.md'
 } = {}) {
+  const files = new Set([...Object.keys(docs), 'README.md', readme, 'Sources/Editor.swift', 'Docs/DESIGN.md'])
   const resolvers = new Map(editions.map(({ development: file }) => [file, prLinkResolver(pr, (ref, path) => {
     if (ref === pr.head.sha) return docs[path] ?? ''
     if (ref === current) return previous[path] ?? ''
@@ -66,8 +67,7 @@ function validate(docs = documents(), {
   }, file)]))
   return checkLogs({
     documents: docs, repository: repo.full_name, base, body, candidate,
-    layout: logLayout(new Set(Object.keys(docs)), previousHead),
-    files: new Set(['README.md', 'Sources/Editor.swift', 'Docs/DESIGN.md']),
+    layout: logLayout(files, previousHead), files,
     taggedBuilds: new Map([['v1.0.9', '9'], ['v1.0.10', '11']]),
     resolveCommitUrl: id => [old, current, extra].includes(id) ? commit(id) : undefined,
     resolveAnchor: (file, href, entry) => resolvers.get(file)(href, entry)
@@ -193,7 +193,7 @@ test('旧 README 链接按原语种和章节迁移，留在首页的章节仍指
     ['README.md', '从-web-原型迁移', 'USER_GUIDE.md'],
     ['README_en.md', 'editing-and-previewing', 'USER_GUIDE_EN.md'],
     ['README.md', '编辑与保存', '../README.md'],
-    ['README_en.md', 'build-from-source', '../README_en.md']
+    ['README_en.md', 'build-from-source', '../README_EN.md']
   ]
   for (const lang of editions) {
     const entry = moved => record(lang, old).replace('[README](../README.md)', targets.map(
@@ -203,6 +203,12 @@ test('旧 README 链接按原语种和章节迁移，留在首页的章节仍指
     docs[lang.development] = docs[lang.development].replace(record(lang, old), entry(true))
   }
   assert.deepEqual(validate(docs, { base }), [])
+  const previous = Object.fromEntries(Object.entries(docs).map(([file, text]) => [
+    file, text.replaceAll('../README_EN.md', '../README_en.md')
+  ]))
+  assert.deepEqual(validate(previous, { base, previousHead: true, readme: 'README_en.md' }), [])
+  assert.throws(() => validate(previous, { base, readme: 'README_en.md' }), /README_EN\.md/)
+  assert.ok(validate(previous, { base }).some(e => e.message.includes('保留已有')))
   for (const { development: file } of editions) {
     const changed = { ...docs, [file]: docs[file].replace('USER_GUIDE.md#', '../README.md#') }
     assert.ok(validate(changed, { base }).some(e => e.file === file && e.message.includes('保留已有')))

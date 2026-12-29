@@ -1,6 +1,6 @@
 # Icon Kiln changelog
 
-[简体中文](CHANGELOG.md) · English · [Development log](Docs/DEVELOPMENT_LOG_EN.md) · [Install, update and roll back](README_en.md#install-update-and-roll-back)
+[简体中文](CHANGELOG.md) · English · [Development log](Docs/DEVELOPMENT_LOG_EN.md) · [Install, update and roll back](README_EN.md#install-update-and-roll-back)
 
 Select a version to compare it with the previous release. Version 1.0.0 links to its source. See **Development log** for build and test results and **Post-release checks** for verification of the published downloads. Find past pull requests at the [top of the development log](Docs/DEVELOPMENT_LOG_EN.md).
 
