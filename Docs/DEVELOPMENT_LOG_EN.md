@@ -23,6 +23,26 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-29 · Rename the English changelog to CHANGELOG_EN.md · [94d270a](https://github.com/BlankC6874/icon-kiln/commit/94d270a73ebbb170cf334423b5f0799f4f1cc1b9)
+
+### Changes
+
+The [English changelog](../CHANGELOG_EN.md) now uses an uppercase language suffix. The [naming rules](../AGENTS.md#文件与目录命名), home page, documentation index, development logs and [checker](../Scripts/CheckChangelog.mjs) use the new path. When updating a PR, the checker can still validate the previous remote head against its original file names.
+
+### Verification
+
+On macOS 27.3.1 arm64 with Node.js 26.15.1, `npm test` passed all 33 tests, including 22 log tests. Both file trees and `node Scripts/CheckChangelog.mjs --local` passed. Git confirmed that the file contents were identical. Five links to four earlier revisions kept the original spelling and resolved at those commits or tags.
+
+## 2026-12-29 · Remove the release row from both READMEs · [6e452a1](https://github.com/BlankC6874/icon-kiln/commit/6e452a106ed5a6da60cd339d8ed9602cd2d7dd44)
+
+### Changes
+
+The [English](../README_en.md) and [Chinese](../README.md) home pages no longer show the version download and release notes row between the introduction and editor screenshot. The installation steps retain the checksum link and verification command.
+
+### Verification
+
+On macOS 27.3.1 arm64, a diff of both READMEs confirmed that each lost one row of links and one blank line. `npm run check:docs`, `npm run check:readme` and `git diff --check` passed.
+
 ## 2026-12-29 · Check documentation links and images in CI · [ede6ac5](https://github.com/BlankC6874/icon-kiln/commit/ede6ac5f4201fbf885eff1224178946255df9914)
 
 ### Changes

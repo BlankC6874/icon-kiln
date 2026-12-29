@@ -23,6 +23,26 @@
 
 </details>
 
+## 2026-12-29 · 将英文变更日志改名为 CHANGELOG_EN.md · [94d270a](https://github.com/BlankC6874/icon-kiln/commit/94d270a73ebbb170cf334423b5f0799f4f1cc1b9)
+
+### 工作内容
+
+[英文变更日志](../CHANGELOG_EN.md)的语言后缀改为大写。[命名约定](../AGENTS.md#文件与目录命名)、首页、文档索引、工程记录和[检查脚本](../Scripts/CheckChangelog.mjs)同步更新。更新 PR 时，脚本可以按远端旧提交中的实际文件名检查链接。
+
+### 验证
+
+在 macOS 27.3.1 arm64、Node.js 26.15.1 上运行 `npm test`，33 项测试通过，其中包括 22 项日志测试。`node Scripts/CheckChangelog.mjs --local` 和两份文件树检查均通过。Git 确认英文变更日志的内容未变。指向四个旧提交或标签的五处链接保留原文件名，逐项核对后均有效。
+
+## 2026-12-29 · 删除双语首页的版本下载行 · [6e452a1](https://github.com/BlankC6874/icon-kiln/commit/6e452a106ed5a6da60cd339d8ed9602cd2d7dd44)
+
+### 工作内容
+
+[中文首页](../README.md)和[英文首页](../README_en.md)删除了简介与工作台截图之间的版本下载和发布说明链接。安装步骤保留了校验文件链接和验证命令。
+
+### 验证
+
+在 macOS 27.3.1 arm64 上对比两份 README，确认各删除一行链接和一个空行。`npm run check:docs`、`npm run check:readme` 和 `git diff --check` 均通过。
+
 ## 2026-12-29 · 在持续集成中检查文档链接与图片 · [ede6ac5](https://github.com/BlankC6874/icon-kiln/commit/ede6ac5f4201fbf885eff1224178946255df9914)
 
 ### 工作内容
