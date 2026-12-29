@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
+### Changed
+
+- In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
+
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
 Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [Development log](development-log_en.md#2026-12-22--update-download-and-upgrade-instructions-for-106--d2a582c) · [Post-release checks](development-log_en.md#2026-12-23--archive-105-and-106-release-checks-and-advance-the-test-directory-to-107--869c9ab)

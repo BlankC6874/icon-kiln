@@ -8,6 +8,10 @@
 
 ## [未发布](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
+### 变更
+
+- 简体中文界面在「设置」中说明了自动贴合和按实际像素预览的适用范围。现在可以在「帮助」中搜索「最近打开」「添加文字图层」和「重试未完成项」，查看具体步骤。
+
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
 构建 11 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6) · [工程记录](development-log.md#2026-12-22--更新-106-正式版下载与升级说明--d2a582c) · [发布后复核](development-log.md#2026-12-23--归档-105-和-106-发布验收并将测试目录推进到-107--869c9ab)

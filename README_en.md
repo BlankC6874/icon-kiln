@@ -80,7 +80,7 @@ Import artwork or a Mac app. Choose **Document → Style → Adaptive Document**
 - **Change one file.** PNG exports only the selected pixel size. **Copy Icon** copies one 1024 px image. [Pasting in Finder](https://support.apple.com/guide/mac-help/mchlp2313/mac) affects only the selected item. Text may remain visible or look blurry when scaled down. A standalone 64 px PNG uses the large layout. A 32 pt ICNS image at 2× has the same pixel count but uses the small layout.
 - **Compare with native document icons.** [macOS can combine an app icon with a filename extension](https://developer.apple.com/design/human-interface-guidelines/icons#Document-icons), as it does for Icon Kiln’s own `.iconkiln` projects. A manual export fixes the artwork and label in place. It doesn’t register a file type, change the default app or replace icons for every file of that type. Renaming a file, replacing the app icon or changing system appearance won't redraw the design. Save the project, edit it and export again to replace an old icon.
 
-The editor, save panel and batch window explain the selected format's limitations. Click **How does this differ from macOS?** for offline help.
+The editor, save panel and batch window explain the selected format's limitations. Click **How does this differ from macOS?** below **Extension** to open the offline guide.
 
 ### Saving projects and using icons
 
