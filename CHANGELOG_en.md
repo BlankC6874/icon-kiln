@@ -2,9 +2,9 @@
 
 [简体中文](CHANGELOG.md) · English · [Development log](development-log_en.md) · [Install, update and roll back](README_en.md#install-update-and-roll-back)
 
-This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) to highlight changes that affect how you use or upgrade Icon Kiln. Select a version to compare it with the previous release. The first version links to its source. App versions, build numbers and project formats are numbered separately.
+Select a version to compare it with the previous release. Version 1.0.0 links to its source. Follow **Development log** for a release to see its verification results, or open the [development log](development-log_en.md) to find past pull requests.
 
-Follow the **Development log** link for a release to see its verification results. The [development log](development-log_en.md) also preserves the original entries and an index of past pull requests.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App versions, build numbers and project formats are numbered separately.
 
 ## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
@@ -17,8 +17,8 @@ Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln
 - Launch Icon Kiln once after installation, then double-click a `.iconkiln` project in Finder to open it. macOS adjusts the project icon’s layout to its display size.
 - Find the last 10 projects you opened or saved under **File → Open Recent**. Projects with the same name show their folders.
 - Press ⌘L to lock or unlock the selected layer. Locking prevents accidental moves, deletion and batch replacement without affecting exports.
-- Save layouts and export settings under **Presets** beside **Canvas**. Projects with matching layer types in the same order can reuse a preset while keeping their own images and text.
-- Choose **Document → Style → Adaptive Document** to add an extension label. At 16 and 32 pt the artwork grows and the label disappears. ICNS and iconset ZIP preserve both layouts. The receiving app decides which image to use. PNG saves a single image. [Manual exports](README_en.md#export-an-adaptive-document-icon-106) leave file associations unchanged.
+- Save layouts and export settings on this Mac under **Presets**. Projects with matching layer types in the same order can reuse a preset while keeping their own images and text.
+- Choose **Document → Style → Adaptive Document** to display an extension on larger icons. At 16 and 32 pt the artwork grows and the label disappears. ICNS and iconset ZIP preserve both layouts. The receiving app decides which image to use. PNG saves a single image. [Manual exports](README_en.md#export-an-adaptive-document-icon-106) leave file associations unchanged.
 - Click **Show in Finder** after exporting an icon or saving a batch ZIP to locate the file.
 
 ### Changed
@@ -27,9 +27,9 @@ Build 11 · [Download and release notes](https://github.com/BlankC6874/icon-kiln
 
 ### Compatibility and migration
 
-- Existing projects open directly. **Version 1.0.5 can open only v1 through v4.** If locked layers are the only reason your project uses v5, unlock all layers and save a copy. Keep your current template.
-- Selecting Adaptive Document or keeping an extension label requires v6, even with locked layers. To share with someone using 1.0.5, clear the extension in Adaptive Document, switch to Plain Document or return to your previous non-adaptive template, unlock all layers and save a copy.
-- Replace the 1.0.6 build 11 test app manually. The release uses the same build number.
+- Version 1.0.6 opens existing projects directly. **Version 1.0.5 supports only v1 through v4.** For v5 projects with locked layers, unlock all layers and save a copy without changing templates.
+- Selecting Adaptive Document or keeping an extension label requires v6, even with locked layers. To share with someone using 1.0.5, clear the extension in Adaptive Document, then switch to Plain Document or return to your previous non-adaptive template. Unlock all layers, check the layout and save a copy.
+- If you installed the 1.0.6 test app (build 11), replace it manually. The release has the same build number, so the app won’t offer an update.
 
 ## [1.0.5](https://github.com/BlankC6874/icon-kiln/compare/v1.0.4...v1.0.5) - 2026-12-18
 
@@ -40,12 +40,12 @@ Build 8 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 - Press ⌘V on the canvas to paste an image as a new layer with transparency intact. When editing text or numbers, paste still goes into the active field.
 - Type percentages for scale, horizontal and vertical position, opacity and edge padding. Use ↑ or ↓ to fine-tune a value and double-click it to reset just that setting.
 - Center layers horizontally, vertically or on both axes from **Edit** or the inspector. Guides appear as you drag near the center. Hold Option to move freely without snapping.
-- Choose which visible image layer to replace before starting a batch. Retries keep that choice. Open a successful result and use ← or → to review the others.
+- Choose which visible image layer to replace before starting a batch. Retries keep that choice. Click a thumbnail to enlarge it, then use ← or → to review the previous or next result.
 - Choose a window theme and light or dark mode independently in **Settings → Appearance**. Window colors leave your icon, clipboard copies and exports unchanged.
 
 ### Changed
 
-- When the app version matches the latest release, the update check now compares build numbers and tells you if a newer build is available.
+- The update check now offers newer builds even when the version number stays the same.
 
 ### Compatibility and migration
 
@@ -58,7 +58,7 @@ Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 ### Added
 
 - Hide, duplicate and rename layers. Hidden layers stay in the project. Previews, clipboard copies and all exports skip them.
-- Trim transparent margins from PNG and static SVG layers while preserving translucent edges. Restore the original bounds at any time.
+- Trim fully transparent margins from PNG and static SVG layers while keeping translucent edges. Choose **Restore Original Bounds** to bring back the margins.
 - Use **File → Restore App Icon** to remove a custom Finder icon and restore the app’s default. Restoring the icon captured on first import requires a matching backup in the project. Both actions require you to select and confirm the app again and cannot be undone on the canvas.
 - Click a successful batch thumbnail to inspect the result before saving. Layered ZIPs show an approximate preview.
 
@@ -74,7 +74,7 @@ Build 7 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 ### Compatibility and migration
 
 - The original [build 6](https://github.com/BlankC6874/icon-kiln/commit/7c876f92b00fab76689d47480a39507407e2b1d8) checked only the version number. Download the new package from the [1.0.4 release page](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.4) and verify its new checksum. Quit and replace the app, reopen it and confirm build 7 in **Settings → Updates**.
-- App icon backups require v3. Hidden layers or trimmed margins require v4. Anyone you share a project with receives its backups and hidden layers.
+- Hidden layers or trimmed margins require v4. Projects with app icon backups and neither of those features use v3. Anyone you share a project with receives its backups and hidden layers.
 - Version 1.0.3 cannot open v3 or v4 projects. If you roll back, open a backup made before the upgrade.
 
 ## [1.0.3](https://github.com/BlankC6874/icon-kiln/compare/v1.0.2...v1.0.3) - 2026-12-15
@@ -83,13 +83,13 @@ Build 5 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ### Added
 
-- Press ⇧⌘C to copy the current appearance at 1024 px. Paste it onto the small icon at the top left of Finder’s Get Info window. Your PNG export size stays the same.
+- Press ⇧⌘C to copy the current appearance at 1024 px. In Finder’s Get Info window, select the small icon at the top left and press ⌘V to replace it. Your PNG export size stays the same.
 - Drag layers to reorder them. **Replace Artwork…** keeps the composition and color settings. **Reset Position and Scale** centers only the selected layer and restores 100% scale.
 - Compare 16, 32, 64, 128 and 256 px icons side by side in **Multiple Sizes**. Changing the preview background or zoom leaves exports untouched.
 
 ### Changed
 
-- Folder, Document and Storage Media now preview PNGs at actual pixel size by default. Switch back to fitting the window in **Settings → Preview**.
+- Folder, Document and Storage Media now preview PNGs at actual pixel size by default. Turn off **Show PNG previews at actual size** in **Settings → Preview** to fit the preview to the window.
 - Settings now has four tabs for Language, Import, Preview and Updates.
 
 ### Compatibility and migration
@@ -104,7 +104,7 @@ Build 4 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 - Choose **DMG Installer** under **Document**, or **System Drive** and **Removable Media** under **Storage Media**. New designs center artwork on the drive face.
 - Save, discard changes or cancel before opening another project, closing the main window or quitting. Canceling or a failed save keeps your work.
-- Find tips on choosing artwork for icons in the **Help** menu.
+- Select **Help → Choose Artwork to Import** for tips on choosing images for icons.
 
 ### Changed
 
@@ -132,16 +132,17 @@ Build 3 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/
 
 ### Added
 
-- Drop a Mac app onto the canvas to import its icon. Custom Finder icons take priority. Preview five system templates on an empty canvas and choose a badge, tint or cover for folders.
+- Drop a Mac app onto the canvas to import its icon. Custom Finder icons take priority.
 - Compare Default, Dark and Mono appearances for macOS 26 and 27 with a compatible Icon Composer. Export the current Apple render as PNG, ICNS or iconset.
-- Search the bilingual offline guide in **Help**. In **Settings**, change languages, check for updates manually or enable checks at launch.
+- Search the bilingual offline guide in **Help**. In **Settings**, change languages, check for updates manually or enable **Check for updates at launch**.
 - Manage layers, nudge artwork, save projects and export icons from the **File** and **Edit** menus.
 
 ### Changed
 
 - Switching export formats keeps the composition. PNG previews use the chosen size. ICNS and iconset previews use their largest image.
 - Save a project before clearing the canvas. Check the size and replacement layer before a batch, and get a reminder to save new results before closing the panel or starting another batch.
-- New projects default to the system folder template. Icon Kiln’s new app icon layers a kiln arch, a flame and a glazed tile.
+- Preview five system templates on an empty canvas. New projects default to the system folder template with a choice of badge, tint or cover.
+- Icon Kiln’s new app icon layers a kiln arch, a flame and a glazed tile.
 
 ### Removed
 
