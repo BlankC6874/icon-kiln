@@ -12,7 +12,7 @@
 
 **需要搭载 Apple 芯片（arm64）的 Mac 和 macOS 14 或更高版本。** 已在 macOS 27.3 实机验收，macOS 14 和 26 实机待验。
 
-下载应用 ZIP 和[对应的校验文件](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip.sha256)，放在同一目录。在下载目录运行以下命令，看到 `OK` 后解压，将 **Icon Kiln.app** 拖入「应用程序」。
+下载[应用 ZIP](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip)和[对应的校验文件](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip.sha256)，放在同一目录。在下载目录运行以下命令，看到 `OK` 后解压，将 **Icon Kiln.app** 拖入「应用程序」。
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256

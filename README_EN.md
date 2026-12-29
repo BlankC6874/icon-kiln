@@ -12,7 +12,7 @@ Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln r
 
 **Requires a Mac with Apple silicon (arm64) and macOS 14 or later.** We tested the release on a Mac running macOS 27.3. Testing on physical Macs running macOS 14 and 26 is still pending.
 
-Save the app ZIP and its [checksum file](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip.sha256) in the same folder. Run this command in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
+Save the [app ZIP](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip) and its [checksum file](https://github.com/BlankC6874/icon-kiln/releases/download/v1.0.6/icon-kiln-macos-arm64.zip.sha256) in the same folder. Run this command in your download folder. Once it prints `OK`, unzip the archive and drag **Icon Kiln.app** to Applications.
 
 ```sh
 shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
