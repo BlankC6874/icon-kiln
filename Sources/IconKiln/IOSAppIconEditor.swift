@@ -1,7 +1,7 @@
 import IconKilnCore
 import SwiftUI
 
-/// A window-only choice. The PNG written to disk always uses the default asset.
+/// A window-only choice. Exported PNGs never include the preview effects.
 enum IOSPreviewSource: Hashable {
   case system, artwork
 
@@ -19,11 +19,10 @@ enum IOSPreviewSource: Hashable {
 }
 
 extension IOSOptions.Format {
-  func previewSource(png: IOSPreviewSource) -> IOSPreviewSource {
+  func previewSource(_ selection: IOSPreviewSource) -> IOSPreviewSource {
     switch self {
     case .composer: return .system
-    case .catalog: return .artwork
-    case .png: return png
+    case .catalog, .png: return selection
     }
   }
 
@@ -48,8 +47,10 @@ extension IOSOptions {
   func previewTitle(source: IOSPreviewSource) -> String {
     switch format {
     case .composer: return appearance.title
-    case .catalog: return variant.title
-    case .png: return source == .system ? "\(source.title) · \(generation)" : source.title
+    case .catalog:
+      let style = source == .system ? "\(source.title) · iOS \(generation)" : source.title
+      return "\(variant.title) · \(style)"
+    case .png: return source == .system ? "\(source.title) · iOS \(generation)" : source.title
     }
   }
 }
@@ -64,10 +65,46 @@ private extension IOSAppIcon.Variant {
   }
 }
 
-/// An unmasked catalog image is never a substitute for a system rendition.
+/// The catalog's selected PNG is the input to Composer, never its output.
+/// A pending asset must not accidentally request the original layered design.
+struct IOSRenderRequest: Equatable {
+  let appearance: IOSAppearance
+  let tint: Double
+  let usesCatalog: Bool
+  let catalogAsset: Data?
+
+  var isReady: Bool { !usesCatalog || catalogAsset != nil }
+
+  init(_ options: IOSOptions, asset: Data?) {
+    usesCatalog = options.format == .catalog
+    catalogAsset = usesCatalog ? asset : nil
+    switch options.format {
+    case .composer: appearance = options.appearance
+    case .png: appearance = .standard
+    case .catalog:
+      switch options.variant {
+      case .standard: appearance = .standard
+      case .dark: appearance = .dark
+      case .tinted: appearance = .tinted
+      }
+    }
+    tint = appearance == .tinted ? options.tint : 0
+  }
+
+  func canRetain(_ previous: IOSRenderRequest?) -> Bool {
+    previous?.usesCatalog == usesCatalog && previous?.appearance == appearance
+  }
+}
+
 struct IOSExportRequest: Equatable, Sendable {
   let revision: Int
   let options: IOSOptions
+
+  // Only for editing an invalid composition. Never pass this to the exporter.
+  nonisolated func editingPreview(_ project: IconProject) async throws -> Data {
+    try Task.checkCancellation()
+    return try project.render(edge: IconProject.canvasEdge, layeredPreview: true)
+  }
 
   nonisolated func render(_ project: IconProject) async throws -> Data {
     try Task.checkCancellation()
@@ -81,7 +118,7 @@ struct IOSExportRequest: Equatable, Sendable {
 
 struct IOSAppIconEditor: View {
   @Binding var options: IOSOptions
-  @Binding var pngPreview: IOSPreviewSource
+  @Binding var preview: IOSPreviewSource
   let groupEdits: (Bool) -> Void
   @Environment(\.windowPalette) private var palette
 
@@ -105,29 +142,17 @@ struct IOSAppIconEditor: View {
         Text("iOS 26").tag(26)
         Text("iOS 27").tag(27)
       }
-      if options.format == .png {
-        segmented(localized("ios.previewContent"), selection: $pngPreview) {
+      if options.format != .composer {
+        segmented(localized("ios.previewContent"), selection: $preview) {
           Text(IOSPreviewSource.system.title).tag(IOSPreviewSource.system)
           Text(IOSPreviewSource.artwork.title).tag(IOSPreviewSource.artwork)
         }
-      } else if options.format == .composer {
+      }
+      if options.format == .composer {
         Picker(localized("Icon Appearance"), selection: $options.appearance) {
           ForEach(IOSAppearance.allCases, id: \.self) { Text($0.title).tag($0) }
         }
-        if options.appearance == .tinted {
-          // ictool's normalized tint scale does not follow the HSV color wheel.
-          let amount = options.tint.formatted(.percent.precision(.fractionLength(0)))
-          VStack(alignment: .leading, spacing: 4) {
-            HStack {
-              Text(localized("Preview Hue"))
-              Spacer()
-              Text(amount).monospacedDigit()
-            }
-            Slider(value: $options.tint, in: 0...1, step: 0.01, onEditingChanged: groupEdits)
-              .accessibilityLabel(localized("Preview Hue"))
-              .accessibilityValue(amount)
-          }
-        }
+        if options.appearance == .tinted { hue }
       } else if options.format == .catalog {
         Picker(localized("Preview Asset"), selection: $options.variant) {
           ForEach(IOSAppIcon.Variant.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -135,11 +160,27 @@ struct IOSAppIconEditor: View {
         if options.variant == .dark {
           brightness(localized("Dark Brightness"), value: $options.adjustments.darkBrightness)
         } else if options.variant == .tinted {
+          if preview == .system { hue }
           brightness(localized("Tinted Brightness"), value: $options.adjustments.tintedBrightness)
         }
       }
       Text(options.format.note)
         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private var hue: some View {
+    // ictool's normalized tint scale does not follow the HSV color wheel.
+    let amount = options.tint.formatted(.percent.precision(.fractionLength(0)))
+    return VStack(alignment: .leading, spacing: 4) {
+      HStack {
+        Text(localized("Preview Hue"))
+        Spacer()
+        Text(amount).monospacedDigit()
+      }
+      Slider(value: $options.tint, in: 0...1, step: 0.01, onEditingChanged: groupEdits)
+        .accessibilityLabel(localized("Preview Hue"))
+        .accessibilityValue(amount)
     }
   }
 

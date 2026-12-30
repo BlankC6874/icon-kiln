@@ -8,7 +8,9 @@ final class AppSettingsTests: XCTestCase {
     for (topic, term) in [(HelpTopic.start, "⌘V"), (.batch, localized("Choose Inputs…")),
                           (.application, localized("Appearance")), (.layers, "Option"),
                           (.layers, localized("Trim Transparent Edges")), (.start, localized("Open Recent")),
-                          (.layers, localized("Add Text Layer…")), (.batch, localized("Retry Unfinished Items"))] {
+                          (.layers, localized("Add Text Layer…")), (.batch, localized("Retry Unfinished Items")),
+                          (.application, localized("Design Generation")), (.application, localized("ios.previewContent")),
+                          (.application, localized("ios.systemAppearance")), (.application, localized("ios.exportArtwork"))] {
       XCTAssertTrue(HelpTopic.matches(for: term).contains { $0.topic == topic }, term)
     }
   }

@@ -5,23 +5,92 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
-  func testIOSPNGPreviewUsesTheSelectedSourceWithoutMixingRendersAndArtwork() {
+  func testIOSPreviewUsesTheSelectedSourceWithoutMixingRendersAndArtwork() {
     let system = Data([1]), raw = Data([2]), fallback = Data([3])
     let png = IOSOptions.Format.png
     for multiple in [false, true] {
       func image(_ source: IOSPreviewSource, current: Bool = true, asset: Data? = raw) -> Data? {
         source.image(apple: system, current: current, artwork: asset, fallback: fallback, multiple: multiple)
       }
-      XCTAssertEqual(image(png.previewSource(png: .system)), system)
-      XCTAssertEqual(image(png.previewSource(png: .system), asset: nil), system)
-      XCTAssertEqual(image(png.previewSource(png: .artwork)), raw)
+      XCTAssertEqual(image(png.previewSource(.system)), system)
+      XCTAssertEqual(image(png.previewSource(.system), asset: nil), system)
+      XCTAssertEqual(image(png.previewSource(.artwork)), raw)
       XCTAssertEqual(image(.system, current: false), multiple ? nil : system)
       XCTAssertEqual(image(.artwork, asset: nil), multiple ? nil : fallback)
-      XCTAssertEqual(image(IOSOptions.Format.composer.previewSource(png: .artwork)), system)
-      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(png: .system)), raw)
+      XCTAssertEqual(image(IOSOptions.Format.composer.previewSource(.artwork)), system)
+      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(.system)), system)
+      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(.artwork)), raw)
       XCTAssertNil(IOSPreviewSource.system.image(
         apple: nil, current: false, artwork: raw, fallback: fallback, multiple: multiple))
     }
+  }
+
+  func testIOSCatalogPreviewWaitsForItsOwnAssetAndTracksTheSelectedAppearance() {
+    var options = IOSOptions()
+    options.appearance = .mono
+    options.tint = 0.67
+    options.format = .catalog
+    let pending = IOSRenderRequest(options, asset: nil)
+    XCTAssertFalse(pending.isReady)
+    let bytes = Data([1])
+    let standard = IOSRenderRequest(options, asset: bytes)
+    XCTAssertTrue(standard.isReady)
+    XCTAssertEqual(standard.appearance, .standard)
+    XCTAssertEqual(standard.catalogAsset, bytes)
+    XCTAssertNotEqual(standard, pending)
+
+    options.variant = .dark
+    let dark = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(dark.appearance, .dark)
+    XCTAssertEqual(dark.tint, 0)
+    XCTAssertFalse(dark.canRetain(standard))
+    XCTAssertTrue(dark.canRetain(IOSRenderRequest(options, asset: nil)))
+    XCTAssertNotEqual(dark, IOSRenderRequest(options, asset: Data([2])))
+
+    options.variant = .tinted
+    let tinted = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(tinted.appearance, .tinted)
+    XCTAssertEqual(tinted.tint, options.tint)
+    options.tint = 0.12
+    XCTAssertNotEqual(tinted, IOSRenderRequest(options, asset: bytes))
+
+    options.format = .png
+    let png = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(png.appearance, .standard)
+    XCTAssertNil(png.catalogAsset)
+    XCTAssertFalse(png.canRetain(standard))
+    options.format = .composer
+    let layered = IOSRenderRequest(options, asset: nil)
+    XCTAssertTrue(layered.isReady)
+    XCTAssertEqual(layered.appearance, .mono)
+    XCTAssertNil(layered.catalogAsset)
+  }
+
+  @MainActor
+  func testInvalidCatalogKeepsFullSizeEditingPreviewButCannotExport() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.size = 64
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+      $0.hasAppBackground = false
+      $0.ios.enabled = true
+      $0.ios.format = .catalog
+      $0.ios.variant = .dark
+    }
+    try await waitForPreview(session)
+    let request = IOSExportRequest(revision: session.revision, options: session.ios)
+    let snapshot = session.project
+    do {
+      _ = try await request.render(snapshot)
+      XCTFail("A transparent default image must still block export")
+    } catch let error as EditorError {
+      XCTAssertFalse(error.localizedDescription.isEmpty)
+    }
+    let preview = try await request.editingPreview(snapshot)
+    XCTAssertEqual(preview, try snapshot.render(edge: 1024, layeredPreview: true))
+    XCTAssertFalse(session.canExportIOS(request, apple: nil, asset: nil))
+    XCTAssertEqual(session.project.size, 64)
   }
 
   @MainActor

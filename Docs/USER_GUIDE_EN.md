@@ -259,14 +259,17 @@ Since 1.0.4, Icon Kiln first tries Icon Composer in the selected Xcode, then in 
 
 ### Compare appearances and smaller sizes
 
-For **AppIcon.icon ZIP**, choose iOS 26 or iOS 27 under **Design Generation**. Under **Icon Appearance**, choose **Default**, **Dark**, **Mono** or **Tinted**. With **Tinted** selected, drag **Preview Hue** to try different colors. These controls affect only the Apple preview. All appearances share one layered design. You can export this ZIP even when the Apple preview is unavailable.
+Choose iOS 26 or iOS 27 under **OS Version**. When **Apple render** appears below the preview, check the `ictool` version and the selected iOS version.
 
-When you choose **PNG · 1024 px**, the inspector shows **Preview Processing** below **Design Generation**.
+- **AppIcon.icon ZIP** always previews the layered design. Under **Icon Appearance**, choose **Default**, **Dark**, **Mono** or **Tinted**. All four appearances share the same design. You can export this ZIP even when the Apple preview is unavailable.
+- **AppIcon.appiconset ZIP** offers **Default**, **Dark** and **Tinted** under **Icon Appearance**. For **Liquid Glass**, Icon Kiln places the selected 1024 px image, including any brightness adjustment, in a temporary `.icon` file. Apple’s tool renders that single layer. The result may differ from the layered design or the icon on your device.
+- **PNG · 1024 px** uses the default appearance of the layered design for its **Liquid Glass** preview.
 
-- **Liquid Glass** is selected by default. Apple’s tool renders the icon in its default appearance for iOS 26 or iOS 27, depending on the generation you choose. Look below the preview for **Apple render**, the `ictool` version and the iOS generation.
-- Choose **Unprocessed** to see the square PNG you’ll save. It keeps your layer edits, including fit, tint and padding, and leaves out the rounded corners and materials that iOS applies. The status reads **Static artwork · 1024 × 1024 px**.
+For the asset catalog ZIP and standalone PNG, **Preview Processing** defaults to **Liquid Glass**. Choose **Unprocessed** to check the image you’ll export. The square artwork keeps your layer edits, including fit, tint and padding, without the rounded corners and materials that iOS applies. The status reads **Static artwork · 1024 × 1024 px**.
 
-Your choice applies to **Single Size**, **Multiple Sizes** and the **App Icon** template card. It leaves the project, undo history and exported file unchanged. The PNG preview returns to **Liquid Glass** when you reopen the project or change the platform, format or design generation.
+The two ZIP formats share the **Preview Hue** slider. Select **Tinted** to try different colors. For the asset catalog, select **Liquid Glass** first. Hue affects only the preview. The exported tinted image stays grayscale.
+
+**Single Size**, **Multiple Sizes** and the **App Icon** template card all show the same preview. Changing **Preview Processing** leaves the project, undo history and exported files unchanged. Reopening the project or switching platforms, formats or OS versions restores **Liquid Glass**. Choosing another appearance or adjusting brightness in the asset catalog keeps your preview choice.
 
 **Multiple Sizes** shows the current image on light and dark backgrounds, with examples for the Home Screen (180 px), App Library (60 px), Spotlight (120 px), Settings (87 px) and App Store (256 px). Check the edges at 1×, 2× or 4×. Actual sizes vary by device. The samples are for preview only.
 
@@ -274,15 +277,17 @@ Your choice applies to **Single Size**, **Multiple Sizes** and the **App Icon** 
 
 **PNG · 1024 px** always exports the same default artwork as `AppIcon.png` in the asset catalog. Even with **Liquid Glass** selected, the saved PNG is a fully opaque RGB image with no alpha channel. Both static formats combine the visible layers on a 1024 × 1024 px canvas without adding rounded corners, system materials or the transparent margins of Mac icons.
 
-Both static formats require the Apple render and static artwork for the current design to be ready before export. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
+Both static formats require the Apple render and static artwork for the current design to be ready before export. The default icon must be fully opaque even when you’re previewing Dark or Tinted. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
 
-With **AppIcon.appiconset ZIP**, the canvas always shows static artwork. Use **Preview Asset** to inspect each image. The archive contains one `AppIcon.appiconset` folder with `Contents.json` and three PNGs.
+**AppIcon.appiconset ZIP** always includes all three PNGs, regardless of which appearance you preview. Unzip it to find `Contents.json` and the following files in `AppIcon.appiconset`.
 
-| Preview Asset | File | Image and adjustments |
+| Icon Appearance | File | Image and adjustments |
 | --- | --- | --- |
 | Default (Any) | `AppIcon.png` | Fully opaque RGB with no alpha channel. If the app reports transparent pixels, choose **Color** for **Background** or fill the canvas with opaque artwork. Check for holes inside the design as well. |
 | Dark | `AppIcon-Dark.png` | Omits the canvas background and keeps each layer’s transparency. Backgrounds embedded in photos or other artwork remain visible. |
 | Tinted | `AppIcon-Tinted.png` | An opaque grayscale version of the default icon for the system to tint. |
+
+If the default icon has transparent pixels, the asset catalog preview switches to **Approximate Preview**. In **Single Size**, move or scale a layer to fill the canvas, or add a background color. Once the default icon is fully opaque, you can preview and export the catalog again.
 
 **Dark Brightness** and **Tinted Brightness** each affect only the corresponding file. At 0% the image stays unchanged. Drag right to mix in up to 50% white, or left to mix in up to 50% black. The dark icon retains its transparency and the tinted icon stays grayscale. Click the circular arrow beside a slider to reset it.
 
@@ -295,7 +300,7 @@ With **AppIcon.appiconset ZIP**, the canvas always shows static artwork. Use **P
 
 Build and run the app to inspect its Home Screen icon on an iPhone or iPad. To use **Copy Icon** or **Batch Export…** in Icon Kiln, return **Platform** to **macOS**.
 
-**Press ⇧⌘S to save the project.** Reopening the project restores the last platform, iOS export format, design generation, icon appearance, preview hue, preview asset and both brightness levels. These settings support undo and redo. Composition presets omit them. Switching back to macOS retains the Mac export format and PNG size. New canvases and older projects default to macOS.
+**Press ⇧⌘S to save the project.** Reopening it restores the platform, iOS export format, OS version, the appearance selected for each ZIP format, the shared preview hue and both brightness levels. These settings support undo and redo. Composition presets omit them. Switching back to macOS retains the Mac export format and PNG size. New canvases and older projects default to macOS.
 
 ## Inputs, language and help
 

@@ -65,36 +65,44 @@ enum LayeredExport {
         parameters.append(record)
       }
     }
-    var manifest: [String: Any]
-    if materials {
-      manifest = [
-        "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
-        "coordinates": "x right, y down; offsets are fractions of the canvas",
-        "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
-        "padding": project.padding, "layers": parameters,
-      ]
-    } else {
-      manifest = [
-        "groups": [
-          [
-            "layers": layers,
-            "shadow": ["kind": "neutral", "opacity": project.hasAppBackground ? 0.5 : 0],
-            "translucency": ["enabled": project.hasAppBackground, "value": project.hasAppBackground ? 0.3 : 0],
-          ]
-        ],
-        "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],
-      ]
+    let fill = project.hasAppBackground ? project.background.composerColor : nil
+    if !materials {
+      try writeIconManifest(layers, fill: fill, to: root)
+      return
     }
-    if project.hasAppBackground {
-      let background = project.background.composerColor
-      if materials {
-        manifest["backgroundAutomaticGradient"] = background
-      } else {
-        manifest["fill"] = ["automatic-gradient": background]
-      }
-    }
+    var manifest: [String: Any] = [
+      "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
+      "coordinates": "x right, y down; offsets are fractions of the canvas",
+      "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
+      "padding": project.padding, "layers": parameters,
+    ]
+    if let fill { manifest["backgroundAutomaticGradient"] = fill }
     try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
-      .write(to: root.appendingPathComponent(materials ? "layers.json" : "icon.json"))
+      .write(to: root.appendingPathComponent("layers.json"))
+  }
+
+  // Composer needs an .icon document. The catalog PNG already contains all
+  // transforms, brightness adjustments and any fill. Keep its bytes intact.
+  static func writeCatalogPreview(_ png: Data, to root: URL) throws {
+    let assets = root.appendingPathComponent("Assets")
+    try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
+    let name = "layer-01.png"
+    try png.write(to: assets.appendingPathComponent(name))
+    try writeIconManifest([["name": "AppIcon", "image-name": name]], fill: nil, to: root)
+  }
+
+  private static func writeIconManifest(_ layers: [[String: Any]], fill: String?, to root: URL) throws {
+    var manifest: [String: Any] = [
+      "groups": [[
+        "layers": layers,
+        "shadow": ["kind": "neutral", "opacity": fill != nil ? 0.5 : 0],
+        "translucency": ["enabled": fill != nil, "value": fill != nil ? 0.3 : 0],
+      ]],
+      "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],
+    ]
+    if let fill { manifest["fill"] = ["automatic-gradient": fill] }
+    try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+      .write(to: root.appendingPathComponent("icon.json"))
   }
 
   private static func asset(for layer: IconLayer, project: IconProject) throws -> (

@@ -82,12 +82,19 @@ public struct AppleIconPreview: Sendable {
   public static func renderIOS(
     _ project: IconProject, generation: Int, appearance: IOSAppearance, tint: Double
   ) async throws -> Self {
-    try await renderWithTool(project, generation: generation, rendition: .iOS(appearance, tint: tint)).preview
+    try await renderIOS(project, generation: generation, appearance: appearance, tint: tint, catalogAsset: nil)
+  }
+
+  package static func renderIOS(
+    _ project: IconProject, generation: Int, appearance: IOSAppearance, tint: Double, catalogAsset: Data?
+  ) async throws -> Self {
+    try await renderWithTool(project, generation: generation,
+      rendition: .iOS(appearance, tint: tint, catalogAsset: catalogAsset)).preview
   }
 
   enum Rendition: Sendable {
     case macOS(Appearance)
-    case iOS(IOSAppearance, tint: Double)
+    case iOS(IOSAppearance, tint: Double, catalogAsset: Data? = nil)
 
     var isIOS: Bool {
       if case .iOS = self { return true }
@@ -98,7 +105,7 @@ public struct AppleIconPreview: Sendable {
       switch self {
       case .macOS(let appearance):
         return ["--platform", "macOS", "--rendition", appearance.rawValue]
-      case .iOS(let appearance, let tint):
+      case .iOS(let appearance, let tint, _):
         var result = ["--platform", "iOS", "--rendition", appearance.rawValue]
         if appearance == .tinted {
           guard (0...1).contains(tint) else { throw ToolFailure.render }
@@ -175,7 +182,11 @@ public struct AppleIconPreview: Sendable {
     let available = candidates.filter { manager.isExecutableFile(atPath: $0.path) }
     guard !available.isEmpty else { throw ToolFailure.incompatible }
     let document = scratch.appendingPathComponent("AppIcon.icon")
-    try LayeredExport.writeDirectory(project, materials: false, to: document)
+    if case .iOS(_, _, let asset?) = rendition {
+      try LayeredExport.writeCatalogPreview(asset, to: document)
+    } else {
+      try LayeredExport.writeDirectory(project, materials: false, to: document)
+    }
     // Reserve time for each fallback. Unused probe time stays available to the next installation.
     let deadline = ContinuousClock.now + timeout
     var failure = ToolFailure.incompatible

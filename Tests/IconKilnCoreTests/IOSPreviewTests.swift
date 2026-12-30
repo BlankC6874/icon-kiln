@@ -85,5 +85,41 @@ final class IOSPreviewTests: XCTestCase {
       XCTAssertTrue(result.preview.isIOS)
       XCTAssertEqual(result.preview.version, "27.3 (151)")
     }
+
+    // The tool echoes its first input layer. Even an opaque grayscale image
+    // must reach it byte for byte, without reapplying the original composition.
+    project.hasAppBackground = true
+    project.padding = 0.12
+    project.ios.adjustments.tintedBrightness = 0.25
+    project.ios.adjustments.darkBrightness = -0.2
+    for (generation, appearance, variant) in [
+      (26, IOSAppearance.tinted, IOSAppIcon.Variant.tinted), (27, .dark, .dark)
+    ] {
+      let asset = try IOSAppIcon.png(project, variant: variant)
+      let result = try await AppleIconPreview.renderWithTool(project, generation: generation,
+        rendition: .iOS(appearance, tint: 0.25, catalogAsset: asset), tools: [tool])
+      XCTAssertEqual(result.preview.png, asset)
+    }
+  }
+
+  func testCatalogPreviewUsesOneUnmodifiedPNGAndNoAdditionalFill() throws {
+    var project = IconProject()
+    project.template = .application
+    project.hasAppBackground = true
+    project.layers = [IconLayer(name: "Front", content: .text("A")), IconLayer(name: "Back", content: .text("B"))]
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? manager.removeItem(at: root) }
+    let asset = try IOSAppIcon.png(project)
+    try LayeredExport.writeCatalogPreview(asset, to: root)
+    let data = try Data(contentsOf: root.appendingPathComponent("icon.json"))
+    let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    XCTAssertNil(manifest["fill"])
+    let groups = try XCTUnwrap(manifest["groups"] as? [[String: Any]])
+    XCTAssertEqual(groups.count, 1)
+    let layers = try XCTUnwrap(groups.first?["layers"] as? [[String: String]])
+    XCTAssertEqual(layers.count, 1)
+    let file = try XCTUnwrap(layers.first?["image-name"])
+    XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Assets").appendingPathComponent(file)), asset)
   }
 }

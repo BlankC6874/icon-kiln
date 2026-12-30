@@ -10,9 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Choose iOS / iPadOS under App Icon → Platform to preview Default, Dark, Mono and Tinted across two design generations. Compare five sample sizes on light and dark backgrounds.
-- Export a layered `AppIcon.icon` or an `AppIcon.appiconset` with Any, Dark and Tinted artwork for Xcode. Adjust dark and tinted brightness separately. Static exports check for a current Apple render and opaque default artwork.
-- **PNG · 1024 px** defaults to a **Liquid Glass** preview rendered by Apple’s tool for iOS 26 or iOS 27. Choose **Unprocessed** under **Preview Processing** to see the square artwork with your layer edits intact, before iOS adds rounded corners and materials. Either way, the saved PNG matches the default artwork in the asset catalog and has no alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
+- Choose **iOS / iPadOS** under **App Icon → Platform**, then select iOS 26 or iOS 27 under **OS Version**. Export a layered `AppIcon.icon` and preview it in Default, Dark, Mono and Tinted. Compare five sample sizes on light and dark backgrounds.
+- When exporting `AppIcon.appiconset` for Xcode, use **Icon Appearance** to switch between Default, Dark and Tinted. Adjust dark and tinted brightness separately. **Preview Hue** is shared with the layered icon and affects only the preview. The exported tinted image stays grayscale.
+- **Preview Processing** defaults to **Liquid Glass** for the asset catalog ZIP and **PNG · 1024 px**. Apple’s tool renders the selected catalog image as a single layer. For PNG, it renders the default appearance of the layered design. Choose **Unprocessed** to see the image you’ll export. Both formats require a current Apple render and fully opaque default artwork. The standalone PNG matches the default image in the asset catalog and has no alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
 
 ### Changed
 
@@ -30,7 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Compatibility and migration
 
-- Reopening a project restores the platform, iOS format, generation, appearance, hue, preview asset and both brightness levels. Selecting iOS or retaining custom iOS options requires v7. Version 1.0.6 and 1.0.7 build 12 can open v1 through v6 only. Switch to macOS, click **Reset iOS Settings** if shown and [save a compatible copy](Docs/USER_GUIDE_EN.md#share-a-project-with-a-106-user).
+- Reopening a project restores the platform, iOS format, OS version, the appearance selected for each ZIP format, the shared preview hue and both brightness levels. Selecting iOS or retaining custom iOS options requires v7. Version 1.0.6 and 1.0.7 build 12 can open v1 through v6 only. Switch to macOS, click **Reset iOS Settings** if shown and [save a compatible copy](Docs/USER_GUIDE_EN.md#share-a-project-with-a-106-user).
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
