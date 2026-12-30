@@ -23,6 +23,18 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Keep one local test build at a stable path · [a8937c9](https://github.com/BlankC6874/icon-kiln/commit/a8937c9428558690467307bbaf6da5f182361566)
+
+### Changes
+
+The [contributor instructions](../AGENTS.md#本地测试版) and [build guide](BUILDING_EN.md#build-the-mac-app) now specify a single location for local testing, `dist/macos/Icon Kiln.app`. Each verified build replaces the previous app, ZIP and checksum. Remove temporary builds and extracted copies after testing. Keep test records and release archives.
+
+### Verification
+
+On macOS 27.3.1 (arm64), we checked the final 1.0.7 build 17 package against an earlier test package with the same build number. The final ZIP retained its SHA-256 digest after the move. Every file in the extracted app matched the copy at the fixed path. `bash Scripts/CheckMacOSPackage.sh dist/macos` passed. Once the previous test build quit normally, `open "dist/macos/Icon Kiln.app"` launched a single instance with the expected path and build number.
+
+After cleanup, the only app named `Icon Kiln.app` under `dist/` and `test-results/` was the one at the fixed path. Checksums for the test projects, installed release executable and local release ZIPs were unchanged. We reused the verified package without changing the app or packaging script.
+
 ## 2026-12-30 · Render all three iOS asset catalog variants with Icon Composer · [0153611](https://github.com/BlankC6874/icon-kiln/commit/015361189e1e53eafb7c49bc8c36950a508c6eca)
 
 ### Changes

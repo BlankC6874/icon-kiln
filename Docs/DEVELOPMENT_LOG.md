@@ -23,6 +23,18 @@
 
 </details>
 
+## 2026-12-30 · 固定本地测试版的位置并清理旧副本 · [a8937c9](https://github.com/BlankC6874/icon-kiln/commit/a8937c9428558690467307bbaf6da5f182361566)
+
+### 工作内容
+
+[开发约定](../AGENTS.md#本地测试版)和[构建指南](BUILDING.md#构建-mac-应用)将本地测试版统一放在 `dist/macos/Icon Kiln.app`。每次开发完成后，用验收通过的应用、ZIP 和校验文件覆盖上一套。解压或临时构建的副本用完即清理，保留验收记录和正式发布归档。
+
+### 验证
+
+在 macOS 27.3.1（arm64）上，将 1.0.7 构建 17 的最终验收包与同号的早期测试包逐一核对。迁移前后 ZIP 的 SHA-256 一致，解压内容与固定位置的应用逐文件一致。`bash Scripts/CheckMacOSPackage.sh dist/macos` 通过。旧测试版正常退出后，运行 `open "dist/macos/Icon Kiln.app"`，确认只有一个实例，路径和构建号均正确。
+
+清理后，`dist/` 和 `test-results/` 中只有固定位置保留名为 `Icon Kiln.app` 的应用。验收项目、已安装的正式版可执行文件和本地正式发布 ZIP 的校验值均未改变。此次沿用已验收的构建，未修改应用或打包脚本。
+
 ## 2026-12-30 · 用 Apple 工具预览 iOS 资源目录的三种外观 · [0153611](https://github.com/BlankC6874/icon-kiln/commit/015361189e1e53eafb7c49bc8c36950a508c6eca)
 
 ### 工作内容
