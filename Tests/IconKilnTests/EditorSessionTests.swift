@@ -790,6 +790,7 @@ final class EditorSessionTests: XCTestCase {
     var expected = original
     expected.layers[1].content = .image(try Data(contentsOf: artwork))
     expected.layers[1].name = "front.svg"
+    expected.layers[1].removeBackground = false
     session.replaceSelectedImage(with: artwork)
     try await waitForFileOperation(session)
     try await waitForPreview(session)

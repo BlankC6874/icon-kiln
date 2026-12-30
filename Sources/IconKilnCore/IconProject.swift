@@ -101,6 +101,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   public var composerTint: Ink?
   public var opacity = 1.0
   public var fillFrame = false
+  // Legacy projects keep this effect only for the original artwork and its copies.
   public var removeBackground = false
   public var ink = Ink(32, 32, 36)
   public init(name: String, content: Content) {
@@ -152,6 +153,7 @@ public struct IconLayer: Codable, Identifiable, Equatable, Sendable {
   fileprivate mutating func replaceImage(with imported: Self) throws {
     var source = imported
     if trimmedBounds != nil { try source.trimTransparency() }
+    removeBackground = false
     trimmedBounds = source.trimmedBounds
     unfittedAppIcon = source.unfittedAppIcon
     name = imported.name
@@ -450,7 +452,8 @@ extension IconProject {
         y = layer.y
         opacity = layer.opacity
         fillFrame = layer.fillFrame
-        removeBackground = layer.removeBackground
+        // Older builds require this key. Presets no longer transfer the effect.
+        removeBackground = false
         ink = layer.ink
         composerTint = layer.composerTint
       }
@@ -461,7 +464,6 @@ extension IconProject {
         layer.y = y
         layer.opacity = opacity
         layer.fillFrame = fillFrame
-        layer.removeBackground = removeBackground
         layer.ink = ink
         layer.composerTint = composerTint
       }

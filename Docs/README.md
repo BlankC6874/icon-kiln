@@ -122,7 +122,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── AppIconBackup.swift             # 保存首次导入的图标和应用信息，核对尺寸与校验值
 │       ├── AdaptiveDocument.swift          # 按点数绘制文档折角、图案区域和扩展名
 │       ├── AppleIconPreview.swift          # 查找可用的 Icon Composer 并渲染当前分层作品
-│       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
+│       ├── Artwork.swift                   # 解码素材、还原旧项目的去色效果并合成模版和图层
 │       ├── BatchExport.swift               # 规划批量文件名、替换模版素材、生成预览并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器

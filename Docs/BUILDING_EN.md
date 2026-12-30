@@ -4,7 +4,7 @@
 
 ## Build the Mac app
 
-The 1.0.6 release is **build 11**. The current source builds the 1.0.7 test version, **build 13**. Check the running version in **Settings… → Updates**.
+The 1.0.6 release is **build 11**. The current source builds the 1.0.7 test version, **build 14**. Check the running version in **Settings… → Updates**.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
@@ -120,8 +120,9 @@ Look under `$run/check-ios-*/` for `toolchain.log`. The `composer/` and `catalog
 ### Project compatibility and actual-size PNGs
 
 - On a 2× display, enable **Show PNG previews at actual size**. Set App Icon to macOS and choose PNG. Select 64, 128, 256, 512 and 1024 px. The canvas including the margins should measure 32, 64, 128, 256 and 512 points respectively. Resize the window, check scrolling for large images, then disable the setting to check that the preview fits the window. The standalone iOS PNG is always 1024 px.
-- Toggle **Remove Solid Background** separately on the overlapping SVG layers. Both have transparent top-left corners. All four combinations should retain the same SVG assets and Apple renders. On a white background, verify that all matching opaque white areas become transparent, including those within the artwork. **Fit Artwork to Frame** should ignore transparent margins. Restoring original bounds should restore the composition.
-- Open a project saved by 1.0.6 in 1.0.7 build 13. Switch to iOS 26, choose Tinted and adjust the hue. Switch to the asset catalog and adjust both brightness levels. Export the catalog, save a new project with ⇧⌘S and quit. Reopen it, verify the platform, format, generation and selected asset, export again and compare each PNG. Switch to the layered format to check appearance and hue.
+- Select the front layer of the overlapping SVGs and click **Fit Artwork to Frame**. Only the foreground should scale to its visible bounds. Click **Restore Original Bounds** to recover the composition. The retired color removal option should be absent from both the inspector and Help.
+- In 1.0.6 import an image on opaque white. Save projects with **Remove Top-Left Color Everywhere** on and off. Open each in the new build, export PNG, save a copy, reopen and export again. Both exports should have a transparent background for the first project and white for the second. Replacing the first layer’s artwork should keep the new background. Press ⌘Z to restore the original transparency.
+- Open a project saved by 1.0.6 in 1.0.7 build 14. Switch to iOS 26, choose Tinted and adjust the hue. Switch to the asset catalog and adjust both brightness levels. Export the catalog, save a new project with ⇧⌘S and quit. Reopen it, verify the platform, format, generation and selected asset, export again and compare each PNG. Switch to the layered format to check appearance and hue.
 - Return to macOS and verify the original format and size. Switching platforms alone retains edited iOS settings in v7. Follow the [rollback instructions](USER_GUIDE_EN.md#share-a-project-with-a-106-user) to reset and save a compatible copy. Check that 1.0.6 rejects v7 and opens the copy with the original composition.
 
 ### Check partial failure and retry

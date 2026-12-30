@@ -1055,11 +1055,6 @@ private struct EditorView: View {
                 ? localized("Checking the artwork and frame proportions.") : localized("The artwork and frame have the same proportions. Filling the frame needs no crop."))
             }
           }
-          let removeHint = localized("If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork.")
-          Toggle(localized("Remove Top-Left Color Everywhere"), isOn: layerSetting(\.removeBackground, layer))
-            .fixedSize(horizontal: false, vertical: true)
-            .help(removeHint)
-            .accessibilityHint(removeHint)
         }
         if session.project.template == .application {
           Toggle(

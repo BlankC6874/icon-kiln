@@ -68,10 +68,9 @@ Hidden layers stay in the project and count toward its limits. Previews, copying
 
 You cannot edit, move, hide, show, rename, replace or delete a locked layer. Other layers cannot move across it. Templates and edge padding still apply to all layers. Locks support undo and are saved in the project. They leave preview and export results unchanged.
 
-### Crop an image or remove a solid background
+### Crop an image or fit artwork to the frame
 
 - **Fill and Crop** scales the image proportionally and clips anything beyond the frame. This option is available when the image and frame have different proportions. Folder covers crop automatically.
-- **Remove Solid Background** clears all fully opaque pixels matching the selected layer’s top-left color, including any inside the artwork. If the top-left pixel is transparent or translucent, the layer stays unchanged. This option leaves the glass effect alone.
 - **Fit Artwork to Frame** scales a PNG or static SVG proportionally using the visible bounds. Translucent edges, interior holes, scale and position settings are preserved. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins.
 
 Replacing a trimmed image or using it for batch export measures each new input. JPEGs and Mac apps skip this step. App icons use their own [import setting](#layered-app-icons). Older snapshots saved as PNGs without app metadata count as ordinary images.
@@ -314,6 +313,8 @@ Open **Help → Choose Artwork to Import** to compare the effect of a white back
 ## Project compatibility and rollback
 
 Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_EN.md#install-update-and-roll-back) and open a pre-upgrade copy.
+
+Older layers saved with **Remove Top-Left Color Everywhere** keep their appearance when reopened or duplicated. Presets leave that effect unchanged. Replacing artwork, individually or in a batch, keeps the new image’s colors. To restore the original colors, use **Replace Artwork…** and select the same source file.
 
 ### Share a project with a 1.0.6 user
 

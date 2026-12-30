@@ -6,7 +6,8 @@ import IconKilnCore
 final class AppSettingsTests: XCTestCase {
   func testOfflineHelpFindsEditorPasteBatchSelectionAndWindowAppearance() {
     for (topic, term) in [(HelpTopic.start, "⌘V"), (.batch, localized("Choose Inputs…")),
-                          (.application, localized("Appearance")), (.layers, "Option")] {
+                          (.application, localized("Appearance")), (.layers, "Option"),
+                          (.layers, localized("Trim Transparent Edges"))] {
       XCTAssertTrue(HelpTopic.matches(for: term).contains { $0.topic == topic }, term)
     }
   }

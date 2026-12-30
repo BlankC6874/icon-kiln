@@ -17,11 +17,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs.
 - In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
-- **Fit Artwork to Frame** scales the visible artwork proportionally. **Remove Solid Background** uses the selected layer’s top-left color and clears matching opaque areas even inside the artwork.
+- **Trim Transparent Edges** is now **Fit Artwork to Frame**. It scales the selected layer proportionally to its visible bounds and leaves other layers unchanged.
+
+### Removed
+
+- The **Remove Top-Left Color Everywhere** checkbox and its Help entry are gone. Existing projects keep the effect on the original artwork. Replacing artwork or applying a preset does not transfer the effect to a new image.
 
 ### Fixed
 
-- Turning on Remove Solid Background for an SVG with a transparent or translucent top-left corner now preserves the colors of that layer and the rest of the app icon.
+- In older app icon projects with color removal enabled, SVG layers with a transparent or translucent top-left corner now stay in vector form to prevent color shifts.
 
 ### Compatibility and migration
 

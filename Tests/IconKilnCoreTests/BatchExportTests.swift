@@ -236,12 +236,14 @@ final class BatchExportTests: XCTestCase {
     var reference = template
     try reference.importArtwork(from: full, replacing: 0)
     let expected = try reference.render(edge: reference.size)
+    template.layers[0].removeBackground = true
     XCTAssertTrue(try template.layers[0].trimTransparency())
     for input in try BatchInput.plan([full, padded], format: .png) {
       _ = try await input.write(template: template, format: .png, to: files.directory)
       XCTAssertEqual(try Data(contentsOf: files.directory.appendingPathComponent(input.filename)), expected)
     }
     XCTAssertEqual(template.layers[0].trimmedBounds, CGRect(x: 64, y: 0, width: 192, height: 128))
+    XCTAssertTrue(template.layers[0].removeBackground)
   }
 
   func testBatchUsesEachInputsOwnAppIconBounds() async throws {

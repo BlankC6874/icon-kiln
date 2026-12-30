@@ -145,7 +145,6 @@
 "Processing…" = "正在处理…";
 "Redo" = "重做";
 "Removable Media" = "可移动介质";
-"Remove Top-Left Color Everywhere" = "去除纯色背景";
 "Replace" = "替换";
 "Replace Artwork…" = "替换素材…";
 "Replace the artwork and keep this layer’s settings." = "替换素材并保留当前图层的设置。";
@@ -226,7 +225,6 @@
 "Put a name or emoji over a photo" = "在照片上添加文字或 Emoji";
 "Move one layer or give all layers more room" = "移动图层与调整边缘留白";
 "Fill the frame with a photo" = "让照片填满画框";
-"Remove a solid background from a logo" = "移除标志的纯色背景";
 "Undo a change or put it back" = "撤销或重做上一步";
 "One image at a specific size" = "导出指定尺寸的 PNG";
 "One Mac icon with several sizes" = "用 ICNS 保存多种尺寸的 Mac 图标";
@@ -252,7 +250,7 @@
 "Clear Without Saving" = "不保存并清除";
 "Clearing removes the layers and undo history. Save a project to keep editing this version later." = "清除画布会移除当前图层、应用图标备份和撤销记录。请先保存项目以保留图层和备份。";
 "help.start.save" = "点按「保存项目…」（⇧⌘S），将素材、图层和设置保存为 .iconkiln 文件。导出图标不会保存项目。\n\n在 Finder 中双击项目文件，或在 Icon Kiln 中按 ⌘O 重新打开。也可以从「文件」→「最近打开」中选择项目。\n\n清除画布、打开其他项目、关闭窗口或退出前，如果有未保存的改动，可以先保存项目。选择「取消」可继续编辑。";
-"help.artwork.logo" = "优先选择透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会遮住文件夹底图，过宽的透明空边会使标志显得很小。导入后选中图层，点按「让图案贴合画框」，再按需调整边缘留白。";
+"help.artwork.logo" = "优先选择透明 PNG 或用简单图形和纯色绘制的静态 SVG。白底会遮住文件夹底图，过宽的透明空边会使标志显得很小。导入后选中图层，点按「使选中图层的图案贴合画框」，再按需调整边缘留白。";
 "help.artwork.photo" = "文件夹的「封面」会将照片裁成宽高比接近 16∶9 的横幅。比如制作宠物相册封面时，可选一张猫脸居中、耳朵上方留有空隙的 JPEG 或 PNG 照片。如果耳朵被裁掉，切换到「单一尺寸」，选中照片图层并拖动照片调整取景。";
 "help.artwork.badge" = "文件夹徽标、文档、DMG 和存储介质上的图案都比较小。请选择接近正方形、主体单一、与底图明暗对比明显的素材。例如在银色盘面上，深蓝色的相机轮廓比浅灰色的小字更容易辨认。";
 "help.artwork.app" = "要用照片铺满应用图标，建议选择裁切后仍有 1024 × 1024 像素的清晰原图。把透明背景的标志单独放在背景层上方，给系统圆角留出空间。切换「图标外观」，检查标志在深色和单色下的轮廓。";
@@ -261,7 +259,6 @@
 "help.layers.position" = "选中可见且未锁定的图层，在「单一尺寸」预览中拖动它。靠近中心时图层会自动吸附，按住 Option 可自由拖动。用「居中」按钮调整位置时，缩放比例不变。\n\n缩放和不透明度只影响所选图层。调大「边缘留白（所有图层）」会为所有图层增加留白。点按百分比可直接输入数值，双击可重置该项。";
 "help.layers.crop" = "选中可见且未锁定的图片层，勾选「填满并裁切」。照片会等比缩放至填满画框，超出画框的部分会被裁掉。在「单一尺寸」预览中拖动照片可调整取景。\n\n如果图片和画框的宽高比相同，无需裁切，此选项会变灰。文件夹的「封面」会自动裁切照片。";
 "help.layers.replace" = "选中图片层，点按「替换素材…」，选择一张图片或一个 Mac 应用。图层名称会改为新文件名，顺序、位置、缩放、裁切设置和不透明度保持不变。请检查新图片的取景，按 ⌘Z 可恢复原图。";
-"help.layers.transparent" = "选中图片图层，勾选「去除纯色背景」。如果图层左上角是完全不透明的白色，这一层所有完全不透明的白色都会变透明，包括图案内部的白色。左上角透明或半透明时，图层保持原样。取消勾选即可恢复。";
 "help.layers.undo" = "按 ⌘Z 撤销上一步，按 ⇧⌘Z 重做。要水平微调图层，选中图层后按 ⌥⌘← 或 ⌥⌘→，每次移动一个画布像素。";
 "help.formats.png" = "在窗口底部将「格式」设为 PNG，选择「尺寸」，再点按「导出…」。iOS / iPadOS 的 PNG 固定为 1024 px。\n\n所有模版的「单一尺寸」预览默认按实际像素显示，大图可滚动查看。如需让预览随窗口缩放，请在「设置…」→「预览」中取消勾选「按实际像素预览 PNG」。预览缩放不影响导出尺寸。";
 "help.formats.icns" = "选择 ICNS，导出的 .icns 文件包含 10 张图像，尺寸从 16 到 1024 像素。「单一尺寸」预览显示最大的图像，不受上次所选 PNG 尺寸的影响。";
@@ -323,7 +320,6 @@
 "Show PNG previews at actual size" = "按实际像素预览 PNG";
 "For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same." = "「单一尺寸」按导出的像素尺寸显示 PNG。例如，128 px 的图标始终占 128 个屏幕像素。取消勾选后，预览随窗口缩放，导出尺寸不变。";
 "Folder Color" = "文件夹颜色";
-"If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork." = "以此图层左上角的颜色为准，图案内外同色且完全不透明的部分都会变透明。左上角透明或半透明时无效。";
 "Save the layers and settings so you can keep editing later." = "将图层、设置和应用图标备份保存到项目中。";
 "Save the finished icon in the selected format." = "按所选格式保存成品图标。";
 "Restore App Icon" = "恢复应用图标";
@@ -370,11 +366,11 @@
 "Hide, duplicate or rename a layer" = "隐藏、复制或重命名图层";
 "help.layers.manage" = "点按图层旁的眼睛按钮，或在「编辑」菜单中选择「隐藏图层」或「显示图层」。隐藏的图层会保存在项目中，不参与预览、拷贝和导出。\n\n选择「复制图层」（⌘D）可在所选图层上方创建副本。双击图层名或选择「重命名图层…」（⇧⌘R）可更改名称，不影响文字内容。";
 
-"Trim Transparent Edges" = "让图案贴合画框";
+"Trim Transparent Edges" = "使选中图层的图案贴合画框";
 "Restore Original Bounds" = "恢复原始范围";
 "Fit the layer to its nontransparent pixels. The project keeps the original artwork." = "忽略四周的透明空边，让可见图案按原比例贴合画框。原图会保留。";
 "No transparent margins to trim. The original bounds are unchanged." = "没有可裁除的透明空边，图层范围不变。";
-"help.layers.trim" = "选中 PNG 或静态 SVG 图层，点按「让图案贴合画框」。Icon Kiln 会忽略四周完全透明的空边，按可见图案的宽高等比缩放。半透明边缘会保留。点按「恢复原始范围」可恢复空边。\n\n替换已贴合的图片时，Icon Kiln 会重新检测新图的透明空边。Mac 应用图标按「设置…」→「导入」中的「自动贴合应用图标」处理。";
+"help.layers.trim" = "选中 PNG 或静态 SVG 图层，点按「使选中图层的图案贴合画框」。Icon Kiln 会忽略四周完全透明的空边，按可见图案的宽高等比缩放，保留半透明边缘。点按「恢复原始范围」可恢复空边。\n\n替换已贴合的图片时，Icon Kiln 会重新检测新图的透明空边。Mac 应用图标按「设置…」→「导入」中的「自动贴合应用图标」处理。";
 
 "Preview completed icons" = "预览已完成的图标";
 "Preview %@" = "预览 %@";
@@ -444,6 +440,6 @@
 "ios.backgroundNote" = "分层图标可由系统添加底色。静态默认图标必须完全不透明。";
 "ios.scenes" = "浅色和深色背景下的尺寸示意，实际大小因设备而异。";
 "ios.helpTitle" = "为 iPhone 和 iPad 制作 AppIcon";
-"help.application.ios" = "在「应用图标」的「画布」中将「平台」切到 iOS / iPadOS。选择 AppIcon.icon ZIP，预览不同设计世代和外观。切到「多尺寸」可在浅色和深色背景下检查小图标。按 ⌘S 导出并解压，将 AppIcon.icon 加入 Xcode 的应用目标。\n\n使用资源目录时，改选 AppIcon.appiconset ZIP。解压后将 AppIcon.appiconset 放入 Assets.xcassets。在「预览资源」中可分别检查默认、深色和着色图标。默认图标必须完全不透明。PNG 只保存默认原图。\n\n同一目标请选择一种 AppIcon。切回 macOS 可继续拷贝或批量导出。按 ⇧⌘S 保存项目后，下次打开会恢复平台和 iOS 设置。构图预设不包含这些选项。";
+"help.application.ios" = "选择「应用图标」模版，在「画布」中将「平台」切换到 iOS / iPadOS。切到「多尺寸」可在浅色和深色背景下检查小图标。\n\n要保留图层，请选择 AppIcon.icon ZIP，预览不同设计世代和外观。按 ⌘S 导出，解压后将 AppIcon.icon 加入 Xcode 的应用目标。\n\n要使用资源目录，请选择 AppIcon.appiconset ZIP。在「预览资源」中分别检查默认、深色和着色图标。导出并解压，将 AppIcon.appiconset 放入 Assets.xcassets。\n\n同一应用目标只需使用一种 AppIcon。导出资源目录或 PNG 时，默认图标必须完全不透明。PNG 只保留默认原图。\n\n按 ⇧⌘S 保存项目后，下次打开会恢复平台和 iOS 设置。构图预设不包含这些选项。切回 macOS 可继续拷贝或批量导出。";
 "ios.reset" = "重置 iOS 设置";
 "ios.resetNote" = "清除项目中的 iOS 设置，保留图层和 Mac 设置。重置后可另存副本，供 1.0.6 打开。";

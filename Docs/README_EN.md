@@ -122,7 +122,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
 │       ├── AdaptiveDocument.swift          # Draws the paper, fold, artwork frame and label by point size
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
-│       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
+│       ├── Artwork.swift                   # Decodes artwork, preserves legacy color removal and composites layers
 │       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
 │       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
