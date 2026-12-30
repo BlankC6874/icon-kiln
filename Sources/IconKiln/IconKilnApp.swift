@@ -398,67 +398,72 @@ private struct EditorView: View {
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
-    return VStack(spacing: 0) {
-      GeometryReader { geometry in
-        let halfWidth = geometry.size.width / 2
-        HSplitView {
-          previewPane(
-            canvasWidth: halfWidth,
-            imageData: imageData, apple: apple, isCurrent: canvasCurrent,
-            failure: canvasFailure, assetError: showsStaticArtwork ? assetError : nil
-          )
-          .frame(minWidth: halfWidth)
-          inspectorPane(appImage: showsStaticArtwork ? iosCanvas : apple?.png,
-                        appCaption: showsStaticArtwork ? nil : caption)
-            .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
-            .background(palette.panel)
+    // Keep layout, rendering tasks and presentation separate for Swift 6.1's type checker.
+    let panes = GeometryReader { geometry in
+      let halfWidth = geometry.size.width / 2
+      HSplitView {
+        previewPane(
+          canvasWidth: halfWidth,
+          imageData: imageData, apple: apple, isCurrent: canvasCurrent,
+          failure: canvasFailure, assetError: showsStaticArtwork ? assetError : nil
+        )
+        .frame(minWidth: halfWidth)
+        inspectorPane(appImage: showsStaticArtwork ? iosCanvas : apple?.png,
+                      appCaption: showsStaticArtwork ? nil : caption)
+          .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
+          .background(palette.panel)
+      }
+    }
+
+    let footer = HStack {
+      if !mobile { FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument) }
+      VStack(alignment: .leading, spacing: 2) {
+        if case .available(let update) = updates.result {
+          Link(update.message, destination: update.url).tint(palette.accent)
+        }
+        if let assetError, !showsStaticArtwork {
+          Label(assetError, systemImage: "exclamationmark.triangle")
+            .lineLimit(3).help(assetError)
+        } else if session.busy || !session.status.isEmpty {
+          Text(session.busy ? localized("Processing…") : session.status)
+            .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
         }
       }
+      .font(.callout)
+      if let url = session.exportedURL, !session.busy {
+        RevealExportButton(url: url) {
+          session.status = localized("The exported file is no longer at the saved location.")
+        }
+      }
+      Spacer()
+      if mobile {
+        Picker(localized("Format"), selection: $session.ios.format) {
+          ForEach(IOSOptions.Format.allCases, id: \.self) { Text($0.title).tag($0) }
+        }.fixedSize()
+      } else {
+        Picker(localized("Format"), selection: $session.format) {
+          ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
+        }.fixedSize()
+        if session.format == .png {
+          Picker(localized("Size"), selection: setting(\.size)) {
+            ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
+          }.fixedSize()
+        }
+        Button(localized("Copy Icon"), action: copyIcon)
+          .fixedSize()
+          .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
+          .disabled(!canCopy)
+      }
+      Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+        .tint(palette.controlTint)
+        .help(localized("Save the finished icon in the selected format."))
+        .disabled(!canExport)
+    }.padding(12).background(palette.panel)
+
+    let workspace = VStack(spacing: 0) {
+      panes
       Divider()
-      HStack {
-        if !mobile { FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument) }
-        VStack(alignment: .leading, spacing: 2) {
-          if case .available(let update) = updates.result {
-            Link(update.message, destination: update.url).tint(palette.accent)
-          }
-          if let assetError, !showsStaticArtwork {
-            Label(assetError, systemImage: "exclamationmark.triangle")
-              .lineLimit(3).help(assetError)
-          } else if session.busy || !session.status.isEmpty {
-            Text(session.busy ? localized("Processing…") : session.status)
-              .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
-          }
-        }
-        .font(.callout)
-        if let url = session.exportedURL, !session.busy {
-          RevealExportButton(url: url) {
-            session.status = localized("The exported file is no longer at the saved location.")
-          }
-        }
-        Spacer()
-        if mobile {
-          Picker(localized("Format"), selection: $session.ios.format) {
-            ForEach(IOSOptions.Format.allCases, id: \.self) { Text($0.title).tag($0) }
-          }.fixedSize()
-        } else {
-          Picker(localized("Format"), selection: $session.format) {
-            ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
-          }.fixedSize()
-          if session.format == .png {
-            Picker(localized("Size"), selection: setting(\.size)) {
-              ForEach(PNGIcon.sizes, id: \.self) { Text("\($0) px").tag($0) }
-            }.fixedSize()
-          }
-          Button(localized("Copy Icon"), action: copyIcon)
-            .fixedSize()
-            .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
-            .disabled(!canCopy)
-        }
-        Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
-          .tint(palette.controlTint)
-          .help(localized("Save the finished icon in the selected format."))
-          .disabled(!canExport)
-      }.padding(12).background(palette.panel)
+      footer
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil || savingPreset ? nil : EditorActions(
@@ -477,7 +482,8 @@ private struct EditorView: View {
     .onChange(of: mobile) { iosPNGPreview = .system }
     .onChange(of: options.format) { iosPNGPreview = .system }
     .onChange(of: options.generation) { iosPNGPreview = .system }
-    .task(id: staticRequest) {
+
+    let rendering = workspace.task(id: staticRequest) {
       assetFailure = nil
       guard let staticRequest else { staticAsset = nil; return }
       do {
@@ -530,7 +536,8 @@ private struct EditorView: View {
         failedRequest = request
       }
     }
-    .toolbar {
+
+    let editor = rendering.toolbar {
       ToolbarItem(id: EditorToolbarConfiguration.historyID, placement: .navigation) {
         ControlGroup {
           HStack(spacing: 0) {
@@ -560,7 +567,8 @@ private struct EditorView: View {
       }
     }
     .disabled(session.busy)
-    .alert(localized("Save your changes before opening another project?"), isPresented: Binding(
+
+    return editor.alert(localized("Save your changes before opening another project?"), isPresented: Binding(
       get: { session.pendingProject != nil }, set: { if !$0 { session.pendingProject = nil } }
     ), presenting: session.pendingProject) { request in
       Button(localized("Save Project…")) { session.confirmOpen(request, decision: .save) }
