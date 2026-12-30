@@ -23,6 +23,40 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Restore the platform and iOS options from each project · [dad2471](https://github.com/BlankC6874/icon-kiln/commit/dad2471be9e7f52838b004b2052355ee38053cbc)
+
+### Changes
+
+Included [iOS settings](../Sources/IconKilnCore/IOSAppIcon.swift) in the [project](../Sources/IconKilnCore/IconProject.swift) and [edit history](../Sources/IconKiln/EditorSession.swift). Reopening restores the platform, format, design generation, appearance, hue, selected asset and both brightness levels. Mac settings stay independent. Switch to macOS to [reset iOS settings](../Sources/IconKiln/IconKilnApp.swift). Updated the [user guide](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad) and [build instructions](BUILDING_EN.md#project-compatibility-and-actual-size-pngs).
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4 and Node.js 26.15.1, `swift test` and `npm test` passed 140 and 33 tests respectively. `bash Scripts/PackageMacOS.sh` produced 1.0.7 build 13. Saved an iOS 26 project in the extracted app, quit and reopened it. The asset catalog selection, 70% hue, −20% dark brightness and +24% tinted brightness returned. All three PNGs and the manifest matched byte for byte across exports. `bash Scripts/CheckIOSExports.sh` compiled both sources for iPhone and iPad. Cross-checks with the v1.0.6 and current project readers confirmed that the older reader rejected both v7 files. The compatible copy and legacy v1 and v6 projects matched their reference renders. Simulator, mobile device and full VoiceOver checks remain open.
+
+### Compatibility and migration
+
+Nondefault iOS options require v7. Version 1.0.6 and 1.0.7 build 12 read v1 through v6. Switch to macOS, reset the iOS options and [save a compatible copy](USER_GUIDE_EN.md#share-a-project-with-a-106-user). Earlier projects default to macOS. Composition presets omit iOS options.
+
+## 2026-12-30 · Size the Single Size preview for the active PNG export · [dfca31b](https://github.com/BlankC6874/icon-kiln/commit/dfca31baaf01024d4bac499764f9fed482b1523e)
+
+### Changes
+
+The [editor](../Sources/IconKiln/EditorSession.swift) computes the canvas from the current platform’s PNG size and the display scale. The [preview](../Sources/IconKiln/IconKilnApp.swift) checks the cached image size when switching dimensions. Updated the [preference instructions](USER_GUIDE_EN.md#inspect-actual-pixels-and-small-icons) and [design notes](DESIGN.md).
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, `swift test --filter EditorSessionTests` passed 36 tests covering 1× and 2×, all templates, platform changes and dragging. Measured 64, 128, 256, 512 and 1024 px Mac previews in both languages on a 2× display in extracted build 13. Also checked the 1024 px iOS PNG in Chinese. The narrow window retained the original dimensions and supported scrolling. The 128 px PNG from a legacy project had alpha samples of 0, 0, 128 and 255. A physical 1× display remains unverified.
+
+## 2026-12-30 · Preserve transparent SVG colors and clarify layer controls · [33d899d](https://github.com/BlankC6874/icon-kiln/commit/33d899d4765ce60c425b1d601ac50ef88fc89c2c)
+
+### Changes
+
+The [image processor](../Sources/IconKilnCore/Artwork.swift) reports whether it could sample the corner. The [layer exporter](../Sources/IconKilnCore/LayeredExport.swift) now preserves eligible vectors when that corner is transparent or translucent. The [layer guide](USER_GUIDE_EN.md#editing-and-previewing) and Help use **Remove Solid Background** and **Fit Artwork to Frame** and describe color sampling, proportional scaling and original artwork retention.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3 and ictool 27.3 (151), `swift test --filter 'LayeredExportTests|testRemovingCornerColorKeepsOtherPixels'` passed ten tests. With [overlapping SVGs](../Experiments/AppleIcon/README.md), the default blue background and macOS 27 Default, enabling removal for the front layer used to change 155,677 pixels in the 1024 px icon. Substituting an equivalent PNG reproduced it. All four switch combinations now match the original controls-off baseline pixel for pixel. An opaque white corner cleared matching pixels inside and outside the artwork. A translucent corner left the artwork unchanged. This color comparison did not cover other OS versions.
+
 ## 2026-12-30 · Preview and export iPhone and iPad icons in the editor · [aaa84bb](https://github.com/BlankC6874/icon-kiln/commit/aaa84bb4f8680dd1cab7816f1c49d361c1d47677)
 
 ### Changes

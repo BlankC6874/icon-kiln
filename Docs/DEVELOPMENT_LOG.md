@@ -23,6 +23,40 @@
 
 </details>
 
+## 2026-12-30 · 随项目恢复应用图标平台和 iOS 参数 · [dad2471](https://github.com/BlankC6874/icon-kiln/commit/dad2471be9e7f52838b004b2052355ee38053cbc)
+
+### 工作内容
+
+将 [iOS 选项](../Sources/IconKilnCore/IOSAppIcon.swift)纳入[项目](../Sources/IconKilnCore/IconProject.swift)和[编辑历史](../Sources/IconKiln/EditorSession.swift)。重新打开文件时恢复平台、格式、设计世代、外观、色相、当前预览资源和两项亮度。Mac 设置独立保留。切回 macOS 后可以[重置 iOS 设置](../Sources/IconKiln/IconKilnApp.swift)。更新[使用指南](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)及[构建与验收](BUILDING.md#项目互读与-png-实际尺寸)。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4 和 Node.js 26.15.1 上运行 `swift test` 和 `npm test`，分别通过 140 和 33 项。`bash Scripts/PackageMacOS.sh` 生成 1.0.7 构建 13。解压后保存 iOS 26 项目，退出后重开，色相 70%、深色亮度 −20%、着色亮度 +24% 及资源目录选择均已恢复。两次导出的三张 PNG 和清单逐字节一致。`bash Scripts/CheckIOSExports.sh` 验证两种资源均可为 iPhone 和 iPad 编译。使用 v1.0.6 标签源码和新版读写模块交叉检查，旧版拒绝两份 v7，兼容副本、旧版 v1 和 v6 的构图与基准相同。模拟器、移动设备与完整 VoiceOver 待验。
+
+### 兼容与迁移
+
+非默认 iOS 选项需要 v7，1.0.6 和 1.0.7 构建 12 可读 v1 至 v6。在 macOS 平台重置 iOS 设置后[另存兼容副本](USER_GUIDE.md#将项目交给-106-用户)。旧项目默认使用 macOS。构图预设不包含 iOS 选项。
+
+## 2026-12-30 · 按当前平台的 PNG 尺寸显示单一尺寸预览 · [dfca31b](https://github.com/BlankC6874/icon-kiln/commit/dfca31baaf01024d4bac499764f9fed482b1523e)
+
+### 工作内容
+
+让[编辑器](../Sources/IconKiln/EditorSession.swift)依据当前平台的 PNG 尺寸和屏幕倍率计算预览框。[工作台](../Sources/IconKiln/IconKilnApp.swift)切换尺寸时检查缩略图缓存。同步[偏好说明](USER_GUIDE.md#检查实际像素和小尺寸图标)和[设计规范](DESIGN.md)。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3 上运行 `swift test --filter EditorSessionTests`，36 项通过。测试覆盖 1×、2×、全部模版、跨平台切换和拖动。解压构建 13 后，在 2× 屏幕的中英文界面测量 Mac 64、128、256、512 和 1024 px 五档。中文界面另测 iOS 1024 px，窄窗口保持原尺寸并可滚动。旧项目 128 px PNG 的 Alpha 采样为 0、0、128、255。物理 1× 屏幕待验。
+
+## 2026-12-30 · 修复透明 SVG 去色时的色差并改进图层控件名称 · [33d899d](https://github.com/BlankC6874/icon-kiln/commit/33d899d4765ce60c425b1d601ac50ef88fc89c2c)
+
+### 工作内容
+
+在[图像处理](../Sources/IconKilnCore/Artwork.swift)和[分层导出](../Sources/IconKilnCore/LayeredExport.swift)之间区分实际去色和左上角无法取色两种情况。左上角透明或半透明时保留原本可直接导出的 SVG。在[图层说明](USER_GUIDE.md#编辑与预览)和帮助中使用「去除纯色背景」和「让图案贴合画框」，说明取色范围、等比缩放和原图保留规则。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、ictool 27.3 (151) 上运行 `swift test --filter 'LayeredExportTests|testRemovingCornerColorKeepsOtherPixels'`，10 项通过。使用[重叠 SVG](../Experiments/AppleIcon/README.md)和默认蓝底，macOS 27 默认外观下，勾选前景去色曾使 1024 px 成品的 155,677 个像素发生变化。只将前景换成等效 PNG 可复现。修复后，两层开关的四种组合与原全关基准的像素差异均为零。另验不透明白色角点可清除图案内外的同色像素，半透明角点保持原样。此项颜色对照未覆盖其他系统版本。
+
 ## 2026-12-30 · 在工作台预览和导出 iPhone 与 iPad 图标 · [aaa84bb](https://github.com/BlankC6874/icon-kiln/commit/aaa84bb4f8680dd1cab7816f1c49d361c1d47677)
 
 ### 工作内容
