@@ -23,6 +23,30 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Render all three iOS asset catalog variants with Icon Composer · [0153611](https://github.com/BlankC6874/icon-kiln/commit/015361189e1e53eafb7c49bc8c36950a508c6eca)
+
+### Changes
+
+AppIcon.appiconset ZIP previously showed only static images. The [editor](../Sources/IconKiln/IconKilnApp.swift) now defaults to Liquid Glass. When you select Default, Dark, or Tinted under [Icon Appearance](../Sources/IconKiln/IOSAppIconEditor.swift), the [renderer](../Sources/IconKilnCore/AppleIconPreview.swift) sends the corresponding PNG to Icon Composer in a [temporary single-layer icon](../Sources/IconKilnCore/LayeredExport.swift) for the selected OS version. Brightness changes the corresponding image. Preview Hue affects only the preview. Unprocessed shows the PNG that will be exported. If the default icon contains transparent pixels, the single preview and thumbnail show Approximate Preview so you can keep editing.
+
+The [user guide](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad) explains how the catalog preview differs from the layered design. This change also updates seven Chinese and eight English strings, including OS Version and Icon Appearance. The project format, saved settings, and export structure are unchanged.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4, and Node.js 26.15.1, we ran `swift test`, `npm test`, and `bash Scripts/PackageMacOS.sh`. Build 17 passed 145 Swift tests, 33 Node tests, and package checks. Following the [verification steps](BUILDING_EN.md#ios-and-ipados-app-icons), we ran `bash Scripts/CheckIOSExports.sh`. Both icon sources compiled unsigned for iPhone and iPad. The 128 px legacy project export returned alpha values of 0, 0, 128, and 255.
+
+We used two overlapping SVGs on a 2× display to check all three formats in both views and on the template card. After matching screenshots and independent ictool 27.3 (151) renders in Display P3, each of the three catalog appearances for iOS 26 and 27 was closer to the reference for its own version. All three PNGs and the manifest were byte-identical after switching previews and changing the hue. Reopening restored appearance, hue, and brightness. We also verified the transparency warning, dragging, undo, and recovery. The iPhone and iPad Home Screens, a 1× display, and full VoiceOver coverage remain unverified.
+
+## 2026-12-30 · Clarify editor controls and help in English and Simplified Chinese · [678b14e](https://github.com/BlankC6874/icon-kiln/commit/678b14e69adef7d98a1e477dd290ca15c5ba4608)
+
+### Changes
+
+We reviewed 440 entries per language against the [localization guidelines](../AGENTS.md#界面命名与本地化). This change revises [28 Chinese strings](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) and [99 English strings](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings). It clarifies which Mac export options presets include, which settings survive artwork replacement, how batch retries work, and how to save a copy for older versions. The English help link for adaptive documents now reads How macOS Creates Document Icons. We updated the [user guide](USER_GUIDE_EN.md) and [help search tests](../Tests/IconKilnTests/AppSettingsTests.swift).
+
+### Verification
+
+On macOS 27.3.1 we used `plutil`, chinese-skill, and scripts to check both catalogs. Keys and format placeholders were unchanged. With the iOS wording included, we checked the extracted build 17 at window widths of 1260 and 650 points. In each language all 42 entries across eight help topics matched the packaged strings and all nine searches found the expected instructions. We checked accessibility labels without a full VoiceOver walkthrough.
+
 ## 2026-12-30 · Update iOS PNG preview labels and localization guidelines · [b92de74](https://github.com/BlankC6874/icon-kiln/commit/b92de74834b5f2e8333f31135e7d62e3a9eb578b)
 
 ### Changes

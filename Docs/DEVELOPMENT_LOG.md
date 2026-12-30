@@ -23,6 +23,30 @@
 
 </details>
 
+## 2026-12-30 · 用 Apple 工具预览 iOS 资源目录的三种外观 · [0153611](https://github.com/BlankC6874/icon-kiln/commit/015361189e1e53eafb7c49bc8c36950a508c6eca)
+
+### 工作内容
+
+此前选择 AppIcon.appiconset ZIP 后只能查看静态图片。[工作台](../Sources/IconKiln/IconKilnApp.swift)现在默认显示「液态玻璃」。在[图标外观](../Sources/IconKiln/IOSAppIconEditor.swift)中切换默认、深色或着色时，[渲染器](../Sources/IconKilnCore/AppleIconPreview.swift)将对应的 PNG 放入[临时单层图标](../Sources/IconKilnCore/LayeredExport.swift)，交给 Icon Composer 按所选系统版本渲染。亮度会改变对应的图片，预览色相只影响显示。「未处理原素材」可直接查看要导出的 PNG。默认图含透明像素时，单图和卡片标明「近似预览」，可继续调整图层。
+
+[使用指南](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)区分了资源目录的单图层预览和分层设计的预览。本项另调整 7 条中文和 8 条英文，包括「系统版本」和「图标外观」。项目格式、已保存的设置和导出文件结构不变。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4、Node.js 26.15.1 上运行 `swift test`、`npm test` 和 `bash Scripts/PackageMacOS.sh`。构建 17 通过 145 项 Swift 测试、33 项 Node 测试和打包校验。按[验收步骤](BUILDING.md#ios-与-ipados-应用图标)运行 `bash Scripts/CheckIOSExports.sh`，两类图标均通过 iPhone 和 iPad 免签编译。128 px 旧项目的 Alpha 采样为 0、0、128、255。
+
+用两层 SVG 在 2× 屏幕上核对三种格式、单图、多尺寸和模版卡片。将截图与独立运行 ictool 27.3（151）的输出统一到 Display P3 后，资源目录三种外观与 iOS 26、27 组成的六种组合都更接近对应版本。切换预览风格和色相后，两份 ZIP 中的三张图与清单逐字节相同。重开项目保留外观、色相和亮度。另复验透明度拦截、拖动、撤销及恢复渲染。iPhone 和 iPad 主屏幕、1× 显示器和完整 VoiceOver 仍待实测。
+
+## 2026-12-30 · 按操作场景修订中英文界面和帮助 · [678b14e](https://github.com/BlankC6874/icon-kiln/commit/678b14e69adef7d98a1e477dd290ca15c5ba4608)
+
+### 工作内容
+
+按[命名约定](../AGENTS.md#界面命名与本地化)审读两种语言各 440 条资源。本项调整 [28 条中文](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)和 [99 条英文](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings)。明确了预设包含的 macOS 导出选项、替换素材后保留的图层参数、批量重试及旧版项目的处理步骤。英文自适应文档帮助入口改为 How macOS Creates Document Icons。同步[使用指南](USER_GUIDE.md)和[帮助搜索测试](../Tests/IconKilnTests/AppSettingsTests.swift)。
+
+### 验证
+
+在 macOS 27.3.1 上用 `plutil`、chinese-skill 和脚本核对双语资源，原键名和格式占位符保持一致。合并本轮 iOS 用语后，在解压的构建 17 中分别检查 1260 点和 650 点宽的窗口。每种语言的 8 个帮助主题共 42 条正文与打包资源一致，9 组关键词均能找到对应说明。另核对辅助功能标签，未逐项试听 VoiceOver。
+
 ## 2026-12-30 · 统一 iOS PNG 预览用语并明确双语命名规范 · [b92de74](https://github.com/BlankC6874/icon-kiln/commit/b92de74834b5f2e8333f31135e7d62e3a9eb578b)
 
 ### 工作内容
