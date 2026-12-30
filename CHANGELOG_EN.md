@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs.
 - In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
 - **Fit Artwork to Frame** scales the visible artwork proportionally. **Remove Solid Background** uses the selected layer’s top-left color and clears matching opaque areas even inside the artwork.
 

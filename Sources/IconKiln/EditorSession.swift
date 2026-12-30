@@ -102,11 +102,20 @@ final class EditorSession: ObservableObject {
 
   // SwiftUI lays out in points. At 1× each PNG pixel occupies one display pixel.
   func fixedPNGPreviewEdge(displayScale: CGFloat, enabled: Bool) -> CGFloat? {
-    guard enabled, format == .png else { return nil }
-    switch project.template.family {
-    case .folder, .document, .storage: return CGFloat(project.size) / displayScale
-    case .application, nil: return nil
+    guard enabled, displayScale > 0, displayScale.isFinite else { return nil }
+    if targetsIOS {
+      // The iOS PNG is always 1024 px, independent of the last Mac format and size.
+      return ios.format == .png ? CGFloat(IconProject.canvasEdge) / displayScale : nil
     }
+    return format == .png ? CGFloat(project.size) / displayScale : nil
+  }
+
+  // Mac application icons alone have a Finder margin. Compute its rounding in
+  // output pixels before converting the editable face to screen points.
+  func layerDragEdge(canvasEdge: CGFloat) -> CGFloat {
+    guard project.template == .application, !targetsIOS else { return canvasEdge }
+    let pixels = format.previewEdge(pngSize: project.size)
+    return canvasEdge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels)
   }
 
   func template(for family: TemplateFamily) -> IconTemplate {

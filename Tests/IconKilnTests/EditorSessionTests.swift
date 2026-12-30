@@ -357,11 +357,10 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
-  func testFixedPNGPreviewCoversOnlyFolderDocumentAndStorageAtActualPixels() async throws {
+  func testFixedPNGPreviewMatchesEveryMacTemplateAtActualPixels() async throws {
     let session = EditorSession()
     XCTAssertNil(session.project.exportFormat)
     XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2, enabled: true), CGFloat(session.project.size) / 2)
-    let fixedStyles = TemplateFamily.folder.styles + TemplateFamily.document.styles + TemplateFamily.storage.styles
     for template in IconTemplate.allCases {
       session.selectTemplate(template)
       for format in session.project.availableFormats {
@@ -372,8 +371,11 @@ final class EditorSessionTests: XCTestCase {
           for scale: CGFloat in [1, 2] {
             XCTAssertNil(session.fixedPNGPreviewEdge(displayScale: scale, enabled: false))
             let edge = session.fixedPNGPreviewEdge(displayScale: scale, enabled: true)
-            if format == .png && fixedStyles.contains(template) {
-              XCTAssertEqual(try XCTUnwrap(edge) * scale, CGFloat(size), "\(template) at \(scale)×")
+            if format == .png {
+              let canvas = try XCTUnwrap(edge)
+              XCTAssertEqual(canvas * scale, CGFloat(size), "\(template) at \(scale)×")
+              let face = template == .application ? size - 2 * (size * 100 / 1024) : size
+              XCTAssertEqual(session.layerDragEdge(canvasEdge: canvas) * scale, CGFloat(face))
             } else {
               XCTAssertNil(edge, "\(template) / \(format)")
             }
@@ -381,6 +383,40 @@ final class EditorSessionTests: XCTestCase {
           XCTAssertEqual(session.revision, revision)
         }
       }
+    }
+  }
+
+  @MainActor
+  func testFixedPNGPreviewFollowsTheActivePlatformWithoutReusingMacSize() throws {
+    let session = EditorSession()
+    session.selectTemplate(.application)
+    session.edit { $0.size = 64 }
+    for macFormat in [ExportFormat.png, .icns, .composer] {
+      session.format = macFormat
+      session.ios.enabled = true
+      for format in IOSOptions.Format.allCases {
+        session.ios.format = format
+        for scale: CGFloat in [1, 2] {
+          XCTAssertNil(session.fixedPNGPreviewEdge(displayScale: scale, enabled: false))
+          let edge = session.fixedPNGPreviewEdge(displayScale: scale, enabled: true)
+          if format == .png {
+            let canvas = try XCTUnwrap(edge)
+            XCTAssertEqual(canvas * scale, 1024)
+            // Scrolling a large image doesn't change the distance represented by 128 pixels.
+            let movement = CanvasDrag(origin: .zero, translation: CGSize(width: 128 / scale, height: 0),
+              faceEdge: session.layerDragEdge(canvasEdge: canvas), option: true)
+            XCTAssertEqual(movement.position.x, 0.125)
+          } else {
+            XCTAssertNil(edge)
+          }
+          // In fit mode the whole displayed face remains editable, with no Finder inset.
+          XCTAssertEqual(session.layerDragEdge(canvasEdge: 240), 240)
+        }
+      }
+      session.ios.enabled = false
+      XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2, enabled: true), macFormat == .png ? 32 : nil)
+      XCTAssertEqual(session.project.size, 64)
+      XCTAssertEqual(session.format, macFormat)
     }
   }
 

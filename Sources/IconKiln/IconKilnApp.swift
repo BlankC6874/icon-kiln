@@ -365,8 +365,8 @@ private struct EditorView: View {
     let pngRequest = requiresAppleImage && edge < IconProject.canvasEdge && apple != nil
       ? renderedRequest.map { PNGRequest(master: $0, edge: edge) } : nil
     let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
-    let retainedPNG = resizedPNG?.request.master == renderedRequest ? resizedPNG?.data : nil
-    let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
+    // Never stretch a cached smaller PNG into the new canvas when changing sizes.
+    let appleCanvas = pngRequest != nil && sizeReady ? resizedPNG?.data : apple?.png
     let revision = session.revision
     let exportImage = current && sizeReady ? apple : nil
     let asset = staticAsset?.request == staticRequest ? staticAsset?.data : nil
@@ -757,10 +757,7 @@ private struct EditorView: View {
       session.groupEdits(true)
     }
     guard let start = dragOrigin else { return }
-    // Layer offsets are relative to the editable face, inside the Mac icon margin.
-    let pixels = session.format.previewEdge(pngSize: session.project.size)
-    let layerEdge = session.project.template == .application && !session.targetsIOS
-      ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
+    let layerEdge = session.layerDragEdge(canvasEdge: edge)
     let movement = CanvasDrag(origin: start, translation: drag.translation, faceEdge: layerEdge,
       option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
     canvasDrag = movement

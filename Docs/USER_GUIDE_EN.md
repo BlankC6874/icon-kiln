@@ -109,9 +109,9 @@ Presets stay on this Mac. Images, text, layer names and app icon backups stay in
 
 In **Single Size**, a checkerboard shows transparent areas. **Multiple Sizes** shows light and dark backgrounds side by side for [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) and a checkerboard otherwise. The **Preview Mode** and zoom controls above the canvas affect only the preview. They do not change the project or the exported file.
 
-In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large image. Dragging still moves the selected visible, unlocked layer.
+In **Single Size**, PNG previews for all templates default to one image pixel per screen pixel. The selected size includes the transparent margins of a Mac app icon. A standalone iOS / iPadOS PNG is always 1024 px. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large image. Dragging still moves the selected visible, unlocked layer.
 
-Turn off **Show PNG previews at actual size** under **Settings → Preview** to fit the preview to the window. The change takes effect immediately and persists across restarts. App Icon, Multiple Sizes, other formats and exported files are unaffected.
+Turn off **Show PNG previews at actual size** under **Settings → Preview** to fit the preview to the window. The change takes effect immediately and persists across restarts. Multiple Sizes, other formats and exported files are unaffected.
 
 In **Multiple Sizes**, most templates show 16, 32, 64, 128 and 256 px static images. Adaptive Document shows all ten icon images or the five available PNG sizes, depending on the format. At 1× each image pixel maps to one screen pixel. Choose 2× or 4× to inspect edges. Switch back to **Single Size** to drag layers.
 
@@ -300,7 +300,7 @@ Press ⌘, to open **Icon Kiln → Settings…**. The settings window has five t
 | Language | Choose **简体中文**, **English** or **System Default**. Click **Restart Now**. With a project open, choose **Save and Restart…** to continue in the new language. |
 | Appearance | Select the **macOS Native** or **Icon Kiln** thumbnail, then choose **System Default**, **Light** or **Dark**. The default is macOS Native with System Default. |
 | Import | **Automatically fit app icons** applies only to newly imported app icons. |
-| Preview | **Show PNG previews at actual size** applies only to **Single Size** previews of Folder, Document and Storage Media. |
+| Preview | **Show PNG previews at actual size** applies to **Single Size** previews for all templates. |
 | Updates | Release checks are manual by default. You can enable **Check for updates at launch**. |
 
 Window appearance changes (1.0.5) apply immediately and persist across restarts. They leave Icon Appearance, projects, undo history, copied icons and exported files unchanged.

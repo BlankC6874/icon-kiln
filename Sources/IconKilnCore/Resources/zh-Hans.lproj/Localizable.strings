@@ -263,7 +263,7 @@
 "help.layers.replace" = "选中图片层，点按「替换素材…」，选择一张图片或一个 Mac 应用。图层名称会改为新文件名，顺序、位置、缩放、裁切设置和不透明度保持不变。请检查新图片的取景，按 ⌘Z 可恢复原图。";
 "help.layers.transparent" = "选中图片图层，勾选「去除纯色背景」。如果图层左上角是完全不透明的白色，这一层所有完全不透明的白色都会变透明，包括图案内部的白色。左上角透明或半透明时，图层保持原样。取消勾选即可恢复。";
 "help.layers.undo" = "按 ⌘Z 撤销上一步，按 ⇧⌘Z 重做。要水平微调图层，选中图层后按 ⌥⌘← 或 ⌥⌘→，每次移动一个画布像素。";
-"help.formats.png" = "在窗口底部将「格式」设为 PNG，选择「尺寸」，再点按「导出…」。预览缩放不影响导出尺寸。\n\n在「单一尺寸」下，文件夹、文档和存储介质默认按实际像素显示，大图可滚动查看。如需让预览随窗口缩放，请在「设置…」→「预览」中取消勾选「按实际像素预览 PNG」。应用图标始终随预览区缩放。";
+"help.formats.png" = "在窗口底部将「格式」设为 PNG，选择「尺寸」，再点按「导出…」。iOS / iPadOS 的 PNG 固定为 1024 px。\n\n所有模版的「单一尺寸」预览默认按实际像素显示，大图可滚动查看。如需让预览随窗口缩放，请在「设置…」→「预览」中取消勾选「按实际像素预览 PNG」。预览缩放不影响导出尺寸。";
 "help.formats.icns" = "选择 ICNS，导出的 .icns 文件包含 10 张图像，尺寸从 16 到 1024 像素。「单一尺寸」预览显示最大的图像，不受上次所选 PNG 尺寸的影响。";
 "help.formats.iconset" = "选择「iconset ZIP」并导出。解压后，Icon.iconset 文件夹中有 10 张按标准命名的 PNG。切回 PNG 格式时会恢复上次选择的尺寸。";
 "help.formats.editable" = "在 Icon Kiln 中继续编辑时，点按「保存项目…」。要在 Icon Composer 中编辑，请选择「应用图标」模版，导出「应用图标 ZIP」。如果需要各层的素材和原图，请导出「分层素材 ZIP」。";
@@ -321,7 +321,7 @@
 "help.layers.reset" = "选中图片层或文字层，点按「重置位置与缩放」。水平和垂直位置归零，缩放恢复到 100%，裁切、着色、不透明度和边缘留白保持不变。按 ⌘Z 可恢复之前的构图。";
 "Preview" = "预览";
 "Show PNG previews at actual size" = "按实际像素预览 PNG";
-"For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same." = "仅适用于文件夹、文档和存储介质的「单一尺寸」预览。勾选后，一个图像像素对应一个屏幕像素。取消勾选后，预览随窗口缩放，导出尺寸不变。";
+"For Folder, Document and Storage Media, a 128 px icon stays 128 px wide as you resize the window. Turn this off to fit the preview to the window. Export size stays the same." = "「单一尺寸」按导出的像素尺寸显示 PNG。例如，128 px 的图标始终占 128 个屏幕像素。取消勾选后，预览随窗口缩放，导出尺寸不变。";
 "Folder Color" = "文件夹颜色";
 "If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork." = "以此图层左上角的颜色为准，图案内外同色且完全不透明的部分都会变透明。左上角透明或半透明时无效。";
 "Save the layers and settings so you can keep editing later." = "将图层、设置和应用图标备份保存到项目中。";
