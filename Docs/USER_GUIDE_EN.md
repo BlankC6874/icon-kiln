@@ -23,7 +23,7 @@ The four templates on the right are **App Icon**, **Folder**, **Document** and *
 | Documents | **Plain Document** or [**Adaptive Document**](#export-an-adaptive-document-icon-106) | Adaptive Document enlarges the artwork and hides the extension at small sizes. |
 | DMG installers | **Document → DMG Installer** | The artwork appears on the small drive in Finder’s `.dmg` icon. Existing DMG projects open with this style selected. |
 | Drives | **Storage Media → System Drive** or **Removable Media** | The artwork is centered on the drive face, excluding the thick bottom edge. Existing drive projects keep their saved layout. |
-| [App icons](#layered-app-icons) | macOS 26 or 27 | Use **Icon Appearance** to switch between Default, Dark and Mono. The 1.0.7 development build also lets you switch to [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad). |
+| [App icons](#layered-app-icons) | macOS 26 or 27, or switch to [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) | Mac icons offer Default, Dark and Mono. For iOS 26 and 27, you can also preview Tinted. |
 
 The canvas remembers the last styles you selected for Document and Storage Media separately.
 
@@ -245,7 +245,7 @@ Since 1.0.4, Icon Kiln first tries Icon Composer in the selected Xcode, then in 
 
 ## Create an AppIcon for iPhone and iPad
 
-**1.0.7 is in development.** [Build from the current source](BUILDING_EN.md) on your Mac. The 1.0.6 release has no **Platform** control.
+Starting with **1.0.7**, you can create icons for iPhone and iPad on your Mac. If you don’t see **Platform**, [update Icon Kiln](../README_EN.md#install-update-and-roll-back). Apple previews and static exports require a compatible version of Xcode or Icon Composer.
 
 1. Import artwork and select **App Icon**. Under **Canvas → Platform**, switch from the default **macOS** to **iOS / iPadOS**.
 2. Choose a **Format** at the bottom of the window. Position the layers in **Single Size**, then switch to **Multiple Sizes** to check the smaller icons.
@@ -326,13 +326,13 @@ Open **Help → Choose Artwork to Import** to compare the effect of a white back
 
 ## Project compatibility and rollback
 
-Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_EN.md#install-update-and-roll-back) and open a pre-upgrade copy.
+Before upgrading, back up your projects and the previous app ZIP. Version 1.0.7 opens v1 through v7 projects directly. Before rolling back to [1.0.6 build 11](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6), [save a compatible copy](#share-a-project-with-a-106-user) of each v7 project. Follow the [installation steps](../README_EN.md#install-update-and-roll-back) to verify the older ZIP against its checksum. Reinstall the older app and open the copy or a pre-upgrade backup.
 
 Older layers saved with **Remove Top-Left Color Everywhere** keep their appearance when reopened or duplicated. Presets leave that effect unchanged. Replacing artwork, individually or in a batch, keeps the new image’s colors. To restore the original colors, use **Replace Artwork…** and select the same source file.
 
 ### Share a project with a 1.0.6 user
 
-Version 1.0.7 build 13 introduces v7 projects. Version 1.0.6 and 1.0.7 build 12 read v1 through v6. Earlier files contain no iOS choices, so select them again when first opening those files.
+The 1.0.7 release (build 17) supports v7 projects, as do test builds starting with build 13. Version 1.0.6 and the 1.0.7 test build 12 read only v1 through v6. Older projects have no saved iOS settings. Select the platform the first time you create an iOS icon.
 
 1. Press ⇧⌘S to keep the original project with its iOS settings.
 2. In **App Icon → Platform**, choose **macOS**. Click **Reset iOS Settings** if it appears. Switching platforms alone keeps customized iOS settings and still requires v7.

@@ -4,7 +4,9 @@
 
 ## Build the Mac app
 
-The 1.0.6 release is **build 11**. Building from the current source gives you 1.0.7 **build 17** for testing. Check the running version in **Settings… → Updates**.
+[Icon Kiln 1.0.7](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) was released on 2026-12-30 as **build 17**. To build this version, use the source at the `v1.0.7` tag. Check the running version and build number in **Settings… → Updates**. [Replace test copies with the same build number manually](../README_EN.md#install-update-and-roll-back).
+
+We tested build 17 on a Mac with Apple silicon running macOS 27.3.1, Xcode 27.3 and Swift 6.4.4. Both iOS icon formats passed unsigned builds for iPhone and iPad. Physical Macs running macOS 14 and 26, a 1× display, a full VoiceOver walkthrough and Home Screen icons on iPhone and iPad still need testing. See the [development log](DEVELOPMENT_LOG_EN.md).
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 

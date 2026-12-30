@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English · [Project home](../README_EN.md)
 
-- The [user guide](USER_GUIDE_EN.md) covers layer editing, exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
+- The [user guide](USER_GUIDE_EN.md) covers layer editing, [app icons for iPhone and iPad](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad), exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
 - The [changelog](../CHANGELOG_EN.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
 - [Build and verification](BUILDING_EN.md) includes packaging commands and test fixtures. The [Apple icon experiments](../Experiments/AppleIcon/README.md) compare layered icon renders across tool versions.
 - The [design guide](DESIGN.md) covers layout, interaction and accessibility. The [contributor guide](../AGENTS.md) describes development, checks and releases. Both guides and the Apple icon experiments are in Chinese.
@@ -23,8 +23,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │       └── readme-tree.yml                 # Checks both file trees, document links, image paths and anchors
 ├── Docs/                                   # Guides, design notes, development logs and screenshots
 │   ├── Images/                             # Editor screenshots for the release overview
-│   │   ├── EditorEn.jpg                    # Folder cover example in the English editor
-│   │   └── EditorZh.jpg                    # Folder cover example in the Chinese editor
+│   │   ├── EditorEn.jpg                    # iOS app icon example in the English editor
+│   │   └── EditorZh.jpg                    # iOS app icon example in the Simplified Chinese editor
 │   ├── BUILDING.md                         # Build, packaging and verification steps in Chinese
 │   ├── BUILDING_EN.md                      # Build, packaging and verification steps in English
 │   ├── DESIGN.md                           # Layout, interaction and accessibility guidelines for the editor

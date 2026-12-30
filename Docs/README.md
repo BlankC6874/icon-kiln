@@ -2,7 +2,7 @@
 
 简体中文 · [English](README_EN.md) · [项目首页](../README.md)
 
-- [使用指南](USER_GUIDE.md)介绍图层编辑、图标导出、应用图标恢复和[项目兼容与回退](USER_GUIDE.md#项目兼容与回退)。
+- [使用指南](USER_GUIDE.md)介绍图层编辑、[iPhone 和 iPad 应用图标](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)、图标导出、应用图标恢复和[项目兼容与回退](USER_GUIDE.md#项目兼容与回退)。
 - [变更日志](../CHANGELOG.md)按版本列出变化。[工程记录](DEVELOPMENT_LOG.md)按提交记录实现、验收结果和历史 PR。
 - [构建与验收](BUILDING.md)提供打包命令和测试样本。[Apple 图标实验](../Experiments/AppleIcon/README.md)记录分层图标在不同渲染工具中的表现。
 - [设计规范](DESIGN.md)说明工作台布局、交互和可访问性要求。[贡献指南](../AGENTS.md)说明开发、检查与发布流程。
@@ -23,8 +23,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       └── readme-tree.yml                 # 检查双语文件树、文档链接、图片路径和章节锚点
 ├── Docs/                                   # 使用指南、构建说明、设计规范、工程记录与截图
 │   ├── Images/                             # 发行首页所用的工作台截图
-│   │   ├── EditorEn.jpg                    # 英文工作台中的文件夹封面示例
-│   │   └── EditorZh.jpg                    # 简体中文工作台中的文件夹封面示例
+│   │   ├── EditorEn.jpg                    # 英文工作台中的 iOS 应用图标示例
+│   │   └── EditorZh.jpg                    # 简体中文工作台中的 iOS 应用图标示例
 │   ├── BUILDING.md                         # 中文构建、打包与验收步骤
 │   ├── BUILDING_EN.md                      # 英文构建、打包与验收步骤
 │   ├── DESIGN.md                           # 原生工作台的布局、交互与可访问性约定

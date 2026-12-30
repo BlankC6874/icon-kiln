@@ -4,7 +4,9 @@
 
 ## 构建 Mac 应用
 
-1.0.6 正式版为**构建 11**。当前源码为 1.0.7 测试版**构建 17**。可在「设置…」→「更新」核对运行版本。
+[Icon Kiln 1.0.7 正式版](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7)于 2026-12-30 发布，构建号为 **17**。要复现该版本，请使用 `v1.0.7` 标签的源码。在「设置…」→「更新」中核对版本和构建号。同号的测试版需[手动替换](../README.md#安装更新与回退)。
+
+构建 17 在搭载 Apple 芯片的 Mac 上使用 macOS 27.3.1、Xcode 27.3 和 Swift 6.4.4 验收。两种 iOS 图标资源均通过 iPhone 和 iPad 免签编译。macOS 14 和 26 实机、1× 显示器、完整 VoiceOver 朗读和 iPhone、iPad 主屏幕效果仍待验证。详见[工程记录](DEVELOPMENT_LOG.md)。
 
 在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](../macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
 
