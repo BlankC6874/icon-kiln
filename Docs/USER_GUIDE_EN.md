@@ -71,8 +71,8 @@ You cannot edit, move, hide, show, rename, replace or delete a locked layer. Oth
 ### Crop an image or remove a solid background
 
 - **Fill and Crop** scales the image proportionally and clips anything beyond the frame. This option is available when the image and frame have different proportions. Folder covers crop automatically.
-- **Remove Top-Left Color Everywhere** makes every fully opaque pixel of the sampled color transparent, including matches inside the artwork. The top-left pixel must be fully opaque.
-- **Trim Transparent Edges** fits the visible area of a PNG or static SVG to the frame, retaining translucent edges and interior holes. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins.
+- **Remove Solid Background** clears all fully opaque pixels matching the selected layer’s top-left color, including any inside the artwork. If the top-left pixel is transparent or translucent, the layer stays unchanged. This option leaves the glass effect alone.
+- **Fit Artwork to Frame** scales a PNG or static SVG proportionally using the visible bounds. Translucent edges, interior holes, scale and position settings are preserved. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins.
 
 Replacing a trimmed image or using it for batch export measures each new input. JPEGs and Mac apps skip this step. App icons use their own [import setting](#layered-app-icons). Older snapshots saved as PNGs without app metadata count as ordinary images.
 

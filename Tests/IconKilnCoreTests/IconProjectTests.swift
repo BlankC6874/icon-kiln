@@ -1245,7 +1245,7 @@ final class IconProjectTests: XCTestCase {
     source.setFillColor(Ink(40, 60, 80).cg)
     source.fill(CGRect(x: 1, y: 1, width: 2, height: 2))
     let original = try XCTUnwrap(source.makeImage())
-    let cutout = try Artwork.clearingCornerColor(original)
+    let cutout = try XCTUnwrap(Artwork.clearingCornerColor(original))
     let result = try Artwork.bitmap(4, 4)
     result.draw(cutout, in: CGRect(x: 0, y: 0, width: 4, height: 4))
     let pixels = try XCTUnwrap(result.data?.assumingMemoryBound(to: UInt8.self))

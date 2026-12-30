@@ -272,6 +272,62 @@ final class LayeredExportTests: XCTestCase {
     XCTAssertEqual(try project.render(edge: 1024, layeredPreview: true), expected)
   }
 
+  func testRemovingColorKeepsVectorsWhenTheCornerIsNotOpaque() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let samples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("Experiments/AppleIcon/Samples")
+    var project = IconProject()
+    project.template = .application
+    for file in ["back.svg", "front.svg"] { try project.importArtwork(from: samples.appendingPathComponent(file)) }
+    let baseline = root.appendingPathComponent("0")
+    for mask in 0..<4 {
+      project.layers[0].removeBackground = mask & 1 != 0
+      project.layers[1].removeBackground = mask & 2 != 0
+      let folder = root.appendingPathComponent(String(mask))
+      try LayeredExport.writeDirectory(project, materials: false, to: folder)
+      for path in ["icon.json", "Assets/layer-01.svg", "Assets/layer-02.svg"] {
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(path)),
+                       try Data(contentsOf: baseline.appendingPathComponent(path)))
+      }
+    }
+  }
+
+  func testOnlyAnOpaqueSVGCornerTriggersRasterRemoval() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    var project = IconProject()
+    project.template = .application
+    project.hasAppBackground = false
+    for opacity in ["0.5", "1"] {
+      let svg = Data("""
+        <svg width="1024" height="1024">
+          <rect width="1024" height="1024" fill="white" opacity="\(opacity)"/>
+          <circle cx="512" cy="512" r="400" fill="red"/>
+          <circle cx="512" cy="512" r="100" fill="white"/>
+        </svg>
+        """.utf8)
+      project.layers = [IconLayer(name: "logo", content: .image(svg))]
+      project.layers[0].removeBackground = true
+      for materials in [false, true] {
+        let folder = root.appendingPathComponent("\(opacity)-\(materials)")
+        try LayeredExport.writeDirectory(project, materials: materials, to: folder)
+        let asset = folder.appendingPathComponent("Assets/layer-01")
+        if opacity == "0.5" {
+          XCTAssertEqual(try Data(contentsOf: asset.appendingPathExtension("svg")), try StaticSVG.sanitized(svg))
+        } else {
+          let data = try Data(contentsOf: asset.appendingPathExtension("png"))
+          let ctx = try Artwork.bitmap(1024, 1024)
+          ctx.draw(try Artwork.image(data, maximum: 1024), in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+          let bytes = try XCTUnwrap(ctx.data?.assumingMemoryBound(to: UInt8.self))
+          XCTAssertEqual(bytes[3], 0)
+          XCTAssertEqual(bytes[(512 * 1024 + 512) * 4 + 3], 0)
+          XCTAssertEqual(bytes[(512 * 1024 + 768) * 4 + 3], 255)
+        }
+      }
+    }
+  }
+
   func testSeparateTransformedAssetsAndOriginalSources() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

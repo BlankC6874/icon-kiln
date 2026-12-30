@@ -101,11 +101,18 @@ enum LayeredExport {
     data: Data, ext: String
   ) {
     if case .image(let data) = layer.content, layer.trimmedBounds == nil, project.padding == 0, layer.scale == 1,
-      layer.x == 0, layer.y == 0, layer.opacity == 1, !layer.removeBackground,
+      layer.x == 0, layer.y == 0, layer.opacity == 1,
       !data.starts(with: [0x89, 0x50]), !data.starts(with: [0xff, 0xd8])
     {
       let svg = try StaticSVG.sanitized(data)
       if NSImage(data: svg)?.size == CGSize(width: IconProject.canvasEdge, height: IconProject.canvasEdge) {
+        // Switching one layer to PNG can change the colors of the whole group
+        // in Composer. Rasterize only if we actually removed opaque pixels.
+        if layer.removeBackground,
+          let cutout = try Artwork.clearingCornerColor(Artwork.image(data, maximum: IconProject.canvasEdge))
+        {
+          return (try Artwork.png(cutout), "png")
+        }
         return (svg, "svg")
       }
     }

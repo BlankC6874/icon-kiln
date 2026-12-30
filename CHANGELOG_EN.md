@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
+- **Fit Artwork to Frame** scales the visible artwork proportionally. **Remove Solid Background** uses the selected layer’s top-left color and clears matching opaque areas even inside the artwork.
+
+### Fixed
+
+- Turning on Remove Solid Background for an SVG with a transparent or translucent top-left corner now preserves the colors of that layer and the rest of the app icon.
 
 ### Compatibility and migration
 
