@@ -5,7 +5,6 @@
 - [使用指南](USER_GUIDE.md)介绍图层编辑、[iPhone 和 iPad 应用图标](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)、图标导出、应用图标恢复和[项目兼容与回退](USER_GUIDE.md#项目兼容与回退)。
 - [变更日志](../CHANGELOG.md)按版本列出变化。[工程记录](DEVELOPMENT_LOG.md)按提交记录实现、验收结果和历史 PR。
 - [构建与验收](BUILDING.md)提供打包命令和测试样本。[Apple 图标实验](../Experiments/AppleIcon/README.md)记录分层图标在不同渲染工具中的表现。
-- [贡献指南](../CONTRIBUTING.md)介绍如何从 fork 提交改动、运行测试和创建 PR。
 - [设计规范](DESIGN.md)说明工作台布局、交互和可访问性要求。[开发与发布约定](../AGENTS.md)列出各类改动的验收要求和发布流程。
 
 ## 仓库结构

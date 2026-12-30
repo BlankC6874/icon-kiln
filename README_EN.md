@@ -44,7 +44,7 @@ For Mac icons, choose **App Icon**, **Folder**, **Document** or **Storage Media*
 
 Install Xcode and the macOS SDK on a Mac with Apple silicon. Run `swift test` and `bash Scripts/PackageMacOS.sh` from the repository root. The local test app is always at `dist/macos/Icon Kiln.app`. Each packaging run replaces the app, ZIP and checksum in that folder.
 
-[Contributing](CONTRIBUTING_EN.md) · [Build and verification](Docs/BUILDING_EN.md) · [Repository structure](Docs/README_EN.md#repository-structure) · [Development log](Docs/DEVELOPMENT_LOG_EN.md)
+[Build and verification](Docs/BUILDING_EN.md) · [Repository structure](Docs/README_EN.md#repository-structure) · [Development log](Docs/DEVELOPMENT_LOG_EN.md)
 
 ## Credits
 
