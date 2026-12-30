@@ -139,7 +139,15 @@ final class IOSAppIconTests: XCTestCase {
     var settings = IOSAppIcon.Adjustments()
     settings.darkBrightness = 0.2
     settings.tintedBrightness = -0.1
-    try IOSAppIcon.write(project, to: archive, adjustments: settings)
+    project.ios.enabled = true
+    project.ios.format = .catalog
+    project.ios.variant = .dark
+    project.ios.adjustments = settings
+    let saved = root.appendingPathComponent("artwork.iconkiln")
+    try project.save(to: saved)
+    project = try IconProject.open(saved)
+    XCTAssertEqual(try IOSAppIcon.png(project), try IOSAppIcon.png(project, variant: .standard))
+    try IOSAppIcon.write(project, to: archive)
     let unzip = Process()
     unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
     unzip.arguments = ["-q", archive.path, "-d", contents.path]
@@ -168,8 +176,12 @@ final class IOSAppIconTests: XCTestCase {
         XCTAssertEqual(entry["appearances"] as? [[String: String]],
           [["appearance": "luminosity", "value": variant.rawValue]])
       }
-      XCTAssertEqual(try Data(contentsOf: set.appendingPathComponent(name)),
-        try IOSAppIcon.png(project, variant: variant, adjustments: settings))
+      let output = try Data(contentsOf: set.appendingPathComponent(name))
+      XCTAssertEqual(output, try IOSAppIcon.png(project, variant: variant, adjustments: settings))
+      XCTAssertEqual(output, try IOSAppIcon.png(project, variant: variant))
+      if variant != .standard {
+        XCTAssertNotEqual(output, try IOSAppIcon.png(project, variant: variant, adjustments: .init()))
+      }
     }
   }
 

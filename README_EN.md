@@ -6,7 +6,7 @@
 
 Make Mac icons from a photo, a transparent logo or a layered design. Icon Kiln runs natively on Macs with Apple silicon. Give a Finder folder a photographic cover, or build a layered Xcode app icon that adapts to the system appearance.
 
-**1.0.7 is in development.** Build from the current source to [create an AppIcon for iPhone and iPad](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad) on your Mac. Export an editable `AppIcon.icon`, an `AppIcon.appiconset` for an Xcode asset catalog or a single 1024 px PNG. The download below is the 1.0.6 release.
+**1.0.7 is in development.** Build from the current source to [create an AppIcon for iPhone and iPad](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad) on your Mac. Export an editable `AppIcon.icon`, an `AppIcon.appiconset` for an Xcode asset catalog or a single 1024 px PNG. Projects retain the platform and iOS options. To reopen them in 1.0.6, [save a compatible copy](Docs/USER_GUIDE_EN.md#share-a-project-with-a-106-user). The download below is the 1.0.6 release.
 
 ![Editing a folder cover with a ceramic bowl photograph in Icon Kiln](Docs/Images/EditorEn.jpg)
 

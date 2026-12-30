@@ -909,13 +909,18 @@ private struct EditorView: View {
           Text("iOS / iPadOS").tag(true)
         }.pickerStyle(.segmented).tint(palette.controlTint)
         if session.targetsIOS {
-          IOSAppIconEditor(options: $session.ios)
+          IOSAppIconEditor(options: $session.ios, groupEdits: session.groupEdits)
         } else {
           Picker(styleLabel, selection: setting(\.generation)) {
             Text("macOS 26").tag(26)
             Text("macOS 27").tag(27)
           }.pickerStyle(.segmented).tint(palette.controlTint)
           if !session.project.layers.isEmpty { appearancePicker }
+          if session.ios != IOSOptions() {
+            let hint = localized("ios.resetNote")
+            Button(localized("ios.reset")) { session.ios = IOSOptions() }
+              .help(hint).accessibilityHint(hint)
+          }
         }
         appBackgroundPicker
       } else {

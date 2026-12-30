@@ -444,4 +444,6 @@
 "ios.backgroundNote" = "分层图标可由系统添加底色。静态默认图标必须完全不透明。";
 "ios.scenes" = "浅色和深色背景下的尺寸示意，实际大小因设备而异。";
 "ios.helpTitle" = "为 iPhone 和 iPad 制作 AppIcon";
-"help.application.ios" = "在「应用图标」的「画布」中将「平台」切到 iOS / iPadOS。选择 AppIcon.icon ZIP，预览不同设计世代和外观。切到「多尺寸」可在浅色和深色背景下检查小图标。按 ⌘S 导出并解压，将 AppIcon.icon 加入 Xcode 的应用目标。\n\n使用资源目录时，改选 AppIcon.appiconset ZIP。解压后将 AppIcon.appiconset 放入 Assets.xcassets。在「预览资源」中可分别检查默认、深色和着色图标。默认图标必须完全不透明。PNG 只保存默认原图。\n\n同一目标请选择一种 AppIcon。切回 macOS 可继续拷贝或批量导出。iOS 选项只在当前工作台生效，不随项目或预设保存。";
+"help.application.ios" = "在「应用图标」的「画布」中将「平台」切到 iOS / iPadOS。选择 AppIcon.icon ZIP，预览不同设计世代和外观。切到「多尺寸」可在浅色和深色背景下检查小图标。按 ⌘S 导出并解压，将 AppIcon.icon 加入 Xcode 的应用目标。\n\n使用资源目录时，改选 AppIcon.appiconset ZIP。解压后将 AppIcon.appiconset 放入 Assets.xcassets。在「预览资源」中可分别检查默认、深色和着色图标。默认图标必须完全不透明。PNG 只保存默认原图。\n\n同一目标请选择一种 AppIcon。切回 macOS 可继续拷贝或批量导出。按 ⇧⌘S 保存项目后，下次打开会恢复平台和 iOS 设置。构图预设不包含这些选项。";
+"ios.reset" = "重置 iOS 设置";
+"ios.resetNote" = "清除项目中的 iOS 设置，保留图层和 Mac 设置。重置后可另存副本，供 1.0.6 打开。";

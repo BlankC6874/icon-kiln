@@ -1,9 +1,29 @@
 import Foundation
 import ImageIO
 
+/// Per-project options for the iOS / iPadOS destination, independent of Mac exports.
+public struct IOSOptions: Codable, Equatable, Sendable {
+  public enum Format: String, CaseIterable, Codable, Sendable {
+    case composer, catalog, png
+  }
+
+  public var enabled = false
+  public var format = Format.composer
+  public var generation = 27
+  public var appearance = IOSAppearance.standard
+  public var tint = 0.25
+  public var variant = IOSAppIcon.Variant.standard
+  public var adjustments = IOSAppIcon.Adjustments()
+  public init() {}
+
+  var isValid: Bool {
+    [26, 27].contains(generation) && (0...1).contains(tint) && adjustments.isValid
+  }
+}
+
 /// Unmasked, single-size artwork for an iOS / iPadOS asset catalog.
 public enum IOSAppIcon {
-  public enum Variant: String, CaseIterable, Sendable {
+  public enum Variant: String, CaseIterable, Codable, Sendable {
     case standard, dark, tinted
 
     fileprivate var filename: String {
@@ -15,22 +35,26 @@ public enum IOSAppIcon {
     }
   }
 
-  public struct Adjustments: Equatable, Sendable {
+  public struct Adjustments: Codable, Equatable, Sendable {
     public var darkBrightness: Double = 0
     public var tintedBrightness: Double = 0
     public init() {}
+
+    var isValid: Bool {
+      (-0.5...0.5).contains(darkBrightness) && (-0.5...0.5).contains(tintedBrightness)
+    }
   }
 
   public static func png(
-    _ project: IconProject, variant: Variant = .standard, adjustments: Adjustments = .init()
+    _ project: IconProject, variant: Variant = .standard, adjustments: Adjustments? = nil
   ) throws -> Data {
-    try Canvas(project, adjustments: adjustments).png(variant)
+    try Canvas(project, adjustments: adjustments ?? project.ios.adjustments).png(variant)
   }
 
   public static func write(
-    _ project: IconProject, to url: URL, adjustments: Adjustments = .init()
+    _ project: IconProject, to url: URL, adjustments: Adjustments? = nil
   ) throws {
-    let canvas = try Canvas(project, adjustments: adjustments)
+    let canvas = try Canvas(project, adjustments: adjustments ?? project.ios.adjustments)
     let manager = FileManager.default
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let set = scratch.appendingPathComponent("AppIcon.appiconset")
@@ -65,9 +89,7 @@ public enum IOSAppIcon {
       try Task.checkCancellation()
       try project.validated()
       guard project.template == .application, project.hasVisibleLayers else { throw PNGError.renderFailed }
-      guard (-0.5...0.5).contains(adjustments.darkBrightness),
-        (-0.5...0.5).contains(adjustments.tintedBrightness)
-      else { throw EditorError.message(localized("Invalid layer settings.")) }
+      guard adjustments.isValid else { throw EditorError.message(localized("Invalid layer settings.")) }
       self.adjustments = adjustments
       background = project.hasAppBackground ? project.background : nil
       // Keep all visible layer pixels, including any baked-in background. Only

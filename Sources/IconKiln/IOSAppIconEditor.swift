@@ -1,37 +1,25 @@
 import IconKilnCore
 import SwiftUI
 
-/// The shared artwork still uses the original project schema. Export choices
-/// for an iOS target live only for the lifetime of this document in the editor.
-struct IOSOptions: Equatable, Sendable {
-  enum Format: CaseIterable, Sendable {
-    case composer, catalog, png
-
-    var title: String {
-      switch self {
-      case .composer: return "AppIcon.icon ZIP"
-      case .catalog: return "AppIcon.appiconset ZIP"
-      case .png: return "PNG · 1024 px"
-      }
-    }
-
-    var note: String {
-      switch self {
-      case .composer: return localized("ios.composerNote")
-      case .catalog: return localized("ios.catalogNote")
-      case .png: return localized("ios.pngNote")
-      }
+extension IOSOptions.Format {
+  var title: String {
+    switch self {
+    case .composer: return "AppIcon.icon ZIP"
+    case .catalog: return "AppIcon.appiconset ZIP"
+    case .png: return "PNG · 1024 px"
     }
   }
 
-  var enabled = false
-  var format = Format.composer
-  var generation = 27
-  var appearance = IOSAppearance.standard
-  var tint = 0.25
-  var variant = IOSAppIcon.Variant.standard
-  var adjustments = IOSAppIcon.Adjustments()
+  var note: String {
+    switch self {
+    case .composer: return localized("ios.composerNote")
+    case .catalog: return localized("ios.catalogNote")
+    case .png: return localized("ios.pngNote")
+    }
+  }
+}
 
+extension IOSOptions {
   var previewTitle: String {
     switch format {
     case .composer: return appearance.title
@@ -68,6 +56,7 @@ struct IOSExportRequest: Equatable, Sendable {
 
 struct IOSAppIconEditor: View {
   @Binding var options: IOSOptions
+  let groupEdits: (Bool) -> Void
   @Environment(\.windowPalette) private var palette
 
   var body: some View {
@@ -97,7 +86,7 @@ struct IOSAppIconEditor: View {
               Spacer()
               Text(amount).monospacedDigit()
             }
-            Slider(value: $options.tint, in: 0...1, step: 0.01)
+            Slider(value: $options.tint, in: 0...1, step: 0.01, onEditingChanged: groupEdits)
               .accessibilityLabel(localized("Preview Hue"))
               .accessibilityValue(amount)
           }
@@ -127,7 +116,7 @@ struct IOSAppIconEditor: View {
         Button { value.wrappedValue = 0 } label: { Image(systemName: "arrow.counterclockwise") }
           .accessibilityLabel(localized("Reset Brightness")).disabled(value.wrappedValue == 0)
       }
-      Slider(value: value, in: -0.5...0.5, step: 0.01)
+      Slider(value: value, in: -0.5...0.5, step: 0.01, onEditingChanged: groupEdits)
         .accessibilityLabel(label).accessibilityValue(amount)
     }
   }

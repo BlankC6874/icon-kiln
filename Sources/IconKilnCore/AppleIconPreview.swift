@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 
 // Preview choices only. Keep these values out of the project's macOS appearance.
-public enum IOSAppearance: String, CaseIterable, Sendable {
+public enum IOSAppearance: String, CaseIterable, Codable, Sendable {
   case standard = "Default"
   case dark = "Dark"
   case mono = "Mono"

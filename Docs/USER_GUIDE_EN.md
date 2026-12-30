@@ -287,7 +287,7 @@ For the asset catalog ZIP, use **Preview Asset** to inspect each image. The arch
 
 Build and run the app to inspect its Home Screen icon on an iPhone or iPad. To use **Copy Icon** or **Batch Export…** in Icon Kiln, return **Platform** to **macOS**.
 
-**Clearing the canvas or opening a project resets the iOS options.** Projects and presets keep the shared composition and Mac export settings. The platform, iOS format, preview choices and both brightness settings last only for the current document session. Export any static artwork you want to keep before leaving it.
+**Press ⇧⌘S to save the project.** Reopening the project restores the last platform, iOS export format, design generation, icon appearance, preview hue, preview asset and both brightness levels. Switching back to macOS retains the Mac export format and PNG size. Changes to iOS settings support undo and redo. Composition presets omit them. New canvases and older projects default to macOS.
 
 ## Inputs, language and help
 
@@ -315,9 +315,17 @@ Open **Help → Choose Artwork to Import** to compare the effect of a white back
 
 Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_EN.md#install-update-and-roll-back) and open a pre-upgrade copy.
 
+### Share a project with a 1.0.6 user
+
+Version 1.0.7 build 13 introduces v7 projects. Version 1.0.6 and 1.0.7 build 12 read v1 through v6. Earlier files contain no iOS choices, so select them again when first opening those files.
+
+1. Press ⇧⌘S to keep the original project with its iOS settings.
+2. In **App Icon → Platform**, choose **macOS**. Click **Reset iOS Settings** if it appears. Switching platforms alone keeps customized iOS settings and still requires v7.
+3. If you started with a different template, switch back to it. Check the composition and export format, then press ⇧⌘S and use a different filename. Open the copy in 1.0.6 and keep the original for editing in the newer version.
+
 ### Share a project with a 1.0.5 user
 
-Icon Kiln 1.0.5 opens v1 through v4 projects directly. Newer versions keep the saved layout and open these projects with all layers unlocked. For v5 and v6, keep the original project and save a compatible copy in the newer version.
+Icon Kiln 1.0.5 opens v1 through v4 projects directly. Newer versions keep the saved layout and open these projects with all layers unlocked. For v7, first clear the iOS settings as described above. If the project still requires v5 or v6, keep the original and save a compatible copy in the newer version.
 
 - **v6.** In **Adaptive Document**, clear **Extension**, then choose **Plain Document** or return to another template. If the extension label remains after switching templates, return to Adaptive Document to clear it first. Unlock all layers, check the layout and export format, then press ⇧⌘S to save a copy.
 - **v5.** Unlock all layers and press ⇧⌘S to save a copy. You can keep the same template.
@@ -330,6 +338,7 @@ Icon Kiln uses the first matching row when saving. Project format numbers are in
 
 | Format | Condition | Required Icon Kiln version |
 | --- | --- | --- |
+| v7 | iOS / iPadOS is selected or any custom iOS settings remain. | 1.0.7 build 13 or later |
 | v6 | Adaptive Document is selected or an extension label remains, even with locked layers. | 1.0.6 or later |
 | v5 | One or more layers are locked. | 1.0.6 or later |
 | v4 | A layer is hidden or its transparent edges have been trimmed. | 1.0.4 or later |

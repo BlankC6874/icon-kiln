@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Compatibility and migration
 
-- Projects still use v1 through v6. Projects and presets omit iOS options. Reopened projects default to macOS. Switch back to macOS to copy icons or export a batch.
+- Reopening a project restores the platform, iOS format, generation, appearance, hue, preview asset and both brightness levels. Selecting iOS or retaining custom iOS options requires v7. Version 1.0.6 and 1.0.7 build 12 can open v1 through v6 only. Switch to macOS, click **Reset iOS Settings** if shown and [save a compatible copy](Docs/USER_GUIDE_EN.md#share-a-project-with-a-106-user).
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 

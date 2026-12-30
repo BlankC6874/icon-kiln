@@ -227,6 +227,16 @@ public struct IconProject: Codable, Equatable, Sendable {
     set { previewAppearance = newValue }
   }
 
+  // A missing key keeps v1–v6 files readable. Reset all options to restore
+  // the minimum version required by the rest of the artwork.
+  private var iosOptions: IOSOptions? {
+    didSet { updateFileVersion() }
+  }
+  public var ios: IOSOptions {
+    get { iosOptions ?? IOSOptions() }
+    set { iosOptions = newValue == IOSOptions() ? nil : newValue }
+  }
+
   public var availableFormats: [ExportFormat] {
     ExportFormat.allCases.filter { template == .application || !$0.layered }
   }
@@ -288,10 +298,11 @@ public struct IconProject: Codable, Equatable, Sendable {
 
   // Older readers ignore unknown keys. Refuse a lossy downgrade even when a
   // fitted layer or an explicit no-fill choice is hidden by another template.
-  private static let fileVersions = 1...6
+  private static let fileVersions = 1...7
   private static let legacyFileLimit = assetLimit + 1024 * 1024
   private static let fileLimit = legacyFileLimit + assetLimit
   private var requiredFileVersion: Int {
+    if iosOptions != nil { return 7 }
     if template == .adaptiveDocument || documentLabel != nil { return 6 }
     if layers.contains(where: \.isLocked) { return 5 }
     if layers.contains(where: { !$0.isVisible || $0.trimmedBounds != nil }) { return 4 }
@@ -307,6 +318,9 @@ public struct IconProject: Codable, Equatable, Sendable {
     let required = requiredFileVersion
     guard Self.fileVersions.contains(version), version == required || (version <= 2 && required <= 2)
     else { throw EditorError.message(localized("This project version is not supported.")) }
+    if let iosOptions, iosOptions == IOSOptions() || !iosOptions.isValid {
+      throw EditorError.message(localized("Could not read the Icon Kiln project."))
+    }
     if version >= 6, template != .application, exportFormat?.layered == true {
       throw EditorError.message(localized("Unrecognized export format."))
     }
@@ -414,8 +428,8 @@ public struct IconProject: Codable, Equatable, Sendable {
 }
 
 extension IconProject {
-  // Explicitly list reusable settings. Source data, names, IDs, fitted bounds
-  // and app icon backups belong exclusively to the destination project.
+  // Explicitly list reusable settings. Source data, names, IDs, fitted bounds,
+  // app icon backups and iOS options belong exclusively to the destination project.
   public struct Preset: Codable, Sendable {
     private struct Layer: Codable, Sendable {
       let isText: Bool

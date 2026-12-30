@@ -26,8 +26,9 @@ private actor PreviewRenderer {
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   @Published private(set) var projectURL: URL?
-  @Published var ios = IOSOptions() {
-    didSet { if ios != oldValue { status = "" } }
+  var ios: IOSOptions {
+    get { project.ios }
+    set { edit { $0.ios = newValue } }
   }
   var targetsIOS: Bool { project.template == .application && ios.enabled }
   var exportNames: ExportNames { ExportNames(project: project, projectURL: projectURL) }
@@ -244,7 +245,6 @@ final class EditorSession: ObservableObject {
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
-    ios = IOSOptions()
     savedProject = document
     projectURL = url
     if let url { recentProjects.record(url) }
@@ -271,6 +271,19 @@ final class EditorSession: ObservableObject {
   }
 
   private func apply(_ state: IconProject) {
+    // The platform-specific renderers track their own requests. Reuse the
+    // base artwork while changing only iOS options, including during undo.
+    if ready, preview != nil, state.ios != project.ios {
+      var optionsOnly = project
+      optionsOnly.ios = state.ios
+      if optionsOnly == state {
+        pendingProject = nil
+        project = state
+        revision += 1
+        status = ""
+        return
+      }
+    }
     if state.template != project.template || state.visibleLayerIDs != project.visibleLayerIDs { preview = nil }
     if state.template != project.template
       || state.layers.map(\.content) != project.layers.map(\.content)

@@ -23,6 +23,7 @@ struct TemplateBrowser: View {
     snapshot.exportFormat = nil
     snapshot.generation = 27
     snapshot.appearance = .standard
+    snapshot.ios = IOSOptions()
     return snapshot
   }
 

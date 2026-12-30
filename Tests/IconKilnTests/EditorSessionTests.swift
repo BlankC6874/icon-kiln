@@ -6,7 +6,7 @@ import XCTest
 
 final class EditorSessionTests: XCTestCase {
   @MainActor
-  func testIOSExportSwitchesDoNotRewriteTheMacProjectOrClipboard() async throws {
+  func testIOSExportSwitchesPreserveMacSettingsAndClipboard() async throws {
     let session = EditorSession()
     session.edit {
       $0.template = .application
@@ -24,32 +24,41 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertThrowsError(try ClassicExport.renderRepresentations(project: saved, applePreview: ios))
     session.ios.enabled = true
     session.ios.appearance = .tinted
-    let layered = IOSExportRequest(revision: revision, options: session.ios)
+    let layered = IOSExportRequest(revision: session.revision, options: session.ios)
     XCTAssertTrue(session.canExportIOS(layered, apple: nil, asset: nil))
     XCTAssertFalse(session.canCopyIcon(revision: revision, appleReady: true))
     XCTAssertFalse(session.canExport(revision: revision, appleReady: true))
     session.ios.format = .catalog
     session.ios.variant = .dark
     session.ios.adjustments.darkBrightness = 0.4
-    let catalog = IOSExportRequest(revision: revision, options: session.ios)
+    let catalog = IOSExportRequest(revision: session.revision, options: session.ios)
     let dark = try await catalog.render(saved)
     XCTAssertEqual(dark, try IOSAppIcon.png(saved, variant: .dark, adjustments: session.ios.adjustments))
     XCTAssertFalse(session.canExportIOS(layered, apple: ios, asset: dark))
     XCTAssertFalse(session.canExportIOS(catalog, apple: mac, asset: dark))
     XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: nil))
     XCTAssertTrue(session.canExportIOS(catalog, apple: ios, asset: dark))
-    XCTAssertEqual(session.project, saved)
-    XCTAssertEqual(revision, session.revision)
+    XCTAssertEqual(TemplateBrowser.composition(session.project), TemplateBrowser.composition(saved))
+    XCTAssertGreaterThan(session.revision, revision)
+    XCTAssertEqual(session.project.version, 7)
+    XCTAssertEqual(session.project.appearance, .dark)
+    XCTAssertEqual(session.project.generation, 26)
     session.ios.enabled = false
     XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: dark))
     XCTAssertEqual(session.format, .icns)
     let board = NSPasteboard.withUniqueName()
     defer { board.releaseGlobally() }
-    session.copyIcon(revision: revision, applePreview: ios, to: board)
+    session.copyIcon(revision: session.revision, applePreview: ios, to: board)
     XCTAssertFalse(session.busy)
     XCTAssertNil(board.data(forType: .png))
     session.undo()
-    XCTAssertEqual(session.project, IconProject())
+    XCTAssertTrue(session.targetsIOS)
+    XCTAssertEqual(session.ios, catalog.options)
+    session.redo()
+    XCTAssertFalse(session.targetsIOS)
+    XCTAssertEqual(session.ios.adjustments.darkBrightness, 0.4)
+    session.ios = IOSOptions()
+    XCTAssertEqual(session.project, saved)
     session.clear()
     XCTAssertEqual(session.ios, IOSOptions())
   }
@@ -95,12 +104,78 @@ final class EditorSessionTests: XCTestCase {
     XCTAssertEqual(try IconProject.open(url), session.project)
     XCTAssertEqual(session.exportNames.ios(.catalog), "Logo-app-icon-set.zip")
     session.ios.format = .catalog
+    XCTAssertTrue(session.hasUnsavedChanges)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
     XCTAssertFalse(session.hasUnsavedChanges)
+    session.clear()
+    XCTAssertEqual(session.ios, IOSOptions())
     session.load([url])
     try await waitForFileOperation(session)
     try await waitForPreview(session)
-    XCTAssertEqual(session.ios, IOSOptions())
+    XCTAssertTrue(session.targetsIOS)
+    XCTAssertEqual(session.ios.format, .png)
+    XCTAssertFalse(session.hasUnsavedChanges)
     XCTAssertTrue(HelpTopic.matches(for: "AppIcon.appiconset").contains { $0.topic == .application })
+  }
+
+  @MainActor
+  func testIOSOptionsAreDocumentScopedAndUndoableAcrossReopening() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "Mark", content: .text("K"))]
+      $0.exportFormat = .png
+      $0.size = 128
+    }
+    try await waitForPreview(session)
+    let mac = session.project
+    let legacy = root.appendingPathComponent("old.iconkiln")
+    try mac.save(to: legacy)
+    let file = root.appendingPathComponent("saved.iconkiln")
+    session.ios.enabled = true
+    session.ios.generation = 26
+    session.ios.appearance = .tinted
+    session.ios.tint = 0.72
+    session.ios.format = .catalog
+    session.ios.variant = .tinted
+    session.ios.adjustments.darkBrightness = -0.3
+    session.ios.adjustments.tintedBrightness = 0.16
+    let saved = session.project
+    session.saveProject(to: file) { _ in }
+    try await waitForFileOperation(session)
+    for url in [legacy, file] {
+      session.load([url])
+      try await waitForFileOperation(session)
+      try await waitForPreview(session)
+      XCTAssertEqual(session.project, url == file ? saved : mac)
+      XCTAssertEqual(session.targetsIOS, url == file)
+      XCTAssertFalse(session.hasUnsavedChanges)
+      XCTAssertFalse(session.canUndo)
+    }
+    session.groupEdits(true)
+    session.ios.adjustments.tintedBrightness = 0.18
+    session.ios.adjustments.tintedBrightness = 0.24
+    session.groupEdits(false)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertEqual(session.project, saved)
+    XCTAssertFalse(session.hasUnsavedChanges)
+    session.ios.enabled = false
+    XCTAssertEqual(session.project.size, 128)
+    XCTAssertEqual(session.format, .png)
+    XCTAssertEqual(session.project.version, 7)
+    session.ios = IOSOptions()
+    XCTAssertEqual(session.project, mac)
+    session.undo()
+    XCTAssertEqual(session.ios.tint, 0.72)
+    XCTAssertFalse(session.targetsIOS)
+    session.undo()
+    XCTAssertEqual(session.project, saved)
+    XCTAssertFalse(session.hasUnsavedChanges)
   }
 
   func testExportNamesPreferProjectThenBottomVisibleImage() {
