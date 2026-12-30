@@ -4,7 +4,7 @@
 
 ## Build the Mac app
 
-The 1.0.6 release is **build 11**. The current source builds the 1.0.7 test version, **build 14**. Check the running version in **Settings… → Updates**.
+The 1.0.6 release is **build 11**. The current source builds the 1.0.7 test version, **build 15**. Check the running version in **Settings… → Updates**.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
@@ -103,7 +103,10 @@ printf '%s\n' "$run"
 
 1. In the extracted app, start with an empty canvas. Import [back.svg](../Experiments/AppleIcon/Samples/back.svg) followed by [front.svg](../Experiments/AppleIcon/Samples/front.svg). Select **App Icon** and set **Canvas → Platform** to **iOS / iPadOS**.
 2. Choose **Color** under **Background** and set the fill. Optionally select the front layer and enable **Tint This Layer**. Choose **AppIcon.icon ZIP** at the bottom and press ⌘S. Enter `app-icon.zip` in the save panel and save it in `$run`.
-3. Keep the same composition. Switch to **AppIcon.appiconset ZIP** and use **Preview Asset** to inspect Default, Dark and Tinted. Save the ZIP as `app-icon-set.zip`. Then choose **PNG · 1024 px** and save as `app-icon.png`. Both static formats require the Apple render and static preview for the current artwork to be ready before export.
+3. Keep the same composition. Switch to **AppIcon.appiconset ZIP** and use **Preview Asset** to inspect Default, Dark and Tinted. All three should show static artwork. Save the ZIP as `app-icon-set.zip`. Both static formats require the Apple render and static artwork for the current design to be ready before export.
+4. Choose **PNG · 1024 px** and check both iOS 26 and iOS 27. **Preview Content** below **Design Generation** should default to **System Appearance**. Check Apple’s rendering of the default appearance and verify that the status shows the `ictool` version and selected iOS generation. Export `app-icon.png` with **System Appearance** selected.
+5. Select **Export Artwork**. The status should read **Static artwork** and the canvas should show square artwork without system rounding or materials. Switch back and forth and check that **Single Size**, **Multiple Sizes** and the **App Icon** template card update together. Keeping the composition unchanged, export `app-icon-artwork.png` with **Export Artwork** selected.
+6. Save the project with ⇧⌘S and reopen it. Select **Export Artwork** without making any other changes. **Undo** should remain disabled. Reopen the same project again. There should be no prompt to save changes, and the preview should return to **System Appearance**. Test changing the platform, format and design generation separately. Start from **Export Artwork** each time and check that **System Appearance** is selected when you return to the iOS PNG preview.
 
 Run the [verification script](../Scripts/CheckIOSExports.sh) to check the files and perform two unsigned builds.
 
@@ -111,7 +114,7 @@ Run the [verification script](../Scripts/CheckIOSExports.sh) to check the files 
 bash Scripts/CheckIOSExports.sh "$run"
 ```
 
-To check just the files, run `node Scripts/CheckIOSExports.mjs "$run"`. The [independent check](../Scripts/CheckIOSExports.mjs) verifies the contents and manifests of both ZIPs and decodes three 1024 × 1024 images with pngjs. Default must be RGB without an alpha channel. Dark retains alpha, with a range of 0–255 for this SVG pair. Tinted must be 8-bit grayscale without an alpha channel. If `app-icon.png` is present, it must match Default pixel for pixel.
+To check just the files, run `node Scripts/CheckIOSExports.mjs "$run"`. The [independent check](../Scripts/CheckIOSExports.mjs) verifies the contents and manifests of both ZIPs and decodes three 1024 × 1024 images with pngjs. Default must be RGB without an alpha channel. Dark retains alpha, with a range of 0–255 for this SVG pair. Tinted must be 8-bit grayscale without an alpha channel. If `app-icon.png` is present, the script checks that it is RGB without alpha and matches Default pixel for pixel. Separately, run `cmp "$run/app-icon.png" "$run/app-icon-artwork.png"` to confirm that both preview options produce identical files.
 
 The script makes two copies of the [iOS sample project](../Experiments/AppleIcon/IOSProbe.xcodeproj). One uses `AppIcon.icon` directly. The other uses `AppIcon.appiconset` inside `Assets.xcassets`. Both target iOS 18.0 or later and build for `generic/platform=iOS`. The script checks that the iPhone and iPad primary icon names are both `AppIcon` and verifies all three appearances for each device in `Assets.car`. The layered build must also contain image stacks for all three appearances.
 
@@ -122,7 +125,7 @@ Look under `$run/check-ios-*/` for `toolchain.log`. The `composer/` and `catalog
 - On a 2× display, enable **Show PNG previews at actual size**. Set App Icon to macOS and choose PNG. Select 64, 128, 256, 512 and 1024 px. The canvas including the margins should measure 32, 64, 128, 256 and 512 points respectively. Resize the window, check scrolling for large images, then disable the setting to check that the preview fits the window. The standalone iOS PNG is always 1024 px.
 - Select the front layer of the overlapping SVGs and click **Fit Artwork to Frame**. Only the foreground should scale to its visible bounds. Click **Restore Original Bounds** to recover the composition. The retired color removal option should be absent from both the inspector and Help.
 - In 1.0.6 import an image on opaque white. Save projects with **Remove Top-Left Color Everywhere** on and off. Open each in the new build, export PNG, save a copy, reopen and export again. Both exports should have a transparent background for the first project and white for the second. Replacing the first layer’s artwork should keep the new background. Press ⌘Z to restore the original transparency.
-- Open a project saved by 1.0.6 in 1.0.7 build 14. Switch to iOS 26, choose Tinted and adjust the hue. Switch to the asset catalog and adjust both brightness levels. Export the catalog, save a new project with ⇧⌘S and quit. Reopen it, verify the platform, format, generation and selected asset, export again and compare each PNG. Switch to the layered format to check appearance and hue.
+- Open a project saved by 1.0.6 in 1.0.7 build 15. Switch to iOS 26, choose Tinted and adjust the hue. Switch to the asset catalog and adjust both brightness levels. Export the catalog, save a new project with ⇧⌘S and quit. Reopen it, verify the platform, format, generation and selected asset, export again and compare each PNG. Switch to the layered format to check appearance and hue.
 - Return to macOS and verify the original format and size. Switching platforms alone retains edited iOS settings in v7. Follow the [rollback instructions](USER_GUIDE_EN.md#share-a-project-with-a-106-user) to reset and save a compatible copy. Check that 1.0.6 rejects v7 and opens the copy with the original composition.
 
 ### Check partial failure and retry

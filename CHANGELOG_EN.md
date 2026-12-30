@@ -11,7 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Choose iOS / iPadOS under App Icon → Platform to preview Default, Dark, Mono and Tinted across two design generations. Compare five sample sizes on light and dark backgrounds.
-- Export a layered `AppIcon.icon` or an `AppIcon.appiconset` with Any, Dark and Tinted artwork for Xcode, or save the default 1024 px PNG on its own. Adjust dark and tinted brightness separately. Static exports check for a current Apple render and opaque default artwork. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
+- Export a layered `AppIcon.icon` or an `AppIcon.appiconset` with Any, Dark and Tinted artwork for Xcode. Adjust dark and tinted brightness separately. Static exports check for a current Apple render and opaque default artwork.
+- **PNG · 1024 px** defaults to **System Appearance**, rendered by Apple’s tool for iOS 26 or iOS 27. Use **Preview Content** to switch to **Export Artwork**. Both views save the same default artwork as the asset catalog, without system rounding, materials or an alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
 
 ### Changed
 

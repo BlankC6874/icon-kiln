@@ -434,12 +434,15 @@
 "ios.tinted" = "Tinted";
 "ios.composerNote" = "Unzip and add AppIcon.icon to your Xcode project. Generation, appearance and hue affect only the preview.";
 "ios.catalogNote" = "Unzip and place AppIcon.appiconset in Assets.xcassets. All three images are included. Brightness affects only the corresponding dark or tinted asset.";
-"ios.pngNote" = "Export the default artwork without rounded corners, an alpha channel or system effects.";
+"ios.previewContent" = "Preview Content";
+"ios.systemAppearance" = "System Appearance";
+"ios.exportArtwork" = "Export Artwork";
+"ios.pngNote" = "System Appearance shows Apple’s rendering of the layered icon. The PNG saves the default artwork without rounded corners, an alpha channel or system effects.";
 "ios.staticPreview" = "Static artwork · 1024 × 1024 px";
 "ios.batchNote" = "Switch back to macOS for batch export.";
 "ios.backgroundNote" = "The system can supply a background for layered icons. Default static artwork must be fully opaque.";
 "ios.scenes" = "Sample sizes on light and dark backgrounds. Actual sizes vary by device.";
 "ios.helpTitle" = "Create an AppIcon for iPhone and iPad";
-"help.application.ios" = "In App Icon, set Platform to iOS / iPadOS under Canvas. Choose AppIcon.icon ZIP to preview different generations and appearances. Multiple Sizes shows the artwork on light and dark backgrounds. Press ⌘S, unzip the archive and add AppIcon.icon to the app target in Xcode.\n\nFor an asset catalog, choose AppIcon.appiconset ZIP. Unzip it and put AppIcon.appiconset in Assets.xcassets. Select Preview Asset to inspect Default, Dark and Tinted. The default artwork must be fully opaque. PNG saves only the default artwork.\n\nUse one AppIcon source per target. Switch to macOS to copy or batch export. Press ⇧⌘S to save the project. Reopening restores the platform and iOS settings. Composition presets omit these options.";
+"help.application.ios" = "In App Icon, set Platform to iOS / iPadOS under Canvas. Choose AppIcon.icon ZIP to preview different generations and appearances. Multiple Sizes shows the artwork on light and dark backgrounds. Press ⌘S, unzip the archive and add AppIcon.icon to the app target in Xcode.\n\nFor an asset catalog, choose AppIcon.appiconset ZIP. Unzip it and put AppIcon.appiconset in Assets.xcassets. Select Preview Asset to inspect Default, Dark and Tinted. The default artwork must be fully opaque.\n\nFor PNG, Preview Content defaults to System Appearance. Compare Apple’s rendering for iOS 26 and 27, or choose Export Artwork to check the square image that will be saved. Both views export only the default artwork.\n\nUse one AppIcon source per target. Switch to macOS to copy or batch export. Press ⇧⌘S to save the project. Reopening restores the platform and iOS settings. Composition presets omit these options.";
 "ios.reset" = "Reset iOS Settings";
 "ios.resetNote" = "Clear the project’s iOS settings and keep its layers and Mac settings. Save a copy to open in 1.0.6.";

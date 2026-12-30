@@ -434,12 +434,15 @@
 "ios.tinted" = "着色";
 "ios.composerNote" = "解压后将 AppIcon.icon 加入 Xcode 工程。设计世代、外观和色相只影响预览。";
 "ios.catalogNote" = "解压后将 AppIcon.appiconset 放入 Assets.xcassets。导出包含三张原图，亮度调整只影响对应的深色或着色资源。";
-"ios.pngNote" = "仅导出默认图标原图，不含圆角、透明通道和系统材质。";
+"ios.previewContent" = "预览内容";
+"ios.systemAppearance" = "系统效果";
+"ios.exportArtwork" = "导出原图";
+"ios.pngNote" = "「系统效果」显示 Apple 渲染的分层图标。PNG 只保存默认原图，不含圆角、透明通道和系统材质。";
 "ios.staticPreview" = "静态原图 · 1024 × 1024 像素";
 "ios.batchNote" = "请切回 macOS 再使用批量导出。";
 "ios.backgroundNote" = "分层图标可由系统添加底色。静态默认图标必须完全不透明。";
 "ios.scenes" = "浅色和深色背景下的尺寸示意，实际大小因设备而异。";
 "ios.helpTitle" = "为 iPhone 和 iPad 制作 AppIcon";
-"help.application.ios" = "选择「应用图标」模版，在「画布」中将「平台」切换到 iOS / iPadOS。切到「多尺寸」可在浅色和深色背景下检查小图标。\n\n要保留图层，请选择 AppIcon.icon ZIP，预览不同设计世代和外观。按 ⌘S 导出，解压后将 AppIcon.icon 加入 Xcode 的应用目标。\n\n要使用资源目录，请选择 AppIcon.appiconset ZIP。在「预览资源」中分别检查默认、深色和着色图标。导出并解压，将 AppIcon.appiconset 放入 Assets.xcassets。\n\n同一应用目标只需使用一种 AppIcon。导出资源目录或 PNG 时，默认图标必须完全不透明。PNG 只保留默认原图。\n\n按 ⇧⌘S 保存项目后，下次打开会恢复平台和 iOS 设置。构图预设不包含这些选项。切回 macOS 可继续拷贝或批量导出。";
+"help.application.ios" = "选择「应用图标」模版，在「画布」中将「平台」切换到 iOS / iPadOS。切到「多尺寸」可在浅色和深色背景下检查小图标。\n\n要保留图层，请选择 AppIcon.icon ZIP，预览不同设计世代和外观。按 ⌘S 导出，解压后将 AppIcon.icon 加入 Xcode 的应用目标。\n\n要使用资源目录，请选择 AppIcon.appiconset ZIP。在「预览资源」中分别检查默认、深色和着色图标。导出并解压，将 AppIcon.appiconset 放入 Assets.xcassets。\n\n同一应用目标只需使用一种 AppIcon。导出资源目录或 PNG 时，默认图标必须完全不透明。\n\n选择 PNG 时，「预览内容」默认选中「系统效果」，可对比 iOS 26 和 27 的 Apple 渲染。切换到「导出原图」可查看实际保存的方形图标。两种预览都只导出默认原图。\n\n按 ⇧⌘S 保存项目后，下次打开会恢复平台和 iOS 设置。构图预设不包含这些选项。切回 macOS 可继续拷贝或批量导出。";
 "ios.reset" = "重置 iOS 设置";
 "ios.resetNote" = "清除项目中的 iOS 设置，保留图层和 Mac 设置。重置后可另存副本，供 1.0.6 打开。";

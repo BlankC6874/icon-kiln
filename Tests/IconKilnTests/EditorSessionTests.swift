@@ -5,6 +5,25 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testIOSPNGPreviewUsesTheSelectedSourceWithoutMixingRendersAndArtwork() {
+    let system = Data([1]), raw = Data([2]), fallback = Data([3])
+    let png = IOSOptions.Format.png
+    for multiple in [false, true] {
+      func image(_ source: IOSPreviewSource, current: Bool = true, asset: Data? = raw) -> Data? {
+        source.image(apple: system, current: current, artwork: asset, fallback: fallback, multiple: multiple)
+      }
+      XCTAssertEqual(image(png.previewSource(png: .system)), system)
+      XCTAssertEqual(image(png.previewSource(png: .system), asset: nil), system)
+      XCTAssertEqual(image(png.previewSource(png: .artwork)), raw)
+      XCTAssertEqual(image(.system, current: false), multiple ? nil : system)
+      XCTAssertEqual(image(.artwork, asset: nil), multiple ? nil : fallback)
+      XCTAssertEqual(image(IOSOptions.Format.composer.previewSource(png: .artwork)), system)
+      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(png: .system)), raw)
+      XCTAssertNil(IOSPreviewSource.system.image(
+        apple: nil, current: false, artwork: raw, fallback: fallback, multiple: multiple))
+    }
+  }
+
   @MainActor
   func testIOSExportSwitchesPreserveMacSettingsAndClipboard() async throws {
     let session = EditorSession()
@@ -78,7 +97,9 @@ final class EditorSessionTests: XCTestCase {
     let stale = IOSExportRequest(revision: session.revision, options: session.ios)
     session.edit { $0.padding = 0.1 }
     try await waitForPreview(session)
-    let apple = try AppleIconPreview(png: IOSAppIcon.png(session.project), version: "fixture", isIOS: true)
+    // Give the simulated render transparency so it cannot match the opaque export.
+    let transparent = try IOSAppIcon.png(session.project, variant: .dark)
+    let apple = try AppleIconPreview(png: transparent, version: "fixture", isIOS: true)
     let failed = root.appendingPathComponent("stale.zip")
     session.exportIOS(stale, apple: apple, asset: nil, to: failed)
     XCTAssertFalse(session.busy)
@@ -95,8 +116,12 @@ final class EditorSessionTests: XCTestCase {
       XCTAssertEqual(session.exportedURL, url, session.status)
       XCTAssertTrue(session.hasUnsavedChanges)
       let written = try Data(contentsOf: url)
-      if format == .png { XCTAssertEqual(written, asset) }
-      else { XCTAssertTrue(written.starts(with: [0x50, 0x4b])) }
+      if format == .png {
+        XCTAssertNotEqual(apple.png, asset)
+        XCTAssertEqual(written, asset)
+      } else {
+        XCTAssertTrue(written.starts(with: [0x50, 0x4b]))
+      }
     }
     let url = root.appendingPathComponent("Logo.iconkiln")
     session.saveProject(to: url) { _ in }

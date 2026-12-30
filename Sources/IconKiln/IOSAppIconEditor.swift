@@ -1,7 +1,32 @@
 import IconKilnCore
 import SwiftUI
 
+/// A window-only choice. The PNG written to disk always uses the default asset.
+enum IOSPreviewSource: Hashable {
+  case system, artwork
+
+  var title: String {
+    self == .system ? localized("ios.systemAppearance") : localized("ios.exportArtwork")
+  }
+
+  func image(apple: Data?, current: Bool, artwork: Data?, fallback: Data?, multiple: Bool) -> Data? {
+    // Keep single-size dragging alive during edits, but never populate a gallery with stale artwork.
+    switch self {
+    case .system: return current || !multiple ? apple : nil
+    case .artwork: return artwork ?? (multiple ? nil : fallback)
+    }
+  }
+}
+
 extension IOSOptions.Format {
+  func previewSource(png: IOSPreviewSource) -> IOSPreviewSource {
+    switch self {
+    case .composer: return .system
+    case .catalog: return .artwork
+    case .png: return png
+    }
+  }
+
   var title: String {
     switch self {
     case .composer: return "AppIcon.icon ZIP"
@@ -20,11 +45,11 @@ extension IOSOptions.Format {
 }
 
 extension IOSOptions {
-  var previewTitle: String {
+  func previewTitle(source: IOSPreviewSource) -> String {
     switch format {
     case .composer: return appearance.title
     case .catalog: return variant.title
-    case .png: return localized("Default")
+    case .png: return source == .system ? "\(source.title) · \(generation)" : source.title
     }
   }
 }
@@ -56,24 +81,36 @@ struct IOSExportRequest: Equatable, Sendable {
 
 struct IOSAppIconEditor: View {
   @Binding var options: IOSOptions
+  @Binding var pngPreview: IOSPreviewSource
   let groupEdits: (Bool) -> Void
   @Environment(\.windowPalette) private var palette
 
+  private func segmented<Selection: Hashable>(
+    _ label: String, selection: Binding<Selection>, @ViewBuilder options: () -> some View
+  ) -> some View {
+    let picker = Picker(label, selection: selection, content: options)
+      .pickerStyle(.segmented).tint(palette.controlTint)
+    return ViewThatFits(in: .horizontal) {
+      picker.fixedSize()
+      VStack(alignment: .leading, spacing: 4) {
+        Text(label).accessibilityHidden(true)
+        picker.labelsHidden()
+      }
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 9) {
-      let label = localized("Design Generation")
-      let generation = Picker(label, selection: $options.generation) {
+      segmented(localized("Design Generation"), selection: $options.generation) {
         Text("iOS 26").tag(26)
         Text("iOS 27").tag(27)
-      }.pickerStyle(.segmented).tint(palette.controlTint)
-      ViewThatFits(in: .horizontal) {
-        generation.fixedSize()
-        VStack(alignment: .leading, spacing: 4) {
-          Text(label).accessibilityHidden(true)
-          generation.labelsHidden()
-        }
       }
-      if options.format == .composer {
+      if options.format == .png {
+        segmented(localized("ios.previewContent"), selection: $pngPreview) {
+          Text(IOSPreviewSource.system.title).tag(IOSPreviewSource.system)
+          Text(IOSPreviewSource.artwork.title).tag(IOSPreviewSource.artwork)
+        }
+      } else if options.format == .composer {
         Picker(localized("Icon Appearance"), selection: $options.appearance) {
           ForEach(IOSAppearance.allCases, id: \.self) { Text($0.title).tag($0) }
         }

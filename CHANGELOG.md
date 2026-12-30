@@ -11,7 +11,8 @@
 ### 新增
 
 - 在「应用图标」中将「平台」切换为「iOS / iPadOS」，可预览两代设计的默认、深色、单色和着色外观，在浅色和深色背景上对照五种场景的小图标。
-- 为 Xcode 导出分层 `AppIcon.icon` 或包含默认、深色和着色三张原图的 `AppIcon.appiconset`，也可单独保存 1024 px 默认 PNG。深色和着色资源可分别调节亮度。静态导出前会检查当前 Apple 渲染和默认图透明度。[操作步骤](Docs/USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)
+- 为 Xcode 导出分层 `AppIcon.icon` 或包含默认、深色和着色三张原图的 `AppIcon.appiconset`。深色和着色资源可分别调节亮度。静态导出前会检查当前 Apple 渲染和默认图透明度。
+- 选择「PNG · 1024 px」时，默认显示 Apple 为 iOS 26 或 iOS 27 渲染的系统效果。可在「预览内容」中切换到「导出原图」。两种预览下保存的都是资源目录中的默认原图，无系统圆角、材质或 Alpha 通道。[操作步骤](Docs/USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)
 
 ### 变更
 

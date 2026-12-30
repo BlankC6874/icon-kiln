@@ -298,6 +298,7 @@ private struct EditorView: View {
   @State private var isTargeted = false
   @State private var showingSizes = false
   @State private var iosZoom = 1
+  @State private var iosPNGPreview = IOSPreviewSource.system
   @State private var textDraft = ""
   @State private var renaming: IconLayer?
   @State private var nameDraft = ""
@@ -342,6 +343,14 @@ private struct EditorView: View {
     return try master.png(at: edge)
   }
 
+  private var iosSource: IOSPreviewSource {
+    session.ios.format.previewSource(png: iosPNGPreview)
+  }
+
+  private var showsStaticArtwork: Bool {
+    session.targetsIOS && iosSource == .artwork
+  }
+
   var body: some View {
     let mobile = session.targetsIOS
     let options = session.ios
@@ -358,6 +367,7 @@ private struct EditorView: View {
     let mayRetain = hasArtwork && renderedRequest?.documentID == request.documentID
       && renderedRequest?.project.visibleLayerIDs == request.project.visibleLayerIDs
       && applePreview?.isIOS == mobile
+      && (!mobile || (renderedRequest?.generation == request.generation && renderedRequest?.iosAppearance == rendition))
     let apple = mayRetain ? applePreview : nil
     let current = renderedRequest == request
     let requiresAppleImage = !mobile && session.project.template == .application && !session.format.layered
@@ -371,9 +381,11 @@ private struct EditorView: View {
     let exportImage = current && sizeReady ? apple : nil
     let asset = staticAsset?.request == staticRequest ? staticAsset?.data : nil
     let assetError = assetFailure?.request == staticRequest ? assetFailure?.message : nil
-    // Keep the gesture surface mounted as a drag invalidates successive renders.
-    // Only a matching asset may reach export or the multi-size gallery.
-    let staticCanvas = asset ?? (showingSizes ? nil : session.preview)
+    // The export request stays active even while the canvas shows Apple's rendition.
+    let iosCanvas = mobile ? iosSource.image(apple: apple?.png, current: current, artwork: asset,
+                                             fallback: session.preview, multiple: showingSizes) : nil
+    let imageData = mobile ? iosCanvas : (session.project.template == .application ? appleCanvas : session.preview)
+    let canvasCurrent = showsStaticArtwork ? asset != nil : current && sizeReady
     let canExport = mobile
       ? session.canExportIOS(iosRequest, apple: exportImage, asset: asset)
       : session.canExport(revision: revision, appleReady: exportImage != nil)
@@ -384,7 +396,7 @@ private struct EditorView: View {
     let canCopy = session.canCopyIcon(revision: revision, appleReady: current && apple != nil)
     let copyIcon = { session.copyIcon(revision: revision, applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
-    let canvasFailure = assetError ?? failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
+    let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
     let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
     return VStack(spacing: 0) {
       GeometryReader { geometry in
@@ -392,13 +404,12 @@ private struct EditorView: View {
         HSplitView {
           previewPane(
             canvasWidth: halfWidth,
-            imageData: staticRequest != nil ? staticCanvas : (session.project.template == .application ? appleCanvas : session.preview),
-            apple: apple, isCurrent: current && sizeReady && (staticRequest == nil || asset != nil),
-            failure: canvasFailure, assetError: assetError
+            imageData: imageData, apple: apple, isCurrent: canvasCurrent,
+            failure: canvasFailure, assetError: showsStaticArtwork ? assetError : nil
           )
           .frame(minWidth: halfWidth)
-          inspectorPane(appImage: staticRequest == nil ? apple?.png : staticCanvas,
-                        appCaption: staticRequest == nil ? caption : nil)
+          inspectorPane(appImage: showsStaticArtwork ? iosCanvas : apple?.png,
+                        appCaption: showsStaticArtwork ? nil : caption)
             .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
             .background(palette.panel)
         }
@@ -410,7 +421,10 @@ private struct EditorView: View {
           if case .available(let update) = updates.result {
             Link(update.message, destination: update.url).tint(palette.accent)
           }
-          if session.busy || !session.status.isEmpty {
+          if let assetError, !showsStaticArtwork {
+            Label(assetError, systemImage: "exclamationmark.triangle")
+              .lineLimit(3).help(assetError)
+          } else if session.busy || !session.status.isEmpty {
             Text(session.busy ? localized("Processing…") : session.status)
               .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
           }
@@ -457,9 +471,12 @@ private struct EditorView: View {
       guard message != localized("Generating preview…") else { return }
       announce(message)
     }
-    .onChange(of: canvasFailure) { _, failure in
+    .onChange(of: assetError ?? canvasFailure) { _, failure in
       if let failure, session.project.template == .application { announce(failure) }
     }
+    .onChange(of: mobile) { iosPNGPreview = .system }
+    .onChange(of: options.format) { iosPNGPreview = .system }
+    .onChange(of: options.generation) { iosPNGPreview = .system }
     .task(id: staticRequest) {
       assetFailure = nil
       guard let staticRequest else { staticAsset = nil; return }
@@ -606,7 +623,7 @@ private struct EditorView: View {
   }
 
   private var previewDescription: String {
-    if session.targetsIOS { return "iOS · " + session.ios.format.title + " · " + session.ios.previewTitle }
+    if session.targetsIOS { return "iOS · " + session.ios.format.title + " · " + session.ios.previewTitle(source: iosSource) }
     var parts = [session.project.template.title, session.format.title]
     if session.format == .png { parts.append("\(session.project.size) px") }
     if session.project.template == .application { parts.append(session.project.appearance.title) }
@@ -628,8 +645,8 @@ private struct EditorView: View {
         Label(assetError, systemImage: "exclamationmark.triangle")
           .multilineTextAlignment(.center).padding()
       } else if hasArtwork && showingSizes && session.targetsIOS {
-        if let imageData, isCurrent || session.ios.format != .composer {
-          IOSIconGallery(png: imageData, appearance: session.ios.previewTitle, zoom: $iosZoom)
+        if let imageData {
+          IOSIconGallery(png: imageData, appearance: session.ios.previewTitle(source: iosSource), zoom: $iosZoom)
         } else if failure != nil {
           Label(localized("Apple preview unavailable"), systemImage: "photo")
         } else {
@@ -717,7 +734,7 @@ private struct EditorView: View {
     } isTargeted: {
       isTargeted = $0
     }
-    .onChange(of: session.documentID) { showingSizes = false; iosZoom = 1 }
+    .onChange(of: session.documentID) { showingSizes = false; iosZoom = 1; iosPNGPreview = .system }
     .overlay(alignment: .top) {
       if hasArtwork {
         Picker(localized("Preview Mode"), selection: $showingSizes) {
@@ -776,13 +793,13 @@ private struct EditorView: View {
 
   @ViewBuilder private func appleRenderStatus(apple: AppleIconPreview?, isCurrent: Bool, failure: String?) -> some View {
     if let failure {
-      let retained = apple != nil && !(session.targetsIOS && session.ios.format != .composer)
+      let retained = apple != nil && !showsStaticArtwork
       let message = (retained ? localized("Showing the previous preview. ") : "") + failure
       HStack {
         Text(message).lineLimit(2).help(message)
         Button(localized("Retry")) { renderAttempt += 1 }
       }.font(.caption)
-    } else if session.targetsIOS && session.ios.format != .composer {
+    } else if showsStaticArtwork {
       Text(isCurrent ? localized("ios.staticPreview") : localized("Generating preview…")).font(.caption)
     } else if isCurrent, let apple, apple.isIOS {
       Text(localized("Apple render · ictool \(apple.version) · iOS \(String(session.ios.generation))")).font(.caption)
@@ -909,7 +926,7 @@ private struct EditorView: View {
           Text("iOS / iPadOS").tag(true)
         }.pickerStyle(.segmented).tint(palette.controlTint)
         if session.targetsIOS {
-          IOSAppIconEditor(options: $session.ios, groupEdits: session.groupEdits)
+          IOSAppIconEditor(options: $session.ios, pngPreview: $iosPNGPreview, groupEdits: session.groupEdits)
         } else {
           Picker(styleLabel, selection: setting(\.generation)) {
             Text("macOS 26").tag(26)

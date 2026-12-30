@@ -261,13 +261,22 @@ Since 1.0.4, Icon Kiln first tries Icon Composer in the selected Xcode, then in 
 
 For **AppIcon.icon ZIP**, choose iOS 26 or iOS 27 under **Design Generation**. Under **Icon Appearance**, choose **Default**, **Dark**, **Mono** or **Tinted**. With **Tinted** selected, drag **Preview Hue** to try different colors. These controls affect only the Apple preview. All appearances share one layered design. You can export this ZIP even when the Apple preview is unavailable.
 
+For **PNG · 1024 px**, use **Preview Content** below **Design Generation** in the inspector.
+
+- **System Appearance** is selected by default. Apple’s tool renders the default appearance for the selected design generation, iOS 26 or iOS 27. The status below the preview shows **Apple render**, the `ictool` version and the iOS generation.
+- **Export Artwork** shows the square PNG that will be saved. The status reads **Static artwork · 1024 × 1024 px**.
+
+**Single Size**, **Multiple Sizes** and the **App Icon** template card all follow this choice. It affects only the current preview and leaves the project, undo history and exported file unchanged. Reopening the project or changing the platform, format or design generation resets the PNG preview to **System Appearance**.
+
 **Multiple Sizes** shows the current image on light and dark backgrounds, with examples for the Home Screen (180 px), App Library (60 px), Spotlight (120 px), Settings (87 px) and App Store (256 px). Check the edges at 1×, 2× or 4×. Actual sizes vary by device. The samples are for preview only.
 
 ### Prepare static artwork
 
-With **AppIcon.appiconset ZIP** or **PNG · 1024 px**, the canvas shows the 1024 × 1024 px source artwork, including the visible layers’ fitting, tint and padding. Icon Kiln leaves out rounded corners, system materials and the transparent outer margins of Mac icons. Both exports require a successful Apple render of the current design. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
+**PNG · 1024 px** always exports the same default artwork as `AppIcon.png` in the asset catalog. Even with **System Appearance** selected, the saved PNG is fully opaque RGB with no alpha channel. Both static formats preserve the visible layers’ fitting, tint and padding on a 1024 × 1024 px canvas. Icon Kiln leaves out rounded corners, system materials and the transparent outer margins of Mac icons.
 
-For the asset catalog ZIP, use **Preview Asset** to inspect each image. The archive contains one `AppIcon.appiconset` folder with `Contents.json` and three PNGs.
+Both static formats require the Apple render and static artwork for the current design to be ready before export. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
+
+With **AppIcon.appiconset ZIP**, the canvas always shows static artwork. Use **Preview Asset** to inspect each image. The archive contains one `AppIcon.appiconset` folder with `Contents.json` and three PNGs.
 
 | Preview Asset | File | Image and adjustments |
 | --- | --- | --- |
@@ -286,7 +295,7 @@ For the asset catalog ZIP, use **Preview Asset** to inspect each image. The arch
 
 Build and run the app to inspect its Home Screen icon on an iPhone or iPad. To use **Copy Icon** or **Batch Export…** in Icon Kiln, return **Platform** to **macOS**.
 
-**Press ⇧⌘S to save the project.** Reopening the project restores the last platform, iOS export format, design generation, icon appearance, preview hue, preview asset and both brightness levels. Switching back to macOS retains the Mac export format and PNG size. Changes to iOS settings support undo and redo. Composition presets omit them. New canvases and older projects default to macOS.
+**Press ⇧⌘S to save the project.** Reopening the project restores the last platform, iOS export format, design generation, icon appearance, preview hue, preview asset and both brightness levels. These settings support undo and redo. Composition presets omit them. Switching back to macOS retains the Mac export format and PNG size. New canvases and older projects default to macOS.
 
 ## Inputs, language and help
 
