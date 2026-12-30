@@ -118,6 +118,7 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
 │       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
+│       ├── IOSAppIcon.swift                # Encodes unmasked iOS artwork and three asset catalog variants
 │       ├── IconProject.swift               # Defines canvas, layer and preset settings and validates, saves and restores projects
 │       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
 │       ├── Localization.swift              # Loads translations from the app or SwiftPM resources
@@ -133,6 +134,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── AdaptiveDocumentTests.swift     # Checks fold masking, transparency and label layout
 │   │   ├── AdaptiveExportTests.swift       # Decodes both multi-size formats and compares all ten images
 │   │   ├── BatchExportTests.swift          # Tests batch previews, naming collisions, limits and partial retry
+│   │   ├── IOSAppIconTests.swift           # Checks iOS icon dimensions, alpha, brightness and catalog entries
+│   │   ├── IOSPreviewTests.swift           # Checks Apple render platforms, appearances and Finder margins
 │   │   ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs

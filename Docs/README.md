@@ -118,6 +118,7 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── BatchExport.swift               # 规划批量文件名、替换模版素材、生成预览并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器
+│       ├── IOSAppIcon.swift                # 生成不带系统蒙版的 iOS 静态图标和三种外观资源
 │       ├── IconProject.swift               # 定义画布、图层和预设参数，校验、保存及恢复项目
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
 │       ├── Localization.swift              # 从应用或 SwiftPM 资源中读取译文
@@ -133,6 +134,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── AdaptiveDocumentTests.swift     # 核对折角遮挡、透明度和扩展名布局
 │   │   ├── AdaptiveExportTests.swift       # 解码并比对两种多尺寸格式的十档图像
 │   │   ├── BatchExportTests.swift          # 验证批量预览、重名、数量限制与部分重试
+│   │   ├── IOSAppIconTests.swift           # 核对 iOS 图标尺寸、透明度、亮度和资源清单
+│   │   ├── IOSPreviewTests.swift           # 核对 Apple 平台、外观和 Finder 外边距
 │   │   ├── IconProjectTests.swift          # 验证项目往返、素材导入、编辑与小尺寸图标
 │   │   ├── LayeredExportTests.swift        # 核对分层素材与 Apple 渲染异常恢复
 │   │   └── PNGIconTests.swift              # 检查各尺寸的透明度及非法或超限输入

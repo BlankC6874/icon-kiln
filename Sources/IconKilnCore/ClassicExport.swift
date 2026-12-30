@@ -60,7 +60,7 @@ public enum ClassicExport: String, Sendable {
     preview: Data? = nil
   ) throws -> Data {
     if project.template == .application {
-      guard project.hasVisibleLayers, let applePreview else { throw PNGError.renderFailed }
+      guard project.hasVisibleLayers, let applePreview, !applePreview.isIOS else { throw PNGError.renderFailed }
       return try applePreview.png(at: edge)
     }
     return try preview ?? project.render(edge: edge, pointSize: pointSize)
