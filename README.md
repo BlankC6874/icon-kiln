@@ -44,7 +44,7 @@ shasum -a 256 -c icon-kiln-macos-arm64.zip.sha256
 
 在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK，在仓库根目录运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`。本地测试版固定在 `dist/macos/Icon Kiln.app`。再次打包会替换这份应用及同目录的 ZIP 和校验文件。
 
-[构建与验收](Docs/BUILDING.md) · [仓库结构](Docs/README.md#仓库结构) · [工程记录](Docs/DEVELOPMENT_LOG.md)
+[贡献指南](CONTRIBUTING.md) · [构建与验收](Docs/BUILDING.md) · [仓库结构](Docs/README.md#仓库结构) · [工程记录](Docs/DEVELOPMENT_LOG.md)
 
 ## 特别鸣谢
 

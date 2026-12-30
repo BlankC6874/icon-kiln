@@ -41,7 +41,7 @@ node Scripts/CheckChangelog.mjs --local
 
 **更新已有 PR。** 登录 GitHub CLI。保留原有链接，补齐新增链接。运行 `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`，通过后先更新 GitHub 上的描述。再运行 `node Scripts/CheckChangelog.mjs --pr 42 && git push`，线上描述通过远端当前提交和本地 HEAD 的检查后才会推送。
 
-请替换 PR 编号和描述文件路径。详见[日志验收流程](../AGENTS.md#changelog-条目验收)。
+请替换 PR 编号和描述文件路径。从 fork 提交时，按[贡献指南](../CONTRIBUTING.md)设置远端、生成两版链接并推送到自己的分支。完整规则见[日志验收流程](../AGENTS.md#changelog-条目验收)。
 
 ## 检查 Finder 项目图标
 

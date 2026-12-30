@@ -5,7 +5,8 @@
 - The [user guide](USER_GUIDE_EN.md) covers layer editing, [app icons for iPhone and iPad](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad), exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
 - The [changelog](../CHANGELOG_EN.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
 - [Build and verification](BUILDING_EN.md) includes packaging commands and test fixtures. The [Apple icon experiments](../Experiments/AppleIcon/README.md) compare layered icon renders across tool versions.
-- The [design guide](DESIGN.md) covers layout, interaction and accessibility. The [contributor guide](../AGENTS.md) describes development, checks and releases. Both guides and the Apple icon experiments are in Chinese.
+- The [contributor guide](../CONTRIBUTING_EN.md) explains how to work from a fork, run tests and open a PR.
+- The [design guide](DESIGN.md) covers layout, interaction and accessibility. The [development and release guidelines](../AGENTS.md) list checks by change type and describe the release process. These two documents and the Apple icon experiments are in Chinese.
 
 ## Repository structure
 
@@ -157,6 +158,8 @@ icon-kiln/                                  # Icon Kiln repository root
 ├── AGENTS.md                               # Contributor rules, milestones and acceptance criteria
 ├── CHANGELOG.md                            # Release highlights and upgrade notes in Chinese
 ├── CHANGELOG_EN.md                         # Release highlights and upgrade notes in English
+├── CONTRIBUTING.md                         # Local checks and pull request instructions in Chinese
+├── CONTRIBUTING_EN.md                      # Local checks and pull request instructions in English
 ├── LICENSE                                 # Full GPL-3.0-only license text
 ├── NOTICE.md                               # Artwork provenance and third-party dependency credits
 ├── package-lock.json                       # Pins dependency versions for the Node verification tools

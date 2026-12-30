@@ -41,7 +41,7 @@ node Scripts/CheckChangelog.mjs --local
 
 **Update a PR.** Sign in to GitHub CLI. Keep existing links and add the new ones. Run `node Scripts/CheckChangelog.mjs --pr 42 --draft pr.md`, then edit the description on GitHub. Run `node Scripts/CheckChangelog.mjs --pr 42 && git push` to push only when the live description passes for both the remote PR head and local HEAD.
 
-Substitute your PR number and description file. See the [changelog checklist](../AGENTS.md#changelog-条目验收).
+Substitute your PR number and description file. If you use a fork, follow the [contributor guide](../CONTRIBUTING_EN.md) to set up remotes, generate both sets of links and push to your branch. See the full [changelog checklist](../AGENTS.md#changelog-条目验收) in Chinese.
 
 ## Check the Finder project icon
 
