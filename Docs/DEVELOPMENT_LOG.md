@@ -23,6 +23,50 @@
 
 </details>
 
+## 2026-12-30 · 在工作台预览和导出 iPhone 与 iPad 图标 · [aaa84bb](https://github.com/BlankC6874/icon-kiln/commit/aaa84bb4f8680dd1cab7816f1c49d361c1d47677)
+
+### 工作内容
+
+在[应用图标工作台](../Sources/IconKiln/IconKilnApp.swift)增加[平台和导出选项](../Sources/IconKiln/IOSAppIconEditor.swift)及[五种场景预览](../Sources/IconKiln/IOSIconGallery.swift)。将焦点命令的观察范围限制在菜单，避免编辑器空闲时反复刷新。静态导出核对当前作品和透明度，分层包可独立导出。同步[使用指南](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)和[设计规范](DESIGN.md)，将[开发版](../macos/Info.plist)设为 1.0.7 构建 12。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4 和 Node.js 26.15.1 上，`swift test` 通过 132 项，`npm test` 通过 33 项。`bash Scripts/PackageMacOS.sh` 通过签名、架构和资源检查。解压后检查中英文界面、650 × 600 窗口、平台切换、拖动与 ⌘Z、透明像素拦截和 ⌘S。色相控件改用百分比后重新打包，复查中文窄窗口和三种导出。按[验收指南](BUILDING.md)运行 `CheckIOSExports.sh`，两种资源均通过 iPhone 和 iPad 编译，独立 PNG 与默认图逐像素相同。Mac 回归覆盖 `CheckNativePNG.mjs` 的 0、0、128、255，`CheckClassicExports.mjs` 的重开还原和十档对照，`CheckBatchExports.mjs` 的两项保留和一项重试，以及 `CheckLayeredExports.sh` 的六张渲染图和示例编译。完整 VoiceOver、1× 屏幕、macOS 14 和 26 实机、Composer 交互回读及移动设备外观待验。
+
+### 兼容与迁移
+
+项目仍按作品内容写 v1 至 v6。平台、iOS 预览和导出选项仅在当前编辑期间保留，不写入项目或构图预设。清除或重开后默认使用 macOS。拷贝图标和批量导出需切回 macOS。
+
+## 2026-12-30 · 验证两种图标在 iPhone 和 iPad 工程中的编译结果 · [564df44](https://github.com/BlankC6874/icon-kiln/commit/564df44e4989f0643ed60a847756f9286eb015b4)
+
+### 工作内容
+
+新增 [Xcode 示例工程](../Experiments/AppleIcon/IOSProbe.xcodeproj/project.pbxproj)、[独立解码检查](../Scripts/CheckIOSExports.mjs)和[编译脚本](../Scripts/CheckIOSExports.sh)。按[验收步骤](BUILDING.md#ios-与-ipados-应用图标)将同一构图的分层包和资源目录分别放入工程副本，核对编译后的主图标声明和资源。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、iPhoneOS 27.3 SDK 和 Node.js 26.15.1 上，以透明 Logo、满幅照片和重叠 SVG 分别运行 `bash Scripts/CheckIOSExports.sh "$run"`。六次免签构建均通过，iPhone 和 iPad 都包含主图标和三种外观。另有八组刻意损坏的样本均被拒绝。未验证模拟器、真机和 App Store 提交。
+
+## 2026-12-30 · 区分 Apple 平台预览和 iOS 静态原图 · [bd2af2d](https://github.com/BlankC6874/icon-kiln/commit/bd2af2d3d0078de1f63b53e761607b9d82f0409a)
+
+### 工作内容
+
+为 [Apple 渲染器](../Sources/IconKilnCore/AppleIconPreview.swift)增加 iOS 26 和 27 的默认、深色、单色和着色预览。[静态编码器](../Sources/IconKilnCore/IOSAppIcon.swift)从可见图层生成不带系统蒙版的 1024 px 默认图、深色图和灰度着色图。两种亮度调整相互独立。[Mac 导出](../Sources/IconKilnCore/ClassicExport.swift)拒绝使用 iOS 渲染结果。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3 和 ictool 27.3 (151) 上，`swift test` 通过。用 [Apple 实验样本](../Experiments/AppleIcon/README.md)渲染 30 张图，pngjs 解码后每组十张图的像素两两不同。以 Alpha ≥ 128 测量，iOS 图标宽高均为 1024 px，Mac 为 824 px。图层透明度、默认图内部透明孔洞和灰度编码另由[单元测试](../Tests/IconKilnCoreTests/IOSAppIconTests.swift)覆盖。系统桌面外观待验。
+
+## 2026-12-30 · 调整图标开发优先级并分隔双语声明 · [444fc7e](https://github.com/BlankC6874/icon-kiln/commit/444fc7e6216d1344b9e70f57bbb8565647c02b1c)
+
+### 工作内容
+
+在[贡献约定](../AGENTS.md)中将 iOS 和 iPadOS AppIcon 列为首要扩展，暂缓 Windows ICO。保留[第三方声明](../NOTICE.md)的中英文正文，删除语言标题，用分隔线区分两部分。
+
+### 验证
+
+在 macOS 27.3.1、Node.js 26.15.1 上运行 `npm run check:docs` 和 `git diff --check`，均通过。核对中文在前、英文在后，发布页返回 HTTP 200。此项未改变运行行为。
+
 ## 2026-12-29 · 恢复双语首页的安装包链接 · [7207617](https://github.com/BlankC6874/icon-kiln/commit/72076179c69f13c75f28e16372a3c730eddc7bb4)
 
 ### 工作内容

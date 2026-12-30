@@ -23,6 +23,50 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Preview and export iPhone and iPad icons in the editor · [aaa84bb](https://github.com/BlankC6874/icon-kiln/commit/aaa84bb4f8680dd1cab7816f1c49d361c1d47677)
+
+### Changes
+
+Added [platform and export controls](../Sources/IconKiln/IOSAppIconEditor.swift) and [five preview contexts](../Sources/IconKiln/IOSIconGallery.swift) to the [App Icon editor](../Sources/IconKiln/IconKilnApp.swift). The menu now observes focused commands locally so the idle editor stops refreshing. Static exports check the current artwork and opacity. The layered archive remains available independently. Updated the [user guide](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad) and [design notes](DESIGN.md). Set the [development version](../macos/Info.plist) to 1.0.7 build 12.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4 and Node.js 26.15.1, `swift test` passed 132 tests and `npm test` passed 33. `bash Scripts/PackageMacOS.sh` verified the signature, architecture and resources. Checks in the extracted app covered both languages, a 650 × 600 window, platform switching, dragging and ⌘Z, rejection of transparent pixels and ⌘S. After changing the hue readout to a percentage, rebuilt and repeated the narrow Chinese layout and all three exports. Following the [build guide](BUILDING_EN.md), `CheckIOSExports.sh` compiled both sources for iPhone and iPad and matched the standalone PNG to the default image pixel for pixel. Mac checks covered the 0, 0, 128, 255 alpha samples in `CheckNativePNG.mjs`, reopening and ten sizes in `CheckClassicExports.mjs`, two unchanged results and one retry in `CheckBatchExports.mjs`, and six renders plus a sample build in `CheckLayeredExports.sh`. Full VoiceOver, a 1× display, physical Macs running macOS 14 and 26, interactive Composer round trips and mobile device appearance remain unverified.
+
+### Compatibility and migration
+
+Projects still use v1 through v6 according to their content. Platform and iOS preview and export choices last for the current editing session and stay out of projects and composition presets. Clearing or reopening defaults to macOS. Switch back to macOS to copy icons or export a batch.
+
+## 2026-12-30 · Check both icon sources in an iPhone and iPad project · [564df44](https://github.com/BlankC6874/icon-kiln/commit/564df44e4989f0643ed60a847756f9286eb015b4)
+
+### Changes
+
+Added a [sample Xcode project](../Experiments/AppleIcon/IOSProbe.xcodeproj/project.pbxproj), [independent decoder checks](../Scripts/CheckIOSExports.mjs) and a [build script](../Scripts/CheckIOSExports.sh). The [verification steps](BUILDING_EN.md#ios-and-ipados-app-icons) install a layered icon and an asset catalog from the same artwork in separate project copies and check the compiled primary icon declarations and resources.
+
+### Verification
+
+Ran `bash Scripts/CheckIOSExports.sh "$run"` with a transparent logo, a full-bleed photo and overlapping SVGs on arm64 macOS 27.3.1 with Xcode 27.3, the iPhoneOS 27.3 SDK and Node.js 26.15.1. All six unsigned builds passed. Both device families had a primary icon and three appearances. The checks rejected eight intentionally broken samples. Simulator, device and App Store submission checks remain open.
+
+## 2026-12-30 · Separate Apple platform previews from static iOS artwork · [bd2af2d](https://github.com/BlankC6874/icon-kiln/commit/bd2af2d3d0078de1f63b53e761607b9d82f0409a)
+
+### Changes
+
+Added Default, Dark, Mono and Tinted previews for iOS 26 and 27 to the [Apple renderer](../Sources/IconKilnCore/AppleIconPreview.swift). The [static encoder](../Sources/IconKilnCore/IOSAppIcon.swift) creates unmasked 1024 px default, dark and grayscale tinted assets from visible layers. The brightness adjustments work independently. [Mac exports](../Sources/IconKilnCore/ClassicExport.swift) reject iOS renders.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3 and ictool 27.3 (151), `swift test` passed. Decoded 30 renders of the [Apple experiment samples](../Experiments/AppleIcon/README.md) with pngjs. Each set of ten had distinct pixels. At alpha ≥ 128, the icons measured 1024 px on each side for iOS and 824 px for Mac. [Unit tests](../Tests/IconKilnCoreTests/IOSAppIconTests.swift) covered layer opacity, transparent holes in the default image and grayscale encoding. On-device appearance remains unverified.
+
+## 2026-12-30 · Prioritize Apple app icons and separate the bilingual notices · [444fc7e](https://github.com/BlankC6874/icon-kiln/commit/444fc7e6216d1344b9e70f57bbb8565647c02b1c)
+
+### Changes
+
+Updated the [contributor guide](../AGENTS.md) to prioritize iOS and iPadOS AppIcon support and defer Windows ICO. Preserved both versions of the [notices](../NOTICE.md), replacing the language headings with a horizontal rule.
+
+### Verification
+
+On macOS 27.3.1 with Node.js 26.15.1, `npm run check:docs` and `git diff --check` passed. Confirmed Chinese appears first, followed by English. The releases page returned HTTP 200. This change leaves app behavior unchanged.
+
 ## 2026-12-29 · Restore app download links in both READMEs · [7207617](https://github.com/BlankC6874/icon-kiln/commit/72076179c69f13c75f28e16372a3c730eddc7bb4)
 
 ### Changes
