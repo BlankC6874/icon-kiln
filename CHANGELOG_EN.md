@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs. The English label above the canvas is now **Preview**.
-- In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
+- Both languages now clarify how automatic icon fitting, actual-size PNG previews, presets, and artwork replacement work. Search Help for **Open Recent**, **Add Text Layer**, **Retry Unfinished Items**, or **Reset iOS Settings** to find instructions.
 - **Trim Transparent Edges** is now **Fit Artwork to Frame**. It scales the selected layer proportionally to its visible bounds and leaves other layers unchanged.
 
 ### Removed

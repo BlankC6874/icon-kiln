@@ -96,11 +96,11 @@ Press ⌥⌘← or ⌥⌘→ to nudge horizontally. To reset both position and s
 
 1. Next to **Canvas**, choose **Presets → Save Preset…**, enter a name and save.
 2. In another project, arrange the same number and types of image and text layers in the same order, including hidden layers.
-3. Choose the name under **Presets** to apply the template, background, padding, export options and layer transforms, crops and colors. Press ⌘Z to undo in one step.
+3. Choose the name under **Presets** to apply the template, background, padding, Mac export options, and each layer’s transforms, crop, and colors. Press ⌘Z to undo in one step.
 
 If the layers do not match, follow the message to adjust their number, types or order. If the preset would change a locked layer, unlock it first. In either case, your layout stays unchanged until you resolve the conflict and apply the preset again.
 
-A preset saved without layers applies only canvas and export settings to any project. App Icon presets retain the displayed background choice, **None** or **Color**, even when the artwork changes.
+If you save a preset without layers, you can apply its canvas and Mac export settings to any project. App Icon presets retain the displayed background choice, **None** or **Color**, even when the artwork changes.
 
 Presets stay on this Mac. Images, text, layer names and app icon backups stay in the project. To remove a preset, choose **Presets → Delete Preset…**, select the name and confirm.
 
@@ -131,7 +131,7 @@ At 16 and 32 points, the artwork grows, the fold may cover the top right and the
 
 [macOS can combine an app icon with a filename extension](https://developer.apple.com/design/human-interface-guidelines/icons#Document-icons), as it does for Icon Kiln’s own `.iconkiln` projects. Manual exports fix the artwork and label in place. They do not register file types, change the default app or replace every icon of that type. Renaming a file, replacing the app icon or changing system appearance will not redraw the design. Save the project, edit it and export again to replace the old icon.
 
-The editor, save panel and batch window explain the selected format’s limitations. Click **How does this differ from macOS?** below **Extension** to open the offline guide. In the Simplified Chinese interface, this link changed from **与 macOS 原生合成有何区别？** in 1.0.6 to **了解 macOS 如何合成文稿图标**.
+The editor, save panel and batch window explain the selected format’s limitations. Click **How macOS Creates Document Icons** below **Extension** to open the offline guide. In the Simplified Chinese interface, this link changed from **与 macOS 原生合成有何区别？** in 1.0.6 to **了解 macOS 如何合成文稿图标**.
 
 ## Saving projects and using icons
 
