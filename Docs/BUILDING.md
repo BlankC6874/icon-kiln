@@ -57,7 +57,7 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 ## 复跑导出验收
 
-先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered`、`ios` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
+先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered`、`ios` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.8/`。
 
 ```sh
 run=$(node Scripts/NewTestRun.mjs classic)
