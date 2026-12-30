@@ -36,6 +36,10 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   └── USER_GUIDE_EN.md                    # 英文编辑、导出和项目兼容指南
 ├── Experiments/                            # 可复跑的技术验证项目
 │   └── AppleIcon/                          # 用 Apple 工具生成、渲染和编译分层图标
+│       ├── IOSProbe/                       # 验证分层和静态图标的 iPhone 与 iPad 示例
+│       │   └── IOSProbe.swift              # iOS 示例应用入口
+│       ├── IOSProbe.xcodeproj/             # 供两种图标分别编译的 iOS 工程
+│       │   └── project.pbxproj             # iPhone 和 iPad 构建设置及图标资源名称
 │       ├── IconProbe/                      # 加载实验图标的示例应用源码
 │       │   └── IconProbe.swift             # 示例应用入口和启动确认窗口
 │       ├── IconProbe.xcodeproj/            # 用于编译示例应用及图标资源的 Xcode 工程
@@ -77,6 +81,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckDocs.mjs                       # 校验 Markdown 和 HTML 引用的仓库路径与章节锚点
 │   ├── CheckDocs.test.mjs                  # 测试失效链接、大小写、图片、编码和重复标题
+│   ├── CheckIOSExports.mjs                 # 独立解码 iOS 导出并检查编译后的资源
+│   ├── CheckIOSExports.sh                  # 分别编译 iOS 分层图标和静态图标示例
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha

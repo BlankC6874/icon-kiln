@@ -36,6 +36,10 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── USER_GUIDE_EN.md                    # Editing, export and project compatibility guide in English
 ├── Experiments/                            # Reproducible engineering experiments
 │   └── AppleIcon/                          # Layered icon generation, rendering and compilation with Apple tools
+│       ├── IOSProbe/                       # iPhone and iPad sample for layered and static icons
+│       │   └── IOSProbe.swift              # iOS sample app entry point
+│       ├── IOSProbe.xcodeproj/             # iOS project built separately for each icon source
+│       │   └── project.pbxproj             # iPhone and iPad build settings and icon name
 │       ├── IconProbe/                      # Source of the sample app that uses the experiment icon
 │       │   └── IconProbe.swift             # Sample app entry point and launch confirmation window
 │       ├── IconProbe.xcodeproj/            # Xcode project for compiling the sample app and its icon
@@ -77,6 +81,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckDocs.mjs                       # Validates repository paths and anchors in Markdown and HTML links
 │   ├── CheckDocs.test.mjs                  # Tests broken links, case, images, encoding and repeated headings
+│   ├── CheckIOSExports.mjs                 # Decodes iOS exports and inspects compiled resources
+│   ├── CheckIOSExports.sh                  # Builds separate iOS samples with layered and static icons
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha

@@ -53,7 +53,7 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 ## 复跑导出验收
 
-先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
+先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered`、`ios` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
 
 ```sh
 run=$(node Scripts/NewTestRun.mjs classic)
@@ -78,7 +78,7 @@ node Scripts/CheckClassicExports.mjs "$run"
 
 ### M1 分层图标实验
 
-依次导入[后景](../Experiments/AppleIcon/Samples/back.svg)与[前景](../Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。
+依次导入[后景](../Experiments/AppleIcon/Samples/back.svg)与[前景](../Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，将「平台」设为 macOS，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。
 
 选中前景，勾选「为此图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。「背景」选「无色」时，两个分层 ZIP 均省略自定义底色。Apple 渲染仍可能在透明处显示系统底板，深色和单色外观由系统派生。
 
@@ -91,6 +91,31 @@ node Scripts/CheckClassicExports.mjs "$run"
 若需对照特定版本，可为验收命令设置 `ICTOOL`，值为 Icon Composer 包中 `Contents/Executables/ictool` 的完整路径。指定的工具失败时验收会停止。应用本身不读取此变量。
 
 从仓库根目录运行 `bash Scripts/CheckLayeredExports.sh "$run"`，核对两份示例导出、六张渲染图和 Xcode 编译。在生成的示例工程中用 Icon Composer 打开图标，将前景填充从 Solid 切回 Automatic，保存、重开并按 [Apple 工具链实验](../Experiments/AppleIcon/README.md#原生编辑与编译)重新编译。26/27 渲染世代与真实系统的覆盖范围见[兼容矩阵](../Experiments/AppleIcon/README.md#观察矩阵)。
+
+### iOS 与 iPadOS 应用图标
+
+使用带 iOS SDK 的 Xcode 和兼容的 Icon Composer。先为这次验收创建独立目录，避免与 macOS 的同名导出混用。
+
+```sh
+run=$(node Scripts/NewTestRun.mjs ios)
+printf '%s\n' "$run"
+```
+
+1. 在解压的应用中，从空画布依次导入 [back.svg](../Experiments/AppleIcon/Samples/back.svg) 和 [front.svg](../Experiments/AppleIcon/Samples/front.svg)。选中「应用图标」，在「画布」中将「平台」设为「iOS / iPadOS」。
+2. 在「背景」中选「颜色」并设置底色。可选中前景，勾选「为此图层着色」。在底部选择「AppIcon.icon ZIP」，按 ⌘S，在保存面板中手动改名为 `app-icon.zip`，保存到 `$run`。
+3. 保持构图不变，切换到「AppIcon.appiconset ZIP」，在「预览资源」中逐一查看默认、深色和着色图标。将这份 ZIP 保存为 `app-icon-set.zip`。再选「PNG · 1024 px」，保存为 `app-icon.png`。两种静态格式都要等当前作品的 Apple 渲染和静态预览就绪后才能导出。
+
+运行[验收脚本](../Scripts/CheckIOSExports.sh)，一次完成文件检查和两次免签编译。
+
+```sh
+bash Scripts/CheckIOSExports.sh "$run"
+```
+
+如只检查文件，运行 `node Scripts/CheckIOSExports.mjs "$run"`。[独立检查](../Scripts/CheckIOSExports.mjs)核对两份 ZIP 的目录与清单，用 pngjs 解码三张 1024 × 1024 图像。默认图为无 Alpha 通道的 RGB，深色图保留 Alpha（这组 SVG 的范围应为 0–255），着色图为无 Alpha 通道的 8 位灰度图。目录中如有 `app-icon.png`，它应与默认图逐像素一致。
+
+编译时，脚本复制两份 [iOS 示例工程](../Experiments/AppleIcon/IOSProbe.xcodeproj)。一份直接使用 `AppIcon.icon`，另一份将 `AppIcon.appiconset` 放入 `Assets.xcassets`。两份都以 iOS 18.0 为最低部署版本，使用 `generic/platform=iOS` 构建。检查 iPhone 和 iPad 的主图标声明均为 `AppIcon`，并在 `Assets.car` 中核对两种设备的三种外观。分层版还要包含三种外观的图层栈。
+
+在 `$run/check-ios-*/` 下查看 `toolchain.log`。两个子目录 `composer/` 和 `catalog/` 各含一份 `build.log`、`info.json` 和 `assets.json`。通过编译仅说明所用 Xcode 能接入这两种资源。iPhone 和 iPad 真机主屏幕上的图标外观仍需分别验收。
 
 ### 复核部分失败和重试
 

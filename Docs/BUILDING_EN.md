@@ -53,7 +53,7 @@ After an upgrade the first draw may still show older artwork, so the check retri
 
 ## Verify exports
 
-Install dependencies and run the tests above. Quit the local build with ⌘Q. Unzip `dist/macos/icon-kiln-macos-arm64.zip` and launch the extracted app. From the repository root, create a fresh directory for each check. Substitute `alpha`, `layered` or `batch` for `classic` as needed. Runs are grouped by target release, for example `test-results/test-results-1.0.7/`.
+Install dependencies and run the tests above. Quit the local build with ⌘Q. Unzip `dist/macos/icon-kiln-macos-arm64.zip` and launch the extracted app. From the repository root, create a fresh directory for each check. Substitute `alpha`, `layered`, `ios` or `batch` for `classic` as needed. Runs are grouped by target release, for example `test-results/test-results-1.0.7/`.
 
 ```sh
 run=$(node Scripts/NewTestRun.mjs classic)
@@ -78,7 +78,7 @@ Open the [archived transparent bands project](../Tests/fixtures/alpha-bands-v1.i
 
 ### M1 layered icon experiments
 
-Import the [back](../Experiments/AppleIcon/Samples/back.svg) and [front](../Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Icon Appearance** directly below it to compare Default, Dark and Mono. Choose **Color** under **Background** and click the swatch to set the color. Use **Edge Padding (All Layers)** to adjust the margin on all sides.
+Import the [back](../Experiments/AppleIcon/Samples/back.svg) and [front](../Experiments/AppleIcon/Samples/front.svg) artwork in that order. Select the **App Icon** template, set **Platform** to **macOS**, then choose **App Icon ZIP**. Under **Canvas** in the inspector, use **Style** to choose macOS 26 or 27 and **Icon Appearance** directly below it to compare Default, Dark and Mono. Choose **Color** under **Background** and click the swatch to set the color. Use **Edge Padding (All Layers)** to adjust the margin on all sides.
 
 Enable **Tint This Layer** on the front layer, and save as `app-icon.zip`. Switch to **Layer Assets ZIP** and save as `icon-layers.zip`. With **Background** set to **None**, both layered ZIPs omit the custom background. Apple may still show a system backplate in transparent areas and derives Dark and Mono from the same design.
 
@@ -91,6 +91,31 @@ Before verifying app icons, run `swift run --quiet CheckIconComposer` at the rep
 To compare a specific installation, set `ICTOOL` for the check to the full path to `Contents/Executables/ictool` inside Icon Composer. A failed override stops the check. The app ignores this variable.
 
 Run `bash Scripts/CheckLayeredExports.sh "$run"` at the repository root to check both sample archives, six renders, and an Xcode build. Open the icon in the generated project, change the front layer’s fill from Solid to Automatic, save, reopen, and repeat the [sample build](../Experiments/AppleIcon/README.md#原生编辑与编译). See the [compatibility matrix](../Experiments/AppleIcon/README.md#观察矩阵) for renderer generations and actual OS coverage.
+
+### iOS and iPadOS app icons
+
+Use Xcode with the iOS SDK and a compatible Icon Composer. Start a separate run to keep these exports apart from macOS files with the same names.
+
+```sh
+run=$(node Scripts/NewTestRun.mjs ios)
+printf '%s\n' "$run"
+```
+
+1. In the extracted app, start with an empty canvas. Import [back.svg](../Experiments/AppleIcon/Samples/back.svg) followed by [front.svg](../Experiments/AppleIcon/Samples/front.svg). Select **App Icon** and set **Canvas → Platform** to **iOS / iPadOS**.
+2. Choose **Color** under **Background** and set the fill. Optionally select the front layer and enable **Tint This Layer**. Choose **AppIcon.icon ZIP** at the bottom and press ⌘S. Enter `app-icon.zip` in the save panel and save it in `$run`.
+3. Keep the same composition. Switch to **AppIcon.appiconset ZIP** and use **Preview Asset** to inspect Default, Dark and Tinted. Save the ZIP as `app-icon-set.zip`. Then choose **PNG · 1024 px** and save as `app-icon.png`. Both static formats require the Apple render and static preview for the current artwork to be ready before export.
+
+Run the [verification script](../Scripts/CheckIOSExports.sh) to check the files and perform two unsigned builds.
+
+```sh
+bash Scripts/CheckIOSExports.sh "$run"
+```
+
+To check just the files, run `node Scripts/CheckIOSExports.mjs "$run"`. The [independent check](../Scripts/CheckIOSExports.mjs) verifies the contents and manifests of both ZIPs and decodes three 1024 × 1024 images with pngjs. Default must be RGB without an alpha channel. Dark retains alpha, with a range of 0–255 for this SVG pair. Tinted must be 8-bit grayscale without an alpha channel. If `app-icon.png` is present, it must match Default pixel for pixel.
+
+The script makes two copies of the [iOS sample project](../Experiments/AppleIcon/IOSProbe.xcodeproj). One uses `AppIcon.icon` directly. The other uses `AppIcon.appiconset` inside `Assets.xcassets`. Both target iOS 18.0 or later and build for `generic/platform=iOS`. The script checks that the iPhone and iPad primary icon names are both `AppIcon` and verifies all three appearances for each device in `Assets.car`. The layered build must also contain image stacks for all three appearances.
+
+Look under `$run/check-ios-*/` for `toolchain.log`. The `composer/` and `catalog/` subdirectories each contain `build.log`, `info.json` and `assets.json`. A passing build confirms that the selected Xcode can integrate both formats. Home Screen appearance on physical iPhones and iPads still needs separate verification.
 
 ### Check partial failure and retry
 
