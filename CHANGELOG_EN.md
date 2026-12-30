@@ -12,11 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Choose iOS / iPadOS under App Icon → Platform to preview Default, Dark, Mono and Tinted across two design generations. Compare five sample sizes on light and dark backgrounds.
 - Export a layered `AppIcon.icon` or an `AppIcon.appiconset` with Any, Dark and Tinted artwork for Xcode. Adjust dark and tinted brightness separately. Static exports check for a current Apple render and opaque default artwork.
-- **PNG · 1024 px** defaults to **System Appearance**, rendered by Apple’s tool for iOS 26 or iOS 27. Use **Preview Content** to switch to **Export Artwork**. Both views save the same default artwork as the asset catalog, without system rounding, materials or an alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
+- **PNG · 1024 px** defaults to a **Liquid Glass** preview rendered by Apple’s tool for iOS 26 or iOS 27. Choose **Unprocessed** under **Preview Processing** to see the square artwork with your layer edits intact, before iOS adds rounded corners and materials. Either way, the saved PNG matches the default artwork in the asset catalog and has no alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
 
 ### Changed
 
-- With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs.
+- With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs. The English label above the canvas is now **Preview**.
 - In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
 - **Trim Transparent Edges** is now **Fit Artwork to Frame**. It scales the selected layer proportionally to its visible bounds and leaves other layers unchanged.
 

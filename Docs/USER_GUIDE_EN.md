@@ -106,7 +106,7 @@ Presets stay on this Mac. Images, text, layer names and app icon backups stay in
 
 ### Inspect actual pixels and small icons
 
-In **Single Size**, a checkerboard shows transparent areas. **Multiple Sizes** shows light and dark backgrounds side by side for [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) and a checkerboard otherwise. The **Preview Mode** and zoom controls above the canvas affect only the preview. They do not change the project or the exported file.
+Use **Preview** above the canvas to switch between **Single Size** and **Multiple Sizes**. In **Single Size**, a checkerboard shows transparent areas. **Multiple Sizes** shows light and dark backgrounds side by side for [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) and a checkerboard otherwise. Switching views or zooming leaves the project and exported file unchanged.
 
 In **Single Size**, PNG previews for all templates default to one image pixel per screen pixel. The selected size includes the transparent margins of a Mac app icon. A standalone iOS / iPadOS PNG is always 1024 px. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large image. Dragging still moves the selected visible, unlocked layer.
 
@@ -261,18 +261,18 @@ Since 1.0.4, Icon Kiln first tries Icon Composer in the selected Xcode, then in 
 
 For **AppIcon.icon ZIP**, choose iOS 26 or iOS 27 under **Design Generation**. Under **Icon Appearance**, choose **Default**, **Dark**, **Mono** or **Tinted**. With **Tinted** selected, drag **Preview Hue** to try different colors. These controls affect only the Apple preview. All appearances share one layered design. You can export this ZIP even when the Apple preview is unavailable.
 
-For **PNG · 1024 px**, use **Preview Content** below **Design Generation** in the inspector.
+When you choose **PNG · 1024 px**, the inspector shows **Preview Processing** below **Design Generation**.
 
-- **System Appearance** is selected by default. Apple’s tool renders the default appearance for the selected design generation, iOS 26 or iOS 27. The status below the preview shows **Apple render**, the `ictool` version and the iOS generation.
-- **Export Artwork** shows the square PNG that will be saved. The status reads **Static artwork · 1024 × 1024 px**.
+- **Liquid Glass** is selected by default. Apple’s tool renders the icon in its default appearance for iOS 26 or iOS 27, depending on the generation you choose. Look below the preview for **Apple render**, the `ictool` version and the iOS generation.
+- Choose **Unprocessed** to see the square PNG you’ll save. It keeps your layer edits, including fit, tint and padding, and leaves out the rounded corners and materials that iOS applies. The status reads **Static artwork · 1024 × 1024 px**.
 
-**Single Size**, **Multiple Sizes** and the **App Icon** template card all follow this choice. It affects only the current preview and leaves the project, undo history and exported file unchanged. Reopening the project or changing the platform, format or design generation resets the PNG preview to **System Appearance**.
+Your choice applies to **Single Size**, **Multiple Sizes** and the **App Icon** template card. It leaves the project, undo history and exported file unchanged. The PNG preview returns to **Liquid Glass** when you reopen the project or change the platform, format or design generation.
 
 **Multiple Sizes** shows the current image on light and dark backgrounds, with examples for the Home Screen (180 px), App Library (60 px), Spotlight (120 px), Settings (87 px) and App Store (256 px). Check the edges at 1×, 2× or 4×. Actual sizes vary by device. The samples are for preview only.
 
 ### Prepare static artwork
 
-**PNG · 1024 px** always exports the same default artwork as `AppIcon.png` in the asset catalog. Even with **System Appearance** selected, the saved PNG is fully opaque RGB with no alpha channel. Both static formats preserve the visible layers’ fitting, tint and padding on a 1024 × 1024 px canvas. Icon Kiln leaves out rounded corners, system materials and the transparent outer margins of Mac icons.
+**PNG · 1024 px** always exports the same default artwork as `AppIcon.png` in the asset catalog. Even with **Liquid Glass** selected, the saved PNG is a fully opaque RGB image with no alpha channel. Both static formats combine the visible layers on a 1024 × 1024 px canvas without adding rounded corners, system materials or the transparent margins of Mac icons.
 
 Both static formats require the Apple render and static artwork for the current design to be ready before export. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
 
