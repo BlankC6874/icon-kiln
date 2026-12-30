@@ -23,6 +23,16 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Remove duplicate contributor guide links · [62d0d45](https://github.com/BlankC6874/icon-kiln/commit/62d0d452b02bb59f0455ae9d681d0c13d7752102)
+
+### Changes
+
+Both contributor guides remain at the repository root and link to each other. We removed the links that the [previous change](#2026-12-30--document-fork-pull-requests-and-bilingual-development-log-checks--5d5f226) added to the READMEs, [documentation indexes](README_EN.md) and build guides. The [file trees](README_EN.md#repository-structure) still list both files.
+
+### Verification
+
+On macOS 27.3.1 (arm64) with Node.js 26.15.1, we compared all six documents with `origin/main`. The link targets and their order matched. Both guides still link to each other. All 33 tests in `npm test` passed, as did `npm run check:readme`, `npm run check:docs`, `node Scripts/CheckChangelog.mjs --local` and `git diff --check`.
+
 ## 2026-12-30 · Document fork pull requests and bilingual development log checks · [5d5f226](https://github.com/BlankC6874/icon-kiln/commit/5d5f226dc7cb97309f0b06e985fca6c6011c06c5)
 
 ### Changes

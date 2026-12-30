@@ -23,6 +23,16 @@
 
 </details>
 
+## 2026-12-30 · 移除重复的贡献指南入口 · [62d0d45](https://github.com/BlankC6874/icon-kiln/commit/62d0d452b02bb59f0455ae9d681d0c13d7752102)
+
+### 工作内容
+
+保留根目录的两份贡献指南和语言切换链接，移除[上次改动](#2026-12-30--说明如何从-fork-提交-pr-和检查双语工程记录--5d5f226)在首页、[文档目录](README.md)和构建指南中添加的入口。[仓库文件树](README.md#仓库结构)仍列出两个文件。
+
+### 验证
+
+在 macOS 27.3.1（arm64）、Node.js 26.15.1 上对照 `origin/main` 核对上述六份文档，链接目标和顺序一致。两版指南仍可互相跳转。`npm test` 的 33 项测试、`npm run check:readme`、`npm run check:docs`、`node Scripts/CheckChangelog.mjs --local` 和 `git diff --check` 均通过。
+
 ## 2026-12-30 · 说明如何从 fork 提交 PR 和检查双语工程记录 · [5d5f226](https://github.com/BlankC6874/icon-kiln/commit/5d5f226dc7cb97309f0b06e985fca6c6011c06c5)
 
 ### 工作内容
