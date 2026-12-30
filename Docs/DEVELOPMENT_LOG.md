@@ -23,6 +23,20 @@
 
 </details>
 
+## 2026-12-30 · 更新 1.0.7 正式版下载与升级说明 · [69efb06](https://github.com/BlankC6874/icon-kiln/commit/69efb061ddb8375a1e7aad52ea3745c4ed4a5a85)
+
+### 工作内容
+
+[首页](../README.md)换用构建 17 的 [iOS 图标预览截图](Images/EditorZh.jpg)，附上示例 SVG、应用 ZIP 和校验文件的链接。[使用指南](USER_GUIDE.md#项目兼容与回退)说明 v7 项目如何另存为旧版可读的副本，[构建指南](BUILDING.md#构建-mac-应用)列出工具版本和验收范围。
+
+### 验证
+
+在 macOS 27.3.1（arm64）、Xcode 27.3 上，对照[构建 17 的验收记录](#2026-12-30--用-apple-工具预览-ios-资源目录的三种外观--0153611)核对截图、导出格式和预览风格。从干净源码运行 `swift test`，145 项通过。`npm test` 的 33 项测试、`npm run check:docs`、`npm run check:readme` 和 `git diff --check` 均通过。正式附件和线上更新提示待发布后复核。
+
+### 兼容与迁移
+
+同为 1.0.7 构建 17 的测试版需要手动替换。1.0.6 不能打开 v7。回退前在 1.0.7 中切回 macOS，按需点按「重置 iOS 设置」，再另存兼容副本。
+
 ## 2026-12-30 · 固定本地测试版的位置并清理旧副本 · [a8937c9](https://github.com/BlankC6874/icon-kiln/commit/a8937c9428558690467307bbaf6da5f182361566)
 
 ### 工作内容

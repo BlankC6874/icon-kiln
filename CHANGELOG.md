@@ -6,7 +6,11 @@
 
 日志格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。应用版本、构建号和项目格式分别编号。
 
-## [未发布](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
+## [未发布](https://github.com/BlankC6874/icon-kiln/compare/v1.0.7...main)
+
+## [1.0.7](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...v1.0.7) - 2026-12-30
+
+构建 17 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-30--更新-107-正式版下载与升级说明--69efb06)
 
 ### 新增
 

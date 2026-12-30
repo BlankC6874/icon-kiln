@@ -6,7 +6,11 @@ Select a version to compare it with the previous release. Version 1.0.0 links to
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App versions, build numbers and project formats are numbered separately.
 
-## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
+## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.7...main)
+
+## [1.0.7](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...v1.0.7) - 2026-12-30
+
+Build 17 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) · [Development log](Docs/DEVELOPMENT_LOG_EN.md#2026-12-30--update-download-and-upgrade-instructions-for-107--69efb06)
 
 ### Added
 

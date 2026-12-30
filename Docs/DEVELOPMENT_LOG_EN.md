@@ -23,6 +23,20 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Update download and upgrade instructions for 1.0.7 · [69efb06](https://github.com/BlankC6874/icon-kiln/commit/69efb061ddb8375a1e7aad52ea3745c4ed4a5a85)
+
+### Changes
+
+The [README](../README_EN.md) now shows [the iOS icon preview in build 17](Images/EditorEn.jpg) and links to the sample SVGs, app ZIP and checksum. The [user guide](USER_GUIDE_EN.md#project-compatibility-and-rollback) explains how to save a compatible copy of a v7 project. The [build guide](BUILDING_EN.md#build-the-mac-app) lists tool versions and test coverage.
+
+### Verification
+
+On macOS 27.3.1 (arm64) with Xcode 27.3, we checked the screenshots, output formats and preview options against the [build 17 results](#2026-12-30--render-all-three-ios-asset-catalog-variants-with-icon-composer--0153611). All 145 tests passed with `swift test` on a clean source tree. All 33 tests in `npm test` passed, as did `npm run check:docs`, `npm run check:readme` and `git diff --check`. Public downloads and live update checks will be verified after publication.
+
+### Compatibility and migration
+
+Replace 1.0.7 test builds with the same build number (17) manually. Version 1.0.6 cannot open v7 projects. Before rolling back, switch to macOS in 1.0.7, click **Reset iOS Settings** if shown and save a compatible copy.
+
 ## 2026-12-30 · Keep one local test build at a stable path · [a8937c9](https://github.com/BlankC6874/icon-kiln/commit/a8937c9428558690467307bbaf6da5f182361566)
 
 ### Changes
