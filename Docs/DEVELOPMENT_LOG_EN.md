@@ -23,6 +23,26 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Switch between Apple renders and export artwork in iOS PNG previews · [5c78f48](https://github.com/BlankC6874/icon-kiln/commit/5c78f4801412fc3c793eb102c13555ae3a97656f)
+
+### Changes
+
+For iOS PNG, the [editor](../Sources/IconKiln/IconKilnApp.swift) requested an Apple render but always displayed the static artwork. [Preview Content](../Sources/IconKiln/IOSAppIconEditor.swift) now defaults to System Appearance for the selected iOS 26 or 27 generation. Choose Export Artwork to inspect the image that will be saved.
+
+Single Size, Multiple Sizes and the template card switch together. Transparent source pixels block export and show a footer warning while the system preview remains available. [Verification steps](BUILDING_EN.md#ios-and-ipados-app-icons)
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4 and Node.js 26.15.1, `swift test` and `npm test` passed 142 and 33 tests respectively. Packaged and extracted 1.0.7 build 15 using `bash Scripts/PackageMacOS.sh`. All 440 keys and placeholders matched across locales. Help text matched the resources in both languages.
+
+Checked overlapping SVGs on a 2× display. Both generations used a 1024 × 1024 px canvas. Each system preview most closely matched the corresponding independent `ictool` 27.3 render. Gallery samples differed by generation while the source artwork stayed identical. Checks covered narrow windows, transparency blocking, platform and format changes, save and reopen, and undo state.
+
+The PNGs exported from both views matched byte for byte. `bash Scripts/CheckIOSExports.sh` matched the PNG against the catalog default pixel for pixel. Both icon sources compiled for iPhone and iPad without signing. Simulator and device Home Screens, full VoiceOver playback, a 1× display and physical macOS 14 and 26 systems remain unverified.
+
+### Compatibility and migration
+
+Project formats and saved iOS options are unchanged. Preview Content is local to the current view and leaves undo history and exported files untouched. Changing platform, format or generation or reopening a project restores System Appearance. [PNG preview options](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
+
 ## 2026-12-30 · Retire the color removal checkbox and clarify layer fitting · [923009f](https://github.com/BlankC6874/icon-kiln/commit/923009f8c119866266d012636615dcb2225f8ef1)
 
 ### Changes

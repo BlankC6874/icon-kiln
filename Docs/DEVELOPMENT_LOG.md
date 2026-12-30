@@ -23,6 +23,26 @@
 
 </details>
 
+## 2026-12-30 · 在 iOS PNG 预览中切换系统效果与导出原图 · [5c78f48](https://github.com/BlankC6874/icon-kiln/commit/5c78f4801412fc3c793eb102c13555ae3a97656f)
+
+### 工作内容
+
+选择 iOS 的 PNG 格式时，[工作台](../Sources/IconKiln/IconKilnApp.swift)此前已请求 Apple 渲染，画布却一直显示静态原图。现在[预览内容](../Sources/IconKiln/IOSAppIconEditor.swift)默认选中「系统效果」，按 iOS 26 或 27 显示默认外观。选择「导出原图」可检查实际保存的图像。
+
+单一尺寸、多尺寸和模版卡片同步切换。原图含透明像素时，底栏提示原因并禁用导出，仍可查看系统效果。[复验步骤](BUILDING.md#ios-与-ipados-应用图标)
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4 和 Node.js 26.15.1 上运行 `swift test` 和 `npm test`，分别通过 142 和 33 项。用 `bash Scripts/PackageMacOS.sh` 打包并解压 1.0.7 构建 15，中英文各 440 个资源键和占位符一致。两种语言的帮助正文都与资源一致。
+
+在 2× 屏幕上用重叠 SVG 检查两代设计。单图均为 1024 × 1024 像素，系统效果与独立运行 `ictool` 27.3 所得的对应世代图像最接近。两代的多尺寸示例有差异，导出原图相同。检查了窄窗口、透明度拦截、切换平台和格式、保存重开及撤销状态。
+
+两种预览下导出的 PNG 逐字节一致。`bash Scripts/CheckIOSExports.sh` 确认 PNG 与资源目录默认图逐像素一致，分层图标和资源目录均通过 iPhone 与 iPad 免签编译。模拟器与真机主屏幕、完整 VoiceOver 朗读、1× 屏和 macOS 14、26 实机待验。
+
+### 兼容与迁移
+
+项目格式不变，原有 iOS 参数仍随项目保存。[预览内容](USER_GUIDE.md#检查外观和小尺寸效果)只在当前视图生效，不改变撤销记录或导出文件。切换平台、格式、设计世代或重开项目后恢复系统效果。
+
 ## 2026-12-30 · 移除图层去色开关并明确贴合范围 · [923009f](https://github.com/BlankC6874/icon-kiln/commit/923009f8c119866266d012636615dcb2225f8ef1)
 
 ### 工作内容
