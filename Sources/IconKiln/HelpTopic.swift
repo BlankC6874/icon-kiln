@@ -106,6 +106,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Build the icon in layers"), localized("help.application.layers")),
         (localized("Change the background or tint one layer"), localized("help.application.colors")),
         (localized("See how the icon looks in Dark or Mono"), localized("help.application.appearance")),
+        (localized("ios.helpTitle"), localized("help.application.ios")),
         (localized("Keep the layers for Icon Composer or Xcode"), localized("help.application.composer")),
         (localized("Share the artwork and original files"), localized("help.application.assets")),
       ]

@@ -104,6 +104,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── HelpGuide.swift                 # 提供帮助菜单、主题导航与离线搜索窗口
 │   │   ├── HelpMenuSearch.swift            # 将指南的主题和操作接入 macOS 帮助菜单搜索
 │   │   ├── HelpTopic.swift                 # 组织中英文新手操作步骤和预期结果
+│   │   ├── IOSAppIconEditor.swift          # 配置当前作品的 iOS 导出和外观预览
+│   │   ├── IOSIconGallery.swift            # 在浅深背景上对照五种 iOS 场景示意尺寸
 │   │   ├── IconKilnApp.swift               # 应用入口、Finder 打开请求、菜单、工作台画布和检查器
 │   │   ├── LayerDrag.swift                 # 图层重排、居中、画布吸附和临时辅助线
 │   │   ├── MultiSizePreview.swift          # 在棋盘格上逐档预览静态成品，支持切换倍率

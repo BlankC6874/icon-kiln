@@ -8,9 +8,18 @@
 
 ## [未发布](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
+### 新增
+
+- 在「应用图标」中将「平台」切换为「iOS / iPadOS」，可预览两代设计的默认、深色、单色和着色外观，在浅色和深色背景上对照五种场景的小图标。
+- 为 Xcode 导出分层 `AppIcon.icon` 或包含默认、深色和着色三张原图的 `AppIcon.appiconset`，也可单独保存 1024 px 默认 PNG。深色和着色资源可分别调节亮度。静态导出前会检查当前 Apple 渲染和默认图透明度。[操作步骤](Docs/USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)
+
 ### 变更
 
 - 简体中文界面在「设置」中说明了自动贴合和按实际像素预览的适用范围。现在可以在「帮助」中搜索「最近打开」「添加文字图层」和「重试未完成项」，查看具体步骤。
+
+### 兼容与迁移
+
+- 现有项目格式保持 v1 至 v6。iOS 选项不随项目和构图预设保存。重开项目后默认使用 macOS。切回 macOS 可拷贝图标或批量导出。
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 

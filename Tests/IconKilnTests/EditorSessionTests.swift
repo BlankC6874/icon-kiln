@@ -5,6 +5,104 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  @MainActor
+  func testIOSExportSwitchesDoNotRewriteTheMacProjectOrClipboard() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+      $0.exportFormat = .icns
+      $0.appearance = .dark
+      $0.generation = 26
+    }
+    try await waitForPreview(session)
+    let saved = session.project
+    let revision = session.revision
+    let png = try IOSAppIcon.png(saved)
+    let mac = try AppleIconPreview(png: png, version: "fixture")
+    let ios = try AppleIconPreview(png: png, version: "fixture", isIOS: true)
+    XCTAssertThrowsError(try ClassicExport.renderRepresentations(project: saved, applePreview: ios))
+    session.ios.enabled = true
+    session.ios.appearance = .tinted
+    let layered = IOSExportRequest(revision: revision, options: session.ios)
+    XCTAssertTrue(session.canExportIOS(layered, apple: nil, asset: nil))
+    XCTAssertFalse(session.canCopyIcon(revision: revision, appleReady: true))
+    XCTAssertFalse(session.canExport(revision: revision, appleReady: true))
+    session.ios.format = .catalog
+    session.ios.variant = .dark
+    session.ios.adjustments.darkBrightness = 0.4
+    let catalog = IOSExportRequest(revision: revision, options: session.ios)
+    let dark = try await catalog.render(saved)
+    XCTAssertEqual(dark, try IOSAppIcon.png(saved, variant: .dark, adjustments: session.ios.adjustments))
+    XCTAssertFalse(session.canExportIOS(layered, apple: ios, asset: dark))
+    XCTAssertFalse(session.canExportIOS(catalog, apple: mac, asset: dark))
+    XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: nil))
+    XCTAssertTrue(session.canExportIOS(catalog, apple: ios, asset: dark))
+    XCTAssertEqual(session.project, saved)
+    XCTAssertEqual(revision, session.revision)
+    session.ios.enabled = false
+    XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: dark))
+    XCTAssertEqual(session.format, .icns)
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    session.copyIcon(revision: revision, applePreview: ios, to: board)
+    XCTAssertFalse(session.busy)
+    XCTAssertNil(board.data(forType: .png))
+    session.undo()
+    XCTAssertEqual(session.project, IconProject())
+    session.clear()
+    XCTAssertEqual(session.ios, IOSOptions())
+  }
+
+  @MainActor
+  func testIOSExportNamesStaleRequestsAndDocumentLifetime() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "I", content: .text("I"))]
+    }
+    try await waitForPreview(session)
+    session.ios.enabled = true
+    let stale = IOSExportRequest(revision: session.revision, options: session.ios)
+    session.edit { $0.padding = 0.1 }
+    try await waitForPreview(session)
+    let apple = try AppleIconPreview(png: IOSAppIcon.png(session.project), version: "fixture", isIOS: true)
+    let failed = root.appendingPathComponent("stale.zip")
+    session.exportIOS(stale, apple: apple, asset: nil, to: failed)
+    XCTAssertFalse(session.busy)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: failed.path))
+    for (format, name) in [(IOSOptions.Format.composer, "app-icon.zip"), (.catalog, "app-icon-set.zip"),
+                           (.png, "app-icon.png")] {
+      session.ios.format = format
+      let request = IOSExportRequest(revision: session.revision, options: session.ios)
+      XCTAssertEqual(session.exportNames.ios(format), name)
+      let url = root.appendingPathComponent(name)
+      let asset = try await request.render(session.project)
+      session.exportIOS(request, apple: format == .composer ? nil : apple, asset: asset, to: url)
+      try await waitForFileOperation(session)
+      XCTAssertEqual(session.exportedURL, url, session.status)
+      XCTAssertTrue(session.hasUnsavedChanges)
+      let written = try Data(contentsOf: url)
+      if format == .png { XCTAssertEqual(written, asset) }
+      else { XCTAssertTrue(written.starts(with: [0x50, 0x4b])) }
+    }
+    let url = root.appendingPathComponent("Logo.iconkiln")
+    session.saveProject(to: url) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(try IconProject.open(url), session.project)
+    XCTAssertEqual(session.exportNames.ios(.catalog), "Logo-app-icon-set.zip")
+    session.ios.format = .catalog
+    XCTAssertFalse(session.hasUnsavedChanges)
+    session.load([url])
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    XCTAssertEqual(session.ios, IOSOptions())
+    XCTAssertTrue(HelpTopic.matches(for: "AppIcon.appiconset").contains { $0.topic == .application })
+  }
+
   func testExportNamesPreferProjectThenBottomVisibleImage() {
     var project = IconProject()
     var hidden = IconLayer(name: "Hidden.png", content: .image(Data()))

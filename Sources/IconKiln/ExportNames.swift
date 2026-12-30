@@ -38,6 +38,15 @@ struct ExportNames {
   var project: String { (stem ?? "Icon") + ".iconkiln" }
   var batch: String { stem.map { $0 + "-batch.zip" } ?? "icons.zip" }
 
+  func ios(_ format: IOSOptions.Format) -> String {
+    let prefix = stem.map { $0 + "-" } ?? ""
+    switch format {
+    case .composer: return export(.composer)
+    case .catalog: return prefix + "app-icon-set.zip"
+    case .png: return prefix + "app-icon.png"
+    }
+  }
+
   func export(_ format: ExportFormat) -> String {
     let prefix = stem.map { $0 + "-" } ?? ""
     switch format {

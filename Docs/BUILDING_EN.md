@@ -4,7 +4,7 @@
 
 ## Build the Mac app
 
-The 1.0.6 release is **build 11**. Check the running version in **Settings… → Updates**.
+The 1.0.6 release is **build 11**. The current source builds the 1.0.7 test version, **build 12**. Check the running version in **Settings… → Updates**.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 

@@ -104,6 +104,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
+│   │   ├── IOSAppIconEditor.swift          # Configures iOS export and appearance previews for this document
+│   │   ├── IOSIconGallery.swift            # Compares five iOS sample sizes on light and dark backgrounds
 │   │   ├── IconKilnApp.swift               # App entry point, Finder open requests, menus, editor canvas and inspector
 │   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom

@@ -26,6 +26,10 @@ private actor PreviewRenderer {
 final class EditorSession: ObservableObject {
   @Published private(set) var project = IconProject()
   @Published private(set) var projectURL: URL?
+  @Published var ios = IOSOptions() {
+    didSet { if ios != oldValue { status = "" } }
+  }
+  var targetsIOS: Bool { project.template == .application && ios.enabled }
   var exportNames: ExportNames { ExportNames(project: project, projectURL: projectURL) }
   @Published var recentProjects: RecentProjects
   private var savedProject = IconProject()
@@ -231,6 +235,7 @@ final class EditorSession: ObservableObject {
     next.removeAll()
     gestureStart = nil
     documentID = UUID()
+    ios = IOSOptions()
     savedProject = document
     projectURL = url
     if let url { recentProjects.record(url) }
@@ -636,7 +641,7 @@ final class EditorSession: ObservableObject {
 
   // A focused menu command can outlive the SwiftUI view that created it.
   func canExport(revision expected: Int, appleReady: Bool) -> Bool {
-    !busy && ready && revision == expected && preview != nil
+    !targetsIOS && !busy && ready && revision == expected && preview != nil
       && (project.template != .application || format.layered || appleReady)
   }
 
@@ -647,7 +652,7 @@ final class EditorSession: ObservableObject {
   }
 
   func copyIcon(revision expected: Int, applePreview: AppleIconPreview?, to board: NSPasteboard = .general) {
-    guard canCopyIcon(revision: expected, appleReady: applePreview != nil) else { return }
+    guard canCopyIcon(revision: expected, appleReady: applePreview?.isIOS == false) else { return }
     let snapshot = project
     let changeCount = board.changeCount
     let fullSize = format.previewEdge(pngSize: snapshot.size) == IconProject.canvasEdge
@@ -680,7 +685,7 @@ final class EditorSession: ObservableObject {
   }
 
   func export(revision expected: Int, applePreview: AppleIconPreview?) {
-    guard canExport(revision: expected, appleReady: applePreview != nil) else { return }
+    guard canExport(revision: expected, appleReady: applePreview?.isIOS == false) else { return }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: format.suffix) ?? .data]
     panel.nameFieldStringValue = exportNames.export(format)
@@ -692,13 +697,45 @@ final class EditorSession: ObservableObject {
   }
 
   func export(to url: URL, revision expected: Int, applePreview: AppleIconPreview?) {
-    guard canExport(revision: expected, appleReady: applePreview != nil), let preview else { return }
+    guard canExport(revision: expected, appleReady: applePreview?.isIOS == false), let preview else { return }
     let snapshot = project
     let format = format
     write(to: url, onSaved: { savedURL in
       if self.revision == expected { self.exportedURL = savedURL }
     }) {
       try format.write(project: snapshot, preview: preview, applePreview: applePreview, to: url)
+    }
+  }
+
+  func canExportIOS(_ request: IOSExportRequest, apple: AppleIconPreview?, asset: Data?) -> Bool {
+    guard targetsIOS, ready, !busy, pendingProject == nil, project.hasVisibleLayers,
+      request.revision == revision, request.options == ios else { return false }
+    return ios.format == .composer || (apple?.isIOS == true && asset != nil)
+  }
+
+  func exportIOS(_ request: IOSExportRequest, apple: AppleIconPreview?, asset: Data?) {
+    guard canExportIOS(request, apple: apple, asset: asset) else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [ios.format == .png ? .png : .zip]
+    panel.nameFieldStringValue = exportNames.ios(ios.format)
+    panel.message = ios.format.note
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    exportIOS(request, apple: apple, asset: asset, to: url)
+  }
+
+  func exportIOS(_ request: IOSExportRequest, apple: AppleIconPreview?, asset: Data?, to url: URL) {
+    guard canExportIOS(request, apple: apple, asset: asset) else { return }
+    let snapshot = project
+    write(to: url, onSaved: { savedURL in
+      if self.revision == request.revision, self.ios == request.options { self.exportedURL = savedURL }
+    }) {
+      switch request.options.format {
+      case .composer: try ExportFormat.composer.write(project: snapshot, to: url)
+      case .catalog: try IOSAppIcon.write(snapshot, to: url, adjustments: request.options.adjustments)
+      case .png:
+        guard let asset else { throw PNGError.renderFailed }
+        try asset.write(to: url, options: .atomic)
+      }
     }
   }
 

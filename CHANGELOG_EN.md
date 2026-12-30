@@ -8,9 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
 
+### Added
+
+- Choose iOS / iPadOS under App Icon → Platform to preview Default, Dark, Mono and Tinted across two design generations. Compare five sample sizes on light and dark backgrounds.
+- Export a layered `AppIcon.icon` or an `AppIcon.appiconset` with Any, Dark and Tinted artwork for Xcode, or save the default 1024 px PNG on its own. Adjust dark and tinted brightness separately. Static exports check for a current Apple render and opaque default artwork. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
+
 ### Changed
 
 - In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
+
+### Compatibility and migration
+
+- Projects still use v1 through v6. Projects and presets omit iOS options. Reopened projects default to macOS. Switch back to macOS to copy icons or export a batch.
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 
