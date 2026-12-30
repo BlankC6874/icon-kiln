@@ -10,7 +10,7 @@
 
 ## [1.0.7](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...v1.0.7) - 2026-12-30
 
-构建 17 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-30--更新-107-正式版下载与升级说明--69efb06)
+构建 17 · [下载与发布说明](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) · [工程记录](Docs/DEVELOPMENT_LOG.md#2026-12-30--更新-107-正式版下载与升级说明--69efb06) · [发布后复核](Docs/DEVELOPMENT_LOG.md#2026-12-30--复核-107-正式包并将验收目录推进到-108--ee85dca)
 
 ### 新增
 

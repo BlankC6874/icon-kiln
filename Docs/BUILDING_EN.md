@@ -57,7 +57,7 @@ After an upgrade the first draw may still show older artwork, so the check retri
 
 ## Verify exports
 
-Install dependencies and run the tests above. Quit the local build with ⌘Q. Unzip `dist/macos/icon-kiln-macos-arm64.zip` and launch the extracted app. From the repository root, create a fresh directory for each check. Substitute `alpha`, `layered`, `ios` or `batch` for `classic` as needed. Runs are grouped by target release, for example `test-results/test-results-1.0.7/`.
+Install dependencies and run the tests above. Quit the local build with ⌘Q. Unzip `dist/macos/icon-kiln-macos-arm64.zip` and launch the extracted app. From the repository root, create a fresh directory for each check. Substitute `alpha`, `layered`, `ios` or `batch` for `classic` as needed. Runs are grouped by target release, for example `test-results/test-results-1.0.8/`.
 
 ```sh
 run=$(node Scripts/NewTestRun.mjs classic)
