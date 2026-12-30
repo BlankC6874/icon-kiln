@@ -23,6 +23,24 @@
 
 </details>
 
+## 2026-12-30 · 移除图层去色开关并明确贴合范围 · [923009f](https://github.com/BlankC6874/icon-kiln/commit/923009f8c119866266d012636615dcb2225f8ef1)
+
+### 工作内容
+
+[图层面板](../Sources/IconKiln/IconKilnApp.swift)移除了去色开关。[贴合按钮](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)改为「使选中图层的图案贴合画框」。[帮助](../Sources/IconKiln/HelpTopic.swift)同步更新，iOS 导出说明按操作分段。[替换素材和构图预设](../Sources/IconKilnCore/IconProject.swift)不会再把旧图层的去色效果带给新图片。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4 和 Node.js 26.15.1 上运行 `swift test` 和 `npm test`，分别通过 141 和 33 项。用 `bash Scripts/PackageMacOS.sh` 打包并解压 1.0.7 构建 14。中英文资源各有 437 条，键名和占位符一致，简体中文译文通过 chinese-skill 界面检查。
+
+在 2× 屏幕上将窗口缩至 650 × 590 点，中英文按钮均完整显示。用重叠 SVG 检查贴合和恢复，后层保持原样。两种语言的 8 个帮助主题各有 42 条正文与资源一致，能搜到新名称，两个旧名称均无匹配。完整 VoiceOver 朗读、1× 屏和 macOS 14、26 实机待验。
+
+用两份只差去色设置的 v1 项目检查保存、重开、替换和撤销。6 张 128 px PNG 分别与预期逐像素一致。用 1.0.6 和构建 14 的读写模块交叉保存、重开，透明区域一致。`CheckNativePNG.mjs` 的 Alpha 采样为 0、0、128、255。`CheckClassicExports.mjs` 核对了项目重开的 PNG 和两种多尺寸输出。
+
+### 兼容与迁移
+
+项目版本规则不变。原来启用过去色的图层及其副本保留原有效果。要恢复原图颜色，可用「替换素材…」重新选择原文件。[旧项目操作说明](USER_GUIDE.md#项目兼容与回退)
+
 ## 2026-12-30 · 随项目恢复应用图标平台和 iOS 参数 · [dad2471](https://github.com/BlankC6874/icon-kiln/commit/dad2471be9e7f52838b004b2052355ee38053cbc)
 
 ### 工作内容

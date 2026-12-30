@@ -23,6 +23,24 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Retire the color removal checkbox and clarify layer fitting · [923009f](https://github.com/BlankC6874/icon-kiln/commit/923009f8c119866266d012636615dcb2225f8ef1)
+
+### Changes
+
+Removed the color removal checkbox from the [inspector](../Sources/IconKiln/IconKilnApp.swift). The [Simplified Chinese label](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings) for Fit Artwork to Frame now identifies the selected layer. Updated [Help](../Sources/IconKiln/HelpTopic.swift) and grouped the Chinese iOS export instructions by task. [Artwork replacement and presets](../Sources/IconKilnCore/IconProject.swift) no longer transfer the legacy effect to new artwork.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4 and Node.js 26.15.1, `swift test` and `npm test` passed 141 and 33 tests respectively. Packaged and extracted 1.0.7 build 14 with `bash Scripts/PackageMacOS.sh`. Both locales matched across 437 keys and their placeholders. The Simplified Chinese text passed the chinese-skill UI check.
+
+Both button labels fit in a 650 × 590 pt window on a 2× display. Fitting and restoring the front SVG left the back layer unchanged. The 42 step descriptions in all eight Help topics matched the resources in each language. Searching found the current label and neither retired label. Full VoiceOver playback, a 1× display and physical macOS 14 and 26 systems remain unverified.
+
+Two v1 projects differed only in the legacy flag. Six 128 px PNGs matched the expected pixels after save, reopen, replace and undo. Cross-reading and saving with the 1.0.6 and build 14 project modules preserved transparency. `CheckNativePNG.mjs` reported alpha values of 0, 0, 128 and 255. `CheckClassicExports.mjs` verified the reopened PNG and both multi-size outputs.
+
+### Compatibility and migration
+
+The project version rules are unchanged. Older layers and their duplicates keep the effect. To restore the source colors, choose **Replace Artwork…** and select the original file again. [Older projects](USER_GUIDE_EN.md#project-compatibility-and-rollback)
+
 ## 2026-12-30 · Restore the platform and iOS options from each project · [dad2471](https://github.com/BlankC6874/icon-kiln/commit/dad2471be9e7f52838b004b2052355ee38053cbc)
 
 ### Changes
