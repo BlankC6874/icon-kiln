@@ -23,6 +23,18 @@
 
 </details>
 
+## 2026-12-30 · 拆分工作台视图以兼容 Swift 6.1 类型检查 · [8cad115](https://github.com/BlankC6874/icon-kiln/commit/8cad115503bd9b54a118bb77f07b3ca8fd9db22c)
+
+### 工作内容
+
+在 [macOS 15 的检查](https://github.com/BlankC6874/icon-kiln/actions/runs/52708431211/job/163124443824)中，Xcode 16.4 的 Swift 6.1.2 编译器无法在时限内完成[工作台](../Sources/IconKiln/IconKilnApp.swift)的类型检查。分别构造左右面板、底栏、窗口操作、渲染任务和工具栏，保留原有布局和事件顺序。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3 和 Swift 6.4.4 上运行 `swift test` 和 `bash Scripts/PackageMacOS.sh`。142 项测试和归档校验通过。用解压后的应用重开 iOS PNG 项目，核对两代系统效果、单图、多尺寸和导出原图。两种预览下导出的 PNG 与拆分前逐字节一致。
+
+本机没有 Xcode 16.4。Swift 6.1.2 的编译结果以 [macOS CI](../.github/workflows/macos.yml) 为准。
+
 ## 2026-12-30 · 在 iOS PNG 预览中切换系统效果与导出原图 · [5c78f48](https://github.com/BlankC6874/icon-kiln/commit/5c78f4801412fc3c793eb102c13555ae3a97656f)
 
 ### 工作内容

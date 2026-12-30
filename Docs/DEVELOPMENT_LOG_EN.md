@@ -23,6 +23,18 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Split the editor view for Swift 6.1 type checking · [8cad115](https://github.com/BlankC6874/icon-kiln/commit/8cad115503bd9b54a118bb77f07b3ca8fd9db22c)
+
+### Changes
+
+On [macOS 15](https://github.com/BlankC6874/icon-kiln/actions/runs/52708431211/job/163124443824), the Swift 6.1.2 compiler in Xcode 16.4 timed out while type-checking the [editor](../Sources/IconKiln/IconKilnApp.swift). Split the panes, footer, window actions, render tasks and toolbar into separate expressions while preserving layout and event order.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3 and Swift 6.4.4, `swift test` passed 142 tests and `bash Scripts/PackageMacOS.sh` verified the package. Reopened an iOS PNG project in the extracted app, checked both generations in Single Size and Multiple Sizes and switched to Export Artwork. PNG files saved from both previews matched the pre-refactor export byte for byte.
+
+Xcode 16.4 was unavailable locally. [macOS CI](../.github/workflows/macos.yml) covers the Swift 6.1.2 compiler.
+
 ## 2026-12-30 · Switch between Apple renders and export artwork in iOS PNG previews · [5c78f48](https://github.com/BlankC6874/icon-kiln/commit/5c78f4801412fc3c793eb102c13555ae3a97656f)
 
 ### Changes
