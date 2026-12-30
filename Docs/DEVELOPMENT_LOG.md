@@ -23,6 +23,23 @@
 
 </details>
 
+## 2026-12-30 · 复核 1.0.7 正式包并将验收目录推进到 1.0.8 · [ee85dca](https://github.com/BlankC6874/icon-kiln/commit/ee85dca6e33a7f4d6b54fda88985e7db294f2fef)
+
+### 工作内容
+
+[1.0.7 构建 17](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) 已发布。[验收目录脚本](../Scripts/NewTestRun.mjs)和[构建指南](BUILDING.md)改用 1.0.8 存放后续验收结果。应用版本和已有归档保持不变。
+
+### 验证
+
+- [PR #56](https://github.com/BlankC6874/icon-kiln/pull/56) 合并后，[主分支的 macOS 15 和 26 检查](https://github.com/BlankC6874/icon-kiln/actions/runs/52724117084)均通过。附注标签 `v1.0.7` 指向[合并提交 a5f91e1](https://github.com/BlankC6874/icon-kiln/commit/a5f91e1983ab45a87ae65e97635d621a76ac63b9)。在 macOS 27.3.1（arm64）、Xcode 27.3 上解压该提交的源码，运行 `swift test`、`npm test` 和 `bash Scripts/PackageMacOS.sh`，145 项 Swift 测试、33 项 Node 测试和打包校验均通过。
+- 用解压后的正式包导出[双层 SVG](../Experiments/AppleIcon/Samples/)的三种 iOS 格式。`Scripts/CheckIOSExports.sh` 验证两种资源均能编译出 iPhone 和 iPad 的三种图标外观。独立 PNG 与默认图逐像素一致，切换预览风格不改变 PNG 或资源目录内容。旧项目的 128 px PNG 透明度采样为 0、0、128、255。
+- 从 GitHub CLI 和公开下载链接分别取回四个附件，逐字节比对本地文件并复核 SHA-256。源码 ZIP 的 119 个文件与标签提交及 GitHub 自动生成的源码包一致。应用仅含 arm64，最低系统为 macOS 14，采用临时签名，未经 Apple 公证。临时目录内全新安装、从 1.0.6 构建 11 升级、回退后均通过签名和文件核对。
+- 线上更新检查确认 1.0.6 构建 11 能发现 1.0.7，1.0.7 构建 12 和 16 能发现构建 17，构建 17 显示已是最新版本。运行 `node Scripts/NewTestRun.mjs archive-check`，新目录归入 `test-results-1.0.8`。未在 iPhone 和 iPad 主屏幕、macOS 14 和 26 实机或 1× 屏上验证，完整 VoiceOver 走查仍待完成。
+
+### 兼容与迁移
+
+同号测试版需[手动替换](../README.md#安装更新与回退)。1.0.6 按预期拒绝 v7，能打开在 1.0.7 中重置 iOS 设置后另存的兼容副本，渲染结果与原构图一致。
+
 ## 2026-12-30 · 更新 1.0.7 正式版下载与升级说明 · [69efb06](https://github.com/BlankC6874/icon-kiln/commit/69efb061ddb8375a1e7aad52ea3745c4ed4a5a85)
 
 ### 工作内容

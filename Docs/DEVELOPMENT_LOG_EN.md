@@ -23,6 +23,23 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Verify the 1.0.7 release and advance the test directory to 1.0.8 · [ee85dca](https://github.com/BlankC6874/icon-kiln/commit/ee85dca6e33a7f4d6b54fda88985e7db294f2fef)
+
+### Changes
+
+[Version 1.0.7, build 17](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) is available. The [test directory script](../Scripts/NewTestRun.mjs) and [build guide](BUILDING_EN.md) now use 1.0.8 for new runs. The app version and existing archives are unchanged.
+
+### Verification
+
+- After [PR #56](https://github.com/BlankC6874/icon-kiln/pull/56) merged, [macOS 15 and 26 checks on main](https://github.com/BlankC6874/icon-kiln/actions/runs/52724117084) passed. The annotated tag `v1.0.7` points to [merge commit a5f91e1](https://github.com/BlankC6874/icon-kiln/commit/a5f91e1983ab45a87ae65e97635d621a76ac63b9). On macOS 27.3.1 (arm64) with Xcode 27.3, we extracted the source archive and ran `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh`. All 145 Swift tests, 33 Node tests and package checks passed.
+- We exported the [two SVG layers](../Experiments/AppleIcon/Samples/) in all three iOS formats from the unzipped app. `Scripts/CheckIOSExports.sh` verified that both icon sources compiled with all three appearances for iPhone and iPad. The standalone PNG matched the default icon pixel for pixel. Both preview options produced identical PNGs and asset catalog contents. Alpha samples from a 128 px PNG exported from a legacy project were 0, 0, 128 and 255.
+- We downloaded all four assets through the GitHub CLI and the public links. The files matched the local copies byte for byte and passed SHA-256 checks. All 119 files in the source ZIP matched both the tagged commit and GitHub’s source archive. The arm64 app requires macOS 14 or later. It is ad hoc signed and has not been notarized. A clean install, an upgrade from 1.0.6 build 11 and a rollback all passed file and signature checks in temporary directories.
+- Live update checks found 1.0.7 from 1.0.6 build 11 and build 17 from 1.0.7 builds 12 and 16. Build 17 reported that it was up to date. `node Scripts/NewTestRun.mjs archive-check` created a directory under `test-results-1.0.8`. Checks on iPhone and iPad Home Screens, physical Macs running macOS 14 and 26, a 1× display and a full VoiceOver walkthrough remain outstanding.
+
+### Compatibility and migration
+
+[Replace test build 17 manually](../README_EN.md#install-update-and-roll-back). Version 1.0.6 rejected v7 as expected. It opened a compatible copy saved after resetting iOS settings in 1.0.7 and rendered the original composition correctly.
+
 ## 2026-12-30 · Update download and upgrade instructions for 1.0.7 · [69efb06](https://github.com/BlankC6874/icon-kiln/commit/69efb061ddb8375a1e7aad52ea3745c4ed4a5a85)
 
 ### Changes
