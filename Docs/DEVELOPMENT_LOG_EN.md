@@ -23,6 +23,27 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Remove duplicate contributor guide links · [62d0d45](https://github.com/BlankC6874/icon-kiln/commit/62d0d452b02bb59f0455ae9d681d0c13d7752102)
+
+### Changes
+
+Both contributor guides remain at the repository root and link to each other. We removed the links that the [previous change](#2026-12-30--document-fork-pull-requests-and-bilingual-development-log-checks--5d5f226) added to the READMEs, [documentation indexes](README_EN.md) and build guides. The [file trees](README_EN.md#repository-structure) still list both files.
+
+### Verification
+
+On macOS 27.3.1 (arm64) with Node.js 26.15.1, we compared all six documents with `origin/main`. The link targets and their order matched. Both guides still link to each other. All 33 tests in `npm test` passed, as did `npm run check:readme`, `npm run check:docs`, `node Scripts/CheckChangelog.mjs --local` and `git diff --check`.
+
+## 2026-12-30 · Document fork pull requests and bilingual development log checks · [5d5f226](https://github.com/BlankC6874/icon-kiln/commit/5d5f226dc7cb97309f0b06e985fca6c6011c06c5)
+
+### Changes
+
+The [contributor guide](../CONTRIBUTING_EN.md) uses a user guide edit to show how to set up remotes, choose tests, commit the change and logs separately, and generate and check links in the PR description. The [README](../README_EN.md#build-from-source), [documentation index](README_EN.md) and [build guide](BUILDING_EN.md#check-the-documentation-and-logs) link to these instructions.
+
+### Verification
+
+- On macOS 27.3.1 (arm64) with Node.js 26.15.1, we ran `npm ci` in a fresh clone. The commands and sample entries matched across languages. All 33 tests in `npm test` passed. Both trees covered 121 tracked files in `npm run check:readme`. The `npm run check:docs`, `node Scripts/CheckChangelog.mjs --local` and `git diff --check` checks passed. We verified both example links against the description and commits of [PR #57](https://github.com/BlankC6874/icon-kiln/pull/57).
+- We used a local Git repository as a fork and made two successive documentation changes. The first generated two links and passed `--draft`. With simulated GitHub CLI responses, `--pr` accepted both revisions when the description retained the original links and added the new ones. Omitting an English link, linking to the implementation commit or replacing the original links too early each failed as expected. We didn’t open a cross-repository PR from an external account.
+
 ## 2026-12-30 · Verify the 1.0.7 release and advance the test directory to 1.0.8 · [ee85dca](https://github.com/BlankC6874/icon-kiln/commit/ee85dca6e33a7f4d6b54fda88985e7db294f2fef)
 
 ### Changes

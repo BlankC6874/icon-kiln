@@ -23,6 +23,27 @@
 
 </details>
 
+## 2026-12-30 · 移除重复的贡献指南入口 · [62d0d45](https://github.com/BlankC6874/icon-kiln/commit/62d0d452b02bb59f0455ae9d681d0c13d7752102)
+
+### 工作内容
+
+保留根目录的两份贡献指南和语言切换链接，移除[上次改动](#2026-12-30--说明如何从-fork-提交-pr-和检查双语工程记录--5d5f226)在首页、[文档目录](README.md)和构建指南中添加的入口。[仓库文件树](README.md#仓库结构)仍列出两个文件。
+
+### 验证
+
+在 macOS 27.3.1（arm64）、Node.js 26.15.1 上对照 `origin/main` 核对上述六份文档，链接目标和顺序一致。两版指南仍可互相跳转。`npm test` 的 33 项测试、`npm run check:readme`、`npm run check:docs`、`node Scripts/CheckChangelog.mjs --local` 和 `git diff --check` 均通过。
+
+## 2026-12-30 · 说明如何从 fork 提交 PR 和检查双语工程记录 · [5d5f226](https://github.com/BlankC6874/icon-kiln/commit/5d5f226dc7cb97309f0b06e985fca6c6011c06c5)
+
+### 工作内容
+
+[贡献指南](../CONTRIBUTING.md)以修改使用指南为例，说明如何设置上游和 fork、选择测试、分开提交改动与工程记录，以及生成和预检 PR 描述中的双语链接。[首页](../README.md#从源码构建和检查)、[文档目录](README.md)和[构建指南](BUILDING.md#检查文档与日志)均提供入口。
+
+### 验证
+
+- 在 macOS 27.3.1（arm64）、Node.js 26.15.1 上全新克隆仓库并运行 `npm ci`。两版指南的命令和记录示例一致。`npm test` 的 33 项测试通过。`npm run check:readme` 覆盖 121 个跟踪文件，`npm run check:docs`、`node Scripts/CheckChangelog.mjs --local` 和 `git diff --check` 均通过。用 [PR #57](https://github.com/BlankC6874/icon-kiln/pull/57) 的描述和提交复核了两版链接。
+- 以本地 Git 仓库模拟 fork，按示例先后提交两项文档改动。首项生成两条链接，`--draft` 预检通过。用模拟的 GitHub CLI 响应验证 `--pr`，保留原链接并补上新链接后，推送前后的提交均通过检查。漏掉英文链接、误用实现提交或提前替换原链接均被拒绝。未用外部账号创建跨仓 PR。
+
 ## 2026-12-30 · 复核 1.0.7 正式包并将验收目录推进到 1.0.8 · [ee85dca](https://github.com/BlankC6874/icon-kiln/commit/ee85dca6e33a7f4d6b54fda88985e7db294f2fef)
 
 ### 工作内容
