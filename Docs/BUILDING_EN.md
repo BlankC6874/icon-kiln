@@ -8,6 +8,8 @@ The 1.0.6 release is **build 11**. Building from the current source gives you 1.
 
 Run the following commands from the repository root on a Mac with Apple silicon, Xcode and the macOS SDK. A build using the macOS 27 SDK or newer compiles layered artwork from the [kiln’s Icon Composer project](../macos/AppIcon.icon). Every build includes a multi-size ICNS of the same design. Node.js 22.18+ is used for independent verification and documentation checks.
 
+Each packaging run replaces the previous app, ZIP and checksum in `dist/macos/`. Save your changes and press ⌘Q to quit the previous test build first.
+
 ```sh
 swift test
 bash Scripts/PackageMacOS.sh
@@ -15,7 +17,7 @@ bash Scripts/PackageMacOS.sh
 
 Run `open "dist/macos/Icon Kiln.app"` to launch the local build. To start the editor directly from SwiftPM, specify `swift run IconKiln`. The other executable target, `CheckIconComposer`, is for local verification only.
 
-The packaging script writes the arm64 app, ZIP and checksum to `dist/macos/`. Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files.
+Run `bash Scripts/CheckMacOSPackage.sh dist/macos` to verify the archived signature, architecture, version, icon and license files. Remove temporary copies after verification and use `dist/macos/Icon Kiln.app` for day-to-day testing.
 
 ## Check the documentation and logs
 

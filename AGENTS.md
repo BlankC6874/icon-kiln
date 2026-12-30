@@ -38,6 +38,12 @@
 | 分层 ZIP | `bash Scripts/CheckLayeredExports.sh "$run"` 核对两份 ZIP、六张渲染图和编译结果。按下文复核 Composer 编辑、保存与重开，分别记录编辑画布和编译后图标的尺寸。 |
 | 批量处理 | 混合重名和损坏输入，保存成功项，修复失败项并重试。`node Scripts/CheckBatchExports.mjs "$run"` 应确认原两项像素不变，新增一项。复核取消、额度提示和未保存提醒。 |
 
+### 本地测试版
+
+- 每次完成应用开发后，用本次验收通过的构建直接覆盖 `dist/macos/Icon Kiln.app`，同步替换同目录的 `icon-kiln-macos-arm64.zip` 和 `icon-kiln-macos-arm64.zip.sha256`。始终只保留这一套测试版，不按版本、构建号或验收批次另存。正式安装的应用和正式发布归档单独保留。
+- 替换前正常退出旧测试版。若有未保存的改动，等用户处理后再替换，禁止强制退出或代选放弃。用 `bash Scripts/CheckMacOSPackage.sh dist/macos` 复核打包结果，从固定路径启动，确认运行路径、版本和构建号。交付时附上该路径和构建号。
+- 验收时解压或在临时工作区构建的测试副本，用完即清理。保留样本、截图、日志和校验记录，避免在验收目录中留下可误开的测试版。
+
 ### 本地验收归档
 
 在仓库根目录运行 `run=$(node Scripts/NewTestRun.mjs classic)`，将 `classic` 换成本次用途。`$run` 是新目录 `test-results/test-results-<目标版本>/<用途>-<运行标识>/` 的绝对路径，用于保存样本、截图和日志。测试包和验收结果仅存本机，分别用已忽略的 `dist/` 和 `test-results/`。仓库、构建日志和验收产物仅用可公开的样本，回归图案使用原创素材。

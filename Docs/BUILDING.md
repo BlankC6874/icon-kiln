@@ -8,6 +8,8 @@
 
 在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](../macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
 
+每次打包都会覆盖 `dist/macos/` 中的上一版应用、ZIP 和校验文件。请先保存改动，按 ⌘Q 退出旧测试版。
+
 ```sh
 swift test
 bash Scripts/PackageMacOS.sh
@@ -15,7 +17,7 @@ bash Scripts/PackageMacOS.sh
 
 运行 `open "dist/macos/Icon Kiln.app"` 可打开本地构建的应用。直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
-打包脚本在 `dist/macos/` 下生成 arm64 应用、ZIP 和校验文件。运行 `bash Scripts/CheckMacOSPackage.sh dist/macos`，可独立复核归档内的签名、架构、版本、图标和许可证。
+运行 `bash Scripts/CheckMacOSPackage.sh dist/macos` 可复核归档内的签名、架构、版本、图标和许可证。验收后清理解压出的临时副本，日常测试只用 `dist/macos/Icon Kiln.app`。
 
 ## 检查文档与日志
 
