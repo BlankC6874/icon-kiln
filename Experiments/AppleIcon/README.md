@@ -60,6 +60,17 @@ macOS 26 真机上的 Dock 和 Finder 待验。在 27.2.1 上选择设计世代 
 
 用与工作台导出文件内容相同的双层 SVG 副本，将前景从 Solid 改为 Automatic，保存、关闭并重新打开。前景仍位于后景上方，27.3 将填充写为 `"fill": "automatic"`，两个 SVG 哈希保持不变。2× 屏幕上以 100% 查看时，编辑画布为 512 × 512 点（1024 × 1024 像素）。重新编译后，三种外观的资源画布均为 1024 × 1024 像素。用 NSWorkspace 读取示例应用图标，按 Alpha ≥ 128 测得 1024 和 256 px 两档的主体边长分别为 824 和 206 px。未在 macOS 26 真机复验，本次未目视走查 Dock。
 
+### 1.0.7 的 iOS 与 iPadOS 渲染
+
+2026-12-30 在 arm64 macOS 27.3.1 (26C91)、Xcode 27.3 (27C47) 和内置 Icon Composer 的 ictool 27.3 (151) 上，使用上面的三组样本，分别通过[工作台的渲染入口](../../Sources/IconKilnCore/AppleIconPreview.swift)调用 `--platform iOS --width 1024 --height 1024 --scale 1`。每个样本各生成以下十张图。
+
+- `--design-generation 26` 和 `27` 各跑一遍 `--rendition Default`、`Dark`、`Mono`、`TintedDark`。着色图额外传入 `--tint-color 0.25 --tint-strength 0.75`。
+- 在 27 另以 `--tint-color 0.72` 重跑着色图，再用 `--platform macOS --rendition Default` 对照外边距。
+
+pngjs 解码的 30 张图都是 1024 × 1024，左上角透明，中心不透明。同一样本的十张图像素两两不同。按 Alpha ≥ 128 计算，iOS 图标横纵坐标范围均为 0–1023，Mac 图标均为 100–923。着色参数 0.25 在重叠 SVG 上呈金棕色，工作台按百分比显示工具输入值，颜色以实际渲染为准。
+
+按[两种 iOS 资源的验收步骤](../../Docs/BUILDING.md#ios-与-ipados-应用图标)分别编译三组样本，iPhoneOS 27.3 SDK 下六次免签构建均通过。分层包沿用已有的 Composer 字段。资源目录使用无蒙版静态图，单独检查默认图、深色图和灰度图。本轮未在模拟器、iPhone 或 iPad 上核对主屏幕外观。
+
 ## 原生编辑与编译
 
 在上述命令后，复制解压后的分层示例，在 Icon Composer 打开副本的 AppIcon.icon，选择 front 图层，将 Fill 从 Automatic 改为 Solid / Azure。保存、关闭文档、重新打开，核对 front 在 back 上方且保持 Solid / Azure。然后编译编辑后的副本。

@@ -4,7 +4,7 @@
 
 **⌘S exports an icon. ⇧⌘S saves an editable project.** Save your project separately if you want to keep changes after an export.
 
-[First folder icon](#make-your-first-folder-icon) · [Import artwork](#import-artwork) · [Editing and previewing](#editing-and-previewing) · [Adaptive Document](#export-an-adaptive-document-icon-106) · [Projects and Finder](#saving-projects-and-using-icons) · [Batch export](#batch-export) · [Layered app icons](#layered-app-icons) · [Settings and help](#inputs-language-and-help) · [Compatibility and rollback](#project-compatibility-and-rollback)
+[First folder icon](#make-your-first-folder-icon) · [Import artwork](#import-artwork) · [Editing and previewing](#editing-and-previewing) · [Adaptive Document](#export-an-adaptive-document-icon-106) · [Projects and Finder](#saving-projects-and-using-icons) · [Batch export](#batch-export) · [Layered app icons](#layered-app-icons) · [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) · [Settings and help](#inputs-language-and-help) · [Compatibility and rollback](#project-compatibility-and-rollback)
 
 ## Make your first folder icon
 
@@ -23,7 +23,7 @@ The four templates on the right are **App Icon**, **Folder**, **Document** and *
 | Documents | **Plain Document** or [**Adaptive Document**](#export-an-adaptive-document-icon-106) | Adaptive Document enlarges the artwork and hides the extension at small sizes. |
 | DMG installers | **Document → DMG Installer** | The artwork appears on the small drive in Finder’s `.dmg` icon. Existing DMG projects open with this style selected. |
 | Drives | **Storage Media → System Drive** or **Removable Media** | The artwork is centered on the drive face, excluding the thick bottom edge. Existing drive projects keep their saved layout. |
-| [App icons](#layered-app-icons) | macOS 26 or 27 | Use **Icon Appearance** to switch between Default, Dark and Mono. |
+| [App icons](#layered-app-icons) | macOS 26 or 27, or switch to [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) | Mac icons offer Default, Dark and Mono. For iOS 26 and 27, you can also preview Tinted. |
 
 The canvas remembers the last styles you selected for Document and Storage Media separately.
 
@@ -68,11 +68,10 @@ Hidden layers stay in the project and count toward its limits. Previews, copying
 
 You cannot edit, move, hide, show, rename, replace or delete a locked layer. Other layers cannot move across it. Templates and edge padding still apply to all layers. Locks support undo and are saved in the project. They leave preview and export results unchanged.
 
-### Crop an image or remove a solid background
+### Crop an image or fit artwork to the frame
 
 - **Fill and Crop** scales the image proportionally and clips anything beyond the frame. This option is available when the image and frame have different proportions. Folder covers crop automatically.
-- **Remove Top-Left Color Everywhere** makes every fully opaque pixel of the sampled color transparent, including matches inside the artwork. The top-left pixel must be fully opaque.
-- **Trim Transparent Edges** fits the visible area of a PNG or static SVG to the frame, retaining translucent edges and interior holes. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins.
+- **Fit Artwork to Frame** scales a PNG or static SVG proportionally using the visible bounds. Translucent edges, interior holes, scale and position settings are preserved. Fully transparent images and images without empty margins stay unchanged. Click **Restore Original Bounds** or press ⌘Z to restore the margins.
 
 Replacing a trimmed image or using it for batch export measures each new input. JPEGs and Mac apps skip this step. App icons use their own [import setting](#layered-app-icons). Older snapshots saved as PNGs without app metadata count as ordinary images.
 
@@ -97,21 +96,21 @@ Press ⌥⌘← or ⌥⌘→ to nudge horizontally. To reset both position and s
 
 1. Next to **Canvas**, choose **Presets → Save Preset…**, enter a name and save.
 2. In another project, arrange the same number and types of image and text layers in the same order, including hidden layers.
-3. Choose the name under **Presets** to apply the template, background, padding, export options and layer transforms, crops and colors. Press ⌘Z to undo in one step.
+3. Choose the name under **Presets** to apply the template, background, padding, Mac export options, and each layer’s transforms, crop, and colors. Press ⌘Z to undo in one step.
 
 If the layers do not match, follow the message to adjust their number, types or order. If the preset would change a locked layer, unlock it first. In either case, your layout stays unchanged until you resolve the conflict and apply the preset again.
 
-A preset saved without layers applies only canvas and export settings to any project. App Icon presets retain the displayed background choice, **None** or **Color**, even when the artwork changes.
+If you save a preset without layers, you can apply its canvas and Mac export settings to any project. App Icon presets retain the displayed background choice, **None** or **Color**, even when the artwork changes.
 
 Presets stay on this Mac. Images, text, layer names and app icon backups stay in the project. To remove a preset, choose **Presets → Delete Preset…**, select the name and confirm.
 
 ### Inspect actual pixels and small icons
 
-A checkerboard shows transparent areas in both preview modes for every template. The **Preview Mode** and zoom controls above the canvas affect only the preview. They do not change the project or the exported file.
+Use **Preview** above the canvas to switch between **Single Size** and **Multiple Sizes**. In **Single Size**, a checkerboard shows transparent areas. **Multiple Sizes** shows light and dark backgrounds side by side for [iOS / iPadOS](#create-an-appicon-for-iphone-and-ipad) and a checkerboard otherwise. Switching views or zooming leaves the project and exported file unchanged.
 
-In **Single Size**, PNG previews for Folder, Document and Storage Media default to one image pixel per screen pixel. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large image. Dragging still moves the selected visible, unlocked layer.
+In **Single Size**, PNG previews for all templates default to one image pixel per screen pixel. The selected size includes the transparent margins of a Mac app icon. A standalone iOS / iPadOS PNG is always 1024 px. Resizing the window or moving the divider keeps the selected size. Scroll horizontally or vertically to view a large image. Dragging still moves the selected visible, unlocked layer.
 
-Turn off **Show PNG previews at actual size** under **Settings → Preview** to fit the preview to the window. The change takes effect immediately and persists across restarts. App Icon, Multiple Sizes, other formats and exported files are unaffected.
+Turn off **Show PNG previews at actual size** under **Settings → Preview** to fit the preview to the window. The change takes effect immediately and persists across restarts. Multiple Sizes, other formats and exported files are unaffected.
 
 In **Multiple Sizes**, most templates show 16, 32, 64, 128 and 256 px static images. Adaptive Document shows all ten icon images or the five available PNG sizes, depending on the format. At 1× each image pixel maps to one screen pixel. Choose 2× or 4× to inspect edges. Switch back to **Single Size** to drag layers.
 
@@ -132,7 +131,7 @@ At 16 and 32 points, the artwork grows, the fold may cover the top right and the
 
 [macOS can combine an app icon with a filename extension](https://developer.apple.com/design/human-interface-guidelines/icons#Document-icons), as it does for Icon Kiln’s own `.iconkiln` projects. Manual exports fix the artwork and label in place. They do not register file types, change the default app or replace every icon of that type. Renaming a file, replacing the app icon or changing system appearance will not redraw the design. Save the project, edit it and export again to replace the old icon.
 
-The editor, save panel and batch window explain the selected format’s limitations. Click **How does this differ from macOS?** below **Extension** to open the offline guide. In the Simplified Chinese interface, this link changed from **与 macOS 原生合成有何区别？** in 1.0.6 to **了解 macOS 如何合成文稿图标**.
+The editor, save panel and batch window explain the selected format’s limitations. Click **How macOS Creates Document Icons** below **Extension** to open the offline guide. In the Simplified Chinese interface, this link changed from **与 macOS 原生合成有何区别？** in 1.0.6 to **了解 macOS 如何合成文稿图标**.
 
 ## Saving projects and using icons
 
@@ -146,7 +145,7 @@ The editor, save panel and batch window explain the selected format’s limitati
 
 Icon Kiln offers to save your changes before clearing the canvas, opening another project, closing the window or quitting. Cancelling or a failed save keeps your work. Save any completed batch icons and close the batch sheet before quitting.
 
-The save panel uses the name of the project you last opened or saved successfully. For new work, it uses the lowest visible image layer’s name without a common artwork extension. These are the suggested names for `Logo.iconkiln`. You can change the name and location before saving.
+The save panel uses the name of the project you last opened or saved successfully. For new work, it uses the lowest visible image layer’s name without a common artwork extension. The table shows suggested Mac icon filenames for `Logo.iconkiln`. You can change the name and location before saving. See [iOS / iPadOS export formats](#create-an-appicon-for-iphone-and-ipad) for the other options.
 
 | Format | Contents | Suggested filename |
 | --- | --- | --- |
@@ -230,7 +229,7 @@ To set a custom background, choose **Color** under **Canvas → Background**. Wi
 
 ### Choose an appearance and export format
 
-Under **Canvas**, set **Style** to macOS 26 or 27 and use **Icon Appearance** to select **Default**, **Dark** or **Mono**. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check its silhouette in a 64 px PNG.
+For a Mac icon, set **Style** to macOS 26 or 27 under **Canvas** and use **Icon Appearance** to select **Default**, **Dark** or **Mono**. If translucent artwork looks faint in Mono, increase the foreground layer’s opacity and check its silhouette in a 64 px PNG.
 
 | Goal | Export method |
 | --- | --- |
@@ -244,6 +243,65 @@ Static icons have transparent margins that match Mac system app icons. For examp
 
 Since 1.0.4, Icon Kiln first tries Icon Composer in the selected Xcode, then in the standard Xcode installation, then as a standalone app in Applications. A compatible Xcode installation is sufficient.
 
+## Create an AppIcon for iPhone and iPad
+
+Starting with **1.0.7**, you can create icons for iPhone and iPad on your Mac. If you don’t see **Platform**, [update Icon Kiln](../README_EN.md#install-update-and-roll-back). Apple previews and static exports require a compatible version of Xcode or Icon Composer.
+
+1. Import artwork and select **App Icon**. Under **Canvas → Platform**, switch from the default **macOS** to **iOS / iPadOS**.
+2. Choose a **Format** at the bottom of the window. Position the layers in **Single Size**, then switch to **Multiple Sizes** to check the smaller icons.
+3. Press ⌘S to export. The table shows the suggested filenames for `Logo.iconkiln`.
+
+| Format | When to use it | Suggested filename |
+| --- | --- | --- |
+| AppIcon.icon ZIP | Keep editing the layers in Icon Composer or have the system generate different appearances. | `Logo-app-icon.zip` |
+| AppIcon.appiconset ZIP | Supply separate default, dark and tinted icons in an Xcode asset catalog. | `Logo-app-icon-set.zip` |
+| PNG · 1024 px | Save the default artwork alone. It matches `AppIcon.png` in the asset catalog. | `Logo-app-icon.png` |
+
+### Compare appearances and smaller sizes
+
+Choose iOS 26 or iOS 27 under **OS Version**. When **Apple render** appears below the preview, check the `ictool` version and the selected iOS version.
+
+- **AppIcon.icon ZIP** always previews the layered design. Under **Icon Appearance**, choose **Default**, **Dark**, **Mono** or **Tinted**. All four appearances share the same design. You can export this ZIP even when the Apple preview is unavailable.
+- **AppIcon.appiconset ZIP** offers **Default**, **Dark** and **Tinted** under **Icon Appearance**. For **Liquid Glass**, Icon Kiln places the selected 1024 px image, including any brightness adjustment, in a temporary `.icon` file. Apple’s tool renders that single layer. The result may differ from the layered design or the icon on your device.
+- **PNG · 1024 px** uses the default appearance of the layered design for its **Liquid Glass** preview.
+
+For the asset catalog ZIP and standalone PNG, **Preview Processing** defaults to **Liquid Glass**. Choose **Unprocessed** to check the image you’ll export. The square artwork keeps your layer edits, including fit, tint and padding, without the rounded corners and materials that iOS applies. The status reads **Static artwork · 1024 × 1024 px**.
+
+The two ZIP formats share the **Preview Hue** slider. Select **Tinted** to try different colors. For the asset catalog, select **Liquid Glass** first. Hue affects only the preview. The exported tinted image stays grayscale.
+
+**Single Size**, **Multiple Sizes** and the **App Icon** template card all show the same preview. Changing **Preview Processing** leaves the project, undo history and exported files unchanged. Reopening the project or switching platforms, formats or OS versions restores **Liquid Glass**. Choosing another appearance or adjusting brightness in the asset catalog keeps your preview choice.
+
+**Multiple Sizes** shows the current image on light and dark backgrounds, with examples for the Home Screen (180 px), App Library (60 px), Spotlight (120 px), Settings (87 px) and App Store (256 px). Check the edges at 1×, 2× or 4×. Actual sizes vary by device. The samples are for preview only.
+
+### Prepare static artwork
+
+**PNG · 1024 px** always exports the same default artwork as `AppIcon.png` in the asset catalog. Even with **Liquid Glass** selected, the saved PNG is a fully opaque RGB image with no alpha channel. Both static formats combine the visible layers on a 1024 × 1024 px canvas without adding rounded corners, system materials or the transparent margins of Mac icons.
+
+Both static formats require the Apple render and static artwork for the current design to be ready before export. The default icon must be fully opaque even when you’re previewing Dark or Tinted. If rendering fails, install or update Xcode or Icon Composer, then click **Retry**.
+
+**AppIcon.appiconset ZIP** always includes all three PNGs, regardless of which appearance you preview. Unzip it to find `Contents.json` and the following files in `AppIcon.appiconset`.
+
+| Icon Appearance | File | Image and adjustments |
+| --- | --- | --- |
+| Default (Any) | `AppIcon.png` | Fully opaque RGB with no alpha channel. If the app reports transparent pixels, choose **Color** for **Background** or fill the canvas with opaque artwork. Check for holes inside the design as well. |
+| Dark | `AppIcon-Dark.png` | Omits the canvas background and keeps each layer’s transparency. Backgrounds embedded in photos or other artwork remain visible. |
+| Tinted | `AppIcon-Tinted.png` | An opaque grayscale version of the default icon for the system to tint. |
+
+If the default icon has transparent pixels, the asset catalog preview switches to **Approximate Preview**. In **Single Size**, move or scale a layer to fill the canvas, or add a background color. Once the default icon is fully opaque, you can preview and export the catalog again.
+
+**Dark Brightness** and **Tinted Brightness** each affect only the corresponding file. At 0% the image stays unchanged. Drag right to mix in up to 50% white, or left to mix in up to 50% black. The dark icon retains its transparency and the tinted icon stays grayscale. Click the circular arrow beside a slider to reset it.
+
+### Add the icon to Xcode
+
+**Choose one icon source per app target.** Back up existing icons with the same name first. Xcode gives the Icon Composer file precedence over a matching asset catalog entry.
+
+- For a **layered icon**, unzip the archive and drag `AppIcon.icon` into Xcode’s Project navigator. Add it to the app target. Under **General → App Icons and Launch Screen**, check that **App Icon** reads `AppIcon` without the extension. See [Apple’s Icon Composer guide](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer).
+- For **static artwork**, place the extracted `AppIcon.appiconset` in `Assets.xcassets`. Open `AppIcon` in Xcode and check **Any**, **Dark** and **Tinted**. If you exported only a PNG, drag it into the **Any** slot of an existing iOS **Single Size** icon set. See [Apple’s asset catalog guide](https://developer.apple.com/documentation/xcode/configuring-your-app-icon).
+
+Build and run the app to inspect its Home Screen icon on an iPhone or iPad. To use **Copy Icon** or **Batch Export…** in Icon Kiln, return **Platform** to **macOS**.
+
+**Press ⇧⌘S to save the project.** Reopening it restores the platform, iOS export format, OS version, the appearance selected for each ZIP format, the shared preview hue and both brightness levels. These settings support undo and redo. Composition presets omit them. Switching back to macOS retains the Mac export format and PNG size. New canvases and older projects default to macOS.
+
 ## Inputs, language and help
 
 Before importing, check the [supported formats, file sizes and layer limits](#import-artwork).
@@ -255,7 +313,7 @@ Press ⌘, to open **Icon Kiln → Settings…**. The settings window has five t
 | Language | Choose **简体中文**, **English** or **System Default**. Click **Restart Now**. With a project open, choose **Save and Restart…** to continue in the new language. |
 | Appearance | Select the **macOS Native** or **Icon Kiln** thumbnail, then choose **System Default**, **Light** or **Dark**. The default is macOS Native with System Default. |
 | Import | **Automatically fit app icons** applies only to newly imported app icons. |
-| Preview | **Show PNG previews at actual size** applies only to **Single Size** previews of Folder, Document and Storage Media. |
+| Preview | **Show PNG previews at actual size** applies to **Single Size** previews for all templates. |
 | Updates | Release checks are manual by default. You can enable **Check for updates at launch**. |
 
 Window appearance changes (1.0.5) apply immediately and persist across restarts. They leave Icon Appearance, projects, undo history, copied icons and exported files unchanged.
@@ -268,11 +326,21 @@ Open **Help → Choose Artwork to Import** to compare the effect of a white back
 
 ## Project compatibility and rollback
 
-Before upgrading, back up your projects and the previous app ZIP. To roll back, [reinstall the earlier version](../README_EN.md#install-update-and-roll-back) and open a pre-upgrade copy.
+Before upgrading, back up your projects and the previous app ZIP. Version 1.0.7 opens v1 through v7 projects directly. Before rolling back to [1.0.6 build 11](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.6), [save a compatible copy](#share-a-project-with-a-106-user) of each v7 project. Follow the [installation steps](../README_EN.md#install-update-and-roll-back) to verify the older ZIP against its checksum. Reinstall the older app and open the copy or a pre-upgrade backup.
+
+Older layers saved with **Remove Top-Left Color Everywhere** keep their appearance when reopened or duplicated. Presets leave that effect unchanged. Replacing artwork, individually or in a batch, keeps the new image’s colors. To restore the original colors, use **Replace Artwork…** and select the same source file.
+
+### Share a project with a 1.0.6 user
+
+The 1.0.7 release (build 17) supports v7 projects, as do test builds starting with build 13. Version 1.0.6 and the 1.0.7 test build 12 read only v1 through v6. Older projects have no saved iOS settings. Select the platform the first time you create an iOS icon.
+
+1. Press ⇧⌘S to keep the original project with its iOS settings.
+2. In **App Icon → Platform**, choose **macOS**. Click **Reset iOS Settings** if it appears. Switching platforms alone keeps customized iOS settings and still requires v7.
+3. If you started with a different template, switch back to it. Check the composition and export format, then press ⇧⌘S and use a different filename. Open the copy in 1.0.6 and keep the original for editing in the newer version.
 
 ### Share a project with a 1.0.5 user
 
-Icon Kiln 1.0.5 opens v1 through v4 projects directly. Newer versions keep the saved layout and open these projects with all layers unlocked. For v5 and v6, keep the original project and save a compatible copy in the newer version.
+Icon Kiln 1.0.5 opens v1 through v4 projects directly. Newer versions keep the saved layout and open these projects with all layers unlocked. For v7, first clear the iOS settings as described above. If the project still requires v5 or v6, keep the original and save a compatible copy in the newer version.
 
 - **v6.** In **Adaptive Document**, clear **Extension**, then choose **Plain Document** or return to another template. If the extension label remains after switching templates, return to Adaptive Document to clear it first. Unlock all layers, check the layout and export format, then press ⇧⌘S to save a copy.
 - **v5.** Unlock all layers and press ⇧⌘S to save a copy. You can keep the same template.
@@ -285,6 +353,7 @@ Icon Kiln uses the first matching row when saving. Project format numbers are in
 
 | Format | Condition | Required Icon Kiln version |
 | --- | --- | --- |
+| v7 | iOS / iPadOS is selected or any custom iOS settings remain. | 1.0.7 build 13 or later |
 | v6 | Adaptive Document is selected or an extension label remains, even with locked layers. | 1.0.6 or later |
 | v5 | One or more layers are locked. | 1.0.6 or later |
 | v4 | A layer is hidden or its transparent edges have been trimmed. | 1.0.4 or later |

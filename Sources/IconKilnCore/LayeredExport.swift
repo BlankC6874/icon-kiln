@@ -65,47 +65,62 @@ enum LayeredExport {
         parameters.append(record)
       }
     }
-    var manifest: [String: Any]
-    if materials {
-      manifest = [
-        "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
-        "coordinates": "x right, y down; offsets are fractions of the canvas",
-        "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
-        "padding": project.padding, "layers": parameters,
-      ]
-    } else {
-      manifest = [
-        "groups": [
-          [
-            "layers": layers,
-            "shadow": ["kind": "neutral", "opacity": project.hasAppBackground ? 0.5 : 0],
-            "translucency": ["enabled": project.hasAppBackground, "value": project.hasAppBackground ? 0.3 : 0],
-          ]
-        ],
-        "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],
-      ]
+    let fill = project.hasAppBackground ? project.background.composerColor : nil
+    if !materials {
+      try writeIconManifest(layers, fill: fill, to: root)
+      return
     }
-    if project.hasAppBackground {
-      let background = project.background.composerColor
-      if materials {
-        manifest["backgroundAutomaticGradient"] = background
-      } else {
-        manifest["fill"] = ["automatic-gradient": background]
-      }
-    }
+    var manifest: [String: Any] = [
+      "version": 1, "canvas": [IconProject.canvasEdge, IconProject.canvasEdge], "order": "front-to-back",
+      "coordinates": "x right, y down; offsets are fractions of the canvas",
+      "assets": "PNG assets include geometry and opacity. Solid tints are separate.",
+      "padding": project.padding, "layers": parameters,
+    ]
+    if let fill { manifest["backgroundAutomaticGradient"] = fill }
     try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
-      .write(to: root.appendingPathComponent(materials ? "layers.json" : "icon.json"))
+      .write(to: root.appendingPathComponent("layers.json"))
+  }
+
+  // Composer needs an .icon document. The catalog PNG already contains all
+  // transforms, brightness adjustments and any fill. Keep its bytes intact.
+  static func writeCatalogPreview(_ png: Data, to root: URL) throws {
+    let assets = root.appendingPathComponent("Assets")
+    try FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
+    let name = "layer-01.png"
+    try png.write(to: assets.appendingPathComponent(name))
+    try writeIconManifest([["name": "AppIcon", "image-name": name]], fill: nil, to: root)
+  }
+
+  private static func writeIconManifest(_ layers: [[String: Any]], fill: String?, to root: URL) throws {
+    var manifest: [String: Any] = [
+      "groups": [[
+        "layers": layers,
+        "shadow": ["kind": "neutral", "opacity": fill != nil ? 0.5 : 0],
+        "translucency": ["enabled": fill != nil, "value": fill != nil ? 0.3 : 0],
+      ]],
+      "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],
+    ]
+    if let fill { manifest["fill"] = ["automatic-gradient": fill] }
+    try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+      .write(to: root.appendingPathComponent("icon.json"))
   }
 
   private static func asset(for layer: IconLayer, project: IconProject) throws -> (
     data: Data, ext: String
   ) {
     if case .image(let data) = layer.content, layer.trimmedBounds == nil, project.padding == 0, layer.scale == 1,
-      layer.x == 0, layer.y == 0, layer.opacity == 1, !layer.removeBackground,
+      layer.x == 0, layer.y == 0, layer.opacity == 1,
       !data.starts(with: [0x89, 0x50]), !data.starts(with: [0xff, 0xd8])
     {
       let svg = try StaticSVG.sanitized(data)
       if NSImage(data: svg)?.size == CGSize(width: IconProject.canvasEdge, height: IconProject.canvasEdge) {
+        // Switching one layer to PNG can change the colors of the whole group
+        // in Composer. Rasterize only if we actually removed opaque pixels.
+        if layer.removeBackground,
+          let cutout = try Artwork.clearingCornerColor(Artwork.image(data, maximum: IconProject.canvasEdge))
+        {
+          return (try Artwork.png(cutout), "png")
+        }
         return (svg, "svg")
       }
     }

@@ -1,6 +1,23 @@
 import Foundation
 import ImageIO
 
+// Preview choices only. Keep these values out of the project's macOS appearance.
+public enum IOSAppearance: String, CaseIterable, Codable, Sendable {
+  case standard = "Default"
+  case dark = "Dark"
+  case mono = "Mono"
+  case tinted = "TintedDark"
+
+  public var title: String {
+    switch self {
+    case .standard: return localized("Default")
+    case .dark: return localized("Dark")
+    case .mono: return localized("Mono")
+    case .tinted: return localized("ios.tinted")
+    }
+  }
+}
+
 public struct AppleIconPreview: Sendable {
   public enum Appearance: String, CaseIterable, Codable, Sendable {
     case standard = "Default"
@@ -20,15 +37,17 @@ public struct AppleIconPreview: Sendable {
   private let face: CGImage
   public let png: Data
   public let version: String
+  public let isIOS: Bool
 
-  init(png: Data, version: String) throws {
+  init(png: Data, version: String, isIOS: Bool = false) throws {
     let source = try Artwork.rasterSource(png)
     let edge = IconProject.canvasEdge
     guard let face = CGImageSourceCreateImageAtIndex(source, 0, nil),
       face.width == edge, face.height == edge
     else { throw PNGError.renderFailed }
     self.face = face
-    self.png = try Self.framedPNG(face, edge: edge)
+    self.isIOS = isIOS
+    self.png = isIOS ? png : try Self.resizedPNG(face, edge: edge, isIOS: false)
     self.version = version
   }
 
@@ -39,8 +58,8 @@ public struct AppleIconPreview: Sendable {
     return edge - 2 * inset
   }
 
-  private static func framedPNG(_ face: CGImage, edge: Int) throws -> Data {
-    let side = faceEdge(at: edge)
+  private static func resizedPNG(_ face: CGImage, edge: Int, isIOS: Bool) throws -> Data {
+    let side = isIOS ? edge : faceEdge(at: edge)
     let inset = (edge - side) / 2
     let canvas = try Artwork.bitmap(edge, edge, colorSpace: face.colorSpace)
     canvas.draw(face, in: CGRect(x: inset, y: inset, width: side, height: side))
@@ -51,13 +70,50 @@ public struct AppleIconPreview: Sendable {
   public func png(at edge: Int) throws -> Data {
     guard (1...IconProject.canvasEdge).contains(edge) else { throw PNGError.invalidSize }
     if edge == IconProject.canvasEdge { return png }
-    return try Self.framedPNG(face, edge: edge)
+    return try Self.resizedPNG(face, edge: edge, isIOS: isIOS)
   }
 
   public static func render(_ project: IconProject, generation: Int, appearance: Appearance)
     async throws -> Self
   {
     try await renderWithTool(project, generation: generation, appearance: appearance).preview
+  }
+
+  public static func renderIOS(
+    _ project: IconProject, generation: Int, appearance: IOSAppearance, tint: Double
+  ) async throws -> Self {
+    try await renderIOS(project, generation: generation, appearance: appearance, tint: tint, catalogAsset: nil)
+  }
+
+  package static func renderIOS(
+    _ project: IconProject, generation: Int, appearance: IOSAppearance, tint: Double, catalogAsset: Data?
+  ) async throws -> Self {
+    try await renderWithTool(project, generation: generation,
+      rendition: .iOS(appearance, tint: tint, catalogAsset: catalogAsset)).preview
+  }
+
+  enum Rendition: Sendable {
+    case macOS(Appearance)
+    case iOS(IOSAppearance, tint: Double, catalogAsset: Data? = nil)
+
+    var isIOS: Bool {
+      if case .iOS = self { return true }
+      return false
+    }
+
+    func arguments() throws -> [String] {
+      switch self {
+      case .macOS(let appearance):
+        return ["--platform", "macOS", "--rendition", appearance.rawValue]
+      case .iOS(let appearance, let tint, _):
+        var result = ["--platform", "iOS", "--rendition", appearance.rawValue]
+        if appearance == .tinted {
+          guard (0...1).contains(tint) else { throw ToolFailure.render }
+          result += ["--tint-color", String(tint), "--tint-strength", "0.75"]
+        }
+        return result
+      }
+    }
   }
 
   // xcrun's Developer/usr/bin/ictool is an asset catalog tool, not Composer's renderer.
@@ -104,7 +160,16 @@ public struct AppleIconPreview: Sendable {
     _ project: IconProject, generation: Int, appearance: Appearance, tools: [URL]? = nil,
     timeout: Duration = .seconds(20)
   ) async throws -> (preview: Self, tool: URL) {
+    try await renderWithTool(project, generation: generation, rendition: .macOS(appearance),
+                             tools: tools, timeout: timeout)
+  }
+
+  static func renderWithTool(
+    _ project: IconProject, generation: Int, rendition: Rendition, tools: [URL]? = nil,
+    timeout: Duration = .seconds(20)
+  ) async throws -> (preview: Self, tool: URL) {
     try Task.checkCancellation()
+    guard generation == 26 || generation == 27 else { throw ToolFailure.render }
     let manager = FileManager.default
     let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try manager.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -117,7 +182,11 @@ public struct AppleIconPreview: Sendable {
     let available = candidates.filter { manager.isExecutableFile(atPath: $0.path) }
     guard !available.isEmpty else { throw ToolFailure.incompatible }
     let document = scratch.appendingPathComponent("AppIcon.icon")
-    try LayeredExport.writeDirectory(project, materials: false, to: document)
+    if case .iOS(_, _, let asset?) = rendition {
+      try LayeredExport.writeCatalogPreview(asset, to: document)
+    } else {
+      try LayeredExport.writeDirectory(project, materials: false, to: document)
+    }
     // Reserve time for each fallback. Unused probe time stays available to the next installation.
     let deadline = ContinuousClock.now + timeout
     var failure = ToolFailure.incompatible
@@ -126,7 +195,7 @@ public struct AppleIconPreview: Sendable {
       let attemptDeadline = now + now.duration(to: deadline) / (available.count - index)
       do {
         // A failed export may leave a partial or even valid PNG. Never reuse it for a later tool.
-        let preview = try await render(document: document, generation: generation, appearance: appearance,
+        let preview = try await render(document: document, generation: generation, rendition: rendition,
           tool: tool, metadata: scratch.appendingPathComponent("version-\(index).json"),
           output: scratch.appendingPathComponent("preview-\(index).png"), deadline: attemptDeadline)
         try Task.checkCancellation()
@@ -139,7 +208,7 @@ public struct AppleIconPreview: Sendable {
     throw failure
   }
 
-  private static func render(document: URL, generation: Int, appearance: Appearance, tool: URL,
+  private static func render(document: URL, generation: Int, rendition: Rendition, tool: URL,
                              metadata: URL, output: URL, deadline: ContinuousClock.Instant) async throws -> Self {
     try await run(tool, arguments: ["--version"], deadline: deadline, stdout: metadata)
     struct Version: Decodable {
@@ -157,15 +226,13 @@ public struct AppleIconPreview: Sendable {
     let edge = IconProject.canvasEdge
     try await run(
       tool,
-      arguments: [
-        document.path, "--export-image", "--output-file", output.path,
-        "--platform", "macOS", "--rendition", appearance.rawValue, "--width", String(edge), "--height",
-        String(edge),
+      arguments: [document.path, "--export-image", "--output-file", output.path] + rendition.arguments() + [
+        "--width", String(edge), "--height", String(edge),
         "--scale", "1", "--design-generation", String(generation),
       ], deadline: deadline)
     guard let png = try? boundedRead(output, limit: PNGIcon.maxBytes),
       png.starts(with: [0x89, 0x50, 0x4e, 0x47]),
-      let preview = try? Self(png: png, version: "\(version.release) (\(version.build))")
+      let preview = try? Self(png: png, version: "\(version.release) (\(version.build))", isIOS: rendition.isIOS)
     else { throw ToolFailure.render }
     return preview
   }

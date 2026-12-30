@@ -2,7 +2,7 @@
 
 简体中文 · [English](README_EN.md) · [项目首页](../README.md)
 
-- [使用指南](USER_GUIDE.md)介绍图层编辑、图标导出、应用图标恢复和[项目兼容与回退](USER_GUIDE.md#项目兼容与回退)。
+- [使用指南](USER_GUIDE.md)介绍图层编辑、[iPhone 和 iPad 应用图标](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)、图标导出、应用图标恢复和[项目兼容与回退](USER_GUIDE.md#项目兼容与回退)。
 - [变更日志](../CHANGELOG.md)按版本列出变化。[工程记录](DEVELOPMENT_LOG.md)按提交记录实现、验收结果和历史 PR。
 - [构建与验收](BUILDING.md)提供打包命令和测试样本。[Apple 图标实验](../Experiments/AppleIcon/README.md)记录分层图标在不同渲染工具中的表现。
 - [设计规范](DESIGN.md)说明工作台布局、交互和可访问性要求。[贡献指南](../AGENTS.md)说明开发、检查与发布流程。
@@ -23,8 +23,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       └── readme-tree.yml                 # 检查双语文件树、文档链接、图片路径和章节锚点
 ├── Docs/                                   # 使用指南、构建说明、设计规范、工程记录与截图
 │   ├── Images/                             # 发行首页所用的工作台截图
-│   │   ├── EditorEn.jpg                    # 英文工作台中的文件夹封面示例
-│   │   └── EditorZh.jpg                    # 简体中文工作台中的文件夹封面示例
+│   │   ├── EditorEn.jpg                    # 英文工作台中的 iOS 应用图标示例
+│   │   └── EditorZh.jpg                    # 简体中文工作台中的 iOS 应用图标示例
 │   ├── BUILDING.md                         # 中文构建、打包与验收步骤
 │   ├── BUILDING_EN.md                      # 英文构建、打包与验收步骤
 │   ├── DESIGN.md                           # 原生工作台的布局、交互与可访问性约定
@@ -36,6 +36,10 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   └── USER_GUIDE_EN.md                    # 英文编辑、导出和项目兼容指南
 ├── Experiments/                            # 可复跑的技术验证项目
 │   └── AppleIcon/                          # 用 Apple 工具生成、渲染和编译分层图标
+│       ├── IOSProbe/                       # 验证分层和静态图标的 iPhone 与 iPad 示例
+│       │   └── IOSProbe.swift              # iOS 示例应用入口
+│       ├── IOSProbe.xcodeproj/             # 供两种图标分别编译的 iOS 工程
+│       │   └── project.pbxproj             # iPhone 和 iPad 构建设置及图标资源名称
 │       ├── IconProbe/                      # 加载实验图标的示例应用源码
 │       │   └── IconProbe.swift             # 示例应用入口和启动确认窗口
 │       ├── IconProbe.xcodeproj/            # 用于编译示例应用及图标资源的 Xcode 工程
@@ -77,6 +81,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   ├── CheckClassicExports.mjs             # 核对项目重开后的 PNG 及 ICNS、iconset 的十种尺寸
 │   ├── CheckDocs.mjs                       # 校验 Markdown 和 HTML 引用的仓库路径与章节锚点
 │   ├── CheckDocs.test.mjs                  # 测试失效链接、大小写、图片、编码和重复标题
+│   ├── CheckIOSExports.mjs                 # 独立解码 iOS 导出并检查编译后的资源
+│   ├── CheckIOSExports.sh                  # 分别编译 iOS 分层图标和静态图标示例
 │   ├── CheckLayeredExports.sh              # 检查分层导出包、Apple 渲染结果和示例编译
 │   ├── CheckMacOSPackage.sh                # 核验 ZIP 校验和、签名、架构、项目关联、图标和随包资源
 │   ├── CheckNativePNG.mjs                  # 独立解码 128 像素透明色块并抽样 Alpha
@@ -98,6 +104,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── HelpGuide.swift                 # 提供帮助菜单、主题导航与离线搜索窗口
 │   │   ├── HelpMenuSearch.swift            # 将指南的主题和操作接入 macOS 帮助菜单搜索
 │   │   ├── HelpTopic.swift                 # 组织中英文新手操作步骤和预期结果
+│   │   ├── IOSAppIconEditor.swift          # 配置当前作品的 iOS 导出和外观预览
+│   │   ├── IOSIconGallery.swift            # 在浅深背景上对照五种 iOS 场景示意尺寸
 │   │   ├── IconKilnApp.swift               # 应用入口、Finder 打开请求、菜单、工作台画布和检查器
 │   │   ├── LayerDrag.swift                 # 图层重排、居中、画布吸附和临时辅助线
 │   │   ├── MultiSizePreview.swift          # 在棋盘格上逐档预览静态成品，支持切换倍率
@@ -114,10 +122,11 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │       ├── AppIconBackup.swift             # 保存首次导入的图标和应用信息，核对尺寸与校验值
 │       ├── AdaptiveDocument.swift          # 按点数绘制文档折角、图案区域和扩展名
 │       ├── AppleIconPreview.swift          # 查找可用的 Icon Composer 并渲染当前分层作品
-│       ├── Artwork.swift                   # 解码素材、清除纯色背景并合成模板和图层
+│       ├── Artwork.swift                   # 解码素材、还原旧项目的去色效果并合成模版和图层
 │       ├── BatchExport.swift               # 规划批量文件名、替换模版素材、生成预览并归档成品
 │       ├── ClassicExport.swift             # 编码 PNG、ICNS 和标准 iconset ZIP
 │       ├── ExportFormat.swift              # 定义导出格式并分派到对应编码器
+│       ├── IOSAppIcon.swift                # 生成不带系统蒙版的 iOS 静态图标和三种外观资源
 │       ├── IconProject.swift               # 定义画布、图层和预设参数，校验、保存及恢复项目
 │       ├── LayeredExport.swift             # 写入 Icon Composer 图标包与分层素材包
 │       ├── Localization.swift              # 从应用或 SwiftPM 资源中读取译文
@@ -133,6 +142,8 @@ icon-kiln/                                  # Icon Kiln 仓库根目录
 │   │   ├── AdaptiveDocumentTests.swift     # 核对折角遮挡、透明度和扩展名布局
 │   │   ├── AdaptiveExportTests.swift       # 解码并比对两种多尺寸格式的十档图像
 │   │   ├── BatchExportTests.swift          # 验证批量预览、重名、数量限制与部分重试
+│   │   ├── IOSAppIconTests.swift           # 核对 iOS 图标尺寸、透明度、亮度和资源清单
+│   │   ├── IOSPreviewTests.swift           # 核对 Apple 平台、外观和 Finder 外边距
 │   │   ├── IconProjectTests.swift          # 验证项目往返、素材导入、编辑与小尺寸图标
 │   │   ├── LayeredExportTests.swift        # 核对分层素材与 Apple 渲染异常恢复
 │   │   └── PNGIconTests.swift              # 检查各尺寸的透明度及非法或超限输入

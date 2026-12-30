@@ -4,9 +4,13 @@
 
 ## 构建 Mac 应用
 
-1.0.6 正式版为**构建 11**。可在「设置…」→「更新」核对运行版本。
+[Icon Kiln 1.0.7 正式版](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7)于 2026-12-30 发布，构建号为 **17**。要复现该版本，请使用 `v1.0.7` 标签的源码。在「设置…」→「更新」中核对版本和构建号。同号的测试版需[手动替换](../README.md#安装更新与回退)。
+
+构建 17 在搭载 Apple 芯片的 Mac 上使用 macOS 27.3.1、Xcode 27.3 和 Swift 6.4.4 验收。两种 iOS 图标资源均通过 iPhone 和 iPad 免签编译。macOS 14 和 26 实机、1× 显示器、完整 VoiceOver 朗读和 iPhone、iPad 主屏幕效果仍待验证。详见[工程记录](DEVELOPMENT_LOG.md)。
 
 在搭载 Apple 芯片的 Mac 上安装 Xcode 和 macOS SDK 后，从仓库根目录运行以下命令。使用 macOS 27 或更新的 SDK 打包时，会从[窑炉图标的 Icon Composer 工程](../macos/AppIcon.icon)编译分层资源。各版本都附有同一设计的多尺寸 ICNS。Node.js 22.18+ 用于独立验收与文档检查。
+
+每次打包都会覆盖 `dist/macos/` 中的上一版应用、ZIP 和校验文件。请先保存改动，按 ⌘Q 退出旧测试版。
 
 ```sh
 swift test
@@ -15,7 +19,7 @@ bash Scripts/PackageMacOS.sh
 
 运行 `open "dist/macos/Icon Kiln.app"` 可打开本地构建的应用。直接从 SwiftPM 启动工作台时，请指定 `swift run IconKiln`。另一个可执行目标 `CheckIconComposer` 仅用于本机验收。
 
-打包脚本在 `dist/macos/` 下生成 arm64 应用、ZIP 和校验文件。运行 `bash Scripts/CheckMacOSPackage.sh dist/macos`，可独立复核归档内的签名、架构、版本、图标和许可证。
+运行 `bash Scripts/CheckMacOSPackage.sh dist/macos` 可复核归档内的签名、架构、版本、图标和许可证。验收后清理解压出的临时副本，日常测试只用 `dist/macos/Icon Kiln.app`。
 
 ## 检查文档与日志
 
@@ -53,7 +57,7 @@ swift Scripts/CheckProjectIcon.swift "$(node Scripts/NewTestRun.mjs project-icon
 
 ## 复跑导出验收
 
-先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
+先完成上面的依赖安装和测试，按 ⌘Q 退出本地构建的应用，再解压 `dist/macos/icon-kiln-macos-arm64.zip`，打开解压出的应用。每项验收都在仓库根目录新建一个目录，按用途将下方的 `classic` 换成 `alpha`、`layered`、`ios` 或 `batch`。结果按目标版本归档，如 `test-results/test-results-1.0.7/`。
 
 ```sh
 run=$(node Scripts/NewTestRun.mjs classic)
@@ -78,7 +82,7 @@ node Scripts/CheckClassicExports.mjs "$run"
 
 ### M1 分层图标实验
 
-依次导入[后景](../Experiments/AppleIcon/Samples/back.svg)与[前景](../Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。
+依次导入[后景](../Experiments/AppleIcon/Samples/back.svg)与[前景](../Experiments/AppleIcon/Samples/front.svg)，选中「应用图标」模版，将「平台」设为 macOS，再在底部选择「应用图标 ZIP」。在右侧「画布」中，用「样式」选择 macOS 26 或 27，用下一行的「图标外观」对照默认、深色和单色效果。在「背景」中选「颜色」并点色块设置底色，用「边缘留白（所有图层）」调整四周留白。
 
 选中前景，勾选「为此图层着色」，保存为 `app-icon.zip`。再选「分层素材 ZIP」，保存为 `icon-layers.zip`。「背景」选「无色」时，两个分层 ZIP 均省略自定义底色。Apple 渲染仍可能在透明处显示系统底板，深色和单色外观由系统派生。
 
@@ -91,6 +95,56 @@ node Scripts/CheckClassicExports.mjs "$run"
 若需对照特定版本，可为验收命令设置 `ICTOOL`，值为 Icon Composer 包中 `Contents/Executables/ictool` 的完整路径。指定的工具失败时验收会停止。应用本身不读取此变量。
 
 从仓库根目录运行 `bash Scripts/CheckLayeredExports.sh "$run"`，核对两份示例导出、六张渲染图和 Xcode 编译。在生成的示例工程中用 Icon Composer 打开图标，将前景填充从 Solid 切回 Automatic，保存、重开并按 [Apple 工具链实验](../Experiments/AppleIcon/README.md#原生编辑与编译)重新编译。26/27 渲染世代与真实系统的覆盖范围见[兼容矩阵](../Experiments/AppleIcon/README.md#观察矩阵)。
+
+### iOS 与 iPadOS 应用图标
+
+使用带 iOS SDK 的 Xcode 和兼容的 Icon Composer。先为这次验收创建独立目录，避免与 macOS 的同名导出混用。
+
+```sh
+run=$(node Scripts/NewTestRun.mjs ios)
+printf '%s\n' "$run"
+```
+
+1. 在解压的应用中，从空画布依次导入 [back.svg](../Experiments/AppleIcon/Samples/back.svg) 和 [front.svg](../Experiments/AppleIcon/Samples/front.svg)。选中「应用图标」，在「画布」中将「平台」设为「iOS / iPadOS」。
+2. 在「背景」中选「颜色」并设置底色。可选中前景，勾选「为此图层着色」。选择「AppIcon.icon ZIP」，在「系统版本」中分别选择 iOS 26 和 iOS 27。用「图标外观」检查默认、深色、单色和着色。调节「预览色相」，记下数值。按 ⌘S，改名为 `app-icon.zip`，保存到 `$run`。
+3. 保持构图不变，选择「AppIcon.appiconset ZIP」。「预览风格」应默认选中「液态玻璃」。在两个系统版本下分别检查默认、深色和着色外观。确认着色外观沿用分层图标的预览色相。分别调整「深色图标亮度」和「着色图标亮度」，等当前外观的预览更新。将 ZIP 保存为 `app-icon-set.zip`。
+4. 选「着色」，只调节「预览色相」，确认预览颜色变化。切换到「未处理原素材」，着色图应为灰度图。逐一切换「图标外观」，调整亮度后再恢复到第 3 步的数值，确认预览风格保持不变。将 ZIP 另存为 `app-icon-set-artwork.zip`。
+5. 选择「PNG · 1024 px」，在 iOS 26 和 iOS 27 下检查「液态玻璃」预览。它应与同一系统版本下分层图标的默认外观一致。导出 `app-icon.png`。保持构图不变，选择「未处理原素材」，再导出 `app-icon-artwork.png`。
+6. 分别在资源目录 ZIP 和 PNG 下按 ⇧⌘S 保存项目并重新打开。只切换到「未处理原素材」，确认「撤销」仍不可用。再打开同一项目，应无未保存提醒，预览恢复「液态玻璃」。分别测试切换平台、格式和系统版本。每次从「未处理原素材」开始，切换后应恢复「液态玻璃」。
+7. 将「背景」改为「无色」。这两张 SVG 未铺满画布，应提示默认图标有透明像素，禁止导出资源目录和 PNG。资源目录的「单一尺寸」和模版卡片应标明「近似预览」，仍能拖动图层。重新选择「颜色」，等当前作品的 Apple 渲染和静态原图就绪后，确认可以导出。
+
+每种格式都要用画布上方的「预览视图」切换「单一尺寸」和「多尺寸」，核对两种视图和「应用图标」模版卡片同步更新。Apple 渲染完成后，状态行应显示 `ictool` 版本和所选的 iOS 版本。「未处理原素材」下应显示「静态原图」，画面保留图层编辑，没有系统添加的圆角和材质。
+
+分层 ZIP 和单张 PNG 的 Apple 预览使用分层设计。验收资源目录的液态玻璃效果时，用对应的导出 PNG 作为临时 `.icon` 中唯一的图层，不加底色、阴影或半透明效果。按所选 iOS 版本和外观核对 `Default`、`Dark` 或 `TintedDark`。着色时使用同一预览色相，强度为 `0.75`。
+
+运行[验收脚本](../Scripts/CheckIOSExports.sh)，一次完成文件检查和两次免签编译。
+
+```sh
+bash Scripts/CheckIOSExports.sh "$run"
+```
+
+如只检查文件，运行 `node Scripts/CheckIOSExports.mjs "$run"`。[独立检查](../Scripts/CheckIOSExports.mjs)核对两份 ZIP 的目录与清单，用 pngjs 解码三张 1024 × 1024 图像。默认图为无 Alpha 通道的 RGB，深色图保留 Alpha（这组 SVG 的范围应为 0–255），着色图为无 Alpha 通道的 8 位灰度图。目录中如有 `app-icon.png`，脚本会核对其为无 Alpha 通道的 RGB，并与默认图逐像素比较。
+
+再比较两种预览风格下的单张 PNG 和解压后的资源目录。`cmp` 和 `diff` 均应以状态码 0 退出，确认切换预览风格或调节预览色相不会改变成品。
+
+```sh
+cmp "$run/app-icon.png" "$run/app-icon-artwork.png"
+ditto -x -k "$run/app-icon-set.zip" "$run/catalog-glass"
+ditto -x -k "$run/app-icon-set-artwork.zip" "$run/catalog-artwork"
+diff -r "$run/catalog-glass/AppIcon.appiconset" "$run/catalog-artwork/AppIcon.appiconset"
+```
+
+编译时，脚本复制两份 [iOS 示例工程](../Experiments/AppleIcon/IOSProbe.xcodeproj)。一份直接使用 `AppIcon.icon`，另一份将 `AppIcon.appiconset` 放入 `Assets.xcassets`。两份都以 iOS 18.0 为最低部署版本，使用 `generic/platform=iOS` 构建。检查 iPhone 和 iPad 的主图标声明均为 `AppIcon`，并在 `Assets.car` 中核对两种设备的三种外观。分层版还要包含三种外观的图层栈。
+
+在 `$run/check-ios-*/` 下查看 `toolchain.log`。两个子目录 `composer/` 和 `catalog/` 各含一份 `build.log`、`info.json` 和 `assets.json`。通过编译仅说明所用 Xcode 能接入这两种资源。iPhone 和 iPad 真机主屏幕上的图标外观仍需分别验收。
+
+### 项目互读与 PNG 实际尺寸
+
+- 在 2× 屏幕上勾选「按实际像素预览 PNG」，将「应用图标」的 macOS 格式设为 PNG。切换 64、128、256、512 和 1024 px，图框应分别占 32、64、128、256 和 512 点，外边距包含在内。改变窗口宽度，检查大图可以滚动，取消勾选后预览随窗口缩放。iOS 单张 PNG 始终为 1024 px。
+- 对重叠 SVG 的前景层点按「使选中图层的图案贴合画框」，核对只有前景按可见图案的宽高等比缩放。点按「恢复原始范围」后，构图应还原。图层面板和帮助中都应找不到旧的去色选项。
+- 用 1.0.6 导入白底图片，分别保存勾选和未勾选「移除与左上角相同的颜色」的项目。用新版打开，导出 PNG，另存项目并重开。两次导出时，前者的白底应透明，后者应保留白底。替换前者的素材时，新图片应保留底色。按 ⌘Z 应恢复旧图层的透明效果。
+- 用 1.0.6 保存项目，再用 1.0.7 构建 17 打开。切换到 iOS 26，在分层 ZIP 中选择着色外观并调整色相。改用资源目录，分别调整深色和着色亮度，最后选择深色外观。导出一份资源目录 ZIP，按 ⇧⌘S 另存项目并退出。重开后核对平台、格式、系统版本、深色外观和两项亮度，再次导出并逐张比对 PNG。切回分层格式，确认仍选中着色外观，预览色相与保存前一致。
+- 切回 macOS，核对原格式和尺寸。只切换平台时，改过的 iOS 参数仍保存在 v7 中。按[回退步骤](USER_GUIDE.md#将项目交给-106-用户)重置并另存兼容副本。用 1.0.6 分别打开两份项目，确认拒绝 v7，兼容副本的构图与此前相同。
 
 ### 复核部分失败和重试
 

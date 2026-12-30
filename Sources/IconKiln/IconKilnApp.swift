@@ -11,9 +11,6 @@ struct IconKilnApp: App {
   @State private var helpMenuSearch: HelpMenuSearch?
   @Environment(\.openWindow) private var openWindow
   private let launchLanguage = InterfaceLanguage.selection
-  @FocusedValue(\.editorActions) private var editorActions
-  @FocusedValue(\.closeBatch) private var closeBatch
-
   var body: some Scene {
     Window("Icon Kiln", id: "editor") {
       EditorView(session: session, updates: updates, previewPNGAtActualSize: previewPNGAtActualSize) {
@@ -31,86 +28,7 @@ struct IconKilnApp: App {
       .defaultSize(width: 920, height: 650)
       .commands {
         HelpCommands(location: $helpLocation)
-        CommandGroup(replacing: .newItem) {
-          Group {
-            Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
-            Menu(localized("Open Recent")) {
-              ForEach(session.recentProjects.urls, id: \.self) { url in
-                Button(session.recentProjects.title(for: url)) {
-                  finishEntry { session.openRecentProject(url) }
-                }
-              }
-              Divider()
-              Button(localized("Clear Menu")) { session.recentProjects.clear() }
-            }.disabled(session.pendingProject != nil || session.recentProjects.urls.isEmpty)
-            Button(localized("Add Text Layer…")) { editorActions?.addText() }
-              .keyboardShortcut("n", modifiers: [.command, .option])
-              .disabled(session.project.layers.count >= IconProject.layerLimit)
-            Button(localized("Replace Artwork…"), action: session.chooseReplacement)
-              .disabled(session.selectedImageIndex == nil)
-            Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
-              .keyboardShortcut(.delete, modifiers: .command)
-              .disabled(!session.canEditLayer)
-          }.disabled(editorActions == nil || session.busy)
-        }
-        CommandGroup(replacing: .saveItem) {
-          Button(localized("Close Window")) {
-            if let closeBatch { closeBatch() } else { NSApp.keyWindow?.performClose(nil) }
-          }
-            .keyboardShortcut("w")
-          Divider()
-          Group {
-            Button(localized("Save Project…"), action: session.saveProject)
-              .keyboardShortcut("s", modifiers: [.command, .shift])
-              .disabled(!session.hasProjectContent)
-            RestoreAppIconMenu(session: session)
-            Divider()
-            Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
-              .disabled(editorActions?.export == nil)
-            Button(localized("Batch Export…")) { editorActions?.openBatch() }
-              .keyboardShortcut("b", modifiers: [.command, .shift])
-          }.disabled(editorActions == nil || session.busy)
-        }
-        CommandGroup(after: .pasteboard) {
-          Group {
-            Button(localized("Copy Icon")) { editorActions?.copyIcon?() }
-              .keyboardShortcut("c", modifiers: [.command, .shift])
-              .disabled(editorActions?.copyIcon == nil || session.busy)
-            Divider()
-            Button(session.layer?.isVisible == false ? localized("Show Layer") : localized("Hide Layer")) {
-              if let id = session.selected { session.toggleVisibility(of: id) }
-            }.disabled(!session.canEditLayer)
-            Button(session.layer?.isLocked == true ? localized("Unlock Layer") : localized("Lock Layer")) {
-              if let id = session.selected { finishEntry { session.toggleLock(of: id) } }
-            }.keyboardShortcut("l").disabled(session.busy || session.layer == nil)
-            Button(localized("Duplicate Layer"), action: session.duplicateSelectedLayer)
-              .keyboardShortcut("d").disabled(!session.canDuplicate)
-            Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
-              .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(!session.canEditLayer)
-            Divider()
-            Button(localized("Select Previous Layer")) { finishEntry { session.selectRelative(1) } }
-              .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.project.layers.isEmpty)
-            Button(localized("Select Next Layer")) { finishEntry { session.selectRelative(-1) } }
-              .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
-                session.busy || session.project.layers.isEmpty)
-            Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
-              .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
-            Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
-              .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
-            ForEach(Centering.allCases, id: \.self) { action in
-              Button(action.title) { finishEntry { session.editLayer(action.apply) } }
-                .disabled(!session.canEditLayer)
-            }
-            Button(localized("Reset Position and Scale")) { finishEntry(session.resetTransform) }
-              .disabled(!session.canResetTransform)
-          }.disabled(editorActions == nil)
-        }
-        CommandGroup(replacing: .undoRedo) {
-          Button(localized("Undo")) { session.undo() }.keyboardShortcut("z").disabled(editorActions == nil || !session.canUndo)
-          Button(localized("Redo")) { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
-            .disabled(editorActions == nil || !session.canRedo)
-        }
+        EditorCommands(session: session)
       }
     Settings {
       AppSettings(updates: updates, session: session, launchLanguage: launchLanguage,
@@ -123,14 +41,6 @@ struct IconKilnApp: App {
     .defaultSize(width: 820, height: 540)
   }
 
-  // Mouse-selected menu items bypass the field's key and click handling.
-  private func finishEntry(_ action: () -> Void) {
-    if NSApp.keyWindow?.firstResponder is NSTextView {
-      NSApp.keyWindow?.makeFirstResponder(nil)
-    }
-    action()
-  }
-
   private func registerHelpSearch() {
     guard helpMenuSearch == nil else { return }
     let handler = HelpMenuSearch { topic, query in
@@ -139,6 +49,106 @@ struct IconKilnApp: App {
     }
     NSApplication.shared.registerUserInterfaceItemSearchHandler(handler)
     helpMenuSearch = handler
+  }
+}
+
+// Observe focused callbacks only in the menu. Reading them in the window's
+// parent would rebuild the editor each time it publishes a fresh export action.
+private struct EditorCommands: Commands {
+  @ObservedObject var session: EditorSession
+  @FocusedValue(\.editorActions) private var editorActions
+  @FocusedValue(\.closeBatch) private var closeBatch
+
+  var body: some Commands {
+    CommandGroup(replacing: .newItem) {
+      Group {
+        Button(localized("Add Layers…"), action: session.choose).keyboardShortcut("o")
+        Menu(localized("Open Recent")) {
+          ForEach(session.recentProjects.urls, id: \.self) { url in
+            Button(session.recentProjects.title(for: url)) {
+              finishEntry { session.openRecentProject(url) }
+            }
+          }
+          Divider()
+          Button(localized("Clear Menu")) { session.recentProjects.clear() }
+        }.disabled(session.pendingProject != nil || session.recentProjects.urls.isEmpty)
+        Button(localized("Add Text Layer…")) { editorActions?.addText() }
+          .keyboardShortcut("n", modifiers: [.command, .option])
+          .disabled(session.project.layers.count >= IconProject.layerLimit)
+        Button(localized("Replace Artwork…"), action: session.chooseReplacement)
+          .disabled(session.selectedImageIndex == nil)
+        Button(localized("Delete Selected Layer"), action: session.deleteSelectedLayer)
+          .keyboardShortcut(.delete, modifiers: .command)
+          .disabled(!session.canEditLayer)
+      }.disabled(editorActions == nil || session.busy)
+    }
+    CommandGroup(replacing: .saveItem) {
+      Button(localized("Close Window")) {
+        if let closeBatch { closeBatch() } else { NSApp.keyWindow?.performClose(nil) }
+      }
+        .keyboardShortcut("w")
+      Divider()
+      Group {
+        Button(localized("Save Project…"), action: session.saveProject)
+          .keyboardShortcut("s", modifiers: [.command, .shift])
+          .disabled(!session.hasProjectContent)
+        RestoreAppIconMenu(session: session)
+        Divider()
+        Button(localized("Export…"), action: { editorActions?.export?() }).keyboardShortcut("s")
+          .disabled(editorActions?.export == nil)
+        Button(localized("Batch Export…")) { editorActions?.openBatch() }
+          .disabled(session.targetsIOS)
+          .keyboardShortcut("b", modifiers: [.command, .shift])
+      }.disabled(editorActions == nil || session.busy)
+    }
+    CommandGroup(after: .pasteboard) {
+      Group {
+        Button(localized("Copy Icon")) { editorActions?.copyIcon?() }
+          .keyboardShortcut("c", modifiers: [.command, .shift])
+          .disabled(editorActions?.copyIcon == nil || session.busy)
+        Divider()
+        Button(session.layer?.isVisible == false ? localized("Show Layer") : localized("Hide Layer")) {
+          if let id = session.selected { session.toggleVisibility(of: id) }
+        }.disabled(!session.canEditLayer)
+        Button(session.layer?.isLocked == true ? localized("Unlock Layer") : localized("Lock Layer")) {
+          if let id = session.selected { finishEntry { session.toggleLock(of: id) } }
+        }.keyboardShortcut("l").disabled(session.busy || session.layer == nil)
+        Button(localized("Duplicate Layer"), action: session.duplicateSelectedLayer)
+          .keyboardShortcut("d").disabled(!session.canDuplicate)
+        Button(localized("Rename Layer…")) { editorActions?.renameLayer() }
+          .keyboardShortcut("r", modifiers: [.command, .shift]).disabled(!session.canEditLayer)
+        Divider()
+        Button(localized("Select Previous Layer")) { finishEntry { session.selectRelative(1) } }
+          .keyboardShortcut(.upArrow, modifiers: [.option, .command]).disabled(
+            session.busy || session.project.layers.isEmpty)
+        Button(localized("Select Next Layer")) { finishEntry { session.selectRelative(-1) } }
+          .keyboardShortcut(.downArrow, modifiers: [.option, .command]).disabled(
+            session.busy || session.project.layers.isEmpty)
+        Button(localized("Nudge Right")) { session.editLayer { $0.x = min(1, $0.x + 1.0 / 1024) } }
+          .keyboardShortcut(.rightArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
+        Button(localized("Nudge Left")) { session.editLayer { $0.x = max(-1, $0.x - 1.0 / 1024) } }
+          .keyboardShortcut(.leftArrow, modifiers: [.option, .command]).disabled(!session.canEditLayer)
+        ForEach(Centering.allCases, id: \.self) { action in
+          Button(action.title) { finishEntry { session.editLayer(action.apply) } }
+            .disabled(!session.canEditLayer)
+        }
+        Button(localized("Reset Position and Scale")) { finishEntry(session.resetTransform) }
+          .disabled(!session.canResetTransform)
+      }.disabled(editorActions == nil)
+    }
+    CommandGroup(replacing: .undoRedo) {
+      Button(localized("Undo")) { session.undo() }.keyboardShortcut("z").disabled(editorActions == nil || !session.canUndo)
+      Button(localized("Redo")) { session.redo() }.keyboardShortcut("z", modifiers: [.command, .shift])
+        .disabled(editorActions == nil || !session.canRedo)
+    }
+  }
+
+  // Mouse-selected menu items bypass the field's key and click handling.
+  private func finishEntry(_ action: () -> Void) {
+    if NSApp.keyWindow?.firstResponder is NSTextView {
+      NSApp.keyWindow?.makeFirstResponder(nil)
+    }
+    action()
   }
 }
 
@@ -287,6 +297,8 @@ private struct EditorView: View {
   let showDocumentHelp: () -> Void
   @State private var isTargeted = false
   @State private var showingSizes = false
+  @State private var iosZoom = 1
+  @State private var iosPreview = IOSPreviewSource.system
   @State private var textDraft = ""
   @State private var renaming: IconLayer?
   @State private var nameDraft = ""
@@ -298,6 +310,8 @@ private struct EditorView: View {
   @State private var dragOrigin: CGPoint?
   @State private var canvasDrag: CanvasDrag?
 
+  @State private var staticAsset: (request: IOSExportRequest, data: Data)?
+  @State private var assetFailure: (request: IOSExportRequest, message: String, preview: Data?)?
   @State private var renderAttempt = 0
   @State private var hoveringAppearance = false
   @State private var renderedRequest: AppleRequest?
@@ -313,6 +327,7 @@ private struct EditorView: View {
     let project: IconProject
     let generation: Int
     let appearance: AppleIconPreview.Appearance
+    let ios: IOSRenderRequest?
     let documentID: UUID
     let attempt: Int
   }
@@ -327,65 +342,113 @@ private struct EditorView: View {
     return try master.png(at: edge)
   }
 
+  private var iosSource: IOSPreviewSource {
+    session.ios.format.previewSource(iosPreview)
+  }
+
+  private var showsStaticArtwork: Bool {
+    session.targetsIOS && iosSource == .artwork
+  }
+
   var body: some View {
+    let mobile = session.targetsIOS
+    let options = session.ios
+    let iosRequest = IOSExportRequest(revision: session.revision, options: options)
+    let staticRequest = mobile && options.format != .composer && session.project.hasVisibleLayers ? iosRequest : nil
+    let asset = staticAsset?.request == staticRequest ? staticAsset?.data : nil
+    let failedAsset = assetFailure?.request == staticRequest ? assetFailure : nil
+    let assetError = failedAsset?.message
+    let rendition = mobile ? IOSRenderRequest(options, asset: asset) : nil
+    let needsAsset = mobile && options.format == .catalog
+    let canvasError = showsStaticArtwork || needsAsset ? assetError : nil
     let request = AppleRequest(
-      project: TemplateBrowser.composition(session.project), generation: session.project.generation,
-      appearance: session.project.appearance, documentID: session.documentID, attempt: renderAttempt)
+      project: TemplateBrowser.composition(session.project),
+      generation: mobile ? options.generation : session.project.generation,
+      appearance: session.project.appearance, ios: rendition,
+      documentID: session.documentID, attempt: renderAttempt)
     let hasArtwork = request.project.hasVisibleLayers
     let mayRetain = hasArtwork && renderedRequest?.documentID == request.documentID
       && renderedRequest?.project.visibleLayerIDs == request.project.visibleLayerIDs
+      && applePreview?.isIOS == mobile
+      && (!mobile || (renderedRequest?.generation == request.generation
+        && rendition?.canRetain(renderedRequest?.ios) == true))
     let apple = mayRetain ? applePreview : nil
     let current = renderedRequest == request
-    let requiresAppleImage = session.project.template == .application && !session.format.layered
+    let requiresAppleImage = !mobile && session.project.template == .application && !session.format.layered
     let edge = session.format.previewEdge(pngSize: session.project.size)
     let pngRequest = requiresAppleImage && edge < IconProject.canvasEdge && apple != nil
       ? renderedRequest.map { PNGRequest(master: $0, edge: edge) } : nil
     let sizeReady = pngRequest == nil || resizedPNG?.request == pngRequest
-    let retainedPNG = resizedPNG?.request.master == renderedRequest ? resizedPNG?.data : nil
-    let appleCanvas = pngRequest == nil ? apple?.png : (retainedPNG ?? apple?.png)
+    // Never stretch a cached smaller PNG into the new canvas when changing sizes.
+    let appleCanvas = pngRequest != nil && sizeReady ? resizedPNG?.data : apple?.png
     let revision = session.revision
     let exportImage = current && sizeReady ? apple : nil
-    let canExport = session.canExport(revision: revision, appleReady: exportImage != nil)
-    let export = { session.export(revision: revision, applePreview: exportImage) }
+    // The export request stays active even while the canvas shows Apple's rendition.
+    // Keep the editable composition visible when an invalid default icon blocks
+    // catalog generation. Do not label it as an Apple render or use it for export.
+    let displaySource: IOSPreviewSource = canvasError == nil ? iosSource : .artwork
+    let fallback = failedAsset?.preview ?? session.preview
+    let iosCanvas = mobile ? displaySource.image(apple: apple?.png, current: current, artwork: asset,
+                                                fallback: fallback, multiple: showingSizes) : nil
+    let imageData = mobile ? iosCanvas : (session.project.template == .application ? appleCanvas : session.preview)
+    let canvasCurrent = showsStaticArtwork ? asset != nil : current && sizeReady
+    let canExport = mobile
+      ? session.canExportIOS(iosRequest, apple: exportImage, asset: asset)
+      : session.canExport(revision: revision, appleReady: exportImage != nil)
+    let export = {
+      if mobile { session.exportIOS(iosRequest, apple: exportImage, asset: asset) }
+      else { session.export(revision: revision, applePreview: exportImage) }
+    }
     let canCopy = session.canCopyIcon(revision: revision, appleReady: current && apple != nil)
     let copyIcon = { session.copyIcon(revision: revision, applePreview: current ? apple : nil) }
     let failure = failedRequest == request ? appleFailure : nil
     let canvasFailure = failure ?? (current && resizeFailure?.request == pngRequest ? resizeFailure?.message : nil)
-    let caption = hasArtwork && !current ? (failure == nil ? localized("Updating…") : localized("Preview Out of Date")) : nil
-    return VStack(spacing: 0) {
-      GeometryReader { geometry in
-        let halfWidth = geometry.size.width / 2
-        HSplitView {
-          previewPane(
-            canvasWidth: halfWidth,
-            imageData: session.project.template == .application ? appleCanvas : session.preview,
-            apple: apple, isCurrent: current && sizeReady, failure: canvasFailure
-          )
-          .frame(minWidth: halfWidth)
-          inspectorPane(appImage: apple?.png, appCaption: caption)
-            .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
-            .background(palette.panel)
+    let caption = hasArtwork && !canvasCurrent
+      ? (canvasFailure != nil ? localized("Preview Out of Date") : localized("Updating…")) : nil
+    let cardImage = showsStaticArtwork ? asset : apple?.png
+    // Keep layout, rendering tasks and presentation separate for Swift 6.1's type checker.
+    let panes = GeometryReader { geometry in
+      let halfWidth = geometry.size.width / 2
+      HSplitView {
+        previewPane(
+          canvasWidth: halfWidth,
+          imageData: imageData, apple: apple, isCurrent: canvasCurrent,
+          failure: canvasFailure, assetError: canvasError
+        )
+        .frame(minWidth: halfWidth)
+        inspectorPane(appImage: canvasError == nil ? cardImage : fallback,
+                      appCaption: canvasError == nil ? caption : localized("Approximate Preview"))
+          .frame(minWidth: 248, idealWidth: 294, maxWidth: halfWidth)
+          .background(palette.panel)
+      }
+    }
+
+    let footer = HStack {
+      if !mobile { FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument) }
+      VStack(alignment: .leading, spacing: 2) {
+        if case .available(let update) = updates.result {
+          Link(update.message, destination: update.url).tint(palette.accent)
+        }
+        if let assetError, canvasError == nil {
+          Label(assetError, systemImage: "exclamationmark.triangle")
+            .lineLimit(3).help(assetError)
+        } else if session.busy || !session.status.isEmpty {
+          Text(session.busy ? localized("Processing…") : session.status)
+            .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
         }
       }
-      Divider()
-      HStack {
-        FinderIconHelp(inEditor: true, adaptive: session.project.template == .adaptiveDocument)
-        VStack(alignment: .leading, spacing: 2) {
-          if case .available(let update) = updates.result {
-            Link(update.message, destination: update.url).tint(palette.accent)
-          }
-          if session.busy || !session.status.isEmpty {
-            Text(session.busy ? localized("Processing…") : session.status)
-              .foregroundStyle(.secondary).lineLimit(3).truncationMode(.middle).help(session.status)
-          }
+      .font(.callout)
+      if let url = session.exportedURL, !session.busy {
+        RevealExportButton(url: url) {
+          session.status = localized("The exported file is no longer at the saved location.")
         }
-        .font(.callout)
-        if let url = session.exportedURL, !session.busy {
-          RevealExportButton(url: url) {
-            session.status = localized("The exported file is no longer at the saved location.")
-          }
-        }
-        Spacer()
+      }
+      Spacer()
+      if mobile {
+        Picker(localized("Format"), selection: $session.ios.format) {
+          ForEach(IOSOptions.Format.allCases, id: \.self) { Text($0.title).tag($0) }
+        }.fixedSize()
+      } else {
         Picker(localized("Format"), selection: $session.format) {
           ForEach(session.project.availableFormats, id: \.self) { Text($0.title).tag($0) }
         }.fixedSize()
@@ -398,11 +461,17 @@ private struct EditorView: View {
           .fixedSize()
           .help(localized("Copy the current appearance at 1024 px for Finder (⇧⌘C)."))
           .disabled(!canCopy)
-        Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
-          .tint(palette.controlTint)
-          .help(localized("Save the finished icon in the selected format."))
-          .disabled(!canExport)
-      }.padding(12).background(palette.panel)
+      }
+      Button(localized("Export…"), action: export).buttonStyle(.borderedProminent)
+        .tint(palette.controlTint)
+        .help(localized("Save the finished icon in the selected format."))
+        .disabled(!canExport)
+    }.padding(12).background(palette.panel)
+
+    let workspace = VStack(spacing: 0) {
+      panes
+      Divider()
+      footer
     }
     .frame(minWidth: 650, minHeight: 470)
     .focusedSceneValue(\.editorActions, textSheet || batchSheet || renaming != nil || savingPreset ? nil : EditorActions(
@@ -415,8 +484,27 @@ private struct EditorView: View {
       guard message != localized("Generating preview…") else { return }
       announce(message)
     }
-    .onChange(of: canvasFailure) { _, failure in
+    .onChange(of: assetError ?? canvasFailure) { _, failure in
       if let failure, session.project.template == .application { announce(failure) }
+    }
+    .onChange(of: mobile) { iosPreview = .system }
+    .onChange(of: options.format) { iosPreview = .system }
+    .onChange(of: options.generation) { iosPreview = .system }
+
+    let rendering = workspace.task(id: staticRequest) {
+      assetFailure = nil
+      guard let staticRequest else { staticAsset = nil; return }
+      let snapshot = session.project
+      do {
+        try await Task.sleep(for: .milliseconds(100))
+        let data = try await staticRequest.render(snapshot)
+        try Task.checkCancellation()
+        staticAsset = (staticRequest, data)
+      } catch {
+        guard !Task.isCancelled else { return }
+        let preview = try? await staticRequest.editingPreview(snapshot)
+        if !Task.isCancelled { assetFailure = (staticRequest, error.localizedDescription, preview) }
+      }
     }
     .task(id: pngRequest) {
       resizeFailure = nil
@@ -439,12 +527,18 @@ private struct EditorView: View {
         applePreview = nil
         renderedRequest = nil
       }
-      guard hasArtwork, renderedRequest != request else { return }
+      guard hasArtwork, request.ios?.isReady != false, renderedRequest != request else { return }
       do {
         try await Task.sleep(for: .milliseconds(250))
-        let result = try await AppleIconPreview.render(
-          request.project, generation: request.generation,
-          appearance: request.appearance)
+        let result: AppleIconPreview
+        if let ios = request.ios {
+          result = try await AppleIconPreview.renderIOS(
+            request.project, generation: request.generation, appearance: ios.appearance,
+            tint: ios.tint, catalogAsset: ios.catalogAsset)
+        } else {
+          result = try await AppleIconPreview.render(
+            request.project, generation: request.generation, appearance: request.appearance)
+        }
         try Task.checkCancellation()
         applePreview = result
         renderedRequest = request
@@ -454,7 +548,8 @@ private struct EditorView: View {
         failedRequest = request
       }
     }
-    .toolbar {
+
+    let editor = rendering.toolbar {
       ToolbarItem(id: EditorToolbarConfiguration.historyID, placement: .navigation) {
         ControlGroup {
           HStack(spacing: 0) {
@@ -473,7 +568,8 @@ private struct EditorView: View {
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
         Button(localized("Batch Export…"), systemImage: "square.stack.3d.down.right") { batchSheet = true }
-          .help(localized("Apply the current template to a batch of inputs"))
+          .disabled(session.targetsIOS)
+          .help(session.targetsIOS ? localized("ios.batchNote") : localized("Apply the current template to a batch of inputs"))
       }
       toolbarGap
       ToolbarItem(placement: .primaryAction) {
@@ -483,7 +579,8 @@ private struct EditorView: View {
       }
     }
     .disabled(session.busy)
-    .alert(localized("Save your changes before opening another project?"), isPresented: Binding(
+
+    return editor.alert(localized("Save your changes before opening another project?"), isPresented: Binding(
       get: { session.pendingProject != nil }, set: { if !$0 { session.pendingProject = nil } }
     ), presenting: session.pendingProject) { request in
       Button(localized("Save Project…")) { session.confirmOpen(request, decision: .save) }
@@ -546,6 +643,7 @@ private struct EditorView: View {
   }
 
   private var previewDescription: String {
+    if session.targetsIOS { return "iOS · " + session.ios.format.title + " · " + session.ios.previewTitle(source: iosSource) }
     var parts = [session.project.template.title, session.format.title]
     if session.format == .png { parts.append("\(session.project.size) px") }
     if session.project.template == .application { parts.append(session.project.appearance.title) }
@@ -556,14 +654,25 @@ private struct EditorView: View {
   private static let previewMargin: CGFloat = 26
 
   private func previewPane(
-    canvasWidth: CGFloat, imageData: Data?, apple: AppleIconPreview?, isCurrent: Bool, failure: String?
+    canvasWidth: CGFloat, imageData: Data?, apple: AppleIconPreview?, isCurrent: Bool, failure: String?, assetError: String?
   ) -> some View {
     let hasArtwork = session.project.hasVisibleLayers
     let showsAppleStatus = hasArtwork && session.project.template == .application
     let fixedEdge = hasArtwork && !showingSizes
       ? session.fixedPNGPreviewEdge(displayScale: displayScale, enabled: previewPNGAtActualSize) : nil
     return ZStack {
-      if hasArtwork && showingSizes {
+      if showingSizes, let assetError {
+        Label(assetError, systemImage: "exclamationmark.triangle")
+          .multilineTextAlignment(.center).padding()
+      } else if hasArtwork && showingSizes && session.targetsIOS {
+        if let imageData {
+          IOSIconGallery(png: imageData, appearance: session.ios.previewTitle(source: iosSource), zoom: $iosZoom)
+        } else if failure != nil {
+          Label(localized("Apple preview unavailable"), systemImage: "photo")
+        } else {
+          ProgressView(localized("Generating preview…"))
+        }
+      } else if hasArtwork && showingSizes {
         MultiSizePreview(project: session.project, revision: session.revision,
                          apple: isCurrent ? apple : nil, appleFailed: failure != nil)
       } else if let imageData, let image = NSImage(data: imageData) {
@@ -645,7 +754,7 @@ private struct EditorView: View {
     } isTargeted: {
       isTargeted = $0
     }
-    .onChange(of: session.documentID) { showingSizes = false }
+    .onChange(of: session.documentID) { showingSizes = false; iosZoom = 1; iosPreview = .system }
     .overlay(alignment: .top) {
       if hasArtwork {
         Picker(localized("Preview Mode"), selection: $showingSizes) {
@@ -659,8 +768,13 @@ private struct EditorView: View {
       }
     }
     .overlay(alignment: .bottom) {
+      if !showingSizes, let assetError {
+        Label(localized("Approximate Preview") + " · " + assetError, systemImage: "exclamationmark.triangle")
+          .font(.callout).padding(8).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+          .padding(8).allowsHitTesting(false)
+      }
       Group {
-        if showsAppleStatus {
+        if showsAppleStatus && assetError == nil {
           appleRenderStatus(apple: showingSizes && !isCurrent ? nil : apple, isCurrent: isCurrent, failure: failure)
         } else if hasArtwork && session.project.template.systemIcon == .folder {
           Text(localized("Uses this Mac’s Finder folder icon"))
@@ -680,10 +794,7 @@ private struct EditorView: View {
       session.groupEdits(true)
     }
     guard let start = dragOrigin else { return }
-    // Layer offsets are relative to the editable face, inside the Mac icon margin.
-    let pixels = session.format.previewEdge(pngSize: session.project.size)
-    let layerEdge = session.project.template == .application
-      ? edge * CGFloat(AppleIconPreview.faceEdge(at: pixels)) / CGFloat(pixels) : edge
+    let layerEdge = session.layerDragEdge(canvasEdge: edge)
     let movement = CanvasDrag(origin: start, translation: drag.translation, faceEdge: layerEdge,
       option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
     canvasDrag = movement
@@ -702,11 +813,16 @@ private struct EditorView: View {
 
   @ViewBuilder private func appleRenderStatus(apple: AppleIconPreview?, isCurrent: Bool, failure: String?) -> some View {
     if let failure {
-      let message = (apple == nil ? "" : localized("Showing the previous preview. ")) + failure
+      let retained = apple != nil && !showsStaticArtwork
+      let message = (retained ? localized("Showing the previous preview. ") : "") + failure
       HStack {
         Text(message).lineLimit(2).help(message)
         Button(localized("Retry")) { renderAttempt += 1 }
       }.font(.caption)
+    } else if showsStaticArtwork {
+      Text(isCurrent ? localized("ios.staticPreview") : localized("Generating preview…")).font(.caption)
+    } else if isCurrent, let apple, apple.isIOS {
+      Text(localized("Apple render · ictool \(apple.version) · iOS \(String(session.ios.generation))")).font(.caption)
     } else if isCurrent, let apple {
       Text(localized("Apple render · ictool \(apple.version) · macOS \(String(session.project.generation))"))
         .font(.caption)
@@ -745,7 +861,8 @@ private struct EditorView: View {
 
   private var appBackgroundPicker: some View {
     let label = localized("Background")
-    let hint = localized("None lets macOS choose the background. The icon may still have a visible background.")
+    let hint = session.targetsIOS ? localized("ios.backgroundNote")
+      : localized("None lets macOS choose the background. The icon may still have a visible background.")
     let picker = Picker(label, selection: setting(\.hasAppBackground)) {
       Text(localized("None")).tag(false)
       Text(localized("Color")).tag(true)
@@ -824,12 +941,23 @@ private struct EditorView: View {
         CompositionPresetMenu(session: session, saving: $savingPreset)
       }
       if session.project.template == .application {
-        Picker(styleLabel, selection: setting(\.generation)) {
-          Text("macOS 26").tag(26)
-          Text("macOS 27").tag(27)
+        Picker(localized("Platform"), selection: $session.ios.enabled) {
+          Text("macOS").tag(false)
+          Text("iOS / iPadOS").tag(true)
         }.pickerStyle(.segmented).tint(palette.controlTint)
-        if !session.project.layers.isEmpty {
-          appearancePicker
+        if session.targetsIOS {
+          IOSAppIconEditor(options: $session.ios, preview: $iosPreview, groupEdits: session.groupEdits)
+        } else {
+          Picker(styleLabel, selection: setting(\.generation)) {
+            Text("macOS 26").tag(26)
+            Text("macOS 27").tag(27)
+          }.pickerStyle(.segmented).tint(palette.controlTint)
+          if !session.project.layers.isEmpty { appearancePicker }
+          if session.ios != IOSOptions() {
+            let hint = localized("ios.resetNote")
+            Button(localized("ios.reset")) { session.ios = IOSOptions() }
+              .help(hint).accessibilityHint(hint)
+          }
         }
         appBackgroundPicker
       } else {
@@ -964,11 +1092,6 @@ private struct EditorView: View {
                 ? localized("Checking the artwork and frame proportions.") : localized("The artwork and frame have the same proportions. Filling the frame needs no crop."))
             }
           }
-          let removeHint = localized("If the top-left pixel is opaque, all fully opaque pixels of that color become transparent, even inside the artwork.")
-          Toggle(localized("Remove Top-Left Color Everywhere"), isOn: layerSetting(\.removeBackground, layer))
-            .fixedSize(horizontal: false, vertical: true)
-            .help(removeHint)
-            .accessibilityHint(removeHint)
         }
         if session.project.template == .application {
           Toggle(

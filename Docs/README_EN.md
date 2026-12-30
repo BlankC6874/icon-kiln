@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English · [Project home](../README_EN.md)
 
-- The [user guide](USER_GUIDE_EN.md) covers layer editing, exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
+- The [user guide](USER_GUIDE_EN.md) covers layer editing, [app icons for iPhone and iPad](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad), exports, app icon restoration and [project compatibility and rollback](USER_GUIDE_EN.md#project-compatibility-and-rollback).
 - The [changelog](../CHANGELOG_EN.md) groups changes by release. The [development log](DEVELOPMENT_LOG_EN.md) links implementation commits, verification results and historical PRs.
 - [Build and verification](BUILDING_EN.md) includes packaging commands and test fixtures. The [Apple icon experiments](../Experiments/AppleIcon/README.md) compare layered icon renders across tool versions.
 - The [design guide](DESIGN.md) covers layout, interaction and accessibility. The [contributor guide](../AGENTS.md) describes development, checks and releases. Both guides and the Apple icon experiments are in Chinese.
@@ -23,8 +23,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │       └── readme-tree.yml                 # Checks both file trees, document links, image paths and anchors
 ├── Docs/                                   # Guides, design notes, development logs and screenshots
 │   ├── Images/                             # Editor screenshots for the release overview
-│   │   ├── EditorEn.jpg                    # Folder cover example in the English editor
-│   │   └── EditorZh.jpg                    # Folder cover example in the Chinese editor
+│   │   ├── EditorEn.jpg                    # iOS app icon example in the English editor
+│   │   └── EditorZh.jpg                    # iOS app icon example in the Simplified Chinese editor
 │   ├── BUILDING.md                         # Build, packaging and verification steps in Chinese
 │   ├── BUILDING_EN.md                      # Build, packaging and verification steps in English
 │   ├── DESIGN.md                           # Layout, interaction and accessibility guidelines for the editor
@@ -36,6 +36,10 @@ icon-kiln/                                  # Icon Kiln repository root
 │   └── USER_GUIDE_EN.md                    # Editing, export and project compatibility guide in English
 ├── Experiments/                            # Reproducible engineering experiments
 │   └── AppleIcon/                          # Layered icon generation, rendering and compilation with Apple tools
+│       ├── IOSProbe/                       # iPhone and iPad sample for layered and static icons
+│       │   └── IOSProbe.swift              # iOS sample app entry point
+│       ├── IOSProbe.xcodeproj/             # iOS project built separately for each icon source
+│       │   └── project.pbxproj             # iPhone and iPad build settings and icon name
 │       ├── IconProbe/                      # Source of the sample app that uses the experiment icon
 │       │   └── IconProbe.swift             # Sample app entry point and launch confirmation window
 │       ├── IconProbe.xcodeproj/            # Xcode project for compiling the sample app and its icon
@@ -77,6 +81,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   ├── CheckClassicExports.mjs             # Checks restored PNG pixels and ten ICNS and iconset representations
 │   ├── CheckDocs.mjs                       # Validates repository paths and anchors in Markdown and HTML links
 │   ├── CheckDocs.test.mjs                  # Tests broken links, case, images, encoding and repeated headings
+│   ├── CheckIOSExports.mjs                 # Decodes iOS exports and inspects compiled resources
+│   ├── CheckIOSExports.sh                  # Builds separate iOS samples with layered and static icons
 │   ├── CheckLayeredExports.sh              # Verifies layered archives, Apple renders and the compiled sample
 │   ├── CheckMacOSPackage.sh                # Checks ZIP checksum, signature, architecture, file association, icons and resources
 │   ├── CheckNativePNG.mjs                  # Decodes the 128 px transparency fixture and samples alpha
@@ -98,6 +104,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── HelpGuide.swift                 # Provides the Help menu, topic navigation and offline search window
 │   │   ├── HelpMenuSearch.swift            # Connects the guide’s topics and steps to the macOS Help menu search
 │   │   ├── HelpTopic.swift                 # Organizes bilingual steps and expected results by task
+│   │   ├── IOSAppIconEditor.swift          # Configures iOS export and appearance previews for this document
+│   │   ├── IOSIconGallery.swift            # Compares five iOS sample sizes on light and dark backgrounds
 │   │   ├── IconKilnApp.swift               # App entry point, Finder open requests, menus, editor canvas and inspector
 │   │   ├── LayerDrag.swift                 # Layer reordering, centering, canvas snapping and guides
 │   │   ├── MultiSizePreview.swift          # Previews static icon sizes on a checkerboard with adjustable zoom
@@ -114,10 +122,11 @@ icon-kiln/                                  # Icon Kiln repository root
 │       ├── AppIconBackup.swift             # Preserves first-import icons and metadata and checks dimensions and hashes
 │       ├── AdaptiveDocument.swift          # Draws the paper, fold, artwork frame and label by point size
 │       ├── AppleIconPreview.swift          # Finds a working Icon Composer and renders the current layered artwork
-│       ├── Artwork.swift                   # Decodes artwork, removes a solid background and composites layers
+│       ├── Artwork.swift                   # Decodes artwork, preserves legacy color removal and composites layers
 │       ├── BatchExport.swift               # Plans filenames, substitutes batch inputs, generates previews and archives results
 │       ├── ClassicExport.swift             # Writes PNG, ICNS and standard iconset archives
 │       ├── ExportFormat.swift              # Defines export formats and routes projects to the matching writer
+│       ├── IOSAppIcon.swift                # Encodes unmasked iOS artwork and three asset catalog variants
 │       ├── IconProject.swift               # Defines canvas, layer and preset settings and validates, saves and restores projects
 │       ├── LayeredExport.swift             # Writes Icon Composer packages and layered asset archives
 │       ├── Localization.swift              # Loads translations from the app or SwiftPM resources
@@ -133,6 +142,8 @@ icon-kiln/                                  # Icon Kiln repository root
 │   │   ├── AdaptiveDocumentTests.swift     # Checks fold masking, transparency and label layout
 │   │   ├── AdaptiveExportTests.swift       # Decodes both multi-size formats and compares all ten images
 │   │   ├── BatchExportTests.swift          # Tests batch previews, naming collisions, limits and partial retry
+│   │   ├── IOSAppIconTests.swift           # Checks iOS icon dimensions, alpha, brightness and catalog entries
+│   │   ├── IOSPreviewTests.swift           # Checks Apple render platforms, appearances and Finder margins
 │   │   ├── IconProjectTests.swift          # Tests project round trips, imports, edits and small icon output
 │   │   ├── LayeredExportTests.swift        # Checks layered archives and recovery from Apple rendering errors
 │   │   └── PNGIconTests.swift              # Tests transparency across sizes and rejects invalid or oversized inputs

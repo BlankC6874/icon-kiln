@@ -466,6 +466,157 @@ final class IconProjectTests: XCTestCase {
     XCTAssertEqual(destination.documentExtension, "PNG")
   }
 
+  func testIOSSettingsRoundTripIndependentlyOfMacExportsAndSelectedTemplate() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    project.template = .application
+    project.layers = [IconLayer(name: "Logo", content: .text("K"))]
+    project.exportFormat = .icns
+    project.generation = 27
+    project.appearance = .dark
+    project.ios.enabled = true
+    project.ios.format = .catalog
+    project.ios.generation = 26
+    project.ios.appearance = .tinted
+    project.ios.tint = 0.9
+    project.ios.variant = .tinted
+    project.ios.adjustments.darkBrightness = 0.5
+    project.ios.adjustments.tintedBrightness = -0.5
+    XCTAssertEqual(project.version, 7)
+    try project.save(to: file)
+    var reopened = try IconProject.open(file)
+    XCTAssertEqual(reopened, project)
+    XCTAssertEqual(reopened.exportFormat, .icns)
+    XCTAssertEqual(reopened.generation, 27)
+    XCTAssertEqual(reopened.appearance, .dark)
+    reopened.template = .adaptiveDocument
+    reopened.documentExtension = "stl"
+    try reopened.save(to: file)
+    var dormant = try IconProject.open(file)
+    XCTAssertEqual(dormant.ios, project.ios)
+    XCTAssertEqual(dormant.version, 7)
+    dormant.ios.enabled = false
+    XCTAssertEqual(dormant.version, 7)
+    try dormant.save(to: file)
+    XCTAssertEqual(try IconProject.open(file), dormant)
+    dormant.ios = IOSOptions()
+    XCTAssertEqual(dormant.version, 6)
+    XCTAssertEqual(dormant.documentExtension, "STL")
+  }
+
+  func testIOSResetPreservesEveryLegacyVersionAndOmitsDefaultOptions() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = try IconProject.open(root.appendingPathComponent("Tests/fixtures/alpha-bands-v1.iconkiln"))
+    func check(_ version: Int) throws {
+      XCTAssertEqual(project.version, version)
+      XCTAssertEqual(project.ios, IOSOptions())
+      let original = project
+      project.ios.adjustments.tintedBrightness = 0.25
+      XCTAssertNotEqual(project, original)
+      XCTAssertEqual(project.version, 7)
+      try project.save(to: file)
+      project = try IconProject.open(file)
+      XCTAssertEqual(project.ios.adjustments.tintedBrightness, 0.25)
+      project.ios.adjustments.tintedBrightness = 0
+      XCTAssertEqual(project, original)
+      try project.save(to: file)
+      let fields = try XCTUnwrap(PropertyListSerialization.propertyList(
+        from: Data(contentsOf: file), format: nil) as? [String: Any])
+      XCTAssertNil(fields["iosOptions"])
+      XCTAssertEqual(fields["version"] as? Int, version)
+      XCTAssertEqual(try IconProject.open(file), original)
+    }
+    try check(1)
+    project.hasAppBackground = false
+    try check(2)
+    try project.importArtwork(from: sampleApp(identifier: "test.IOSReset"))
+    try check(3)
+    project.layers[0].isVisible = false
+    try check(4)
+    project.layers[1].isLocked = true
+    try check(5)
+    project.template = .adaptiveDocument
+    try check(6)
+  }
+
+  func testRejectsIncompleteInvalidAndDowngradedIOSOptions() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var project = IconProject()
+    project.template = .application
+    project.exportFormat = .composer
+    project.ios.enabled = true
+    try project.save(to: file)
+    let saved = try Data(contentsOf: file)
+    let fields = try XCTUnwrap(PropertyListSerialization.propertyList(from: saved, format: nil) as? [String: Any])
+    let options = try XCTUnwrap(fields["iosOptions"] as? [String: Any])
+    let levels = try XCTUnwrap(options["adjustments"] as? [String: Any])
+    func reject(_ field: String, _ value: Any?) throws {
+      var invalid = fields
+      invalid[field] = value
+      try PropertyListSerialization.data(fromPropertyList: invalid, format: .binary, options: 0).write(to: file)
+      XCTAssertThrowsError(try IconProject.open(file), field)
+    }
+    for version in 1...6 { try reject("version", version) }
+    try reject("version", nil)
+    try reject("iosOptions", nil)
+    try reject("template", IconTemplate.finderBadge.rawValue)
+    for key in ["enabled", "format", "generation", "appearance", "tint", "variant", "adjustments"] {
+      var incomplete = options
+      incomplete[key] = nil
+      try reject("iosOptions", incomplete)
+    }
+    let invalid: [(String, Any)] = [
+      ("enabled", false), // A v7 payload must have at least one nondefault setting.
+      ("format", "icns"), ("appearance", "unknown"), ("variant", "mono"),
+      ("generation", 25), ("generation", 28), ("tint", -0.1), ("tint", 1.1), ("tint", Double.nan),
+    ]
+    for (key, value) in invalid {
+      var changed = options
+      changed[key] = value
+      try reject("iosOptions", changed)
+    }
+    for key in ["darkBrightness", "tintedBrightness"] {
+      for value in [nil, -0.51, 0.51, Double.infinity, Double.nan] as [Double?] {
+        var changed = options
+        var adjustments = levels
+        adjustments[key] = value
+        changed["adjustments"] = adjustments
+        try reject("iosOptions", changed)
+      }
+    }
+    try saved.write(to: file)
+    project.ios.adjustments.darkBrightness = .nan
+    XCTAssertThrowsError(try project.save(to: file))
+    XCTAssertEqual(try Data(contentsOf: file), saved)
+  }
+
+  func testPresetsLeaveIOSOptionsWithTheDestinationProject() throws {
+    let encoder = PropertyListEncoder()
+    var source = IconProject()
+    source.template = .application
+    source.exportFormat = .composer
+    let original = try encoder.encode(IconProject.Preset(source))
+    source.ios.enabled = true
+    source.ios.appearance = .dark
+    source.ios.adjustments.darkBrightness = 0.2
+    let data = try encoder.encode(IconProject.Preset(source))
+    XCTAssertEqual(data, original)
+    let preset = try PropertyListDecoder().decode(IconProject.Preset.self, from: data)
+    var destination = IconProject()
+    let legacy = try preset.applying(to: destination)
+    XCTAssertEqual(legacy.ios, IOSOptions())
+    XCTAssertEqual(legacy.version, 1)
+    destination.ios.format = .png
+    destination.ios.tint = 1
+    let updated = try preset.applying(to: destination)
+    XCTAssertEqual(updated.ios, destination.ios)
+    XCTAssertEqual(updated.exportFormat, .composer)
+    XCTAssertEqual(updated.version, 7)
+  }
+
   func testProjectFormatProtectsNewSettingsButAllowsCompatibleRollbacks() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
@@ -1245,7 +1396,7 @@ final class IconProjectTests: XCTestCase {
     source.setFillColor(Ink(40, 60, 80).cg)
     source.fill(CGRect(x: 1, y: 1, width: 2, height: 2))
     let original = try XCTUnwrap(source.makeImage())
-    let cutout = try Artwork.clearingCornerColor(original)
+    let cutout = try XCTUnwrap(Artwork.clearingCornerColor(original))
     let result = try Artwork.bitmap(4, 4)
     result.draw(cutout, in: CGRect(x: 0, y: 0, width: 4, height: 4))
     let pixels = try XCTUnwrap(result.data?.assumingMemoryBound(to: UInt8.self))
@@ -1302,7 +1453,7 @@ final class IconProjectTests: XCTestCase {
     let data = try encoder.encode(future)
     var plist = try XCTUnwrap(
       PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-    plist["version"] = 7
+    plist["version"] = 8
     try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0).write(
       to: url)
     XCTAssertThrowsError(try IconProject.open(url))

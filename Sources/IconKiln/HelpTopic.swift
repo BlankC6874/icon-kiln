@@ -82,7 +82,6 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Fill the frame with a photo"), localized("help.layers.crop")),
         (localized("Replace Artwork…"), localized("help.layers.replace")),
         (localized("Save Preset…"), localized("help.layers.presets")),
-        (localized("Remove a solid background from a logo"), localized("help.layers.transparent")),
         (localized("Undo a change or put it back"), localized("help.layers.undo")),
       ]
     case .formats:
@@ -106,6 +105,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         (localized("Build the icon in layers"), localized("help.application.layers")),
         (localized("Change the background or tint one layer"), localized("help.application.colors")),
         (localized("See how the icon looks in Dark or Mono"), localized("help.application.appearance")),
+        (localized("ios.helpTitle"), localized("help.application.ios")),
         (localized("Keep the layers for Icon Composer or Xcode"), localized("help.application.composer")),
         (localized("Share the artwork and original files"), localized("help.application.assets")),
       ]

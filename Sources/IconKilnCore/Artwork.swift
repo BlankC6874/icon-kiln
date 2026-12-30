@@ -313,12 +313,12 @@ enum Artwork {
     return ctx
   }
 
-  static func clearingCornerColor(_ image: CGImage) throws -> CGImage {
+  // nil means no color was sampled. Composer can then keep the original vector.
+  static func clearingCornerColor(_ image: CGImage) throws -> CGImage? {
     let ctx = try bitmap(image.width, image.height)
     ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-    guard let pixels = ctx.data?.assumingMemoryBound(to: UInt8.self), pixels[3] == 255 else {
-      return image
-    }
+    guard let pixels = ctx.data?.assumingMemoryBound(to: UInt8.self) else { throw PNGError.renderFailed }
+    guard pixels[3] == 255 else { return nil }
     let sample = (pixels[0], pixels[1], pixels[2])
     for i in stride(from: 0, to: image.width * image.height * 4, by: 4) where pixels[i + 3] == 255 {
       if pixels[i] == sample.0, pixels[i + 1] == sample.1, pixels[i + 2] == sample.2 {
@@ -376,7 +376,7 @@ extension IconProject {
         }
         // Trimming a transparent corner must not sample a different, opaque color.
         let keepsCorner = layer.trimmedBounds.map { $0.origin == .zero } ?? true
-        let image = layer.removeBackground && keepsCorner ? try Artwork.clearingCornerColor(pixels) : pixels
+        let image = layer.removeBackground && keepsCorner ? try Artwork.clearingCornerColor(pixels) ?? pixels : pixels
         let sx = area.width / size.width
         let sy = area.height / size.height
         let cover = !layeredPreview && (template == .documentCover || template == .finderCover)

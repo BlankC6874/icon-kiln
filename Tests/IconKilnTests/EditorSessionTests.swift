@@ -5,6 +5,273 @@ import XCTest
 @testable import IconKiln
 
 final class EditorSessionTests: XCTestCase {
+  func testIOSPreviewUsesTheSelectedSourceWithoutMixingRendersAndArtwork() {
+    let system = Data([1]), raw = Data([2]), fallback = Data([3])
+    let png = IOSOptions.Format.png
+    for multiple in [false, true] {
+      func image(_ source: IOSPreviewSource, current: Bool = true, asset: Data? = raw) -> Data? {
+        source.image(apple: system, current: current, artwork: asset, fallback: fallback, multiple: multiple)
+      }
+      XCTAssertEqual(image(png.previewSource(.system)), system)
+      XCTAssertEqual(image(png.previewSource(.system), asset: nil), system)
+      XCTAssertEqual(image(png.previewSource(.artwork)), raw)
+      XCTAssertEqual(image(.system, current: false), multiple ? nil : system)
+      XCTAssertEqual(image(.artwork, asset: nil), multiple ? nil : fallback)
+      XCTAssertEqual(image(IOSOptions.Format.composer.previewSource(.artwork)), system)
+      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(.system)), system)
+      XCTAssertEqual(image(IOSOptions.Format.catalog.previewSource(.artwork)), raw)
+      XCTAssertNil(IOSPreviewSource.system.image(
+        apple: nil, current: false, artwork: raw, fallback: fallback, multiple: multiple))
+    }
+  }
+
+  func testIOSCatalogPreviewWaitsForItsOwnAssetAndTracksTheSelectedAppearance() {
+    var options = IOSOptions()
+    options.appearance = .mono
+    options.tint = 0.67
+    options.format = .catalog
+    let pending = IOSRenderRequest(options, asset: nil)
+    XCTAssertFalse(pending.isReady)
+    let bytes = Data([1])
+    let standard = IOSRenderRequest(options, asset: bytes)
+    XCTAssertTrue(standard.isReady)
+    XCTAssertEqual(standard.appearance, .standard)
+    XCTAssertEqual(standard.catalogAsset, bytes)
+    XCTAssertNotEqual(standard, pending)
+
+    options.variant = .dark
+    let dark = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(dark.appearance, .dark)
+    XCTAssertEqual(dark.tint, 0)
+    XCTAssertFalse(dark.canRetain(standard))
+    XCTAssertTrue(dark.canRetain(IOSRenderRequest(options, asset: nil)))
+    XCTAssertNotEqual(dark, IOSRenderRequest(options, asset: Data([2])))
+
+    options.variant = .tinted
+    let tinted = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(tinted.appearance, .tinted)
+    XCTAssertEqual(tinted.tint, options.tint)
+    options.tint = 0.12
+    XCTAssertNotEqual(tinted, IOSRenderRequest(options, asset: bytes))
+
+    options.format = .png
+    let png = IOSRenderRequest(options, asset: bytes)
+    XCTAssertEqual(png.appearance, .standard)
+    XCTAssertNil(png.catalogAsset)
+    XCTAssertFalse(png.canRetain(standard))
+    options.format = .composer
+    let layered = IOSRenderRequest(options, asset: nil)
+    XCTAssertTrue(layered.isReady)
+    XCTAssertEqual(layered.appearance, .mono)
+    XCTAssertNil(layered.catalogAsset)
+  }
+
+  @MainActor
+  func testInvalidCatalogKeepsFullSizeEditingPreviewButCannotExport() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.size = 64
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+      $0.hasAppBackground = false
+      $0.ios.enabled = true
+      $0.ios.format = .catalog
+      $0.ios.variant = .dark
+    }
+    try await waitForPreview(session)
+    let request = IOSExportRequest(revision: session.revision, options: session.ios)
+    let snapshot = session.project
+    do {
+      _ = try await request.render(snapshot)
+      XCTFail("A transparent default image must still block export")
+    } catch let error as EditorError {
+      XCTAssertFalse(error.localizedDescription.isEmpty)
+    }
+    let preview = try await request.editingPreview(snapshot)
+    XCTAssertEqual(preview, try snapshot.render(edge: 1024, layeredPreview: true))
+    XCTAssertFalse(session.canExportIOS(request, apple: nil, asset: nil))
+    XCTAssertEqual(session.project.size, 64)
+  }
+
+  @MainActor
+  func testIOSExportSwitchesPreserveMacSettingsAndClipboard() async throws {
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "Logo", content: .text("K"))]
+      $0.exportFormat = .icns
+      $0.appearance = .dark
+      $0.generation = 26
+    }
+    try await waitForPreview(session)
+    let saved = session.project
+    let revision = session.revision
+    let png = try IOSAppIcon.png(saved)
+    let mac = try AppleIconPreview(png: png, version: "fixture")
+    let ios = try AppleIconPreview(png: png, version: "fixture", isIOS: true)
+    XCTAssertThrowsError(try ClassicExport.renderRepresentations(project: saved, applePreview: ios))
+    session.ios.enabled = true
+    session.ios.appearance = .tinted
+    let layered = IOSExportRequest(revision: session.revision, options: session.ios)
+    XCTAssertTrue(session.canExportIOS(layered, apple: nil, asset: nil))
+    XCTAssertFalse(session.canCopyIcon(revision: revision, appleReady: true))
+    XCTAssertFalse(session.canExport(revision: revision, appleReady: true))
+    session.ios.format = .catalog
+    session.ios.variant = .dark
+    session.ios.adjustments.darkBrightness = 0.4
+    let catalog = IOSExportRequest(revision: session.revision, options: session.ios)
+    let dark = try await catalog.render(saved)
+    XCTAssertEqual(dark, try IOSAppIcon.png(saved, variant: .dark, adjustments: session.ios.adjustments))
+    XCTAssertFalse(session.canExportIOS(layered, apple: ios, asset: dark))
+    XCTAssertFalse(session.canExportIOS(catalog, apple: mac, asset: dark))
+    XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: nil))
+    XCTAssertTrue(session.canExportIOS(catalog, apple: ios, asset: dark))
+    XCTAssertEqual(TemplateBrowser.composition(session.project), TemplateBrowser.composition(saved))
+    XCTAssertGreaterThan(session.revision, revision)
+    XCTAssertEqual(session.project.version, 7)
+    XCTAssertEqual(session.project.appearance, .dark)
+    XCTAssertEqual(session.project.generation, 26)
+    session.ios.enabled = false
+    XCTAssertFalse(session.canExportIOS(catalog, apple: ios, asset: dark))
+    XCTAssertEqual(session.format, .icns)
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    session.copyIcon(revision: session.revision, applePreview: ios, to: board)
+    XCTAssertFalse(session.busy)
+    XCTAssertNil(board.data(forType: .png))
+    session.undo()
+    XCTAssertTrue(session.targetsIOS)
+    XCTAssertEqual(session.ios, catalog.options)
+    session.redo()
+    XCTAssertFalse(session.targetsIOS)
+    XCTAssertEqual(session.ios.adjustments.darkBrightness, 0.4)
+    session.ios = IOSOptions()
+    XCTAssertEqual(session.project, saved)
+    session.clear()
+    XCTAssertEqual(session.ios, IOSOptions())
+  }
+
+  @MainActor
+  func testIOSExportNamesStaleRequestsAndDocumentLifetime() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "I", content: .text("I"))]
+    }
+    try await waitForPreview(session)
+    session.ios.enabled = true
+    let stale = IOSExportRequest(revision: session.revision, options: session.ios)
+    session.edit { $0.padding = 0.1 }
+    try await waitForPreview(session)
+    // Give the simulated render transparency so it cannot match the opaque export.
+    let transparent = try IOSAppIcon.png(session.project, variant: .dark)
+    let apple = try AppleIconPreview(png: transparent, version: "fixture", isIOS: true)
+    let failed = root.appendingPathComponent("stale.zip")
+    session.exportIOS(stale, apple: apple, asset: nil, to: failed)
+    XCTAssertFalse(session.busy)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: failed.path))
+    for (format, name) in [(IOSOptions.Format.composer, "app-icon.zip"), (.catalog, "app-icon-set.zip"),
+                           (.png, "app-icon.png")] {
+      session.ios.format = format
+      let request = IOSExportRequest(revision: session.revision, options: session.ios)
+      XCTAssertEqual(session.exportNames.ios(format), name)
+      let url = root.appendingPathComponent(name)
+      let asset = try await request.render(session.project)
+      session.exportIOS(request, apple: format == .composer ? nil : apple, asset: asset, to: url)
+      try await waitForFileOperation(session)
+      XCTAssertEqual(session.exportedURL, url, session.status)
+      XCTAssertTrue(session.hasUnsavedChanges)
+      let written = try Data(contentsOf: url)
+      if format == .png {
+        XCTAssertNotEqual(apple.png, asset)
+        XCTAssertEqual(written, asset)
+      } else {
+        XCTAssertTrue(written.starts(with: [0x50, 0x4b]))
+      }
+    }
+    let url = root.appendingPathComponent("Logo.iconkiln")
+    session.saveProject(to: url) { _ in }
+    try await waitForFileOperation(session)
+    XCTAssertEqual(try IconProject.open(url), session.project)
+    XCTAssertEqual(session.exportNames.ios(.catalog), "Logo-app-icon-set.zip")
+    session.ios.format = .catalog
+    XCTAssertTrue(session.hasUnsavedChanges)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertFalse(session.hasUnsavedChanges)
+    session.clear()
+    XCTAssertEqual(session.ios, IOSOptions())
+    session.load([url])
+    try await waitForFileOperation(session)
+    try await waitForPreview(session)
+    XCTAssertTrue(session.targetsIOS)
+    XCTAssertEqual(session.ios.format, .png)
+    XCTAssertFalse(session.hasUnsavedChanges)
+    XCTAssertTrue(HelpTopic.matches(for: "AppIcon.appiconset").contains { $0.topic == .application })
+  }
+
+  @MainActor
+  func testIOSOptionsAreDocumentScopedAndUndoableAcrossReopening() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let session = EditorSession()
+    session.edit {
+      $0.template = .application
+      $0.layers = [IconLayer(name: "Mark", content: .text("K"))]
+      $0.exportFormat = .png
+      $0.size = 128
+    }
+    try await waitForPreview(session)
+    let mac = session.project
+    let legacy = root.appendingPathComponent("old.iconkiln")
+    try mac.save(to: legacy)
+    let file = root.appendingPathComponent("saved.iconkiln")
+    session.ios.enabled = true
+    session.ios.generation = 26
+    session.ios.appearance = .tinted
+    session.ios.tint = 0.72
+    session.ios.format = .catalog
+    session.ios.variant = .tinted
+    session.ios.adjustments.darkBrightness = -0.3
+    session.ios.adjustments.tintedBrightness = 0.16
+    let saved = session.project
+    session.saveProject(to: file) { _ in }
+    try await waitForFileOperation(session)
+    for url in [legacy, file] {
+      session.load([url])
+      try await waitForFileOperation(session)
+      try await waitForPreview(session)
+      XCTAssertEqual(session.project, url == file ? saved : mac)
+      XCTAssertEqual(session.targetsIOS, url == file)
+      XCTAssertFalse(session.hasUnsavedChanges)
+      XCTAssertFalse(session.canUndo)
+    }
+    session.groupEdits(true)
+    session.ios.adjustments.tintedBrightness = 0.18
+    session.ios.adjustments.tintedBrightness = 0.24
+    session.groupEdits(false)
+    XCTAssertTrue(session.needsSaveConfirmation)
+    session.undo()
+    XCTAssertEqual(session.project, saved)
+    XCTAssertFalse(session.hasUnsavedChanges)
+    session.ios.enabled = false
+    XCTAssertEqual(session.project.size, 128)
+    XCTAssertEqual(session.format, .png)
+    XCTAssertEqual(session.project.version, 7)
+    session.ios = IOSOptions()
+    XCTAssertEqual(session.project, mac)
+    session.undo()
+    XCTAssertEqual(session.ios.tint, 0.72)
+    XCTAssertFalse(session.targetsIOS)
+    session.undo()
+    XCTAssertEqual(session.project, saved)
+    XCTAssertFalse(session.hasUnsavedChanges)
+  }
+
   func testExportNamesPreferProjectThenBottomVisibleImage() {
     var project = IconProject()
     var hidden = IconLayer(name: "Hidden.png", content: .image(Data()))
@@ -259,11 +526,10 @@ final class EditorSessionTests: XCTestCase {
   }
 
   @MainActor
-  func testFixedPNGPreviewCoversOnlyFolderDocumentAndStorageAtActualPixels() async throws {
+  func testFixedPNGPreviewMatchesEveryMacTemplateAtActualPixels() async throws {
     let session = EditorSession()
     XCTAssertNil(session.project.exportFormat)
     XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2, enabled: true), CGFloat(session.project.size) / 2)
-    let fixedStyles = TemplateFamily.folder.styles + TemplateFamily.document.styles + TemplateFamily.storage.styles
     for template in IconTemplate.allCases {
       session.selectTemplate(template)
       for format in session.project.availableFormats {
@@ -274,8 +540,11 @@ final class EditorSessionTests: XCTestCase {
           for scale: CGFloat in [1, 2] {
             XCTAssertNil(session.fixedPNGPreviewEdge(displayScale: scale, enabled: false))
             let edge = session.fixedPNGPreviewEdge(displayScale: scale, enabled: true)
-            if format == .png && fixedStyles.contains(template) {
-              XCTAssertEqual(try XCTUnwrap(edge) * scale, CGFloat(size), "\(template) at \(scale)×")
+            if format == .png {
+              let canvas = try XCTUnwrap(edge)
+              XCTAssertEqual(canvas * scale, CGFloat(size), "\(template) at \(scale)×")
+              let face = template == .application ? size - 2 * (size * 100 / 1024) : size
+              XCTAssertEqual(session.layerDragEdge(canvasEdge: canvas) * scale, CGFloat(face))
             } else {
               XCTAssertNil(edge, "\(template) / \(format)")
             }
@@ -283,6 +552,40 @@ final class EditorSessionTests: XCTestCase {
           XCTAssertEqual(session.revision, revision)
         }
       }
+    }
+  }
+
+  @MainActor
+  func testFixedPNGPreviewFollowsTheActivePlatformWithoutReusingMacSize() throws {
+    let session = EditorSession()
+    session.selectTemplate(.application)
+    session.edit { $0.size = 64 }
+    for macFormat in [ExportFormat.png, .icns, .composer] {
+      session.format = macFormat
+      session.ios.enabled = true
+      for format in IOSOptions.Format.allCases {
+        session.ios.format = format
+        for scale: CGFloat in [1, 2] {
+          XCTAssertNil(session.fixedPNGPreviewEdge(displayScale: scale, enabled: false))
+          let edge = session.fixedPNGPreviewEdge(displayScale: scale, enabled: true)
+          if format == .png {
+            let canvas = try XCTUnwrap(edge)
+            XCTAssertEqual(canvas * scale, 1024)
+            // Scrolling a large image doesn't change the distance represented by 128 pixels.
+            let movement = CanvasDrag(origin: .zero, translation: CGSize(width: 128 / scale, height: 0),
+              faceEdge: session.layerDragEdge(canvasEdge: canvas), option: true)
+            XCTAssertEqual(movement.position.x, 0.125)
+          } else {
+            XCTAssertNil(edge)
+          }
+          // In fit mode the whole displayed face remains editable, with no Finder inset.
+          XCTAssertEqual(session.layerDragEdge(canvasEdge: 240), 240)
+        }
+      }
+      session.ios.enabled = false
+      XCTAssertEqual(session.fixedPNGPreviewEdge(displayScale: 2, enabled: true), macFormat == .png ? 32 : nil)
+      XCTAssertEqual(session.project.size, 64)
+      XCTAssertEqual(session.format, macFormat)
     }
   }
 
@@ -581,6 +884,7 @@ final class EditorSessionTests: XCTestCase {
     var expected = original
     expected.layers[1].content = .image(try Data(contentsOf: artwork))
     expected.layers[1].name = "front.svg"
+    expected.layers[1].removeBackground = false
     session.replaceSelectedImage(with: artwork)
     try await waitForFileOperation(session)
     try await waitForPreview(session)

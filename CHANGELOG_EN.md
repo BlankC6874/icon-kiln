@@ -6,11 +6,35 @@ Select a version to compare it with the previous release. Version 1.0.0 links to
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App versions, build numbers and project formats are numbered separately.
 
-## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...main)
+## [Unreleased](https://github.com/BlankC6874/icon-kiln/compare/v1.0.7...main)
+
+## [1.0.7](https://github.com/BlankC6874/icon-kiln/compare/v1.0.6...v1.0.7) - 2026-12-30
+
+Build 17 · [Download and release notes](https://github.com/BlankC6874/icon-kiln/releases/tag/v1.0.7) · [Development log](Docs/DEVELOPMENT_LOG_EN.md#2026-12-30--update-download-and-upgrade-instructions-for-107--69efb06)
+
+### Added
+
+- Choose **iOS / iPadOS** under **App Icon → Platform**, then select iOS 26 or iOS 27 under **OS Version**. Export a layered `AppIcon.icon` and preview it in Default, Dark, Mono and Tinted. Compare five sample sizes on light and dark backgrounds.
+- When exporting `AppIcon.appiconset` for Xcode, use **Icon Appearance** to switch between Default, Dark and Tinted. Adjust dark and tinted brightness separately. **Preview Hue** is shared with the layered icon and affects only the preview. The exported tinted image stays grayscale.
+- **Preview Processing** defaults to **Liquid Glass** for the asset catalog ZIP and **PNG · 1024 px**. Apple’s tool renders the selected catalog image as a single layer. For PNG, it renders the default appearance of the layered design. Choose **Unprocessed** to see the image you’ll export. Both formats require a current Apple render and fully opaque default artwork. The standalone PNG matches the default image in the asset catalog and has no alpha channel. [Instructions](Docs/USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad)
 
 ### Changed
 
-- In Simplified Chinese, Settings explains when automatic app icon fitting and actual-size PNG previews apply. Search Help for “最近打开” (Open Recent), “添加文字图层” (Add Text Layer) or “重试未完成项” (Retry Unfinished Items) to find the steps.
+- With **Show PNG previews at actual size** on, **Single Size** uses the export dimensions for all templates, including Mac app icons and 1024 px iOS / iPadOS PNGs. The English label above the canvas is now **Preview**.
+- Both languages now clarify how automatic icon fitting, actual-size PNG previews, presets, and artwork replacement work. Search Help for **Open Recent**, **Add Text Layer**, **Retry Unfinished Items**, or **Reset iOS Settings** to find instructions.
+- **Trim Transparent Edges** is now **Fit Artwork to Frame**. It scales the selected layer proportionally to its visible bounds and leaves other layers unchanged.
+
+### Removed
+
+- The **Remove Top-Left Color Everywhere** checkbox and its Help entry are gone. Existing projects keep the effect on the original artwork. Replacing artwork or applying a preset does not transfer the effect to a new image.
+
+### Fixed
+
+- In older app icon projects with color removal enabled, SVG layers with a transparent or translucent top-left corner now stay in vector form to prevent color shifts.
+
+### Compatibility and migration
+
+- Reopening a project restores the platform, iOS format, OS version, the appearance selected for each ZIP format, the shared preview hue and both brightness levels. Selecting iOS or retaining custom iOS options requires v7. Version 1.0.6 and 1.0.7 build 12 can open v1 through v6 only. Switch to macOS, click **Reset iOS Settings** if shown and [save a compatible copy](Docs/USER_GUIDE_EN.md#share-a-project-with-a-106-user).
 
 ## [1.0.6](https://github.com/BlankC6874/icon-kiln/compare/v1.0.5...v1.0.6) - 2026-12-22
 

@@ -77,7 +77,6 @@ final class CompositionPresetsTests: XCTestCase {
     var expected = sample
     image.x = -0.25
     image.fillFrame = true
-    image.removeBackground = true
     image.composerTint = Ink(80, 192, 200)
     caption.ink = Ink(222, 30, 40)
     caption.scale = 0.35
@@ -92,6 +91,27 @@ final class CompositionPresetsTests: XCTestCase {
     XCTAssertEqual(session.project, original)
     session.redo()
     XCTAssertEqual(session.project, expected)
+  }
+
+  func testPresetsLeaveLegacyColorRemovalWithTheOriginalArtwork() throws {
+    var original = IconProject()
+    original.layers = [try artwork()]
+    original.layers[0].removeBackground = true
+    let preset = IconProject.Preset(original)
+    XCTAssertTrue(try preset.applying(to: original).layers[0].removeBackground)
+
+    // Recreate a preset saved before the checkbox was retired.
+    let data = try PropertyListEncoder().encode(preset)
+    var plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+    var layers = try XCTUnwrap(plist["layers"] as? [[String: Any]])
+    XCTAssertEqual(layers.first?["removeBackground"] as? Bool, false)
+    layers[0]["removeBackground"] = true
+    plist["layers"] = layers
+    let oldData = try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0)
+    let legacy = try PropertyListDecoder().decode(IconProject.Preset.self, from: oldData)
+    var destination = IconProject()
+    destination.layers = [try artwork("Experiments/AppleIcon/Samples/back.svg")]
+    XCTAssertFalse(try legacy.applying(to: destination).layers[0].removeBackground)
   }
 
   @MainActor
