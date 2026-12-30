@@ -23,6 +23,22 @@
 
 </details>
 
+## 2026-12-30 · 统一 iOS PNG 预览用语并明确双语命名规范 · [b92de74](https://github.com/BlankC6874/icon-kiln/commit/b92de74834b5f2e8333f31135e7d62e3a9eb578b)
+
+### 工作内容
+
+画布上方保留「预览视图」，英文改为 Preview。选择 iOS 的 PNG 格式后，在「预览风格」中切换「液态玻璃」和「未处理原素材」。后者显示将要导出的方形 PNG，保留图层编辑。同步更新[中文界面和帮助](../Sources/IconKilnCore/Resources/zh-Hans.lproj/Localizable.strings)与[使用指南](USER_GUIDE.md#为-iphone-和-ipad-制作-appicon)。
+
+[命名约定](../AGENTS.md#界面命名与本地化)要求先核实操作和成品，再分别拟写中英文，在打包应用中核对控件、帮助和窄窗口。
+
+### 验证
+
+在 arm64 macOS 27.3.1、Xcode 27.3、Swift 6.4.4 和 Node.js 26.15.1 上运行 `swift test`、`npm test` 和 `bash Scripts/PackageMacOS.sh`。142 项 Swift 测试、33 项 Node 测试和打包校验通过。两种语言各 440 条资源的键名和占位符一致。
+
+解压 1.0.7 构建 16，分别在 1260 点和 650 点宽的窗口中核对两种语言的预览控件。英文标签在窄窗口自动换行，选项完整可见。每种语言的 8 个帮助主题共 42 条正文均与资源一致，按新名称可搜到说明。首次自动化检查保存面板时中断。用新进程复验另存、切换预览和两次重开均通过，另存前后的项目数据一致。
+
+在 2× 屏幕上对照 `ictool` 的 iOS 26 和 27 渲染，单张预览均为 1024 × 1024 像素。两种预览导出的 PNG 逐字节相同。`bash Scripts/CheckIOSExports.sh` 验证两种图标资源均通过 iPhone 和 iPad 编译。完整 VoiceOver、1× 屏和 iPhone、iPad 主屏幕待验。
+
 ## 2026-12-30 · 拆分工作台视图以兼容 Swift 6.1 类型检查 · [8cad115](https://github.com/BlankC6874/icon-kiln/commit/8cad115503bd9b54a118bb77f07b3ca8fd9db22c)
 
 ### 工作内容

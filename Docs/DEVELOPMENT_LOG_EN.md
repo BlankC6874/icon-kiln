@@ -23,6 +23,22 @@ The links in the first few PRs used branches that have since been deleted. These
 
 </details>
 
+## 2026-12-30 · Update iOS PNG preview labels and localization guidelines · [b92de74](https://github.com/BlankC6874/icon-kiln/commit/b92de74834b5f2e8333f31135e7d62e3a9eb578b)
+
+### Changes
+
+The label above the canvas now reads Preview in English. The Simplified Chinese label is unchanged. For iOS PNGs, Preview Processing offers Liquid Glass and Unprocessed. Unprocessed shows the square PNG with your layer edits intact. Updated the [English labels and help](../Sources/IconKilnCore/Resources/en.lproj/Localizable.strings) and the [user guide](USER_GUIDE_EN.md#create-an-appicon-for-iphone-and-ipad).
+
+The [localization guidelines](../AGENTS.md#界面命名与本地化) call for verifying what each control does and what gets exported, writing each language independently and checking the controls and help in the packaged app, including in narrow windows.
+
+### Verification
+
+On arm64 macOS 27.3.1 with Xcode 27.3, Swift 6.4.4 and Node.js 26.15.1, we ran `swift test`, `npm test` and `bash Scripts/PackageMacOS.sh`. All 142 Swift tests, 33 Node tests and package checks passed. All 440 keys and their placeholders matched across languages.
+
+We checked both languages in the extracted 1.0.7 build 16 at window widths of 1260 and 650 points. In the narrow window, the English label moved above the options and both remained visible. In each language, all 42 entries across eight help topics matched the localized text. Searching for the new labels returned the relevant instructions. The first automated run stalled at the save panel. In a fresh process we saved a copy, switched previews and reopened the project twice. The copy contained the same project data.
+
+On a 2× display we compared the previews with `ictool` renders for iOS 26 and 27. All single previews measured 1024 × 1024 pixels. Both settings produced byte-identical PNGs. With `bash Scripts/CheckIOSExports.sh`, both icon sources compiled for iPhone and iPad. Full VoiceOver coverage, a 1× display and the iPhone and iPad Home Screens remain unverified.
+
 ## 2026-12-30 · Split the editor view for Swift 6.1 type checking · [8cad115](https://github.com/BlankC6874/icon-kiln/commit/8cad115503bd9b54a118bb77f07b3ca8fd9db22c)
 
 ### Changes
